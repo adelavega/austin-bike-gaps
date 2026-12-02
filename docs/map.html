@@ -235,11 +235,11 @@
           <div class="space-y-1.5 pt-2.5 border-t border-[var(--border)]">
             <div class="flex items-center justify-between gap-2 text-xs">
               <label for="segPctSlider" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Show Top</label>
-              <span id="segPctReadout" class="font-mono font-semibold tabular-nums">Top 20%</span>
+              <span id="segPctReadout" class="font-mono font-semibold tabular-nums">Top 15%</span>
             </div>
-            <input id="segPctSlider" type="range" min="5" max="100" step="5" value="20" class="w-full accent-[var(--primary)]" />
+            <input id="segPctSlider" type="range" min="5" max="100" step="5" value="15" class="w-full accent-[var(--primary)]" />
             <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-              <span>5%</span><span>20%</span><span>50%</span><span>All 100%</span>
+              <span>5%</span><span>15%</span><span>50%</span><span>All 100%</span>
             </div>
             <label class="flex items-center gap-2 text-xs cursor-pointer pt-0.5 text-[var(--muted-foreground)]">
               <input type="checkbox" id="segNoAltChk" class="accent-[var(--primary)]" />
@@ -502,7 +502,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       district: "all",
       segColor: "score",
       segStatuses: new Set(["1", "2"]),   // default: Unfunded in Plan (Bike Plan Not AAA + Unfunded AAA)
-      segTopPct: 20,                      // default: Top 20% of matching segments
+      segTopPct: 15,                      // default: Top 15% of matching segments
       segNoAltOnly: false,
       lastMatchTotal: 0,
       phaseFilter: "all",
