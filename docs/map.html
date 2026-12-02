@@ -178,8 +178,6 @@
 
         <input id="searchBox" type="search" aria-label="Search Austin street or project" placeholder="Search street (e.g. Lamar, 45th, Burnet)..."
           class="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
-
-        <div class="flex flex-wrap gap-1" id="presetBar" role="group" aria-label="Quick zoom areas"></div>
       </div>
 
       <div class="flex-1 overflow-y-auto scroll-thin p-3 space-y-3.5">
@@ -1235,19 +1233,6 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
         }
       }
       draw();
-    }
-
-    // Presets
-    const presetBar = document.getElementById("presetBar");
-    for (const [name, px, py, span] of G.presets) {
-      const b = document.createElement("button");
-      b.className = "px-2 py-1 rounded-md text-xs bg-[var(--background)] border border-[var(--border)] hover:opacity-85";
-      b.textContent = name;
-      b.addEventListener("click", () => {
-        if (name === "Citywide") fitCitywide(); else flyTo(px, py, span);
-        if (window.innerWidth < 768) document.getElementById("sidebar").classList.add("hidden");
-      });
-      presetBar.appendChild(b);
     }
 
     // --- 9. Pan, Zoom, Hover & Click ---
