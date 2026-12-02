@@ -248,15 +248,20 @@
             </div>
           </div>
 
-          <!-- Segment Cutoff -->
+          <!-- Segment Cutoff Slider -->
           <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Visible Segment Cutoff</div>
-            <div class="flex flex-wrap gap-1">
-              <button data-sf="top100" class="sf-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">Top 100</button>
-              <button data-sf="top300" class="sf-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">Top 300</button>
-              <button data-sf="all" class="sf-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">All 1,294</button>
-              <button data-sf="noalt" class="sf-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">No Parallel Alt Only</button>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Visible Top %</span>
+              <span id="segPctReadout" class="font-mono font-semibold tabular-nums">Top 20%</span>
             </div>
+            <input id="segPctSlider" type="range" min="5" max="100" step="5" value="20" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+              <span>Top 5%</span><span>20%</span><span>50%</span><span>All 100%</span>
+            </div>
+            <label class="flex items-center gap-2 text-xs cursor-pointer pt-0.5 text-[var(--muted-foreground)]">
+              <input type="checkbox" id="segNoAltChk" class="accent-[var(--primary)]" />
+              <span>Severe / No Parallel Alt only (&ge; 2.2&times;)</span>
+            </label>
           </div>
         </section>
 
@@ -539,7 +544,9 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       district: "all",
       segColor: "score",           // "score" | "status" | "bypass"
       segStatuses: new Set(["1", "2"]),       // default: Bike Plan (Not AAA) + Unfunded AAA (Unfunded in Plan)
-      segCutoff: "top100",         // "top100" | "top300" | "all" | "noalt"
+      segTopPct: 20,                          // default: Top 20% of matching segments
+      segNoAltOnly: false,
+      lastMatchTotal: 0,
       phaseFilter: "all",
       projFilter: "top30",
       search: "",
@@ -710,12 +717,15 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       const list = G.segs.filter(s => {
         if (d !== "all" && String(s.d) !== d) return false;
         if (!state.segStatuses.has(String(s.st))) return false;
+        if (state.segNoAltOnly && s.ratio < 2.2) return false;
         if (hasSearch && !(s.n.toLowerCase().includes(q) || s.proj.toLowerCase().includes(q))) return false;
-        if (!hasSearch && state.segCutoff === "noalt" && s.ratio < 2.2) return false;
         return true;
       }).sort((a, b) => a.liveRank - b.liveRank);
-      if (!hasSearch && state.segCutoff === "top100") return list.slice(0, 100);
-      if (!hasSearch && state.segCutoff === "top300") return list.slice(0, 300);
+      state.lastMatchTotal = list.length;
+      if (!hasSearch && list.length > 0 && state.segTopPct < 100) {
+        const keep = Math.max(1, Math.round(list.length * (state.segTopPct / 100)));
+        return list.slice(0, keep);
+      }
       return list;
     }
 
@@ -1316,7 +1326,6 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
         b.style.background = on ? "var(--primary)" : "var(--background)";
         b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
       });
-      stylePills(".sf-btn", state.segCutoff, "sf");
       stylePills(".ph-btn", state.phaseFilter, "ph");
       stylePills(".pf-btn", state.projFilter, "pf");
 
@@ -1337,12 +1346,14 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
 
       if (state.unit === "segments") {
         const segList = getFilteredSegs();
+        const pctEl = document.getElementById("segPctReadout");
+        if (pctEl) pctEl.textContent = `Top ${state.segTopPct}% (${segList.length} / ${state.lastMatchTotal})`;
         badge.innerHTML = `<span class="font-bold">${LENS_PRESETS[state.lens].name}</span> <span class="text-[var(--muted-foreground)]">&middot; ${modeTxt} &middot; ${segList.length} shown</span>`;
         document.getElementById("listTitle").textContent = "Top ~3-Block Segments";
-        document.getElementById("listCount").textContent = `${segList.length} matched`;
+        document.getElementById("listCount").textContent = `${segList.length} of ${state.lastMatchTotal}`;
 
         if (!segList.length) {
-          listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-3 text-center">No matching segments. Try switching cutoff to "All 1,294".</div>`;
+          listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-3 text-center">No matching segments. Select at least one status pill or raise Top %.</div>`;
         } else {
           for (const s of segList.slice(0, 22)) {
             const dot = state.segColor === "status" ? pal.stColors[s.st]
@@ -1513,7 +1524,14 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       state.segStatuses = new Set(["0", "1", "2", "3", "4"]);
       syncUI();
     });
-    document.querySelectorAll(".sf-btn").forEach(b => b.addEventListener("click", () => { state.segCutoff = b.dataset.sf; syncUI(); }));
+    document.getElementById("segPctSlider").addEventListener("input", e => {
+      state.segTopPct = Number(e.target.value);
+      syncUI();
+    });
+    document.getElementById("segNoAltChk").addEventListener("change", e => {
+      state.segNoAltOnly = e.target.checked;
+      syncUI();
+    });
     document.querySelectorAll(".ph-btn").forEach(b => b.addEventListener("click", () => { state.phaseFilter = b.dataset.ph; syncUI(); }));
     document.querySelectorAll(".pf-btn").forEach(b => b.addEventListener("click", () => { state.projFilter = b.dataset.pf; syncUI(); }));
 
