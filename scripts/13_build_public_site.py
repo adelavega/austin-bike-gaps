@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Build public GitHub Pages site under docs/ (Map, Dashboard, and downloadable CSV/GeoJSONs).
+"""Build public GitHub Pages site under docs/ (Overview, Map, Dashboard, and downloadable CSV/GeoJSONs).
 
-Adapts the standalone interactive HTML files for public web hosting outside Antigravity by:
-  - Replacing the internal gstatic Tailwind URL with public Tailwind CDN (cdn.tailwindcss.com)
-  - Injecting crisp Light & Dark CSS custom property themes (:root + html.dark) with prefers-color-scheme
-  - Adding a Light/Dark theme toggle button (dispatching 'themechange' so Canvas redraws live)
-  - Adding navigation links between the Interactive Map (index.html), Executive Dashboard (dashboard.html),
-    and the repository README / Open Data downloads.
+Structure:
+  - docs/index.html      — Short editorial intro & methodology explainer
+  - docs/map.html        — Interactive street-level multi-lens map (1,294 ~3-block segments + 102 AAA projects)
+  - docs/dashboard.html  — 5-Tab executive dashboard
+  - docs/data/           — Curated downloadable CSV & GeoJSON datasets
 """
 
 from __future__ import annotations
@@ -107,6 +106,8 @@ PUBLIC_THEME_HEAD = """
 
 def _verify_inline_js(html: str, label: str) -> None:
     scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    if not scripts:
+        return
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tf:
         tf.write("\n;\n".join(scripts))
         tmp_js = tf.name
@@ -115,37 +116,44 @@ def _verify_inline_js(html: str, label: str) -> None:
         raise RuntimeError(f"JS syntax check failed for {label}: {res.stderr}")
 
 
-def _adapt_html(src_html: str, *, is_map: bool) -> str:
-    # Replace Antigravity-only Tailwind URL with public Tailwind + Light/Dark theme CSS
+def _adapt_html(src_html: str, *, page: str) -> str:
     out = src_html.replace(
         '<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>',
         PUBLIC_THEME_HEAD.strip(),
     )
-    if is_map:
-        # Add Dashboard link & Theme toggle cleanly inside header right controls
+    theme_btn = (
+        '<button id="themeToggleBtn" onclick="window.toggleSiteTheme()" '
+        'class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+        'text-xs font-semibold hover:opacity-85">Theme</button>'
+    )
+
+    if page == "intro":
+        assert "<!-- PUBLIC_THEME_BTN -->" in out
+        out = out.replace("<!-- PUBLIC_THEME_BTN -->", theme_btn, 1)
+    elif page == "map":
         nav_snippet = (
-            '<a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
-            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Executive Dashboard</a>\n'
-            '      <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" '
-            'class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:opacity-85">Theme</button>\n'
+            '<a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
+            '      <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>\n'
+            f'      {theme_btn}\n'
             '      <!-- Unit Granularity Switcher -->'
         )
         assert "<!-- Unit Granularity Switcher -->" in out
         out = out.replace("<!-- Unit Granularity Switcher -->", nav_snippet, 1)
-    else:
-        # Dashboard: add Map link & Theme toggle right inside header controls
+    elif page == "dashboard":
         nav_snippet = (
             '<div class="flex flex-wrap items-center gap-2 shrink-0">\n'
-            '        <a href="index.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] '
-            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">&larr; Interactive Street Map</a>\n'
-            '        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" '
-            'class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:opacity-85">Theme</button>'
+            '        <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
+            '        <a href="map.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] '
+            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>\n'
+            f'        {theme_btn}'
         )
         target = '<div class="flex flex-wrap items-center gap-2 shrink-0">'
         assert target in out
         out = out.replace(target, nav_snippet, 1)
 
-    # Set initial theme button label on DOMContentLoaded
     theme_sync = (
         '<script>document.addEventListener("DOMContentLoaded",function(){'
         'var b=document.getElementById("themeToggleBtn");'
@@ -161,19 +169,25 @@ def main() -> None:
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
 
-    # 1. Build docs/index.html (Interactive Street-Level Multi-Lens Map)
-    map_src = ROOT / "data" / "outputs" / "public_map" / "austin_bike_network_map.html"
-    map_html = _adapt_html(map_src.read_text(encoding="utf-8"), is_map=True)
-    _verify_inline_js(map_html, "docs/index.html")
-    (DOCS / "index.html").write_text(map_html, encoding="utf-8")
+    # 1. docs/index.html — Editorial Intro & Explainer
+    intro_src = ARTIFACT_DIR / "austin_bike_gaps_intro.html"
+    intro_html = _adapt_html(intro_src.read_text(encoding="utf-8"), page="intro")
+    _verify_inline_js(intro_html, "docs/index.html")
+    (DOCS / "index.html").write_text(intro_html, encoding="utf-8")
 
-    # 2. Build docs/dashboard.html (5-Tab Executive Dashboard)
+    # 2. docs/map.html — Interactive Street-Level Multi-Lens Map
+    map_src = ROOT / "data" / "outputs" / "public_map" / "austin_bike_network_map.html"
+    map_html = _adapt_html(map_src.read_text(encoding="utf-8"), page="map")
+    _verify_inline_js(map_html, "docs/map.html")
+    (DOCS / "map.html").write_text(map_html, encoding="utf-8")
+
+    # 3. docs/dashboard.html — 5-Tab Executive Dashboard
     dash_src = ARTIFACT_DIR / "austin_missing_links_dashboard.html"
-    dash_html = _adapt_html(dash_src.read_text(encoding="utf-8"), is_map=False)
+    dash_html = _adapt_html(dash_src.read_text(encoding="utf-8"), page="dashboard")
     _verify_inline_js(dash_html, "docs/dashboard.html")
     (DOCS / "dashboard.html").write_text(dash_html, encoding="utf-8")
 
-    # 3. Copy curated downloadable CSV & GeoJSON outputs into docs/data/
+    # 4. Curated downloadable CSV & GeoJSON outputs
     exports = [
         ROOT / "data/outputs/segment_grid/austin_street_segments_scored.csv",
         ROOT / "data/outputs/public_map/austin_street_segments_top300.geojson",
@@ -196,8 +210,8 @@ def main() -> None:
             copied += 1
 
     total_kb = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file()) / 1024.0
-    print(f"[PublicSite] Built docs/index.html ({len(map_html)/1024:.1f} KB) and docs/dashboard.html ({len(dash_html)/1024:.1f} KB)")
-    print(f"[PublicSite] Copied {copied} curated CSV/GeoJSON files into docs/data/ | Total docs/ size: {total_kb/1024:.2f} MB")
+    print(f"[PublicSite] Built docs/index.html ({len(intro_html)/1024:.1f} KB), docs/map.html ({len(map_html)/1024:.1f} KB), docs/dashboard.html ({len(dash_html)/1024:.1f} KB)")
+    print(f"[PublicSite] Copied {copied} CSV/GeoJSON files into docs/data/ | Total docs/ size: {total_kb/1024:.2f} MB")
 
 
 if __name__ == "__main__":

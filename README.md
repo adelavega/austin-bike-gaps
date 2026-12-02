@@ -10,7 +10,8 @@ Designed for Austin Bicycle Advisory Council (BAC) advocacy, public exploration,
 
 Once GitHub Pages is enabled for the `/docs` folder on `main`:
 
-- **Interactive Street-Level Multi-Lens Map:** `docs/index.html`
+- **Overview & Methodology Explainer:** `docs/index.html`
+- **Interactive Street-Level Multi-Lens Map:** `docs/map.html`
   - **1,294 plan-blind ~3–4 block (~0.3 mi) high-stress city street segments** across Austin Full Purpose (excluding TxDOT highway frontage roads), automatically named by intersecting cross-streets (e.g., `N Lamar Blvd (W 45th St to W 46th St)`).
   - **Live 4-Lens Priority Switcher & Custom Weight Sliders:**
     - **No-Alt Gaps (Bike-First)** — weights empirical Built-Today parallel low-stress bypass detours + Bike/Ped-only crashes (removing car-on-car stroad crash inflation).
