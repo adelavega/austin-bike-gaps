@@ -69,14 +69,27 @@
       const isDark = saved ? saved === "dark" : prefersDark;
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
       window.toggleSiteTheme = function () {
         const nowDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nowDark);
         document.documentElement.classList.toggle("light", !nowDark);
         localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light");
+        window.syncThemeIcon();
         window.dispatchEvent(new Event("themechange"));
-        const btn = document.getElementById("themeToggleBtn");
-        if (btn) btn.textContent = nowDark ? "Light" : "Dark";
       };
     })();
   </script>
@@ -101,7 +114,7 @@
         <a href="index.html" class="px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Overview</a>
         <a href="map.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Interactive Map</a>
         <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Dashboard</a>
-        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:opacity-85">Theme</button>
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 shrink-0"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
     </div>
   </nav>
@@ -212,7 +225,7 @@
             </div>
           </div>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Because different advocacy conversations call for different priorities, the map preserves <strong class="text-[var(--foreground)]">6 normalized sub-scores</strong> and lets you switch live between <strong class="text-[var(--foreground)]">No-Alt Gaps (Bike-First)</strong> (separating Bike/Ped crashes from car-on-car crashes), <strong class="text-[var(--foreground)]">Original Balanced</strong>, <strong class="text-[var(--foreground)]">Stroad Safety</strong>, or <strong class="text-[var(--foreground)]">Custom Sliders</strong>.
+            Because different advocacy conversations call for different priorities, the map preserves <strong class="text-[var(--foreground)]">6 normalized sub-scores</strong> and lets you switch live between <strong class="text-[var(--foreground)]">No-Alt Gaps (Bike-first)</strong> (separating Bike/Ped crashes from car-on-car crashes), <strong class="text-[var(--foreground)]">Balanced (All crashes)</strong> (which does not down-weight streets with a calm parallel bypass), or <strong class="text-[var(--foreground)]">Custom</strong> sliders.
           </p>
         </article>
 
@@ -278,14 +291,13 @@
 
         <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
-            <span>Optional Map Layers &amp; City AAA Projects Mode</span>
+            <span>City AAA Projects Mode &amp; Optional Map Layers</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
           <div class="px-4 pb-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
             <p><strong class="text-[var(--foreground)]">City AAA Projects Mode (Top Bar Toggle):</strong> Switch from ~3-block segments to Austin's named AAA capital projects (including Active &amp; Construction), compared directly against Austin's May 2026 Scenario 3 priority scores (Consensus Priorities, Hidden Gems, and Quick Wins &le; 0.5 mi).</p>
-            <p><strong class="text-[var(--foreground)]">Built Today (AAA Complete, 399 mi):</strong> Toggle on in <em>Context Layers</em> to see Austin's existing completed AAA backbone.</p>
-            <p><strong class="text-[var(--foreground)]">Physical Barriers (Creek / Highway / Rail):</strong> Toggle on to view clusters where straight-line short trips face severe detours across creeks, highways, or railroads—highlighting locations where a bridge or trail connection doesn't exist yet.</p>
-            <p><strong class="text-[var(--foreground)]">Short Block Gaps (50–600 m) &amp; Intersection Crossings (&lt; 50 m):</strong> Off by default. Ranked purely by island-reconnection ROI per 100 meters (weighted by the Area Demand Variant toggle) to spotlight short pinch points or single arterial crossings separating two low-stress neighborhoods.</p>
+            <p><strong class="text-[var(--foreground)]">Built Today (AAA Complete, 399 mi):</strong> Off by default—toggle on under <em>Map Layers</em> to overlay Austin's existing completed AAA backbone.</p>
+            <p><strong class="text-[var(--foreground)]">Area Cycling Propensity:</strong> Subtle 1.5-mile catchment heatmap underneath the street grid—click any hexagon to see its short-trip density, active/transit commute share, zero-car household share, and terrain slope.</p>
           </div>
         </details>
 
@@ -360,6 +372,6 @@
     </footer>
 
   </main>
-<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("themeToggleBtn");if(b)b.textContent=document.documentElement.classList.contains("dark")?"Light":"Dark";});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>

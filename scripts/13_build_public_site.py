@@ -3,9 +3,11 @@
 
 Structure:
   - docs/index.html      — Short editorial intro & methodology explainer
-  - docs/map.html        — Interactive street-level multi-lens map (1,294 ~3-block segments + 102 AAA projects)
+  - docs/map.html        — Simplified, accessible interactive street-level map
   - docs/dashboard.html  — 5-Tab executive dashboard
   - docs/data/           — Curated downloadable CSV & GeoJSON datasets
+
+Places a crisp SVG Sun/Moon light/dark mode icon toggle at the far right of the top bar on every page.
 """
 
 from __future__ import annotations
@@ -22,6 +24,21 @@ DOCS_DATA = DOCS / "data"
 
 ARTIFACT_DIR = Path(
     "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/c9010885-6fee-476f-baad-97fbf62b9992"
+)
+
+# Sun (shown in dark mode) & Moon (shown in light mode) SVG icons — zero external icon CDN needed
+THEME_ICON_BTN = (
+    '<button id="themeToggleBtn" onclick="window.toggleSiteTheme()" '
+    'aria-label="Toggle light or dark mode" title="Toggle light/dark mode" '
+    'class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] '
+    'bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 shrink-0">'
+    '<svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+    '</svg>'
+    '<svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+    '</svg>'
+    '</button>'
 )
 
 PUBLIC_THEME_HEAD = """
@@ -90,14 +107,27 @@ PUBLIC_THEME_HEAD = """
       const isDark = saved ? saved === "dark" : prefersDark;
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
       window.toggleSiteTheme = function () {
         const nowDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nowDark);
         document.documentElement.classList.toggle("light", !nowDark);
         localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light");
+        window.syncThemeIcon();
         window.dispatchEvent(new Event("themechange"));
-        const btn = document.getElementById("themeToggleBtn");
-        if (btn) btn.textContent = nowDark ? "Light" : "Dark";
       };
     })();
   </script>
@@ -121,45 +151,39 @@ def _adapt_html(src_html: str, *, page: str) -> str:
         '<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>',
         PUBLIC_THEME_HEAD.strip(),
     )
-    theme_btn = (
-        '<button id="themeToggleBtn" onclick="window.toggleSiteTheme()" '
-        'class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
-        'text-xs font-semibold hover:opacity-85">Theme</button>'
-    )
 
     if page == "intro":
         assert "<!-- PUBLIC_THEME_BTN -->" in out
-        out = out.replace("<!-- PUBLIC_THEME_BTN -->", theme_btn, 1)
+        out = out.replace("<!-- PUBLIC_THEME_BTN -->", THEME_ICON_BTN, 1)
     elif page == "map":
-        nav_snippet = (
+        nav_left = (
             '<a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
             '      <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
-            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>\n'
-            f'      {theme_btn}\n'
-            '      <!-- Unit Granularity Switcher -->'
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>'
         )
-        assert "<!-- Unit Granularity Switcher -->" in out
-        out = out.replace("<!-- Unit Granularity Switcher -->", nav_snippet, 1)
+        assert "<!-- PUBLIC_NAV_LEFT -->" in out
+        assert "<!-- PUBLIC_THEME_BTN_RIGHT -->" in out
+        out = out.replace("<!-- PUBLIC_NAV_LEFT -->", nav_left, 1)
+        out = out.replace("<!-- PUBLIC_THEME_BTN_RIGHT -->", THEME_ICON_BTN, 1)
     elif page == "dashboard":
-        nav_snippet = (
+        # Add Overview & Interactive Map links before District select, and Sun/Moon icon at the far right of the header!
+        nav_left = (
             '<div class="flex flex-wrap items-center gap-2 shrink-0">\n'
             '        <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
             '        <a href="map.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] '
-            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>\n'
-            f'        {theme_btn}'
+            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>'
         )
         target = '<div class="flex flex-wrap items-center gap-2 shrink-0">'
         assert target in out
-        out = out.replace(target, nav_snippet, 1)
+        out = out.replace(target, nav_left, 1)
+        # Put theme icon button right before </header> inside the right-hand controls div
+        close_hdr = "      </div>\n    </header>"
+        assert close_hdr in out
+        out = out.replace(close_hdr, f"        {THEME_ICON_BTN}\n      </div>\n    </header>", 1)
 
-    theme_sync = (
-        '<script>document.addEventListener("DOMContentLoaded",function(){'
-        'var b=document.getElementById("themeToggleBtn");'
-        'if(b)b.textContent=document.documentElement.classList.contains("dark")?"Light":"Dark";'
-        '});</script>\n</body>'
-    )
+    theme_sync = '<script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>\n</body>'
     out = out.replace("</body>", theme_sync, 1)
     return out
 
@@ -175,7 +199,7 @@ def main() -> None:
     _verify_inline_js(intro_html, "docs/index.html")
     (DOCS / "index.html").write_text(intro_html, encoding="utf-8")
 
-    # 2. docs/map.html — Interactive Street-Level Multi-Lens Map
+    # 2. docs/map.html — Simplified Interactive Street-Level Map
     map_src = ROOT / "data" / "outputs" / "public_map" / "austin_bike_network_map.html"
     map_html = _adapt_html(map_src.read_text(encoding="utf-8"), page="map")
     _verify_inline_js(map_html, "docs/map.html")
@@ -194,8 +218,6 @@ def main() -> None:
         ROOT / "data/outputs/propensity_variant/all_unbuilt_aaa_propensity_variant.csv",
         ROOT / "data/outputs/propensity_variant/unfunded_aaa_propensity_variant.csv",
         ROOT / "data/outputs/propensity_variant/district_cycling_propensity.csv",
-        ROOT / "data/outputs/propensity_variant/barriers_propensity_variant.csv",
-        ROOT / "data/outputs/propensity_variant/island_gaps_propensity_variant.csv",
         ROOT / "data/outputs/propensity_variant/missed_arterials_propensity_variant.csv",
         ROOT / "data/outputs/public_map/neighborhood_cycling_propensity.geojson",
         ROOT / "data/outputs/prioritization/planning_bias_audit_v2_plain_english.csv",

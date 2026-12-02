@@ -69,14 +69,27 @@
       const isDark = saved ? saved === "dark" : prefersDark;
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
       window.toggleSiteTheme = function () {
         const nowDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nowDark);
         document.documentElement.classList.toggle("light", !nowDark);
         localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light");
+        window.syncThemeIcon();
         window.dispatchEvent(new Event("themechange"));
-        const btn = document.getElementById("themeToggleBtn");
-        if (btn) btn.textContent = nowDark ? "Light" : "Dark";
       };
     })();
   </script>
@@ -99,7 +112,6 @@
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>
         <a href="map.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>
-        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:opacity-85">Theme</button>
         <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
           District
           <select id="districtFilter" class="bg-[var(--card)] border border-[var(--border)] rounded-md px-2 py-1 text-xs text-[var(--foreground)]">
@@ -116,6 +128,7 @@
             <option value="10">District 10</option>
           </select>
         </label>
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 shrink-0"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
     </header>
 
@@ -723,6 +736,6 @@
     renderDistricts();
     setTab("propensity");
   </script>
-<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("themeToggleBtn");if(b)b.textContent=document.documentElement.classList.contains("dark")?"Light":"Dark";});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>
