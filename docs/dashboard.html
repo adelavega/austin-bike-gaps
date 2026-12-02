@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Austin Bicycle Network — Built-Today Prioritization & Missing Links</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #dbeafe;
+      --link: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #e11d48;
+      --chart-5: #7c3aed;
+      --chart-6: #0284c7;
+    }
+    html.dark {
+      --background: #0b0e13;
+      --content: #12161e;
+      --card: #161b22;
+      --sidebar: #11151c;
+      --border: #262e3a;
+      --card-border: #262e3a;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #3b82f6;
+      --chart-2: #14b8a6;
+      --chart-3: #f59e0b;
+      --chart-4: #fb7185;
+      --chart-5: #a78bfa;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("atx-bike-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light");
+        window.dispatchEvent(new Event("themechange"));
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = nowDark ? "Light" : "Dark";
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+          Austin Bicycle Network Analysis &middot; All Ages and Abilities (AAA) Bicycle Priority Network (Nov 30, 2026)
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+          What's Built Today, What to Build First &amp; What the Plan Missed
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Compares Austin's live built network (399 mi AAA complete), funded/construction pipeline (322 mi), and unfunded backlog (773 mi) against mode-agnostic short commutes (2024 LODES), everyday destinations, Vision Zero crashes (2021–2026), and Austin's May 2026 Scenario 3 scores.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="index.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 whitespace-nowrap">&larr; Interactive Street Map</a>
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:opacity-85">Theme</button>
+        <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+          District
+          <select id="districtFilter" class="bg-[var(--card)] border border-[var(--border)] rounded-md px-2 py-1 text-xs text-[var(--foreground)]">
+            <option value="all">All Districts (1–10)</option>
+            <option value="1">District 1</option>
+            <option value="2">District 2</option>
+            <option value="3">District 3</option>
+            <option value="4">District 4</option>
+            <option value="5">District 5</option>
+            <option value="6">District 6</option>
+            <option value="7">District 7</option>
+            <option value="8">District 8</option>
+            <option value="9">District 9</option>
+            <option value="10">District 10</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Short Commutes (&le;3 mi) Blocked Today</div>
+        <div class="text-2xl font-bold tabular-nums mt-1">59.2% <span class="text-sm font-normal text-[var(--muted-foreground)]">(43.3% cut off)</span></div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Only 40.8% of 69,390 short Austin commutes have a direct low-stress route today</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Still Blocked After Funded Pipeline</div>
+        <div class="text-2xl font-bold tabular-nums mt-1">47.8% <span class="text-sm font-normal text-[var(--muted-foreground)]">&rarr; 9.2% full plan</span></div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Almost half of the plan's payoff sits in the 773-mile unfunded backlog</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Prior Bike Paint on Omitted Roads</div>
+        <div class="text-2xl font-bold tabular-nums mt-1">0.0% <span class="text-sm font-normal text-[var(--muted-foreground)]">vs 22–26% planned</span></div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">99.2% of the 79.4 centerline mi left out of the plan have zero paint/shoulder today</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Zero-Car Equity on Omitted Roads</div>
+        <div class="text-2xl font-bold tabular-nums mt-1">7.4% <span class="text-sm font-normal text-[var(--muted-foreground)]">(highest bucket)</span></div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Completely omitted scary streets serve more zero-car households than funded corridors (7.1%)</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2">
+      <button data-tab="stages" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold">1. Built Today vs. Pipeline</button>
+      <button data-tab="prioritize" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold">2. What to Build First (Main)</button>
+      <button data-tab="propensity" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold">3. Area Demand Variant (New)</button>
+      <button data-tab="bias" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold">4. Plain-English Plan Audit</button>
+      <button data-tab="districts" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold">5. Council Districts &amp; Blind Spots</button>
+    </nav>
+
+    <!-- TAB 1: Built Today vs Pipeline vs Full Plan -->
+    <section id="tab-stages" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Short Commutes (&le;3 mi) With a Direct Safe Route</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Share of 69,390 real Austin home-to-work commutes (&le;3 miles) reachable on low-stress streets with less than a 30% detour.
+            </p>
+          </div>
+          <div id="commuteStageBars" class="space-y-3 pt-1"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">How Much of Austin Is Connected Into One Safe Network?</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Share of Austin residents inside the single largest connected low-stress "island" (shown both assuming easy arterial crossings and requiring traffic signals/PHBs to cross busy roads).
+            </p>
+          </div>
+          <div id="islandStageBars" class="space-y-2.5 pt-1"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">All Ages and Abilities (AAA) Bicycle Priority Network Buildout Status (Updated Nov 30, 2026)</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Built Today (Complete)</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">399.0 mi</div>
+            <div class="text-[var(--muted-foreground)]">650 project components</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Under Construction</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">65.1 mi</div>
+            <div class="text-[var(--muted-foreground)]">58 components underway</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Funded / Design (Active)</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">256.5 mi</div>
+            <div class="text-[var(--muted-foreground)]">359 components in pipeline</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Unfunded Backlog (Potential)</div>
+            <div class="text-lg font-bold tabular-nums mt-0.5">773.1 mi</div>
+            <div class="text-[var(--muted-foreground)]">1,452 components needing funding</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Unfunded AAA Project Prioritization -->
+    <section id="tab-prioritize" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="projFilterBtns">
+          <button data-pview="consensus" class="pview-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Top Overall &amp; Consensus</button>
+          <button data-pview="gems" class="pview-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Hidden Gems (Under-Ranked by City)</button>
+          <button data-pview="quickwins" class="pview-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Quick-Win Short Connectors (&le;0.5 mi)</button>
+        </div>
+        <input id="projSearch" type="text" placeholder="Search project or street..." class="bg-[var(--card)] border border-[var(--border)] rounded-md px-2.5 py-1 text-xs text-[var(--foreground)] w-56 max-w-full" />
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 overflow-x-auto">
+        <div id="projCaption" class="text-xs text-[var(--muted-foreground)] mb-3"></div>
+        <table class="w-full text-xs border-collapse">
+          <thead id="projHead"></thead>
+          <tbody id="projBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs text-[var(--muted-foreground)]">
+        <span class="font-semibold text-[var(--foreground)]">How our Data Priority Score (0–100) works:</span>
+        35% Bridging Today's Isolated Neighborhoods &amp; Physical Barriers + 30% Short Trips Blocked Today (2024 Census commutes + everyday destinations) + 20% Vision Zero Severe Crashes &amp; Speed + 15% Zero-Car Household Equity. Compared directly against Austin's May 2026 internal <code>Scenario_3_score</code> (max 58.7).
+      </div>
+    </section>
+
+    <!-- TAB 3 (NEW): Area Cycling Propensity Secondary Variant -->
+    <section id="tab-propensity" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Multi-Mile Cycling Propensity by Council District (1.5-mi Catchment)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Measures broad neighborhood-scale cycling potential (0–100) smoothed over a 1.5-mile radius—avoiding street-level survivorship bias while damping down low-density, steep outer-ring suburbs.
+            </p>
+          </div>
+          <div id="propDistrictBars" class="space-y-2 pt-1"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs leading-relaxed">
+          <h2 class="text-sm font-bold">How the Secondary Variant Works (Preserves Main Analysis)</h2>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">5 Multi-Mile Demand Signals (1.5-mi Gaussian radius):</span>
+            <span class="font-mono">30%</span> Short-Commute Density (&le;3 mi LODES8) +
+            <span class="font-mono">25%</span> Population &amp; Everyday Destination Density +
+            <span class="font-mono">20%</span> Smoothed Active/Transit Commute Culture (ACS 2024) +
+            <span class="font-mono">15%</span> Zero-Car Household Need +
+            <span class="font-mono">10%</span> Flat Terrain Friendliness (CoA CTN Slope).
+          </div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">Smooth Multiplier (0.35&times; to 1.35&times;):</span> Multiplies each project's Main Priority Score by its surrounding neighborhood's cycling propensity so high-demand urban corridors rise while low-demand exurbs drop—without zeroing out major safety needs.
+          </div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">Ready for Strava Metro later:</span> Once Strava Metro arrives, we can add a 1.5-mile smoothed Strava macro-zone activity layer right alongside ACS active travel, keeping street-level blind spots protected.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="propViewBtns">
+          <button data-pv="top" class="pv-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Top 15 Propensity-Weighted Projects</button>
+          <button data-pv="risers" class="pv-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Biggest Risers (High-Demand Areas)</button>
+          <button data-pv="droppers" class="pv-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Biggest Droppers (Low-Demand Exurbs)</button>
+          <button data-pv="arterials" class="pv-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[var(--border)]">Propensity-Weighted Missed Arterials</button>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 overflow-x-auto">
+        <div id="propCaption" class="text-xs text-[var(--muted-foreground)] mb-3"></div>
+        <table class="w-full text-xs border-collapse">
+          <thead id="propHead"></thead>
+          <tbody id="propBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: Plain-English Audit of Today's Scary Roads -->
+    <section id="tab-bias" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">Today's 542 Centerline Miles of Scary Roads — Split by Plan Treatment</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Every non-freeway Austin road that is high-stress (LTS 3–4) today—deduplicated so divided NB/SB highways aren't double-counted—with true painted bike lanes separated from highway shoulders.
+            </p>
+          </div>
+          <div id="biasV2Bars" class="space-y-3 pt-1"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs leading-relaxed">
+          <h2 class="text-sm font-bold">Plain-English Takeaways for the BAC</h2>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">1. Funding IS chasing safety—good news:</span> The 110.7 centerline miles currently Funded / Under Construction have the highest crash severity (<span class="font-mono">4.80 KSI/mi</span>) and highest High Injury Network share (<span class="font-mono">39.2%</span>).
+          </div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">2. Stark path-dependence on completely omitted roads:</span> Of the <span class="font-mono">79.4 centerline miles</span> (14.7%) of scary roads Austin completely left out of the plan, <span class="font-mono font-bold">0.0%</span> have a true painted bike lane today (and only <span class="font-mono">0.8%</span> even have a shoulder). By contrast, <span class="font-mono">42–56%</span> of roads included in the plan already had bike paint or shoulders.
+          </div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">3. "Paint-only on fast roads" is a distinct gap (30.9 centerline mi):</span> Streets like Davis Ln, East Howard Ln, and McCallen Pass average <span class="font-mono">40.8 mph posted / 33.2 mph observed</span>—the fastest observed speeds of any group—yet are only slated for painted or buffered lanes.
+          </div>
+          <div class="p-2.5 rounded-lg border border-[var(--border)]">
+            <span class="font-semibold">4. Equity blind spot:</span> Completely omitted scary roads serve neighborhoods with <span class="font-mono font-bold">7.4% zero-car households</span>—higher than funded corridors (7.1%) or the unfunded AAA backlog (6.7%)—and carry <span class="font-mono">92 KSI (32 ped/bike)</span>.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3">What the Plan Does With Today's Scary Roads</th>
+              <th class="py-2 px-2 text-right">Centerline mi</th>
+              <th class="py-2 px-2 text-right">True Bike Lane Today</th>
+              <th class="py-2 px-2 text-right">Shoulder Only Today</th>
+              <th class="py-2 px-2 text-right">TxDOT %</th>
+              <th class="py-2 px-2 text-right">Blocked Commutes</th>
+              <th class="py-2 px-2 text-right">Posted / Obs mph</th>
+              <th class="py-2 px-2 text-right">KSI (Ped/Bike)</th>
+              <th class="py-2 px-2 text-right">KSI/mi</th>
+              <th class="py-2 pl-2 text-right">Zero-Car %</th>
+            </tr>
+          </thead>
+          <tbody id="biasV2Table" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: Council Districts & Full-Plan Blind Spots -->
+    <section id="tab-districts" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Austin 10-1 Council District Scorecard</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Compare remaining unplanned high-stress roads, crash severity, barrier blind spots, and equity across Council Districts.</p>
+          </div>
+          <select id="districtMetric" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+            <option value="unplanned_hs_vz_ksi">Vision Zero KSI on Unplanned Scary Streets</option>
+            <option value="unplanned_hs_mi">Unplanned Scary Street Miles (Stays LTS 3–4)</option>
+            <option value="barrier_blind_spots">Physical Barrier Blind Spots (Outside Trails &amp; AAA)</option>
+            <option value="missed_high_demand_arterial_mi">Missed High-Demand Arterial Miles</option>
+            <option value="unplanned_hs_pct_txdot">% of Unplanned Scary Miles on TxDOT Roads</option>
+            <option value="mean_zero_veh_pct">Zero-Car Household Share (%)</option>
+          </select>
+        </div>
+        <div id="districtChart" class="space-y-2 pt-1"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 overflow-x-auto">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">Top Unplanned High-Speed &amp; High-Demand Corridors (Still High-Stress Even After Full Plan)</h3>
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2 pr-2">Corridor</th>
+              <th class="py-2 px-2">Dist.</th>
+              <th class="py-2 px-2 text-right">Unplanned mi</th>
+              <th class="py-2 px-2 text-right">Total KSI</th>
+              <th class="py-2 px-2 text-right">Ped / Bike KSI</th>
+              <th class="py-2 px-2 text-right">Posted / Obs mph</th>
+              <th class="py-2 px-2 text-right">Latent Score</th>
+              <th class="py-2 pl-2 text-right">TxDOT %</th>
+            </tr>
+          </thead>
+          <tbody id="blindspotBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const D = {
+      commuteStages: [
+        {label:"1. Built Today (Live Nov 2026)", direct:40.8, detour:15.9, cutoff:43.3},
+        {label:"2. After Funded / In-Construction Pipeline", direct:52.2, detour:11.9, cutoff:35.9},
+        {label:"3. After Full Plan Buildout (All 773 mi Unfunded)", direct:90.8, detour:2.5, cutoff:6.7}
+      ],
+      islandStages: [
+        {label:"Built Today — Relaxed Crossings", pct:65.9, islands:178, color:"var(--chart-2)"},
+        {label:"Built Today — Strict Signalized Crossings", pct:29.0, islands:244, color:"var(--chart-4)"},
+        {label:"After Funded Pipeline — Relaxed Crossings", pct:74.3, islands:130, color:"var(--chart-2)"},
+        {label:"After Funded Pipeline — Strict Crossings", pct:57.6, islands:180, color:"var(--chart-3)"},
+        {label:"After Full Plan — Relaxed Crossings", pct:92.7, islands:42, color:"var(--chart-1)"},
+        {label:"After Full Plan — Strict Crossings", pct:87.3, islands:70, color:"var(--chart-1)"}
+      ],
+      biasV2: [
+        {name:"Funded / In-Construction AAA", mi:110.7, lane:22.3, shld:19.7, txdot:46.6, blk:77.5, spd:"42.1 / 28.3", ksi:531, pb:192, kmi:4.80, zveh:7.1},
+        {name:"Planned AAA (Unfunded Backlog)", mi:320.8, lane:21.7, shld:24.6, txdot:38.6, blk:63.6, spd:"42.3 / 30.3", ksi:833, pb:218, kmi:2.60, zveh:6.7},
+        {name:"Under-Designed (Paint-Only on Fast Road)", mi:30.9, lane:26.4, shld:29.7, txdot:20.9, blk:33.5, spd:"40.8 / 33.2", ksi:29, pb:7, kmi:0.94, zveh:5.3},
+        {name:"Completely Omitted from Plan", mi:79.4, lane:0.0, shld:0.8, txdot:14.6, blk:30.4, spd:"37.0 / 28.2", ksi:92, pb:32, kmi:1.16, zveh:7.4}
+      ],
+      projects: {
+        consensus: [
+          {name:"Project Connect Orange Line: Lamar (38th to Airport)", d:9, mi:2.7, ours:89.2, city:48.0, tag:"Consensus Top Priority", isl:5, unlock:7448, blk:378, ksi:11},
+          {name:"5th St. / 6th St. (Congress Ave. to Lamar Blvd.)", d:9, mi:1.4, ours:87.0, city:57.7, tag:"Consensus Top Priority", isl:3, unlock:3286, blk:699, ksi:17},
+          {name:"Baty Elem. SRTS Unfunded Needs", d:3, mi:2.0, ours:86.3, city:42.1, tag:"High Network Impact", isl:5, unlock:5960, blk:388, ksi:4},
+          {name:"ATXWBR Local Trail Connections", d:3, mi:9.4, ours:85.9, city:55.8, tag:"Consensus Top Priority", isl:20, unlock:43725, blk:204, ksi:25},
+          {name:"Parmer Ln (FM 620 to Yager)", d:7, mi:9.5, ours:83.6, city:37.0, tag:"Hidden Gem", isl:6, unlock:4856, blk:418, ksi:52},
+          {name:"Lamar Middle SRTS Unfunded Needs", d:7, mi:9.1, ours:83.3, city:53.7, tag:"Consensus Top Priority", isl:8, unlock:3942, blk:225, ksi:24},
+          {name:"Burnet Middle SRTS Unfunded Needs", d:4, mi:8.0, ours:82.3, city:58.7, tag:"Consensus Top Priority", isl:8, unlock:2926, blk:231, ksi:31},
+          {name:"Jollyville Rd. (Great Hills Trl to Barrington Way)", d:10, mi:3.2, ours:82.1, city:39.9, tag:"Hidden Gem", isl:9, unlock:5980, blk:395, ksi:9},
+          {name:"Project Connect High Capacity AAA Connectors", d:3, mi:2.7, ours:80.8, city:47.2, tag:"High Demand Connector", isl:4, unlock:1675, blk:836, ksi:7},
+          {name:"Butler Trail Upgrades", d:9, mi:11.2, ours:80.4, city:53.4, tag:"Consensus Top Priority", isl:2, unlock:1506, blk:1351, ksi:25},
+          {name:"Great Hills Trail (Stonelake to Loop 360)", d:10, mi:1.5, ours:79.4, city:39.9, tag:"Hidden Gem", isl:4, unlock:5153, blk:230, ksi:9},
+          {name:"RM 620 (Hudson Bend Rd. to US 183)", d:10, mi:11.1, ours:78.2, city:44.6, tag:"Major Corridor", isl:9, unlock:10298, blk:171, ksi:23},
+          {name:"Rundberg Ln (Metric to Dessau)", d:4, mi:1.6, ours:77.9, city:49.1, tag:"Consensus Top Priority", isl:6, unlock:2593, blk:153, ksi:18}
+        ],
+        gems: [
+          {name:"Parmer Ln (FM 620 to Yager)", d:7, mi:9.5, ours:83.6, city:37.0, tag:"Under-Ranked by City", isl:6, unlock:4856, blk:418, ksi:52},
+          {name:"Jollyville Rd. (Great Hills Trl to Barrington Way)", d:10, mi:3.2, ours:82.1, city:39.9, tag:"Under-Ranked by City", isl:9, unlock:5980, blk:395, ksi:9},
+          {name:"Great Hills Trail (Stonelake to Loop 360)", d:10, mi:1.5, ours:79.4, city:39.9, tag:"Under-Ranked by City", isl:4, unlock:5153, blk:230, ksi:9},
+          {name:"Delco Elem. SRTS Unfunded Needs", d:7, mi:4.8, ours:76.7, city:34.3, tag:"Under-Ranked by City", isl:3, unlock:5254, blk:197, ksi:12},
+          {name:"Brodie Ln (Williamson Creek to Slaughter Ln.)", d:8, mi:3.1, ours:70.8, city:30.2, tag:"Under-Ranked by City", isl:5, unlock:6502, blk:163, ksi:6},
+          {name:"Loop 360 Capital of Texas Hwy (US 183 to MoPac)", d:7, mi:0.7, ours:70.6, city:34.2, tag:"Under-Ranked by City", isl:4, unlock:3880, blk:369, ksi:7},
+          {name:"Menchaca Rd. (Lamar Blvd. to Ben White)", d:5, mi:1.1, ours:68.2, city:27.8, tag:"Under-Ranked by City", isl:3, unlock:1427, blk:381, ksi:11},
+          {name:"River Place Elem. SRTS Unfunded Needs", d:10, mi:2.7, ours:65.8, city:27.5, tag:"Under-Ranked by City", isl:4, unlock:5069, blk:80, ksi:9},
+          {name:"Dessau Middle SRTS Unfunded Needs", d:7, mi:1.4, ours:65.6, city:24.2, tag:"Under-Ranked by City", isl:3, unlock:5254, blk:140, ksi:3},
+          {name:"Parmer Ln. (Yager Ln. to Harris Branch Pkwy.)", d:1, mi:2.7, ours:64.0, city:29.0, tag:"Under-Ranked by City", isl:3, unlock:1747, blk:274, ksi:30},
+          {name:"Southwest Parkway", d:8, mi:5.9, ours:62.7, city:17.4, tag:"Under-Ranked by City", isl:5, unlock:11531, blk:93, ksi:3},
+          {name:"Ferguson Ln (Cameron to Springdale)", d:1, mi:1.8, ours:62.4, city:26.4, tag:"Under-Ranked by City", isl:2, unlock:4601, blk:110, ksi:4}
+        ],
+        quickwins: [
+          {name:"5th St. (Baylor to Lamar)", d:9, mi:0.09, roi:176.6, ours:68.4, city:47.3, isl:2, unlock:2648, bar:33},
+          {name:"Stassney Ln. IH-35 Crossings", d:2, mi:0.06, roi:163.7, ours:63.4, city:53.2, isl:2, unlock:11196, bar:0},
+          {name:"Barton Springs Rd (Congress to S 1st)", d:9, mi:0.24, roi:155.1, ours:76.2, city:50.4, isl:2, unlock:1506, bar:4},
+          {name:"Davis St (Rainey St to Red River)", d:9, mi:0.06, roi:146.7, ours:56.8, city:39.5, isl:1, unlock:0, bar:9},
+          {name:"Live Oak St (Congress to Oltorf)", d:9, mi:0.08, roi:142.8, ours:55.3, city:51.8, isl:1, unlock:0, bar:2},
+          {name:"Cesar Chavez St (Trinity to Pleasant Valley)", d:9, mi:0.28, roi:135.5, ours:71.1, city:50.3, isl:1, unlock:0, bar:23},
+          {name:"Medical Arts St (Red River to Dean Keeton)", d:9, mi:0.19, roi:130.8, ours:56.8, city:43.2, isl:1, unlock:0, bar:4},
+          {name:"Ohlen Rd. (US 183 to Payton Gin Rd.)", d:4, mi:0.20, roi:128.4, ours:56.8, city:58.7, isl:1, unlock:0, bar:15},
+          {name:"Riata Park Cut Through", d:6, mi:0.20, roi:123.2, ours:54.9, city:26.4, isl:2, unlock:2244, bar:3},
+          {name:"Duval Rd. (Jollyville Rd. to US 183)", d:10, mi:0.21, roi:123.1, ours:56.6, city:33.2, isl:2, unlock:1582, bar:2},
+          {name:"Graham Elem. SRTS Unfunded Needs", d:1, mi:0.23, roi:120.6, ours:57.3, city:43.3, isl:2, unlock:816, bar:8}
+        ]
+      },
+      districts: [
+        {district:1,unplanned_hs_mi:33.4,unplanned_hs_pct_txdot:15.8,missed_high_demand_arterial_mi:8.3,unplanned_hs_vz_ksi:56,barrier_blind_spots:42,mean_zero_veh_pct:7.8},
+        {district:2,unplanned_hs_mi:25.8,unplanned_hs_pct_txdot:26.6,missed_high_demand_arterial_mi:5.4,unplanned_hs_vz_ksi:23,barrier_blind_spots:34,mean_zero_veh_pct:7.3},
+        {district:3,unplanned_hs_mi:12.9,unplanned_hs_pct_txdot:20.4,missed_high_demand_arterial_mi:4.6,unplanned_hs_vz_ksi:22,barrier_blind_spots:21,mean_zero_veh_pct:8.4},
+        {district:4,unplanned_hs_mi:12.0,unplanned_hs_pct_txdot:23.7,missed_high_demand_arterial_mi:3.9,unplanned_hs_vz_ksi:13,barrier_blind_spots:19,mean_zero_veh_pct:12.5},
+        {district:5,unplanned_hs_mi:14.8,unplanned_hs_pct_txdot:17.2,missed_high_demand_arterial_mi:4.9,unplanned_hs_vz_ksi:11,barrier_blind_spots:36,mean_zero_veh_pct:4.8},
+        {district:6,unplanned_hs_mi:19.4,unplanned_hs_pct_txdot:15.0,missed_high_demand_arterial_mi:7.3,unplanned_hs_vz_ksi:12,barrier_blind_spots:52,mean_zero_veh_pct:4.1},
+        {district:7,unplanned_hs_mi:20.3,unplanned_hs_pct_txdot:10.9,missed_high_demand_arterial_mi:6.9,unplanned_hs_vz_ksi:21,barrier_blind_spots:29,mean_zero_veh_pct:6.5},
+        {district:8,unplanned_hs_mi:31.2,unplanned_hs_pct_txdot:10.1,missed_high_demand_arterial_mi:10.5,unplanned_hs_vz_ksi:7,barrier_blind_spots:67,mean_zero_veh_pct:2.3},
+        {district:9,unplanned_hs_mi:13.5,unplanned_hs_pct_txdot:6.5,missed_high_demand_arterial_mi:5.9,unplanned_hs_vz_ksi:18,barrier_blind_spots:8,mean_zero_veh_pct:10.4},
+        {district:10,unplanned_hs_mi:20.2,unplanned_hs_pct_txdot:13.7,missed_high_demand_arterial_mi:9.7,unplanned_hs_vz_ksi:11,barrier_blind_spots:61,mean_zero_veh_pct:4.6}
+      ],
+      blindspots: [
+        {name:"North Lamar Boulevard", d:9, mi:1.3, ksi:3, pb:"2 / 1", spd:"30 / 25.0", lat:119.1, txdot:2},
+        {name:"Decker Lane", d:1, mi:1.5, ksi:10, pb:"3 / 0", spd:"55 / 37.2", lat:18.3, txdot:100},
+        {name:"Ed Bluestein Boulevard", d:1, mi:2.5, ksi:13, pb:"0 / 0", spd:"55 / 56.4", lat:8.5, txdot:100},
+        {name:"East Howard Lane (Paint-Only Planned)", d:1, mi:3.4, ksi:7, pb:"0 / 0", spd:"45 / 45.3", lat:10.6, txdot:0},
+        {name:"East 8th Street", d:9, mi:0.5, ksi:6, pb:"2 / 3", spd:"40 / 10.9", lat:40.0, txdot:0},
+        {name:"East 6th Street", d:3, mi:0.7, ksi:3, pb:"2 / 1", spd:"35 / 12.3", lat:86.2, txdot:0},
+        {name:"East Riverside Drive (unplanned seg)", d:3, mi:0.4, ksi:2, pb:"0 / 0", spd:"35 / 20.4", lat:90.7, txdot:0},
+        {name:"North Lamar Boulevard", d:4, mi:1.0, ksi:2, pb:"2 / 0", spd:"40 / 36.5", lat:19.0, txdot:100},
+        {name:"FM 973 South (Paint-Only Planned)", d:2, mi:4.2, ksi:8, pb:"1 / 1", spd:"50 / 36.8", lat:2.2, txdot:100},
+        {name:"Crossing Place", d:3, mi:0.6, ksi:2, pb:"1 / 0", spd:"35 / —", lat:101.0, txdot:0}
+      ],
+      propDistricts: [
+        {d:9, p:86.9, act:18.5, slp:1.4, label:"Central / UT / SoCo / Downtown"},
+        {d:4, p:68.6, act:6.8, slp:1.2, label:"North-Central / Rundberg / Lamar"},
+        {d:3, p:66.5, act:7.8, slp:1.4, label:"East Austin / Riverside / Montopolis"},
+        {d:7, p:53.5, act:4.6, slp:1.3, label:"Crestview / Allandale / Domain"},
+        {d:5, p:41.1, act:2.6, slp:1.2, label:"South Austin / Menchaca / Barton Hills"},
+        {d:2, p:41.0, act:6.0, slp:1.3, label:"Southeast / Dove Springs"},
+        {d:1, p:38.7, act:5.0, slp:1.5, label:"East / Mueller to Colony Park"},
+        {d:10, p:34.7, act:5.1, slp:1.7, label:"West / NW Hills / River Place (steepest)"},
+        {d:6, p:34.3, act:1.3, slp:1.2, label:"Far NW / Lakeline / Anderson Mill"},
+        {d:8, p:23.6, act:1.8, slp:1.4, label:"Southwest / Oak Hill / Circle C"}
+      ],
+      propViews: {
+        top: [
+          {pr:1, mr:1, sh:0, name:"Project Connect Orange Line: Lamar (38th to Airport)", d:9, mi:2.7, ap:89.3, ps:82.1, ms:89.2, s3:48.0},
+          {pr:2, mr:2, sh:0, name:"5th St. / 6th St. (Congress to Lamar)", d:9, mi:1.4, ap:88.9, ps:79.8, ms:87.0, s3:57.7},
+          {pr:3, mr:10, sh:7, name:"Butler Trail Upgrades", d:9, mi:11.2, ap:86.5, ps:72.4, ms:80.4, s3:53.4},
+          {pr:4, mr:6, sh:2, name:"Lamar Middle SRTS Unfunded Needs", d:7, mi:9.1, ap:80.6, ps:71.3, ms:83.3, s3:53.7},
+          {pr:5, mr:7, sh:2, name:"Burnet Middle SRTS Unfunded Needs", d:4, mi:8.0, ap:79.3, ps:69.7, ms:82.3, s3:58.7},
+          {pr:6, mr:17, sh:11, name:"Barton Springs Rd (Congress to S 1st)", d:9, mi:0.2, ap:86.5, ps:68.6, ms:76.2, s3:50.4},
+          {pr:7, mr:23, sh:16, name:"Red River St. (4th St. to 10th St.)", d:9, mi:0.4, ap:91.8, ps:67.6, ms:72.0, s3:58.0},
+          {pr:8, mr:14, sh:6, name:"Congress Ave. S. (Riverside–Academy & Monroe–Live Oak)", d:9, mi:0.7, ap:82.2, ps:67.1, ms:77.3, s3:51.3},
+          {pr:9, mr:9, sh:0, name:"Project Connect High Capacity AAA Connectors", d:3, mi:2.7, ap:76.4, ps:66.7, ms:80.8, s3:47.2},
+          {pr:10, mr:25, sh:15, name:"Cesar Chavez St (Trinity to Pleasant Valley)", d:9, mi:0.3, ap:90.3, ps:66.0, ms:71.1, s3:50.3},
+          {pr:11, mr:13, sh:2, name:"Rundberg Ln (Metric to Dessau)", d:4, mi:1.6, ap:78.4, ps:65.4, ms:77.9, s3:49.1},
+          {pr:13, mr:22, sh:9, name:"6th St. (Lamar Blvd. to Patterson Ave.)", d:9, mi:0.8, ap:85.9, ps:64.7, ms:72.2, s3:47.3},
+          {pr:14, mr:3, sh:-11, name:"Baty Elem. SRTS Unfunded Needs", d:3, mi:2.0, ap:66.0, ps:64.6, ms:86.3, s3:42.1},
+          {pr:15, mr:33, sh:18, name:"Guadalupe / Lavaca Cycle Tracks (Cesar Chavez to MLK)", d:9, mi:2.5, ap:90.8, ps:63.3, ms:67.9, s3:56.0}
+        ],
+        risers: [
+          {pr:40, mr:86, sh:46, name:"Red River St (Dean Keeton to Park Blvd)", d:9, mi:1.1, ap:90.8, ps:52.5, ms:56.3, s3:50.6},
+          {pr:38, mr:83, sh:45, name:"32nd St (Red River to I-35)", d:9, mi:0.3, ap:90.6, ps:52.8, ms:56.7, s3:48.5},
+          {pr:36, mr:79, sh:43, name:"Robert Dedman to San Jacinto Connector", d:9, mi:0.3, ap:90.6, ps:53.0, ms:57.0, s3:50.0},
+          {pr:38, mr:80, sh:42, name:"Medical Arts St (Red River to Dean Keeton)", d:9, mi:0.2, ap:90.6, ps:52.8, ms:56.8, s3:43.2},
+          {pr:30, mr:69, sh:39, name:"12th St. (Lamar Blvd. to Colorado St.)", d:9, mi:0.6, ap:91.5, ps:54.9, ms:58.6, s3:47.9},
+          {pr:32, mr:70, sh:38, name:"Comal St (Cesar Chavez to 7th St.)", d:3, mi:0.4, ap:90.1, ps:54.2, ms:58.5, s3:56.2},
+          {pr:28, mr:60, sh:32, name:"41st / 40th St (State Hospital to I-35)", d:9, mi:1.6, ap:91.4, ps:57.3, ms:61.2, s3:46.6},
+          {pr:35, mr:66, sh:31, name:"Riverside (S 1st to Pfluger Bridge / Auditorium Shores)", d:9, mi:0.5, ap:86.5, ps:53.6, ms:59.6, s3:50.4},
+          {pr:34, mr:63, sh:29, name:"Kealing Middle SRTS Unfunded Needs", d:1, mi:2.4, ap:86.0, ps:54.0, ms:60.3, s3:47.5},
+          {pr:25, mr:53, sh:28, name:"Dean Keeton St. (San Jacinto to Red River)", d:9, mi:0.5, ap:90.6, ps:57.9, ms:62.2, s3:50.0}
+        ],
+        droppers: [
+          {pr:182, mr:19, sh:-163, name:"Buffered to Protected Group 2", d:2, mi:2.7, ap:20.4, ps:30.3, ms:73.8, s3:48.8},
+          {pr:188, mr:40, sh:-148, name:"Dessau Middle SRTS Unfunded Needs", d:7, mi:1.4, ap:25.7, ps:29.5, ms:65.6, s3:24.2},
+          {pr:148, mr:5, sh:-143, name:"Parmer Ln (FM 620 to Yager)", d:7, mi:9.5, ap:19.4, ps:33.7, ms:83.6, s3:37.0},
+          {pr:149, mr:12, sh:-137, name:"RM 620 (Hudson Bend Rd. to US 183)", d:10, mi:11.1, ap:23.0, ps:33.6, ms:78.2, s3:44.6},
+          {pr:175, mr:39, sh:-136, name:"River Place Elem. SRTS Unfunded Needs", d:10, mi:2.7, ap:27.8, ps:30.6, ms:65.8, s3:27.5},
+          {pr:143, mr:15, sh:-128, name:"Delco Elem. SRTS Unfunded Needs", d:7, mi:4.8, ap:25.1, ps:34.1, ms:76.7, s3:34.3},
+          {pr:118, mr:26, sh:-92, name:"Brodie Ln (Williamson Creek to Slaughter)", d:8, mi:3.1, ap:35.9, ps:37.2, ms:70.8, s3:30.2},
+          {pr:98, mr:37, sh:-61, name:"US 183 North (Lake Creek to Lakeline)", d:6, mi:1.5, ap:45.4, ps:40.0, ms:67.1, s3:47.1},
+          {pr:53, mr:8, sh:-45, name:"Jollyville Rd. (Great Hills Trl to Barrington Way)", d:10, mi:3.2, ap:43.7, ps:47.9, ms:82.1, s3:39.9}
+        ],
+        arterials: [
+          {pr:1, mr:1, sh:0, name:"North Lamar Boulevard", d:9, mi:1.2, ap:85.7, lat:129.0, hin:true},
+          {pr:2, mr:5, sh:3, name:"East 6th Street", d:3, mi:0.7, ap:90.1, lat:86.2, hin:false},
+          {pr:3, mr:3, sh:0, name:"Crossing Place", d:3, mi:0.6, ap:70.1, lat:101.0, hin:false},
+          {pr:4, mr:8, sh:4, name:"Trinity Street", d:9, mi:0.2, ap:90.6, lat:155.8, hin:false},
+          {pr:5, mr:10, sh:5, name:"Mearns Meadow Boulevard", d:4, mi:0.4, ap:77.1, lat:94.6, hin:false},
+          {pr:6, mr:13, sh:7, name:"East Riverside Drive", d:3, mi:0.4, ap:74.7, lat:90.7, hin:true},
+          {pr:7, mr:15, sh:8, name:"East 7th Street", d:9, mi:0.4, ap:91.8, lat:81.3, hin:true},
+          {pr:8, mr:6, sh:-2, name:"Oak Knoll Drive", d:6, mi:0.6, ap:53.2, lat:89.6, hin:false},
+          {pr:9, mr:2, sh:-7, name:"River Place Boulevard", d:10, mi:1.7, ap:21.6, lat:75.3, hin:false},
+          {pr:10, mr:22, sh:12, name:"West 7th Street", d:9, mi:0.2, ap:90.8, lat:92.4, hin:true},
+          {pr:11, mr:23, sh:12, name:"East 10th Street", d:9, mi:0.2, ap:91.8, lat:101.5, hin:true},
+          {pr:12, mr:9, sh:-3, name:"McCallen Pass", d:7, mi:1.4, ap:45.3, lat:53.2, hin:false}
+        ]
+      }
+    };
+
+    let activePView = "consensus";
+    let activePropView = "top";
+
+    function renderStages() {
+      document.getElementById("commuteStageBars").innerHTML = D.commuteStages.map(s => `
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between gap-2">
+            <span class="font-semibold">${s.label}</span>
+            <span class="font-mono">${s.direct.toFixed(1)}% direct safe</span>
+          </div>
+          <div class="h-4 rounded-md overflow-hidden flex bg-[var(--border)]">
+            <div style="width:${s.direct}%;background:var(--chart-1)" title="Direct safe route (<30% detour)"></div>
+            <div style="width:${s.detour}%;background:var(--chart-3)" title="Heavy detour (>=30%)"></div>
+            <div style="width:${s.cutoff}%;background:var(--chart-4)" title="Completely cut off"></div>
+          </div>
+          <div class="flex justify-between text-[var(--muted-foreground)]">
+            <span>Direct safe: ${s.direct}%</span>
+            <span>Heavy detour: ${s.detour}%</span>
+            <span>Cut off: ${s.cutoff}%</span>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("islandStageBars").innerHTML = D.islandStages.map(s => `
+        <div class="text-xs space-y-1">
+          <div class="flex justify-between">
+            <span>${s.label}</span>
+            <span class="font-mono font-semibold">${s.pct}% <span class="font-normal text-[var(--muted-foreground)]">(${s.islands} islands)</span></span>
+          </div>
+          <div class="h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${s.pct}%;background:${s.color}"></div>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderProjects() {
+      const selD = document.getElementById("districtFilter").value;
+      const q = document.getElementById("projSearch").value.trim().toLowerCase();
+      document.querySelectorAll(".pview-btn").forEach(b => {
+        const on = b.dataset.pview === activePView;
+        b.style.background = on ? "var(--primary)" : "var(--card)";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+      });
+
+      const rows = D.projects[activePView].filter(r => (selD === "all" || String(r.d) === selD) && (!q || r.name.toLowerCase().includes(q)));
+      const cap = document.getElementById("projCaption");
+      const head = document.getElementById("projHead");
+      const body = document.getElementById("projBody");
+
+      if (activePView === "quickwins") {
+        cap.textContent = "Short unfunded AAA Bicycle Priority Network connectors (<= 0.5 miles) ranked by highest network connectivity & barrier-relief ROI per mile.";
+        head.innerHTML = `<tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]"><th class="py-2 pr-2">Unfunded Project (<= 0.5 mi)</th><th class="py-2 px-2">Dist.</th><th class="py-2 px-2 text-right">Length</th><th class="py-2 px-2 text-right">ROI / Mile</th><th class="py-2 px-2 text-right">Our Score</th><th class="py-2 px-2 text-right">City S3</th><th class="py-2 px-2 text-right">Islands Bridged</th><th class="py-2 px-2 text-right">Pop+Jobs Unlocked</th><th class="py-2 pl-2 text-right">Barrier Pairs</th></tr>`;
+        body.innerHTML = rows.map(r => `<tr><td class="py-2 pr-2 font-medium">${r.name}</td><td class="py-2 px-2">D${r.d}</td><td class="py-2 px-2 text-right">${r.mi.toFixed(2)} mi</td><td class="py-2 px-2 text-right font-bold">${r.roi.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.ours.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.city.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.isl}</td><td class="py-2 px-2 text-right font-semibold">${r.unlock.toLocaleString()}</td><td class="py-2 pl-2 text-right">${r.bar}</td></tr>`).join("");
+      } else {
+        cap.textContent = activePView === "gems"
+          ? "Unfunded AAA projects that score in our top quartile for bridging today's gaps, blocked commutes, and safety—yet sit in the bottom half of Austin's May 2026 Scenario 3 prioritization."
+          : "Highest-impact unfunded AAA Bicycle Priority Network projects (excluding citywide umbrella packages) based on today's built network, compared with Austin's May 2026 Scenario 3 score.";
+        head.innerHTML = `<tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]"><th class="py-2 pr-2">Unfunded AAA Project</th><th class="py-2 px-2">Dist.</th><th class="py-2 px-2 text-right">Miles</th><th class="py-2 px-2 text-right">Our Score</th><th class="py-2 px-2 text-right">City S3</th><th class="py-2 px-2">vs. City</th><th class="py-2 px-2 text-right">Islands Bridged</th><th class="py-2 px-2 text-right">Pop+Jobs Unlocked</th><th class="py-2 px-2 text-right">Blocked Commutes</th><th class="py-2 pl-2 text-right">KSI</th></tr>`;
+        body.innerHTML = rows.map(r => `<tr><td class="py-2 pr-2 font-medium">${r.name}</td><td class="py-2 px-2">D${r.d}</td><td class="py-2 px-2 text-right">${r.mi.toFixed(1)}</td><td class="py-2 px-2 text-right font-bold">${r.ours.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.city.toFixed(1)}</td><td class="py-2 px-2 text-[var(--muted-foreground)]">${r.tag}</td><td class="py-2 px-2 text-right">${r.isl}</td><td class="py-2 px-2 text-right font-semibold">${r.unlock.toLocaleString()}</td><td class="py-2 px-2 text-right">${r.blk.toLocaleString()}</td><td class="py-2 pl-2 text-right">${r.ksi}</td></tr>`).join("");
+      }
+      if (!rows.length) body.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-[var(--muted-foreground)]">No projects match the current District/search filter.</td></tr>`;
+    }
+
+    function renderPropensity() {
+      const selD = document.getElementById("districtFilter").value;
+      document.getElementById("propDistrictBars").innerHTML = D.propDistricts.map(r => {
+        const hl = selD !== "all" && String(r.d) === selD;
+        return `
+          <div class="text-xs space-y-0.5 ${hl ? 'font-bold' : ''}">
+            <div class="flex justify-between gap-2">
+              <span>District ${r.d} <span class="text-[var(--muted-foreground)] font-normal">(${r.label})</span></span>
+              <span class="font-mono shrink-0">${r.p.toFixed(1)} / 100</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${r.p}%;background:${hl ? 'var(--primary)' : 'var(--chart-1)'}"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.querySelectorAll(".pv-btn").forEach(b => {
+        const on = b.dataset.pv === activePropView;
+        b.style.background = on ? "var(--primary)" : "var(--card)";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+      });
+
+      const rows = D.propViews[activePropView].filter(r => selD === "all" || String(r.d) === selD);
+      const cap = document.getElementById("propCaption");
+      const head = document.getElementById("propHead");
+      const body = document.getElementById("propBody");
+      const fmtShift = sh => sh > 0 ? `<span style="color:var(--success)" class="font-semibold">+${sh}</span>` : (sh < 0 ? `<span style="color:var(--error)" class="font-semibold">${sh}</span>` : `0`);
+
+      if (activePropView === "arterials") {
+        cap.textContent = "Missed 'off-limits' high-stress arterials re-ranked by surrounding 1.5-mile Area Cycling Propensity (notice Central/East corridors rise while River Place Blvd drops -7).";
+        head.innerHTML = `<tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]"><th class="py-2 pr-2">Propensity Rank</th><th class="py-2 px-2">Main Rank</th><th class="py-2 px-2">Shift</th><th class="py-2 px-2">Corridor</th><th class="py-2 px-2">Dist.</th><th class="py-2 px-2 text-right">Unplanned mi</th><th class="py-2 px-2 text-right">Area Propensity</th><th class="py-2 px-2 text-right">Latent Score</th><th class="py-2 pl-2 text-right">HIN</th></tr>`;
+        body.innerHTML = rows.map(r => `<tr><td class="py-2 pr-2 font-bold">#${r.pr}</td><td class="py-2 px-2">#${r.mr}</td><td class="py-2 px-2">${fmtShift(r.sh)}</td><td class="py-2 px-2 font-medium">${r.name}</td><td class="py-2 px-2">D${r.d}</td><td class="py-2 px-2 text-right">${r.mi.toFixed(1)}</td><td class="py-2 px-2 text-right font-semibold">${r.ap.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.lat.toFixed(1)}</td><td class="py-2 pl-2 text-right">${r.hin ? 'Yes' : '—'}</td></tr>`).join("");
+      } else {
+        cap.textContent = activePropView === "droppers"
+          ? "Projects that ranked high in our Main Model (e.g., long outer-ring arterials like RM 620 & Parmer) but drop sharply once low multi-mile cycling propensity is factored in."
+          : activePropView === "risers"
+          ? "Corridors in high-propensity Central, UT, and East Austin neighborhoods that jump 28–46 places once area cycling demand is weighted."
+          : "Top 15 specific unfunded AAA Bicycle Priority Network projects after weighting our Main Priority Score by 1.5-mile neighborhood cycling propensity.";
+        head.innerHTML = `<tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]"><th class="py-2 pr-2">Propensity Rank</th><th class="py-2 px-2">Main Rank</th><th class="py-2 px-2">Shift</th><th class="py-2 px-2">Unfunded AAA Project</th><th class="py-2 px-2">Dist.</th><th class="py-2 px-2 text-right">Miles</th><th class="py-2 px-2 text-right">Area Propensity</th><th class="py-2 px-2 text-right">Variant Score</th><th class="py-2 px-2 text-right">Main Score</th><th class="py-2 pl-2 text-right">City S3</th></tr>`;
+        body.innerHTML = rows.map(r => `<tr><td class="py-2 pr-2 font-bold">#${r.pr}</td><td class="py-2 px-2">#${r.mr}</td><td class="py-2 px-2">${fmtShift(r.sh)}</td><td class="py-2 px-2 font-medium">${r.name}</td><td class="py-2 px-2">D${r.d}</td><td class="py-2 px-2 text-right">${r.mi.toFixed(1)}</td><td class="py-2 px-2 text-right font-semibold">${r.ap.toFixed(1)}</td><td class="py-2 px-2 text-right font-bold">${r.ps.toFixed(1)}</td><td class="py-2 px-2 text-right">${r.ms.toFixed(1)}</td><td class="py-2 pl-2 text-right">${r.s3.toFixed(1)}</td></tr>`).join("");
+      }
+      if (!rows.length) body.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-[var(--muted-foreground)]">No corridors match the selected district filter.</td></tr>`;
+    }
+
+    function renderBiasV2() {
+      document.getElementById("biasV2Bars").innerHTML = D.biasV2.map(r => `
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="font-semibold">${r.name} <span class="font-normal text-[var(--muted-foreground)]">(${r.mi} mi)</span></span>
+            <span class="font-mono">${r.lane.toFixed(1)}% bike lane + ${r.shld.toFixed(1)}% shoulder</span>
+          </div>
+          <div class="h-3 rounded-full bg-[var(--border)] overflow-hidden flex">
+            <div style="width:${r.lane}%;background:var(--chart-1)" title="True Painted Bike Lane Today"></div>
+            <div style="width:${r.shld}%;background:var(--chart-3)" title="Highway Shoulder / Wide Curb Only Today"></div>
+          </div>
+        </div>`).join("") + `
+        <div class="flex gap-4 text-xs text-[var(--muted-foreground)] pt-1">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm inline-block" style="background:var(--chart-1)"></span>True Bike Lane Today</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm inline-block" style="background:var(--chart-3)"></span>Shoulder / Wide Curb Only</span>
+        </div>`;
+
+      document.getElementById("biasV2Table").innerHTML = D.biasV2.map(r => `
+        <tr>
+          <td class="py-2 pr-3 font-medium whitespace-nowrap">${r.name}</td>
+          <td class="py-2 px-2 text-right">${r.mi.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right font-bold">${r.lane.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right">${r.shld.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right">${r.txdot.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right">${r.blk.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right">${r.spd}</td>
+          <td class="py-2 px-2 text-right">${r.ksi} (${r.pb})</td>
+          <td class="py-2 px-2 text-right">${r.kmi.toFixed(2)}</td>
+          <td class="py-2 pl-2 text-right font-semibold">${r.zveh.toFixed(1)}%</td>
+        </tr>`).join("");
+    }
+
+    function renderDistricts() {
+      const metric = document.getElementById("districtMetric").value;
+      const selD = document.getElementById("districtFilter").value;
+      const rows = [...D.districts].sort((a,b) => b[metric] - a[metric]);
+      const maxVal = Math.max(...rows.map(r => r[metric]), 1);
+      const isPct = metric.includes("pct");
+
+      document.getElementById("districtChart").innerHTML = rows.map(r => {
+        const hl = selD !== "all" && String(r.district) === selD;
+        return `
+          <div class="flex items-center gap-2 text-xs ${hl ? 'font-bold' : ''}">
+            <span class="w-20 shrink-0">District ${r.district}</span>
+            <div class="flex-1 h-3 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${(r[metric]/maxVal*100).toFixed(1)}%;background:${hl ? 'var(--primary)' : 'var(--chart-1)'}"></div>
+            </div>
+            <span class="w-16 text-right font-mono">${isPct ? r[metric].toFixed(1)+'%' : r[metric]}</span>
+          </div>`;
+      }).join("");
+
+      const bs = D.blindspots.filter(r => selD === "all" || String(r.d) === selD);
+      document.getElementById("blindspotBody").innerHTML = bs.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-medium">${r.name}</td>
+          <td class="py-2 px-2">D${r.d}</td>
+          <td class="py-2 px-2 text-right">${r.mi.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right font-semibold">${r.ksi}</td>
+          <td class="py-2 px-2 text-right">${r.pb}</td>
+          <td class="py-2 px-2 text-right">${r.spd}</td>
+          <td class="py-2 px-2 text-right">${r.lat.toFixed(1)}</td>
+          <td class="py-2 pl-2 text-right">${r.txdot}%</td>
+        </tr>`).join("");
+    }
+
+    function setTab(t) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + t).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const on = b.dataset.tab === t;
+        b.style.background = on ? "var(--primary)" : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--muted-foreground)";
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".pview-btn").forEach(b => b.addEventListener("click", () => { activePView = b.dataset.pview; renderProjects(); }));
+    document.querySelectorAll(".pv-btn").forEach(b => b.addEventListener("click", () => { activePropView = b.dataset.pv; renderPropensity(); }));
+    document.getElementById("districtMetric").addEventListener("change", renderDistricts);
+    document.getElementById("districtFilter").addEventListener("change", () => { renderProjects(); renderPropensity(); renderDistricts(); });
+    document.getElementById("projSearch").addEventListener("input", renderProjects);
+
+    renderStages();
+    renderProjects();
+    renderPropensity();
+    renderBiasV2();
+    renderDistricts();
+    setTab("propensity");
+  </script>
+<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("themeToggleBtn");if(b)b.textContent=document.documentElement.classList.contains("dark")?"Light":"Dark";});</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Raw & intermediate geospatial downloads (reproducible via scripts/01..03)
+data/raw/
+!data/raw/strava_metro/README.md
+data/processed/
+
+# Large intermediate parquet outputs & legacy explorer bundles (curated public exports live in docs/data/)
+data/outputs/
+*.parquet
+*.osm.pbf
+*.zip

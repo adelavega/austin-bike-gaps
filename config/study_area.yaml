@@ -1,0 +1,157 @@
+# Austin Bicycle Network Analysis — Study Area & Open Data Catalog
+
+study_area:
+  name: "Austin Metro / City of Austin"
+  # Generous bounding box covering Austin Full Purpose + enclaves + immediate edge trips
+  # [west, south, east, north] in EPSG:4326
+  bbox: [-98.05, 30.08, -97.50, 30.55]
+  # Primary metric CRS for distance/network/area computation (meters, UTM Zone 14N)
+  metric_crs: "EPSG:32614"
+  # Web / interchange CRS
+  geographic_crs: "EPSG:4326"
+  # Census county FIPS codes intersecting Austin (Travis=453, Williamson=491, Hays=209)
+  state_fips: "48"
+  county_fips:
+    - "453"  # Travis
+    - "491"  # Williamson
+    - "209"  # Hays
+
+paths:
+  raw: "data/raw"
+  processed: "data/processed"
+  outputs: "data/outputs"
+
+datasets:
+  coa_arcgis_base: "https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services"
+  coa_arcgis_layers:
+    bicycle_facilities:
+      service: "TRANSPORTATION_bicycle_facilities"
+      layer_id: 0
+      description: "Authoritative existing & recommended bicycle facilities + AAA network"
+    bike_loc_ctn:
+      service: "Bike_Level_of_Comfort_CTN"
+      layer_id: 0
+      description: "Comprehensive Transportation Network with Bike Level of Comfort & street attributes"
+    aaa_moped_lines:
+      service: "All_Ages_and_Abilities_Bicycle_Network_(Moped)"
+      layer_id: 1
+      description: "Live Moped AAA bicycle network project components with exact built/construction/design phase (updated daily)"
+    aaa_unfunded_priority_2026:
+      service: "AAA_Bicycle_Priority_Network_Prioritization"
+      layer_id: 53
+      description: "City of Austin May 2026 Unfunded AAA Priority Network with Scenario 3 prioritization scores"
+    asmp_bike_plan_2023:
+      service: "ASMP_Bicycle_System_Map_as_amended_November_2023"
+      layer_id: 1
+      description: "Adopted Nov 2023 ASMP AAA Bicycle Facilities with PhaseSimple & ProtectionType"
+    urban_trails:
+      service: "TRANSPORTATION_urban_trails_network"
+      layer_id: 0
+      description: "Existing & planned off-street Urban Trails network"
+    asmp_street_network:
+      service: "TRANSPORTATION_asmp_street_network"
+      layer_id: 0
+      description: "Austin Strategic Mobility Plan street levels, lanes, priority networks"
+    signals:
+      service: "TRANSPORTATION_signals2"
+      layer_id: 0
+      description: "Traffic signals, PHBs/HAWKs, and beacons (for intersection crossing LTS)"
+    hin_combined:
+      service: "High_Injury_Network"
+      layer_id: 0
+      description: "Vision Zero Combined High Injury Network"
+    hin_motor_vehicle:
+      service: "High_Injury_Network"
+      layer_id: 1
+      description: "Vision Zero Motor Vehicle High Injury Network"
+    hin_pedestrian:
+      service: "High_Injury_Network"
+      layer_id: 2
+      description: "Vision Zero Pedestrian High Injury Network"
+    hin_bicycle:
+      service: "High_Injury_Network"
+      layer_id: 4
+      description: "Vision Zero Bicycle High Injury Network"
+    speed_mgmt_scoring:
+      service: "speed_mgmt_program_map"
+      layer_id: 2
+      description: "Speed Management Program scoring across Austin streets"
+    jurisdictions:
+      service: "BOUNDARIES_jurisdictions"
+      layer_id: 0
+      description: "Austin Full Purpose, Limited Purpose, ETJ & neighboring jurisdictions"
+    council_districts:
+      service: "BOUNDARIES_single_member_districts"
+      layer_id: 0
+      description: "Austin City Council 10-1 Single Member Districts"
+    parks:
+      service: "BOUNDARIES_city_of_austin_parks"
+      layer_id: 0
+      description: "City of Austin parks polygons"
+    schools:
+      service: "Schools_and_School_Boundaries"
+      layer_id: 0
+      description: "Schools point locations"
+    creeks:
+      service: "INLANDWATERS_creeks_lines"
+      layer_id: 0
+      description: "Creeks and streams centerlines (physical barrier layer)"
+    lakes:
+      service: "INLANDWATERS_lakes"
+      layer_id: 0
+      description: "Lakes and Colorado River polygons (physical barrier layer)"
+    railroads:
+      service: "TRANSPORTATION_railroads_Year_2006"
+      layer_id: 0
+      description: "Railroad corridors (physical barrier layer)"
+
+  coa_socrata:
+    vision_zero_crashes:
+      dataset_id: "y2wy-tgr5"
+      where: "crash_timestamp >= '2021-01-01T00:00:00'"
+      description: "Austin Vision Zero Crash Level Records (2021-present)"
+    metrobike_kiosks:
+      dataset_id: "qd73-bsdg"
+      where: null
+      description: "Austin MetroBike kiosk locations"
+    metrobike_trips:
+      dataset_id: "tyfh-5r8s"
+      where: "checkout_datetime >= '2024-01-01T00:00:00'"
+      description: "Austin MetroBike trips (2024-present)"
+
+  txdot_arcgis_base: "https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services"
+  txdot_arcgis_layers:
+    roadway_inventory:
+      service: "Roadway_Inventory_2024"
+      layer_id: 0
+      # Verified Roadway_Inventory_2024 fields: geometry, ownership/admin, functional class, speed, lanes, widths, AADT
+      out_fields: "OBJECTID,RIA_RTE_ID,STE_NAM,HWY,HSYS,RDBD_ID,DIR_TRAV,ADMIN,RDWAY_MAINT_AGCY,F_SYSTEM,RU_F_SYSTEM,SPD_MAX,NUM_LANES,LANE_WIDTH,ROW_MIN,RB_WID,SUR_W,S_TYPE_I,S_WID_I,S_TYPE_O,S_WID_O,MED_TYPE,MED_WID,ADT_CUR,ADT_YEAR,TRK_AADT_PCT,MULT_MOD_FCLTY,SEC_BIC,ACES_CTRL"
+      description: "TxDOT 2024 Roadway Inventory clipped to Austin bbox"
+    aadt_annuals:
+      service: "TxDOT_AADT_Annuals_(Public_View)"
+      layer_id: 0
+      out_fields: "*"
+      description: "TxDOT Annual AADT traffic count stations in Austin bbox"
+    speed_limits:
+      service: "TxDOT_Speed_Limits"
+      layer_id: 0
+      out_fields: "*"
+      description: "TxDOT posted speed limits in Austin bbox"
+    observed_speeds_2024:
+      service: "TxDOT_Statewide_Speed_2024"
+      layer_id: 0
+      out_fields: "*"
+      description: "TxDOT 2024 observed operating speeds vs reference speeds in Austin bbox"
+
+  osm:
+    pbf_url: "https://download.bbbike.org/osm/bbbike/Austin/Austin.osm.pbf"
+    clipped_pbf: "data/raw/osm/austin.osm.pbf"
+
+  census:
+    lodes_year: 2024
+    lodes_base_url: "https://lehd.ces.census.gov/data/lodes/LODES8/tx"
+    tiger_blocks_2020_url: "https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_48_tabblock20.zip"
+    acs_year: 2024
+
+  transit:
+    capmetro_gtfs_url: "https://data.texas.gov/download/r4v4-vz24/application%2Fzip"

@@ -1,0 +1,4 @@
+stage,total_short_commute_jobs,direct_low_stress_pct,detour_ge_30pct_or_cutoff_pct,completely_cutoff_pct,median_detour_ratio_connected
+1. Built Today (Graph A),69390,40.8,59.2,43.3,1.12
+2. After Funded / In-Construction Pipeline (Graph A+),69390,52.2,47.8,35.9,1.06
+3. After Full Plan Buildout (Graph B),69390,90.8,9.2,6.7,1.0
