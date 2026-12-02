@@ -235,7 +235,7 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Plan / Delivery Filter</span>
               <span class="flex items-center gap-2 text-xs">
-                <button id="stPresetUnfunded" class="underline text-[var(--link)] hover:opacity-80">Unfunded Only</button>
+                <button id="stPresetUnfunded" class="underline text-[var(--link)] hover:opacity-80">Unfunded in Plan</button>
                 <button id="stPresetAll" class="underline text-[var(--muted-foreground)] hover:opacity-80">All</button>
               </span>
             </div>
@@ -538,7 +538,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       weights: { ...LENS_PRESETS.bike_first.w },
       district: "all",
       segColor: "score",           // "score" | "status" | "bypass"
-      segStatuses: new Set(["0", "1", "2"]),  // default: Not in Plan, Bike Plan (Not AAA), Unfunded AAA
+      segStatuses: new Set(["1", "2"]),       // default: Bike Plan (Not AAA) + Unfunded AAA (Unfunded in Plan)
       segCutoff: "top100",         // "top100" | "top300" | "all" | "noalt"
       phaseFilter: "all",
       projFilter: "top30",
@@ -1506,7 +1506,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       syncUI();
     }));
     document.getElementById("stPresetUnfunded").addEventListener("click", () => {
-      state.segStatuses = new Set(["0", "1", "2"]);
+      state.segStatuses = new Set(["1", "2"]);
       syncUI();
     });
     document.getElementById("stPresetAll").addEventListener("click", () => {
