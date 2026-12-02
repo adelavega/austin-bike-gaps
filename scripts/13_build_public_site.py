@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build public GitHub Pages site under docs/ (Overview, Map, Dashboard, and downloadable CSV/GeoJSONs).
+"""Build public GitHub Pages site under docs/ (Overview, Plan Evaluation, Map, Dashboard, and downloadable CSV/GeoJSONs).
 
 Structure:
-  - docs/index.html      — Short editorial intro & methodology explainer
-  - docs/map.html        — Simplified, accessible interactive street-level map
-  - docs/dashboard.html  — 5-Tab executive dashboard
-  - docs/data/           — Curated downloadable CSV & GeoJSON datasets
+  - docs/index.html       — Short editorial intro & methodology explainer
+  - docs/evaluation.html  — Empirical Bike Plan & AAA Network evaluation with interactive charts
+  - docs/map.html         — Simplified, accessible interactive street-level map
+  - docs/dashboard.html   — 5-Tab executive dashboard
+  - docs/data/            — Curated downloadable CSV & GeoJSON datasets
 
 Places a crisp SVG Sun/Moon light/dark mode icon toggle at the far right of the top bar on every page.
 """
@@ -152,13 +153,15 @@ def _adapt_html(src_html: str, *, page: str) -> str:
         PUBLIC_THEME_HEAD.strip(),
     )
 
-    if page == "intro":
+    if page in ("intro", "eval"):
         assert "<!-- PUBLIC_THEME_BTN -->" in out
         out = out.replace("<!-- PUBLIC_THEME_BTN -->", THEME_ICON_BTN, 1)
     elif page == "map":
         nav_left = (
             '<a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
+            '      <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Plan Evaluation</a>\n'
             '      <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>'
         )
@@ -167,18 +170,18 @@ def _adapt_html(src_html: str, *, page: str) -> str:
         out = out.replace("<!-- PUBLIC_NAV_LEFT -->", nav_left, 1)
         out = out.replace("<!-- PUBLIC_THEME_BTN_RIGHT -->", THEME_ICON_BTN, 1)
     elif page == "dashboard":
-        # Add Overview & Interactive Map links before District select, and Sun/Moon icon at the far right of the header!
         nav_left = (
             '<div class="flex flex-wrap items-center gap-2 shrink-0">\n'
             '        <a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
+            '        <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Plan Evaluation</a>\n'
             '        <a href="map.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] '
             'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>'
         )
         target = '<div class="flex flex-wrap items-center gap-2 shrink-0">'
         assert target in out
         out = out.replace(target, nav_left, 1)
-        # Put theme icon button right before </header> inside the right-hand controls div
         close_hdr = "      </div>\n    </header>"
         assert close_hdr in out
         out = out.replace(close_hdr, f"        {THEME_ICON_BTN}\n      </div>\n    </header>", 1)
@@ -199,13 +202,19 @@ def main() -> None:
     _verify_inline_js(intro_html, "docs/index.html")
     (DOCS / "index.html").write_text(intro_html, encoding="utf-8")
 
-    # 2. docs/map.html — Simplified Interactive Street-Level Map
+    # 2. docs/evaluation.html — Bike Plan Evaluation & Interactive Visualizations
+    eval_src = ARTIFACT_DIR / "austin_bike_plan_evaluation.html"
+    eval_html = _adapt_html(eval_src.read_text(encoding="utf-8"), page="eval")
+    _verify_inline_js(eval_html, "docs/evaluation.html")
+    (DOCS / "evaluation.html").write_text(eval_html, encoding="utf-8")
+
+    # 3. docs/map.html — Simplified Interactive Street-Level Map
     map_src = ROOT / "data" / "outputs" / "public_map" / "austin_bike_network_map.html"
     map_html = _adapt_html(map_src.read_text(encoding="utf-8"), page="map")
     _verify_inline_js(map_html, "docs/map.html")
     (DOCS / "map.html").write_text(map_html, encoding="utf-8")
 
-    # 3. docs/dashboard.html — 5-Tab Executive Dashboard
+    # 4. docs/dashboard.html — 5-Tab Executive Dashboard
     dash_src = ARTIFACT_DIR / "austin_missing_links_dashboard.html"
     dash_html = _adapt_html(dash_src.read_text(encoding="utf-8"), page="dashboard")
     _verify_inline_js(dash_html, "docs/dashboard.html")
@@ -232,7 +241,12 @@ def main() -> None:
             copied += 1
 
     total_kb = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file()) / 1024.0
-    print(f"[PublicSite] Built docs/index.html ({len(intro_html)/1024:.1f} KB), docs/map.html ({len(map_html)/1024:.1f} KB), docs/dashboard.html ({len(dash_html)/1024:.1f} KB)")
+    print(
+        f"[PublicSite] Built docs/index.html ({len(intro_html)/1024:.1f} KB), "
+        f"docs/evaluation.html ({len(eval_html)/1024:.1f} KB), "
+        f"docs/map.html ({len(map_html)/1024:.1f} KB), "
+        f"docs/dashboard.html ({len(dash_html)/1024:.1f} KB)"
+    )
     print(f"[PublicSite] Copied {copied} CSV/GeoJSON files into docs/data/ | Total docs/ size: {total_kb/1024:.2f} MB")
 
 
