@@ -230,11 +230,16 @@
             </div>
           </div>
 
-          <!-- Plan Status Filter -->
+          <!-- Plan Status Filter (Multi-Select) -->
           <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Plan / Delivery Filter</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Plan / Delivery Filter</span>
+              <span class="flex items-center gap-2 text-xs">
+                <button id="stPresetUnfunded" class="underline text-[var(--link)] hover:opacity-80">Unfunded Only</button>
+                <button id="stPresetAll" class="underline text-[var(--muted-foreground)] hover:opacity-80">All</button>
+              </span>
+            </div>
             <div class="flex flex-wrap gap-1">
-              <button data-st="all" class="st-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">All</button>
               <button data-st="0" class="st-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">Not in Plan</button>
               <button data-st="1" class="st-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">Bike Plan (Not AAA)</button>
               <button data-st="2" class="st-btn px-2 py-1 rounded-md text-xs border border-[var(--border)]">Unfunded AAA</button>
@@ -533,7 +538,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       weights: { ...LENS_PRESETS.bike_first.w },
       district: "all",
       segColor: "score",           // "score" | "status" | "bypass"
-      segStatus: "all",
+      segStatuses: new Set(["0", "1", "2"]),  // default: Not in Plan, Bike Plan (Not AAA), Unfunded AAA
       segCutoff: "top300",         // "top100" | "top300" | "all" | "noalt"
       phaseFilter: "all",
       projFilter: "top30",
@@ -702,17 +707,16 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       const q = state.search.trim().toLowerCase();
       const d = state.district;
       const hasSearch = q.length > 0;
-      return G.segs.filter(s => {
+      const list = G.segs.filter(s => {
         if (d !== "all" && String(s.d) !== d) return false;
-        if (state.segStatus !== "all" && String(s.st) !== state.segStatus) return false;
+        if (!state.segStatuses.has(String(s.st))) return false;
         if (hasSearch && !(s.n.toLowerCase().includes(q) || s.proj.toLowerCase().includes(q))) return false;
-        if (!hasSearch) {
-          if (state.segCutoff === "top100" && s.liveRank > 100) return false;
-          if (state.segCutoff === "top300" && s.liveRank > 300) return false;
-          if (state.segCutoff === "noalt" && s.ratio < 2.2) return false;
-        }
+        if (!hasSearch && state.segCutoff === "noalt" && s.ratio < 2.2) return false;
         return true;
       }).sort((a, b) => a.liveRank - b.liveRank);
+      if (!hasSearch && state.segCutoff === "top100") return list.slice(0, 100);
+      if (!hasSearch && state.segCutoff === "top300") return list.slice(0, 300);
+      return list;
     }
 
     function getProjRank(p) {
@@ -1307,7 +1311,11 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       stylePills(".mode-btn", state.mode, "mode");
       stylePills(".lens-btn", state.lens, "lens");
       stylePills(".sc-btn", state.segColor, "sc");
-      stylePills(".st-btn", state.segStatus, "st");
+      document.querySelectorAll(".st-btn").forEach(b => {
+        const on = state.segStatuses.has(b.dataset.st);
+        b.style.background = on ? "var(--primary)" : "var(--background)";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+      });
       stylePills(".sf-btn", state.segCutoff, "sf");
       stylePills(".ph-btn", state.phaseFilter, "ph");
       stylePills(".pf-btn", state.projFilter, "pf");
@@ -1491,7 +1499,20 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       renderSliders(); syncUI(true);
     });
     document.querySelectorAll(".sc-btn").forEach(b => b.addEventListener("click", () => { state.segColor = b.dataset.sc; syncUI(); }));
-    document.querySelectorAll(".st-btn").forEach(b => b.addEventListener("click", () => { state.segStatus = b.dataset.st; syncUI(); }));
+    document.querySelectorAll(".st-btn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.st;
+      if (state.segStatuses.has(k)) state.segStatuses.delete(k);
+      else state.segStatuses.add(k);
+      syncUI();
+    }));
+    document.getElementById("stPresetUnfunded").addEventListener("click", () => {
+      state.segStatuses = new Set(["0", "1", "2"]);
+      syncUI();
+    });
+    document.getElementById("stPresetAll").addEventListener("click", () => {
+      state.segStatuses = new Set(["0", "1", "2", "3", "4"]);
+      syncUI();
+    });
     document.querySelectorAll(".sf-btn").forEach(b => b.addEventListener("click", () => { state.segCutoff = b.dataset.sf; syncUI(); }));
     document.querySelectorAll(".ph-btn").forEach(b => b.addEventListener("click", () => { state.phaseFilter = b.dataset.ph; syncUI(); }));
     document.querySelectorAll(".pf-btn").forEach(b => b.addEventListener("click", () => { state.projFilter = b.dataset.pf; syncUI(); }));
