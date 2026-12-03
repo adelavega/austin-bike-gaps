@@ -187,7 +187,20 @@
 
           <!-- Simplified 3-Option Scoring Lens -->
           <div class="space-y-1.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Priority Score</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Priority Score</span>
+              <button id="scoreInfoBtn" type="button" aria-expanded="false" aria-controls="scoreInfoBox" class="text-xs underline text-[var(--link)] hover:opacity-80">How scores work?</button>
+            </div>
+            <div id="scoreInfoBox" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-snug">
+              <div class="font-semibold text-[var(--foreground)]">0–100 Score = 5 street factors &times; area demand</div>
+              <ul class="list-disc pl-4 space-y-1">
+                <li><strong class="text-[var(--foreground)]">35% No Bypass:</strong> detour distance on today's calm streets.</li>
+                <li><strong class="text-[var(--foreground)]">25% Trip Demand:</strong> 69,390 real 2024 Census short commutes (&le;3 mi) + gravity-modeled trips to 7,471 schools, parks, groceries &amp; transit stops routed across Austin's grid (no cyclist-count bias).</li>
+                <li><strong class="text-[var(--foreground)]">20% Connectivity</strong> (islands bridged), <strong class="text-[var(--foreground)]">15% Bike/Ped KSI</strong>, <strong class="text-[var(--foreground)]">5% Zero-Car Equity</strong>.</li>
+                <li>Scaled by <strong class="text-[var(--foreground)]">Area Demand</strong> (1.5-mi neighborhood potential, 0.35&times;–1.35&times;).</li>
+              </ul>
+              <a href="index.html#how-scores-work" class="inline-block font-semibold text-[var(--link)] hover:underline pt-0.5">Read full methodology &amp; data sources &rarr;</a>
+            </div>
             <div class="grid grid-cols-3 gap-1" role="group" aria-label="Priority scoring method">
               <button data-lens="bike_first" class="lens-btn px-2 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] text-left leading-tight">
                 No-Alt Gaps<br/><span class="text-[11px] font-normal opacity-80">Bike-first</span>
@@ -484,7 +497,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
     const SLIDER_META = [
       { key: "noAlt", label: "No Parallel Bypass" },
       { key: "conn",  label: "Island Connectivity" },
-      { key: "dem",   label: "Blocked Short-Trip Demand" },
+      { key: "dem",   label: "Trip-to-Trip Demand (\u22643mi)" },
       { key: "bp",    label: "Bike / Ped Crashes Only" },
       { key: "all",   label: "All Crashes & Speed" },
       { key: "eq",    label: "Zero-Car Equity" },
@@ -1066,7 +1079,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
           <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-1 border-t border-[var(--border)]">
             ${miniBar("No Parallel Bypass", item.pNoAlt, bpCol)}
             ${miniBar("Island Connectivity", item.pConn, "var(--chart-1)")}
-            ${miniBar("Blocked Demand", item.pDem, "var(--chart-2)")}
+            ${miniBar("Trip Demand (&le;3mi)", item.pDem, "var(--chart-2)")}
             ${miniBar("Bike/Ped Crashes", item.pBp, "var(--chart-3)")}
             ${miniBar("All Crash & Speed", item.pAll, "var(--chart-4)")}
             ${miniBar("Zero-Car Equity", item.pEq, "var(--chart-5)")}
@@ -1322,6 +1335,14 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       state.weights = { ...LENS_PRESETS.bike_first.w };
       renderSliders(); syncUI(true);
     });
+    const scoreInfoBtn = document.getElementById("scoreInfoBtn");
+    const scoreInfoBox = document.getElementById("scoreInfoBox");
+    if (scoreInfoBtn && scoreInfoBox) {
+      scoreInfoBtn.addEventListener("click", () => {
+        const open = scoreInfoBox.classList.toggle("hidden") === false;
+        scoreInfoBtn.setAttribute("aria-expanded", String(open));
+      });
+    }
     document.querySelectorAll(".sc-btn").forEach(b => b.addEventListener("click", () => { state.segColor = b.dataset.sc; syncUI(); }));
     document.querySelectorAll(".st-btn").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.st;

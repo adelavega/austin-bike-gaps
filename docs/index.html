@@ -173,103 +173,251 @@
       </div>
     </section>
 
-    <!-- Section 1: The Goal & Rationale -->
-    <section class="space-y-3">
-      <h2 class="text-lg sm:text-xl font-bold tracking-tight">1. The Goal: Look Where People <em>Want</em> to Go, Not Just Where They Ride Today</h2>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 text-sm leading-relaxed text-[var(--muted-foreground)]">
-        <p>
-          When cities decide where to build bike infrastructure, it is easy to lean on convenience—upgrading routes where cyclists already ride, or relying on existing project lists. The catch is <strong class="text-[var(--foreground)]">survivorship bias</strong>: intimidating high-speed roads often have almost zero cyclists today precisely <em>because</em> they feel unsafe, not because nobody needs to travel along them.
+    <!-- Section 1: High-Level Importance Score Explainer -->
+    <section id="how-scores-work" class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">1. How Importance Scores Are Calculated</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          We split Austin's high-stress city streets into <strong class="text-[var(--foreground)]">1,294 uniform ~3-block segments</strong> (excluding highway frontage roads) and give each one a <strong class="text-[var(--foreground)]">0–100 Importance Score</strong> in two simple steps:
         </p>
-        <p>
-          To uncover true missing links in today's built network, we started from <strong class="text-[var(--foreground)]">mode-agnostic short-trip demand</strong>—2024 Census job commutes under 3 miles plus everyday destinations (schools, grocery stores, parks, and high-frequency transit)—and measured where Austin's current low-stress network leaves people stranded, forced onto long detours, or exposed to fast traffic.
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <!-- Step A: Visual 5-Ingredient Recipe Bar -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Step A &middot; Street Segment Score (Default: No-Alt Gaps, Bike-First)</div>
+            <span class="text-xs text-[var(--muted-foreground)]">5 weighted ingredients = 100%</span>
+          </div>
+          <div class="h-7 rounded-lg overflow-hidden flex border border-[var(--border)] text-[11px] font-bold text-white tabular-nums">
+            <div style="width:35%;background:#ea580c" class="flex items-center justify-center px-1 whitespace-nowrap overflow-hidden" title="No Parallel Alternative: 35%">35% No Bypass</div>
+            <div style="width:25%;background:#0d9488" class="flex items-center justify-center px-1 whitespace-nowrap overflow-hidden" title="Trip-to-Trip Demand: 25%">25% Demand</div>
+            <div style="width:20%;background:#2563eb" class="flex items-center justify-center px-1 whitespace-nowrap overflow-hidden" title="Island Connectivity: 20%">20% Links</div>
+            <div style="width:15%;background:#d97706" class="flex items-center justify-center px-1 whitespace-nowrap overflow-hidden" title="Bike/Ped Safety: 15%">15% Safety</div>
+            <div style="width:5%;background:#7c3aed" class="flex items-center justify-center" title="Zero-Car Equity: 5%">5%</div>
+          </div>
+        </div>
+
+        <!-- Plain-English Breakdown of the 5 Ingredients -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-0.5">
+            <div class="font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#ea580c"></span>
+              <span>35% No Parallel Alternative</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Is there already a calm side street 1–3 blocks away, or would a cyclist have to make a huge detour to avoid this road? True chokepoints score highest.
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-0.5">
+            <div class="font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#0d9488"></span>
+              <span>25% Trip-to-Trip Demand</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              How many real short commutes (&le; 3 mi) and everyday trips to schools, groceries, parks, and transit want to cross <em>this exact street</em>? <a href="#trip-demand" class="text-[var(--link)] hover:underline">See how below &darr;</a>
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-0.5">
+            <div class="font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#2563eb"></span>
+              <span>20% Network Connectivity</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              How many disconnected low-stress neighborhood "islands" (and residents + jobs trapped inside them) does fixing this 3-block gap stitch back together?
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-0.5">
+            <div class="font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#d97706"></span>
+              <span>15% Bike &amp; Ped Safety</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Rate of Vision Zero bicycle, micromobility, and pedestrian serious injuries or fatalities (KSI) per mile, plus Bike/Ped High-Injury Network status.
+            </p>
+          </div>
+          <div class="sm:col-span-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#7c3aed"></span>
+                <span>5% Zero-Car Equity</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Share of nearby households without a car (2024 Census ACS)—people who depend on walking, biking, and transit every day.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step B: Neighborhood Multiplier -->
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Step B &middot; Multiply by Neighborhood Cycling Potential (0.35&times; to 1.35&times;)</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">Optional top-bar toggle</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Dense, flat, mixed-use neighborhoods generate far more short bikeable trips than steep outer-ring suburbs. Under the default <strong class="text-[var(--foreground)]">Area Demand</strong> view, we scale each street's score by a smooth <strong class="text-[var(--foreground)]">1.5-mile neighborhood potential score</strong> (built from short-trip density, destinations, active/transit share, zero-car households, and flat terrain). Because it looks at the whole 1.5-mile area—not cyclist counts on one scary road—dangerous corridors in high-demand neighborhoods still rise to the top even if nobody dares bike them today.
+          </p>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">Want different priorities?</strong> On the <a href="map.html" class="text-[var(--link)] hover:underline font-medium">Interactive Map</a>, you can switch to <strong>Balanced (All crashes)</strong> (doesn't down-weight streets with a calm parallel bypass), toggle <strong>Unweighted</strong> (turns off the neighborhood multiplier), or drag <strong>Custom</strong> weight sliders live.
         </p>
       </div>
     </section>
 
-    <!-- Section 2: Three Core Modeling Decisions -->
-    <section class="space-y-4">
-      <h2 class="text-lg sm:text-xl font-bold tracking-tight">2. How the Model Works: Three Core Decisions</h2>
+    <!-- Section 2: Dedicated Plain-English Explainer of Trip-to-Trip Demand -->
+    <section id="trip-demand" class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight">2. How Trip-to-Trip Demand Works (And Where the Data Comes From)</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Why does a 3-block stretch of N Lamar or S 1st score near the top for demand while another wide road scores low? <strong class="text-[var(--foreground)]">We do not use today's cyclist counts</strong>—scary roads have almost zero riders precisely <em>because</em> they feel unsafe (survivorship bias). Instead, we map where Austinites actually need to travel on short trips (&le; 3 miles) and see which streets those trips funnel onto.
+        </p>
+      </div>
 
-      <div class="space-y-3">
-        <!-- Decision A -->
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--accent)] text-[var(--foreground)]">A</span>
-            <h3 class="text-sm sm:text-base font-bold">Score Uniform ~3-Block Street Segments—Not Just Long City Projects</h3>
-          </div>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            City project lists mix 0.2-mile gaps with 11-mile corridor packages, and they completely skip streets not yet packaged into an AAA project. Instead, we started from <strong class="text-[var(--foreground)]">Austin's entire high-stress city street grid</strong> (excluding TxDOT highway frontage roads), merged opposing northbound/southbound lanes so divided streets aren't double-counted, and sliced every corridor into uniform <strong class="text-[var(--foreground)]">~0.3-mile (~3–4 block) segments</strong> automatically labeled by cross-streets (e.g., <code class="text-xs px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">N Lamar Blvd (W 45th St to W 46th St)</code>).
-          </p>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Then we overlaid Austin's live buildout and plan status onto every segment—putting unfunded AAA corridors, in-design projects, Bike Plan corridors missing from the AAA list, and completely omitted streets on the exact same apples-to-apples scale.
-          </p>
-        </article>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-5">
+        <!-- Compact Visual Pipeline Diagram (SVG, light/dark safe) -->
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 760 128" class="w-full min-w-[540px] h-auto" role="img" aria-label="Three-step diagram showing how Census commutes and local destinations are routed onto Austin streets to measure trip-to-trip demand">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+            </defs>
+            <!-- Step 1 box -->
+            <rect x="4" y="8" width="230" height="112" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="18" y="29" font-size="11" font-weight="700" fill="var(--chart-2)">1. REAL SHORT-TRIP DATA (&le;3 MI)</text>
+            <text x="18" y="50" font-size="11.5" font-weight="600" fill="var(--foreground)">69,390 real job commutes</text>
+            <text x="18" y="65" font-size="10.5" fill="var(--muted-foreground)">U.S. Census LODES8 (2024)</text>
+            <line x1="18" y1="74" x2="220" y2="74" stroke="var(--border)" stroke-width="1" />
+            <text x="18" y="92" font-size="11.5" font-weight="600" fill="var(--foreground)">Everyday trips &rarr; 7,471 places</text>
+            <text x="18" y="107" font-size="10.5" fill="var(--muted-foreground)">Census blocks &rarr; schools, groceries, parks</text>
 
-        <!-- Decision B -->
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--accent)] text-[var(--foreground)]">B</span>
-            <h3 class="text-sm sm:text-base font-bold">Distinguish Irreplaceable Chokepoints from Streets With Calm Parallel Alternatives</h3>
-          </div>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            A common pitfall in safety-weighted bike models is that motor-vehicle crash counts naturally highlight Austin's biggest 6-lane stroads—even when a calm parallel neighborhood street already runs two blocks away. To test whether a gap is truly irreplaceable, we run a <strong class="text-[var(--foreground)]">Built-Today Parallel Bypass Test</strong> on every 3-block segment: how far must a cyclist detour on today's low-stress network (allowing short signalized arterial crossings and searching 3 blocks laterally) to get around it?
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <div class="font-bold text-[var(--foreground)]">True Chokepoint Example</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">
-                <strong>N Lamar (W 45th–46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>5.0&times; bypass detour (+1,981 m)</strong> &rarr; ranks <strong>#13</strong> under our Bike-First lens.
-              </div>
-            </div>
-            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <div class="font-bold text-[var(--foreground)]">Parallel Alternative Example</div>
-              <div class="text-[var(--muted-foreground)] mt-0.5">
-                <strong>N Lamar (W 47th–51st)</strong> sits close to Guadalupe &amp; calm grid streets: <strong>2.0&times; bypass detour (+566 m)</strong> &rarr; shifts down to <strong>#58</strong> under Bike-First.
-              </div>
-            </div>
-          </div>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Because different advocacy conversations call for different priorities, the map preserves <strong class="text-[var(--foreground)]">6 normalized sub-scores</strong> and lets you switch live between <strong class="text-[var(--foreground)]">No-Alt Gaps (Bike-first)</strong> (separating Bike/Ped crashes from car-on-car crashes), <strong class="text-[var(--foreground)]">Balanced (All crashes)</strong> (which does not down-weight streets with a calm parallel bypass), or <strong class="text-[var(--foreground)]">Custom</strong> sliders.
-          </p>
-        </article>
+            <!-- Arrow 1->2 -->
+            <line x1="238" y1="64" x2="268" y2="64" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
 
-        <!-- Decision C -->
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-[var(--accent)] text-[var(--foreground)]">C</span>
-            <h3 class="text-sm sm:text-base font-bold">Weight by Broad Area Cycling Propensity—Without Punishing Scary Streets</h3>
+            <!-- Step 2 box -->
+            <rect x="274" y="8" width="212" height="112" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="288" y="29" font-size="11" font-weight="700" fill="var(--chart-1)">2. ROUTE ON STREET GRID</text>
+            <text x="288" y="50" font-size="11.5" font-weight="600" fill="var(--foreground)">Shortest path for every trip</text>
+            <text x="288" y="66" font-size="10.5" fill="var(--muted-foreground)">Ignores today's traffic fear so scary</text>
+            <text x="288" y="80" font-size="10.5" fill="var(--muted-foreground)">streets aren't hidden by zero riders.</text>
+            <text x="288" y="101" font-size="10.5" font-weight="600" fill="var(--foreground)">Flags trips blocked today (&ge;25% detour)</text>
+
+            <!-- Arrow 2->3 -->
+            <line x1="490" y1="64" x2="520" y2="64" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <!-- Step 3 box -->
+            <rect x="526" y="8" width="230" height="112" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="540" y="29" font-size="11" font-weight="700" fill="var(--warning)">3. TRIPS FUNNEL TO KEY STREETS</text>
+            <text x="540" y="50" font-size="11.5" font-weight="600" fill="var(--foreground)">Continuous corridors stack up</text>
+            <text x="540" y="66" font-size="10.5" fill="var(--muted-foreground)">Like water draining into rivers, trips</text>
+            <text x="540" y="80" font-size="10.5" fill="var(--muted-foreground)">pile onto central streets &amp; crossings.</text>
+            <text x="540" y="101" font-size="10.5" font-weight="600" fill="var(--foreground)">&rarr; Highest blocked flow = top demand</text>
+          </svg>
+        </div>
+
+        <!-- Two Data Source Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-2)">Source 1 &middot; Work Commutes</div>
+            <h3 class="font-bold text-[var(--foreground)]">U.S. Census LEHD LODES8 (2024)</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Built from anonymous unemployment-insurance wage records, LODES8 tells us how many workers live in Census Block <em>A</em> and work in Census Block <em>B</em>—regardless of whether they drive, bus, or bike today. We filter to all <strong class="text-[var(--foreground)]">69,390 real Austin commutes under 3 miles</strong> and specifically isolate the <strong class="text-[var(--foreground)]">59.2% that are cut off or forced onto long detours</strong> on today's low-stress bike network.
+            </p>
           </div>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Overall cycling potential is not uniform across Austin: dense, flat, mixed-use Central and East Austin generate far more short bikeable trips than steep, low-density outer-ring suburbs. To capture broad area demand <em>without</em> re-introducing street-level survivorship bias, our <strong class="text-[var(--foreground)]">Area Demand Variant</strong> computes a Gaussian-smoothed <strong class="text-[var(--foreground)]">1.5-mile catchment score (0–100)</strong> from five open-data signals:
-          </p>
-          <div class="flex flex-wrap gap-1.5 pt-1 text-xs">
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">30% Short Commute Density (&le;3 mi)</span>
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">25% Pop &amp; Everyday Destinations</span>
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">20% 1.5-mi Active/Transit Share</span>
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">15% Zero-Car Households</span>
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">10% Terrain Flatness</span>
+          <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--chart-1)">Source 2 &middot; Everyday Errands &amp; Transit</div>
+            <h3 class="font-bold text-[var(--foreground)]">2020 Census Blocks + 7,471 Local Destinations</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Most short bike trips aren't just to an office. From every populated Austin block, we model everyday trips within 3 miles to <strong class="text-[var(--foreground)]">279 schools</strong> &amp; <strong class="text-[var(--foreground)]">370 parks</strong> (City of Austin), <strong class="text-[var(--foreground)]">2,339 transit stops</strong> (CapMetro GTFS), plus <strong class="text-[var(--foreground)]">600 groceries, 400 healthcare sites, 200 civic hubs, and 3,283 local food/retail spots</strong> (OpenStreetMap). Closer, larger destinations draw more trips (a standard gravity model).
+            </p>
           </div>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed pt-1">
-            This converts into a <strong class="text-[var(--foreground)]">0.35&times; to 1.35&times; multiplier</strong>: an unbuilt scary arterial inside a high-propensity neighborhood rises even if zero cyclists ride it today, while low-demand outer corridors step down. You can toggle between the <strong class="text-[var(--foreground)]">Area Demand Variant</strong> and the unweighted <strong class="text-[var(--foreground)]">Main Model</strong> anytime in the top bar.
+        </div>
+
+        <!-- Plain-English Intuition: Why Some Streets Score Way Higher -->
+        <div class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed space-y-2 border-t border-[var(--border)] pt-3.5">
+          <p>
+            <strong class="text-[var(--foreground)]">Why some streets matter far more than others:</strong> When you route tens of thousands of point-to-point trips across Austin's actual street network (OpenStreetMap + City of Austin CTN), trips naturally concentrate onto <strong class="text-[var(--foreground)]">direct, continuous cross-town streets and creek/rail crossings</strong> (such as N Lamar, S 1st, W 38th, W 45th, Burnet, or Airport)—while dead-end residential streets and low-density edge roads carry very little through-traffic.
           </p>
-        </article>
+          <p>
+            Each segment's <strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0–100)</strong> score blends three signals: <strong class="text-[var(--foreground)]">45% blocked short commutes</strong> (trips that cannot use a low-stress route today), <strong class="text-[var(--foreground)]">30% everyday non-work trips</strong>, and <strong class="text-[var(--foreground)]">25% total short-trip volume</strong>.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- Section 3: Collapsible Deep-Dive Guide to Layers & Details -->
+    <!-- Section 3: Collapsible Deep-Dive Guide (More Info Below) -->
     <section class="space-y-3">
-      <h2 class="text-lg sm:text-xl font-bold tracking-tight">3. More Detail: Layers, Status Labels &amp; Optional Views</h2>
+      <h2 class="text-lg sm:text-xl font-bold tracking-tight">3. More Detail: Bypass Test, Exact Formulas &amp; Status Labels</h2>
       <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-        Click any section below for details on the status categories, optional map layers, and methodology.
+        Expand any section below for the full technical methodology, parallel-alternative test, and dataset definitions.
       </p>
 
       <div class="space-y-2">
         <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
+            <span>How does the Parallel Bypass Test separate chokepoints from streets with calm side streets?</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2.5 leading-relaxed">
+            <p>
+              Safety-heavy bike models often spotlight Austin's biggest 6-lane arterials even when a calm parallel neighborhood street already runs two blocks away. To test whether a gap is truly irreplaceable, we run an empirical <strong class="text-[var(--foreground)]">Built-Today Parallel Bypass Test</strong> on every ~3-block segment: how far must a cyclist detour on today's low-stress network (allowing short signalized arterial crossings and searching ~3 blocks laterally) to get around it?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="font-bold text-[var(--foreground)]">True Chokepoint Example</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">
+                  <strong>N Lamar (W 45th–46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>5.0&times; bypass detour (+1,981 m)</strong> &rarr; ranks <strong>#13</strong> under No-Alt Gaps.
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="font-bold text-[var(--foreground)]">Parallel Alternative Example</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">
+                  <strong>N Lamar (W 47th–51st)</strong> sits close to Guadalupe &amp; calm grid streets: <strong>2.0&times; bypass detour (+566 m)</strong> &rarr; shifts down to <strong>#58</strong> under No-Alt Gaps.
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
+          <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
+            <span>Why score uniform ~3-block street segments instead of City project lines?</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+            <p>
+              City project lists mix 0.2-mile gaps with 11-mile corridor packages, and they completely skip streets not yet packaged into an AAA project. Instead, we started from <strong class="text-[var(--foreground)]">Austin's entire high-stress city street grid</strong> (excluding TxDOT highway frontage roads), merged opposing northbound/southbound lanes so divided streets aren't double-counted, and sliced every corridor into uniform <strong class="text-[var(--foreground)]">~0.3-mile (~3–4 block) segments</strong> labeled automatically by cross-streets (e.g., <code class="text-xs px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">N Lamar Blvd (W 45th St to W 46th St)</code>).
+            </p>
+            <p>
+              Overlaying Austin's live buildout and plan status puts unfunded AAA corridors, in-design projects, Bike Plan corridors missing from the AAA list, and completely omitted streets on the exact same apples-to-apples scale.
+            </p>
+          </div>
+        </details>
+
+        <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
+          <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
+            <span>Exact formulas: All 6 pillar sub-scores &amp; the 1.5-mile Area Propensity multiplier</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+            <p><strong class="text-[var(--foreground)]">No Parallel Alt (0–100):</strong> 45% bypass detour ratio (ramps 1.2&times;&rarr;3.5&times;) + 35% extra bypass meters (120 m&rarr;1,520 m) + 20% percentile rank of extra detour distance.</p>
+            <p><strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0–100):</strong> 45% percentile rank of blocked/detoured LODES8 commutes (&le; 3 mi) + 30% gravity-modeled everyday trips (&le; 3 mi) + 25% total combined short-trip flow.</p>
+            <p><strong class="text-[var(--foreground)]">Island Connectivity (0–100):</strong> 45% residents + jobs unlocked on smaller Built-Today low-stress islands + 35% count of distinct islands bridged + 20% nearby severed barrier pairs relieved.</p>
+            <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0–100):</strong> 65% Vision Zero bicycle/micromobility/pedestrian KSI per mile + 35% Bike/Ped High-Injury Network flag.</p>
+            <p><strong class="text-[var(--foreground)]">All Crash &amp; Speed (0–100, used in Balanced lens):</strong> 35% total KSI/mi + 30% Bike/Ped KSI/mi + 20% Combined HIN + 15% posted speed severity (25–55 mph).</p>
+            <p><strong class="text-[var(--foreground)]">Zero-Car Equity (0–100):</strong> Percentile rank of 2024 ACS zero-vehicle household share along the segment.</p>
+            <p class="pt-1 border-t border-[var(--border)]"><strong class="text-[var(--foreground)]">1.5-Mile Area Cycling Propensity Multiplier (0.35&times;–1.35&times;):</strong> Gaussian-smoothed block-group score combining 30% short commute density (&le; 3 mi), 25% population &amp; destination density, 20% 1.5-mi active/transit commute share, 15% zero-car households, and 10% terrain flatness (City of Austin CTN slope class). Final Area-Weighted Score = <code class="text-xs">(Raw Segment Score &times; Multiplier) / 1.35</code>.</p>
+          </div>
+        </details>
+
+        <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
+          <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
             <span>What do the 5 Plan &amp; Delivery Status labels mean? (Including "Bike Plan, Not AAA")</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
-          <div class="px-4 pb-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
             <p><strong class="text-[var(--foreground)]">Unfunded AAA Priority:</strong> On Austin's Council-adopted All Ages &amp; Abilities (AAA) Priority Network—eligible for AAA prioritization and bond packages, but currently unfunded (<code class="text-xs">Potential</code>).</p>
             <p><strong class="text-[var(--foreground)]">Bike Plan (Not AAA):</strong> Austin's full 2023 Bike Plan recommends a protected bikeway here (typically <code class="text-xs">Bike Lane - Protected One-Way</code>), yet <code class="text-xs">REC_BICYCLE_AAANETWORK</code> is blank. Because it is not on the AAA Priority Network, it does not enter Austin's active prioritization or bond queue.</p>
             <p><strong class="text-[var(--foreground)]">Active / In Design:</strong> Listed as <code class="text-xs">Active</code> in Austin's capital delivery tracker (preliminary engineering, environmental study, or partial funding—such as Project Connect corridors or South Lamar). Still unbuilt today and worth monitoring for full construction funding and AAA protection.</p>
@@ -280,25 +428,10 @@
 
         <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
-            <span>How are the 6 pillar sub-scores calculated?</span>
-            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-          </summary>
-          <div class="px-4 pb-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
-            <p><strong class="text-[var(--foreground)]">No Parallel Alt (0–100):</strong> Empirical shortest low-stress detour ratio and extra meters on today's built network (allowing signalized crossings, 450 m lateral corridor).</p>
-            <p><strong class="text-[var(--foreground)]">Island Connectivity (0–100):</strong> Number of disconnected Built-Today low-stress islands stitched together, residents + jobs unlocked on smaller islands, and nearby severed barrier pairs.</p>
-            <p><strong class="text-[var(--foreground)]">Blocked Demand (0–100):</strong> Mode-agnostic 2024 LODES8 commutes (&le; 3 mi) currently blocked/detoured today plus everyday trips to schools, groceries, parks, and high-frequency CapMetro stops.</p>
-            <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0–100):</strong> Vision Zero bicycle, micromobility, and pedestrian KSI (killed or seriously injured) crashes per mile + Bike/Ped High-Injury Network flags.</p>
-            <p><strong class="text-[var(--foreground)]">All Crash &amp; Speed (0–100):</strong> Total Vision Zero KSI per mile, Combined High-Injury Network, and posted/observed speed severity.</p>
-            <p><strong class="text-[var(--foreground)]">Zero-Car Equity (0–100):</strong> 2024 ACS block-group share of zero-vehicle households along the segment.</p>
-          </div>
-        </details>
-
-        <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
-          <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
             <span>City AAA Projects Mode &amp; Optional Map Layers</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
-          <div class="px-4 pb-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
             <p><strong class="text-[var(--foreground)]">City AAA Projects Mode (Top Bar Toggle):</strong> Switch from ~3-block segments to Austin's named AAA capital projects (including Active &amp; Construction), compared directly against Austin's May 2026 Scenario 3 priority scores (Consensus Priorities, Hidden Gems, and Quick Wins &le; 0.5 mi).</p>
             <p><strong class="text-[var(--foreground)]">Built Today (AAA Complete, 399 mi):</strong> Off by default—toggle on under <em>Map Layers</em> to overlay Austin's existing completed AAA backbone.</p>
             <p><strong class="text-[var(--foreground)]">Area Cycling Propensity:</strong> Subtle 1.5-mile catchment heatmap underneath the street grid—click any hexagon to see its short-trip density, active/transit commute share, zero-car household share, and terrain slope.</p>
@@ -310,7 +443,7 @@
             <span>Open Data Sources, Transparency &amp; What Comes Next</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
-          <div class="px-4 pb-4 pt-1 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
             <p>All metrics are computed strictly from public open datasets: <strong class="text-[var(--foreground)]">City of Austin ArcGIS &amp; Open Data</strong> (live AAA buildout tracker, CTN Level of Comfort &amp; slope, ASMP Street Network &amp; 2023 Bike Plan, Urban Trails, Vision Zero 2021–2026 crashes &amp; HIN, Parks, Creeks, Council Districts), <strong class="text-[var(--foreground)]">TxDOT</strong> (2024 Roadway Inventory, AADT, Observed Operating Speeds), <strong class="text-[var(--foreground)]">U.S. Census Bureau</strong> (2024 LODES8 OD/WAC/RAC, 2020 Blocks, 2024 ACS 5-Year Block Groups), <strong class="text-[var(--foreground)]">OpenStreetMap</strong>, and <strong class="text-[var(--foreground)]">CapMetro GTFS</strong>.</p>
             <p>The open-source Python pipeline is designed to optionally layer in <strong class="text-[var(--foreground)]">Strava Metro</strong> ridership data later (measuring revealed vs. suppressed demand per street segment without exposing proprietary data).</p>
           </div>
