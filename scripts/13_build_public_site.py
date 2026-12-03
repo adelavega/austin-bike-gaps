@@ -162,6 +162,23 @@ def _adapt_html(src_html: str, *, page: str) -> str:
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
             '      <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Plan Evaluation</a>\n'
+            '      <a href="bikeways.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Bikeways</a>\n'
+            '      <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>'
+        )
+        assert "<!-- PUBLIC_NAV_LEFT -->" in out
+        assert "<!-- PUBLIC_THEME_BTN_RIGHT -->" in out
+        out = out.replace("<!-- PUBLIC_NAV_LEFT -->", nav_left, 1)
+        out = out.replace("<!-- PUBLIC_THEME_BTN_RIGHT -->", THEME_ICON_BTN, 1)
+    elif page == "bikeways":
+        nav_left = (
+            '<a href="index.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Overview</a>\n'
+            '      <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Plan Evaluation</a>\n'
+            '      <a href="map.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Interactive Map</a>\n'
             '      <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Dashboard</a>'
         )
@@ -177,7 +194,9 @@ def _adapt_html(src_html: str, *, page: str) -> str:
             '        <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
             'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Plan Evaluation</a>\n'
             '        <a href="map.html" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] '
-            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>'
+            'text-xs font-semibold hover:opacity-90 whitespace-nowrap">Interactive Map</a>\n'
+            '        <a href="bikeways.html" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] '
+            'text-xs font-semibold hover:opacity-85 whitespace-nowrap">Bikeways</a>'
         )
         target = '<div class="flex flex-wrap items-center gap-2 shrink-0">'
         assert target in out
@@ -214,16 +233,24 @@ def main() -> None:
     _verify_inline_js(map_html, "docs/map.html")
     (DOCS / "map.html").write_text(map_html, encoding="utf-8")
 
-    # 4. docs/dashboard.html — 5-Tab Executive Dashboard
+    # 4. docs/bikeways.html — Neighborhood Bikeways / Greenways Explorer
+    bw_src = ROOT / "data" / "outputs" / "public_map" / "austin_neighborhood_bikeways.html"
+    bw_html = _adapt_html(bw_src.read_text(encoding="utf-8"), page="bikeways")
+    _verify_inline_js(bw_html, "docs/bikeways.html")
+    (DOCS / "bikeways.html").write_text(bw_html, encoding="utf-8")
+
+    # 5. docs/dashboard.html — 5-Tab Executive Dashboard
     dash_src = ARTIFACT_DIR / "austin_missing_links_dashboard.html"
     dash_html = _adapt_html(dash_src.read_text(encoding="utf-8"), page="dashboard")
     _verify_inline_js(dash_html, "docs/dashboard.html")
     (DOCS / "dashboard.html").write_text(dash_html, encoding="utf-8")
 
-    # 4. Curated downloadable CSV & GeoJSON outputs
+    # 6. Curated downloadable CSV & GeoJSON outputs
     exports = [
         ROOT / "data/outputs/segment_grid/austin_street_segments_scored.csv",
         ROOT / "data/outputs/public_map/austin_street_segments_top300.geojson",
+        ROOT / "data/outputs/bikeways/austin_neighborhood_bikeways.csv",
+        ROOT / "data/outputs/public_map/austin_neighborhood_bikeways.geojson",
         ROOT / "data/outputs/propensity_variant/all_unbuilt_aaa_propensity_variant.csv",
         ROOT / "data/outputs/propensity_variant/unfunded_aaa_propensity_variant.csv",
         ROOT / "data/outputs/propensity_variant/district_cycling_propensity.csv",
@@ -245,6 +272,7 @@ def main() -> None:
         f"[PublicSite] Built docs/index.html ({len(intro_html)/1024:.1f} KB), "
         f"docs/evaluation.html ({len(eval_html)/1024:.1f} KB), "
         f"docs/map.html ({len(map_html)/1024:.1f} KB), "
+        f"docs/bikeways.html ({len(bw_html)/1024:.1f} KB), "
         f"docs/dashboard.html ({len(dash_html)/1024:.1f} KB)"
     )
     print(f"[PublicSite] Copied {copied} CSV/GeoJSON files into docs/data/ | Total docs/ size: {total_kb/1024:.2f} MB")
