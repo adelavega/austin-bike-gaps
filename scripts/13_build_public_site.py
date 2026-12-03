@@ -103,7 +103,8 @@ PUBLIC_THEME_HEAD = """
   </style>
   <script>
     (function () {
-      const saved = localStorage.getItem("atx-bike-theme");
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       const isDark = saved ? saved === "dark" : prefersDark;
       document.documentElement.classList.toggle("dark", isDark);
@@ -126,7 +127,7 @@ PUBLIC_THEME_HEAD = """
         const nowDark = !document.documentElement.classList.contains("dark");
         document.documentElement.classList.toggle("dark", nowDark);
         document.documentElement.classList.toggle("light", !nowDark);
-        localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light");
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
         window.syncThemeIcon();
         window.dispatchEvent(new Event("themechange"));
       };
