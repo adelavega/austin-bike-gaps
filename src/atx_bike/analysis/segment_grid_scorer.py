@@ -593,30 +593,32 @@ def run_segment_grid_scoring(
     seg_gdf["alt_extra_m"] = np.round(alt_extra_m, 0).astype(int)
     seg_gdf["alt_detour_ratio"] = np.round(alt_ratio, 2)
 
-    # Human-readable parallel-alternative label
+    # Human-readable parallel-alternative label (based on absolute extra detour distance, avoiding short-segment ratio traps)
+    is_cutoff = seg_gdf["alt_route_m"] >= 3100
     seg_gdf["parallel_alt_class"] = np.select(
         [
-            seg_gdf["alt_route_m"] >= 3100,
-            seg_gdf["alt_detour_ratio"] >= 2.2,
-            seg_gdf["alt_detour_ratio"] >= 1.55,
+            is_cutoff | (seg_gdf["alt_extra_m"] >= 2050),
+            seg_gdf["alt_extra_m"] >= 1100,
+            seg_gdf["alt_extra_m"] >= 402,
         ],
         [
-            "No Low-Stress Bypass (Cut Off)",
-            "Severe Bypass Detour (2.2x+)",
-            "Moderate Bypass Detour (1.6-2.2x)",
+            "No Low-Stress Bypass (Cut Off / 1.3+ mi)",
+            "Large Bypass Detour (0.7-1.3 mi)",
+            "Moderate Bypass Detour (0.25-0.7 mi)",
         ],
-        default="Close Parallel Alternative (<=1.5x)",
+        default="Easy Parallel Alternative (<=0.25 mi)",
     )
 
     # --- 4/6 Six Transparent Normalized Sub-Scores (0-100) ---
     print("  [4/6] Scoring 6 transparent pillars & precomputing Original vs. Bike-First No-Alternative lenses...")
 
-    # Pillar 1: No Parallel Low-Stress Alternative (Irreplaceability)
-    # 0 if ratio <= 1.25 (easy parallel street right next door), ramps smoothly to 100 at >= 3.5x or cut off
-    phys_ratio = np.clip((seg_gdf["alt_detour_ratio"] - 1.20) / 2.30, 0.0, 1.0) * 100.0
-    phys_extra = np.clip((seg_gdf["alt_extra_m"] - 120.0) / 1400.0, 0.0, 1.0) * 100.0
-    pct_alt = _pct_rank_pos(seg_gdf["alt_extra_m"])
-    seg_gdf["score_no_alternative"] = (0.45 * phys_ratio + 0.35 * phys_extra + 0.20 * pct_alt).round(1)
+    # Pillar 1: No Parallel Low-Stress Alternative (Local Pinch Convex Large-Bypass Curve)
+    # 0 pts for easy bypasses <= 0.25 mi (402.3 m), convex (^1.8) ramp so moderate detours stay low
+    # and only genuinely large local pinch detours (1.0-1.28+ mi or cut off) score heavily.
+    grace_m = 0.25 * 1609.344  # 402.3 m (0.25 mi)
+    span_m = 1650.0            # reaches 100 at ~2,052 m (~1.28 mi extra)
+    t_alt = np.clip((seg_gdf["alt_extra_m"].to_numpy(dtype=float) - grace_m) / span_m, 0.0, 1.0)
+    seg_gdf["score_no_alternative"] = np.where(is_cutoff, 100.0, (t_alt ** 1.8) * 100.0).round(1)
 
     # Pillar 2: Connectivity & Island Bridging Today
     p_isl = _pct_rank_pos(seg_gdf["islands_bridged_today"])

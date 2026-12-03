@@ -154,7 +154,7 @@
     <section aria-label="TL;DR summary" class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-1.5">
       <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">TL;DR</div>
       <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-        We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-2 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data—not today's cyclist counts—to pinpoint irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's 2023 Bike Plan and <strong class="text-[var(--foreground)]">All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, but 59% of short commutes remain blocked today and 15% of Top-100 gaps sit outside the AAA funding queue. Skip straight to the <a href="map.html" class="text-[var(--link)] font-semibold hover:underline">Interactive Map</a> to explore your neighborhood, or scroll below to see how the scores work.
+        We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-2 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data—not today's cyclist counts—to pinpoint irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's 2023 Bike Plan and <strong class="text-[var(--foreground)]">All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, but 59% of short commutes remain blocked today and 18% of Top-100 gaps sit outside the AAA funding queue. Skip straight to the <a href="map.html" class="text-[var(--link)] font-semibold hover:underline">Interactive Map</a> to explore your neighborhood, or scroll below to see how the scores work.
       </p>
     </section>
 
@@ -407,15 +407,15 @@
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="font-bold text-[var(--foreground)]">True Chokepoint Example</div>
+                <div class="font-bold text-[var(--foreground)]">True Local Pinch Example</div>
                 <div class="text-[var(--muted-foreground)] mt-0.5">
-                  <strong>N Lamar (W 45th–46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>5.0&times; bypass detour (+1,981 m)</strong> &rarr; ranks <strong>#13</strong> under No-Alt Gaps.
+                  <strong>N Lamar (W 45th–46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>+1.23 mi (+1,981 m) bypass detour</strong> &rarr; <strong>92.4/100</strong> bypass score, ranks <strong>#6</strong> under No-Alt Gaps.
                 </div>
               </div>
               <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <div class="font-bold text-[var(--foreground)]">Parallel Alternative Example</div>
+                <div class="font-bold text-[var(--foreground)]">Moderate Parallel Alternative Example</div>
                 <div class="text-[var(--muted-foreground)] mt-0.5">
-                  <strong>N Lamar (W 47th–51st)</strong> sits close to Guadalupe &amp; calm grid streets: <strong>2.0&times; bypass detour (+566 m)</strong> &rarr; shifts down to <strong>#58</strong> under No-Alt Gaps.
+                  <strong>N Lamar (W 47th–51st)</strong> sits close to Guadalupe &amp; calm grid streets: <strong>+0.35 mi (+566 m) bypass detour</strong> &rarr; near-zero bypass penalty (<strong>1.6/100</strong>).
                 </div>
               </div>
             </div>
@@ -443,7 +443,7 @@
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
           <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
-            <p><strong class="text-[var(--foreground)]">No Parallel Alt (0–100):</strong> 45% bypass detour ratio (ramps 1.2&times;&rarr;3.5&times;) + 35% extra bypass meters (120 m&rarr;1,520 m) + 20% percentile rank of extra detour distance.</p>
+            <p><strong class="text-[var(--foreground)]">No Parallel Alt (0–100):</strong> Convex large-bypass curve on extra detour distance along today's low-stress network—<strong>0</strong> for easy bypasses &le; 0.25 mi (402 m), rising steeply (<code class="text-xs">^1.8</code>) so moderate 0.3–0.5 mi detours stay very low (&lt;5 pts) while genuinely large 1.0–1.3+ mi local pinches or cutoffs score 70–100.</p>
             <p><strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0–100):</strong> 45% percentile rank of blocked/detoured LODES8 commutes (&le; 3 mi) + 30% gravity-modeled everyday trips (&le; 3 mi) + 25% total combined short-trip flow.</p>
             <p><strong class="text-[var(--foreground)]">Island Connectivity (0–100):</strong> 45% residents + jobs unlocked on smaller Built-Today low-stress islands + 35% count of distinct islands bridged + 20% nearby severed barrier pairs relieved.</p>
             <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0–100):</strong> 65% Vision Zero bicycle/micromobility/pedestrian KSI per mile + 35% Bike/Ped High-Injury Network flag.</p>
@@ -469,11 +469,10 @@
 
         <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
-            <span>City AAA Projects Mode &amp; Optional Map Layers</span>
+            <span>Optional Map Layers (Built Today &amp; Area Cycling Propensity)</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
           <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed">
-            <p><strong class="text-[var(--foreground)]">City AAA Projects Mode (Top Bar Toggle):</strong> Switch from ~3-block segments to Austin's named AAA capital projects (including Active &amp; Construction), compared directly against Austin's May 2026 Scenario 3 priority scores (Consensus Priorities, Hidden Gems, and Quick Wins &le; 0.5 mi).</p>
             <p><strong class="text-[var(--foreground)]">Built Today (AAA Complete, 399 mi):</strong> Off by default—toggle on under <em>Map Layers</em> to overlay Austin's existing completed AAA backbone.</p>
             <p><strong class="text-[var(--foreground)]">Area Cycling Propensity:</strong> Subtle 1.5-mile catchment heatmap underneath the street grid—click any hexagon to see its short-trip density, active/transit commute share, zero-car household share, and terrain slope.</p>
           </div>
