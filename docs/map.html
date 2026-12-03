@@ -191,15 +191,12 @@
               </ul>
               <a href="index.html#how-scores-work" class="inline-block font-semibold text-[var(--link)] hover:underline pt-0.5">Read full methodology &amp; data sources &rarr;</a>
             </div>
-            <div class="grid grid-cols-3 gap-1" role="group" aria-label="Priority scoring method">
+            <div class="grid grid-cols-2 gap-1" role="group" aria-label="Priority scoring method">
               <button data-lens="bike_first" class="lens-btn px-2 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] text-left leading-tight">
-                No-Alt Gaps<br/><span class="text-[11px] font-normal opacity-80">Bike-first</span>
-              </button>
-              <button data-lens="original" class="lens-btn px-2 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] text-left leading-tight">
-                Balanced<br/><span class="text-[11px] font-normal opacity-80">All crashes</span>
+                No-Alt Gaps<br/><span class="text-[11px] font-normal opacity-80">Bike-first default</span>
               </button>
               <button data-lens="custom" class="lens-btn px-2 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] text-left leading-tight">
-                Custom<br/><span class="text-[11px] font-normal opacity-80">Sliders</span>
+                Custom<br/><span class="text-[11px] font-normal opacity-80">Weight sliders</span>
               </button>
             </div>
             <p id="lensDesc" class="text-xs text-[var(--muted-foreground)] leading-snug"></p>
@@ -443,17 +440,12 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
 
     const STATUS_SHORT = ["Not in Plan", "Bike Plan (Not AAA)", "Unfunded AAA", "Active / Design", "Construction"];
 
-    // --- 2. Simplified 3 Lenses & Custom Weights ---
+    // --- 2. Default Bike-First Lens & Custom Weights ---
     const LENS_PRESETS = {
       bike_first: {
         name: "No-Alt Gaps (Bike-First)",
         desc: "Prioritizes gaps with no calm parallel bypass today plus Bike/Ped-only crashes.",
         w: { noAlt: 35, conn: 20, dem: 25, bp: 15, all: 0, eq: 5 },
-      },
-      original: {
-        name: "Balanced (All Crashes)",
-        desc: "Weights demand, connectivity, and all crashes/speed without down-weighting corridors that have a calm parallel bypass.",
-        w: { noAlt: 0, conn: 30, dem: 35, bp: 0, all: 25, eq: 10 },
       },
       custom: {
         name: "Custom Weights",
@@ -987,7 +979,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       if (item._kind === "seg") {
         html = `<div class="flex items-center justify-between gap-2"><span class="font-bold">${item.n}</span>${statusPillHTML(item.st)}</div>
           <div class="text-[var(--muted-foreground)] mt-0.5">D${item.d} &middot; ${item.mi} mi &middot; Bypass: <b>+${(item.extraM/1609.344).toFixed(2)} mi</b> (+${item.extraM} m)</div>
-          <div class="mt-1">Active Score: <b>#${item.liveRank}</b> (${item.liveScore}/100) &middot; Balanced #${item.origPr}</div>`;
+          <div class="mt-1">Priority Score: <b>#${item.liveRank}</b> (${item.liveScore}/100)</div>`;
       } else if (item._kind === "project") {
         html = `<div class="flex items-center justify-between gap-2"><span class="font-bold">${item.n}</span>${statusPillHTML(phaseToCode(item.ph))}</div>
           <div class="text-[var(--muted-foreground)] mt-0.5">City AAA Project &middot; D${item.d} &middot; ${item.mi} mi</div>
@@ -1023,21 +1015,16 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
         titleEl.textContent = item.n;
         const bpCol = bypassColor(item, pal.light);
         bodyEl.innerHTML = `
-          <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="grid grid-cols-2 gap-2 text-center">
             <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
               <div class="text-[var(--muted-foreground)]">Active Score</div>
               <div class="text-base font-bold tabular-nums">#${item.liveRank}</div>
               <div class="text-[var(--muted-foreground)]">${item.liveScore}/100</div>
             </div>
             <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[var(--muted-foreground)]">No-Alt Gaps</div>
+              <div class="text-[var(--muted-foreground)]">Default Rank</div>
               <div class="text-base font-bold tabular-nums">#${item.bfPr}</div>
-              <div class="text-[var(--muted-foreground)]">Bike-first</div>
-            </div>
-            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-              <div class="text-[var(--muted-foreground)]">Balanced</div>
-              <div class="text-base font-bold tabular-nums">#${item.origPr}</div>
-              <div class="text-[var(--muted-foreground)]">All crashes</div>
+              <div class="text-[var(--muted-foreground)]">No-Alt Gaps</div>
             </div>
           </div>
           <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">

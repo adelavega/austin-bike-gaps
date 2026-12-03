@@ -270,7 +270,7 @@
         </div>
 
         <p class="text-xs text-[var(--muted-foreground)]">
-          <strong class="text-[var(--foreground)]">Want different priorities?</strong> On the <a href="map.html" class="text-[var(--link)] hover:underline font-medium">Interactive Map</a>, you can switch to <strong>Balanced (All crashes)</strong> (doesn't down-weight streets with a calm parallel bypass), toggle <strong>Unweighted</strong> (turns off the neighborhood multiplier), or drag <strong>Custom</strong> weight sliders live.
+          <strong class="text-[var(--foreground)]">Want different priorities?</strong> On the <a href="map.html" class="text-[var(--link)] hover:underline font-medium">Interactive Map</a>, you can toggle <strong>Unweighted</strong> (turns off the neighborhood multiplier) or drag <strong>Custom</strong> weight sliders live.
         </p>
       </div>
     </section>
@@ -447,7 +447,7 @@
             <p><strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0–100):</strong> 45% percentile rank of blocked/detoured LODES8 commutes (&le; 3 mi) + 30% gravity-modeled everyday trips (&le; 3 mi) + 25% total combined short-trip flow.</p>
             <p><strong class="text-[var(--foreground)]">Island Connectivity (0–100):</strong> 45% residents + jobs unlocked on smaller Built-Today low-stress islands + 35% count of distinct islands bridged + 20% nearby severed barrier pairs relieved.</p>
             <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0–100):</strong> 65% Vision Zero bicycle/micromobility/pedestrian KSI per mile + 35% Bike/Ped High-Injury Network flag.</p>
-            <p><strong class="text-[var(--foreground)]">All Crash &amp; Speed (0–100, used in Balanced lens):</strong> 35% total KSI/mi + 30% Bike/Ped KSI/mi + 20% Combined HIN + 15% posted speed severity (25–55 mph).</p>
+            <p><strong class="text-[var(--foreground)]">All Crash &amp; Speed (0–100, optional in Custom sliders):</strong> 35% total KSI/mi + 30% Bike/Ped KSI/mi + 20% Combined HIN + 15% posted speed severity (25–55 mph).</p>
             <p><strong class="text-[var(--foreground)]">Zero-Car Equity (0–100):</strong> Percentile rank of 2024 ACS zero-vehicle household share along the segment.</p>
             <p class="pt-1 border-t border-[var(--border)]"><strong class="text-[var(--foreground)]">1.5-Mile Area Cycling Propensity Multiplier (0.35&times;–1.35&times;):</strong> Gaussian-smoothed block-group score combining 30% short commute density (&le; 3 mi), 25% population &amp; destination density, 20% 1.5-mi active/transit commute share, 15% zero-car households, and 10% terrain flatness (City of Austin CTN slope class). Final Area-Weighted Score = <code class="text-xs">(Raw Segment Score &times; Multiplier) / 1.35</code>.</p>
           </div>
