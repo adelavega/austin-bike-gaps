@@ -281,35 +281,67 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   (function () {
     "use strict";
 
-    function decodePoly(str) {
-      const pts = [];
-      let i = 0, x = 0, y = 0;
-      while (i < str.length) {
-        let b, shift = 0, res = 0;
-        do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    if (typeof CONN_DATA === "undefined") {
+      document.getElementById("modeBadge").textContent = "Connector map data not loaded.";
+      return;
+    }
+
+    // --- 1. Decode URL-safe 64-char varint polylines (exact match to build_interactive_map.py) ---
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const LUT = new Int16Array(128).fill(-1);
+    for (let i = 0; i < ALPHA.length; i++) LUT[ALPHA.charCodeAt(i)] = i;
+
+    function decodeLine(str) {
+      const out = [];
+      let idx = 0, x = 0, y = 0;
+      const n = str.length;
+      while (idx < n) {
+        let res = 0, shift = 0, b = 0;
+        do { b = LUT[str.charCodeAt(idx++)]; res |= (b & 31) << shift; shift += 5; } while (b >= 32 && idx < n);
         x += (res & 1) ? ~(res >> 1) : (res >> 1);
-        shift = 0; res = 0;
-        do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        res = 0; shift = 0;
+        do { b = LUT[str.charCodeAt(idx++)]; res |= (b & 31) << shift; shift += 5; } while (b >= 32 && idx < n);
         y += (res & 1) ? ~(res >> 1) : (res >> 1);
-        pts.push(x, y);
+        out.push(x, y);
       }
-      return pts;
+      return new Int16Array(out);
+    }
+
+    // Spatial grid for local residential streets (s1) — crucial when zoomed into cul-de-sacs!
+    const GX = 16, GY = 20;
+    const W = CONN_DATA.meta.w, H = CONN_DATA.meta.h;
+    const cellW = W / GX, cellH = H / GY;
+    const s1Grid = Array.from({ length: GX * GY }, () => []);
+    for (let i = 0; i < (CONN_DATA.s1 || []).length; i++) {
+      const arr = decodeLine(CONN_DATA.s1[i]);
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      for (let j = 0; j < arr.length; j += 2) {
+        const vx = arr[j], vy = arr[j + 1];
+        if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
+        if (vy < minY) minY = vy; if (vy > maxY) maxY = vy;
+      }
+      const c0 = Math.max(0, Math.min(GX - 1, Math.floor(minX / cellW)));
+      const c1 = Math.max(0, Math.min(GX - 1, Math.floor(maxX / cellW)));
+      const r0 = Math.max(0, Math.min(GY - 1, Math.floor(minY / cellH)));
+      const r1 = Math.max(0, Math.min(GY - 1, Math.floor(maxY / cellH)));
+      s1Grid[((r0 + r1) >> 1) * GX + ((c0 + c1) >> 1)].push(arr);
     }
 
     const G = {
-      w: CONN_DATA.meta.w,
-      h: CONN_DATA.meta.h,
+      w: W,
+      h: H,
+      unitM: CONN_DATA.meta.unit_m,
       hexR: CONN_DATA.meta.hex_r,
-      districts: CONN_DATA.districts.map(d => ({ ...d, rings: d.g.map(decodePoly) })),
-      parks: CONN_DATA.parks.map(decodePoly),
-      lakes: CONN_DATA.lakes.map(decodePoly),
-      creeks: CONN_DATA.creeks.map(decodePoly),
-      rails: CONN_DATA.rails.map(decodePoly),
-      s5: CONN_DATA.s5.map(decodePoly),
-      s4: CONN_DATA.s4.map(decodePoly),
-      s3: CONN_DATA.s3.map(decodePoly),
-      s2: CONN_DATA.s2.map(decodePoly),
-      built: CONN_DATA.built.map(decodePoly),
+      districts: CONN_DATA.districts.map(d => ({ ...d, rings: d.p.map(decodeLine) })),
+      parks: CONN_DATA.parks.map(decodeLine),
+      lakes: CONN_DATA.lakes.map(decodeLine),
+      creeks: CONN_DATA.creeks.map(decodeLine),
+      rails: CONN_DATA.rails.map(decodeLine),
+      s5: CONN_DATA.s5.map(decodeLine),
+      s4: CONN_DATA.s4.map(decodeLine),
+      s3: CONN_DATA.s3.map(decodeLine),
+      s2: CONN_DATA.s2.map(decodeLine),
+      built: CONN_DATA.built.map(decodeLine),
       hex: CONN_DATA.hex,
       lm: CONN_DATA.lm,
       conns: CONN_DATA.conns.map(a => ({
@@ -327,6 +359,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const GT_NAMES = ["Cul-de-Sac / Grid Cut-Through", "Creek / Greenbelt Bridge", "Rail Crossing"];
     const GT_SHORT = ["Grid Cut-Through", "Creek Bridge", "Rail Crossing"];
     const PS_NAMES = ["Unplanned Discovery", "Unfunded in Plan", "Planned / Active", "Under Construction"];
+    const PROPENSITY_OPACITY = 0.18;
 
     const state = {
       mode: "propensity",
@@ -348,29 +381,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let cw = 800, ch = 600, dpr = 1;
 
     function isLight() {
-      const bg = getComputedStyle(document.body).backgroundColor || "";
-      const m = bg.match(/\d+/g);
-      if (!m || m.length < 3) return false;
-      return (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) > 140;
+      if (document.documentElement.classList.contains("light")) return true;
+      if (document.documentElement.classList.contains("dark")) return false;
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+      if (bg.startsWith("#") && bg.length >= 7) {
+        const r = parseInt(bg.slice(1, 3), 16), g = parseInt(bg.slice(3, 5), 16), b = parseInt(bg.slice(5, 7), 16);
+        return (r * 0.299 + g * 0.587 + b * 0.114) > 140;
+      }
+      const bodyBg = getComputedStyle(document.body).backgroundColor || "";
+      const m = bodyBg.match(/\d+/g);
+      if (m && m.length >= 3) return (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) > 140;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
     }
 
     function palette() {
       const light = isLight();
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue("--foreground").trim() || (light ? "#0f172a" : "#f8fafc");
+      const muted = cs.getPropertyValue("--muted-foreground").trim() || (light ? "#475569" : "#94a3b8");
+      const card = cs.getPropertyValue("--card").trim() || (light ? "#ffffff" : "#18181b");
       return {
-        light,
-        bg: light ? "#f8fafc" : "#0d1117",
-        parkFill: light ? "rgba(16,185,129,0.12)" : "rgba(16,185,129,0.10)",
-        lakeFill: light ? "rgba(56,189,248,0.28)" : "rgba(14,165,233,0.22)",
-        creek: light ? "rgba(2,132,199,0.48)" : "rgba(56,189,248,0.42)",
-        rail: light ? "rgba(124,58,237,0.52)" : "rgba(167,139,250,0.48)",
-        districtLine: light ? "rgba(15,23,42,0.15)" : "rgba(226,232,240,0.12)",
-        s5: light ? "rgba(100,116,139,0.28)" : "rgba(148,163,184,0.22)",
-        s4: light ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.15)",
-        s3: light ? "rgba(100,116,139,0.15)" : "rgba(148,163,184,0.10)",
-        s2: light ? "rgba(148,163,184,0.14)" : "rgba(148,163,184,0.08)",
-        built: light ? "rgba(5,150,105,0.68)" : "rgba(16,185,129,0.62)",
-        label: light ? "rgba(15,23,42,0.72)" : "rgba(226,232,240,0.74)",
-        labelHalo: light ? "rgba(248,250,252,0.88)" : "rgba(13,17,23,0.85)",
+        light, fg, muted, card,
+        bg: light ? "#eef2f6" : "#0b0e13",
+        cityFill: light ? "#f8fafc" : "#12161e",
+        parkFill: light ? "rgba(34,197,94,0.18)" : "rgba(34,197,94,0.14)",
+        distStroke: light ? "rgba(100,116,139,0.40)" : "rgba(148,163,184,0.24)",
+        distHighlight: light ? "rgba(37,99,235,0.12)" : "rgba(96,165,250,0.12)",
+        lakeFill: light ? "rgba(56,189,248,0.38)" : "rgba(56,189,248,0.26)",
+        creek: light ? "rgba(2,132,199,0.52)" : "rgba(56,189,248,0.44)",
+        rail: light ? "rgba(124,58,237,0.55)" : "rgba(167,139,250,0.50)",
+        s1: light ? "rgba(148,163,184,0.46)" : "rgba(148,163,184,0.22)",
+        s2: light ? "rgba(100,116,139,0.42)" : "rgba(148,163,184,0.24)",
+        s3: light ? "rgba(100,116,139,0.48)" : "rgba(148,163,184,0.28)",
+        s4: light ? "rgba(71,85,105,0.52)" : "rgba(148,163,184,0.34)",
+        s5Case: light ? "rgba(71,85,105,0.55)" : "rgba(148,163,184,0.42)",
+        s5Core: light ? "#e2e8f0" : "#1e293b",
+        built: light ? "#059669" : "#10b981",
         gtColors: [
           light ? "#d97706" : "#f59e0b", // Grid Cut-Through
           light ? "#0284c7" : "#38bdf8", // Creek Bridge
@@ -445,114 +491,167 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function fitCitywide() {
-      const pad = 40;
       state.cx = G.w * 0.50;
-      state.cy = G.h * 0.50;
-      state.scale = Math.min((cw - pad) / (G.w * 0.90), (ch - pad) / (G.h * 0.86));
+      state.cy = G.h * 0.49;
+      state.scale = Math.min((cw * 0.90) / G.w, (ch * 0.90) / G.h);
       draw();
     }
 
     function flyTo(wx, wy, spanWorld) {
       state.cx = wx;
       state.cy = wy;
-      state.scale = Math.max(0.20, Math.min(8.0, Math.min(cw, ch) / Math.max(35, spanWorld)));
+      state.scale = Math.max(0.15, Math.min(10.0, Math.min(cw, ch) / Math.max(35, spanWorld)));
       draw();
     }
 
-    function strokePolys(polys, color, width, dash) {
-      ctx.beginPath();
-      for (let i = 0; i < polys.length; i++) {
-        const p = polys[i];
-        if (p.length < 4) continue;
-        ctx.moveTo(toScreenX(p[0]), toScreenY(p[1]));
-        for (let j = 2; j < p.length; j += 2) ctx.lineTo(toScreenX(p[j]), toScreenY(p[j + 1]));
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.setLineDash(dash || []);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    function tracePoly(arr) {
+      if (arr.length < 4) return;
+      ctx.moveTo(toScreenX(arr[0]), toScreenY(arr[1]));
+      for (let i = 2; i < arr.length; i += 2) ctx.lineTo(toScreenX(arr[i]), toScreenY(arr[i + 1]));
     }
 
-    function fillPolys(polys, color) {
+    function drawHex(cx, cy, rPx) {
       ctx.beginPath();
-      for (let i = 0; i < polys.length; i++) {
-        const p = polys[i];
-        if (p.length < 6) continue;
-        ctx.moveTo(toScreenX(p[0]), toScreenY(p[1]));
-        for (let j = 2; j < p.length; j += 2) ctx.lineTo(toScreenX(p[j]), toScreenY(p[j + 1]));
-        ctx.closePath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 180) * (60 * i - 30);
+        const x = cx + rPx * Math.cos(ang), y = cy + rPx * Math.sin(ang);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.fillStyle = color;
-      ctx.fill();
+      ctx.closePath();
     }
 
     function draw() {
       const pal = palette();
+      ctx.save();
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, cw, ch);
 
       const sc = state.scale;
-      if (state.layers.streets) {
-        fillPolys(G.parks, pal.parkFill);
-        fillPolys(G.lakes, pal.lakeFill);
+
+      // 1. Districts silhouette & boundaries
+      for (const dist of G.districts) {
+        const isSelD = state.district !== "all" && String(dist.d) === state.district;
+        ctx.beginPath();
+        for (const ring of dist.rings) { tracePoly(ring); ctx.closePath(); }
+        ctx.fillStyle = isSelD ? pal.distHighlight : pal.cityFill;
+        ctx.fill();
+        ctx.strokeStyle = isSelD ? (pal.light ? "#2563eb" : "#60a5fa") : pal.distStroke;
+        ctx.lineWidth = isSelD ? 2.0 : 1.0;
+        ctx.stroke();
       }
 
-      // Area Propensity Hexes
+      // 2. Area Cycling Propensity Hexes
       if (state.layers.hex) {
-        const rPx = G.hexR * sc;
-        const a = 0.17;
+        const rPx = G.hexR * sc * 1.02;
         for (let i = 0; i < G.hex.length; i++) {
           const h = G.hex[i];
           const sx = toScreenX(h[0]), sy = toScreenY(h[1]);
           if (sx < -rPx || sx > cw + rPx || sy < -rPx || sy > ch + rPx) continue;
-          ctx.beginPath();
-          for (let k = 0; k < 6; k++) {
-            const ang = (Math.PI / 3) * k + Math.PI / 6;
-            const px = sx + rPx * Math.cos(ang), py = sy + rPx * Math.sin(ang);
-            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fillStyle = propColor(h[2], a);
+          const dim = state.district !== "all" && String(h[3]) !== state.district;
+          drawHex(sx, sy, rPx);
+          ctx.fillStyle = propColor(h[2], dim ? PROPENSITY_OPACITY * 0.2 : PROPENSITY_OPACITY);
           ctx.fill();
         }
       }
 
-      // District outlines
-      for (const d of G.districts) {
-        const active = state.district !== "all" && String(d.d) === state.district;
-        strokePolys(d.rings, active ? (pal.light ? "rgba(37,99,235,0.6)" : "rgba(96,165,250,0.6)") : pal.districtLine, active ? 2.2 : 1.0);
-      }
-
-      // Streets
+      // 3. Parks & Lakes
       if (state.layers.streets) {
-        if (sc >= 1.15) strokePolys(G.s2, pal.s2, 0.8);
-        if (sc >= 0.45) strokePolys(G.s3, pal.s3, 1.0);
-        strokePolys(G.s4, pal.s4, sc >= 0.8 ? 1.4 : 1.0);
-        strokePolys(G.s5, pal.s5, sc >= 0.8 ? 2.1 : 1.4);
+        ctx.beginPath();
+        for (const poly of G.parks) { tracePoly(poly); ctx.closePath(); }
+        ctx.fillStyle = pal.parkFill;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      for (const poly of G.lakes) { tracePoly(poly); ctx.closePath(); }
+      ctx.fillStyle = pal.lakeFill;
+      ctx.fill();
+
+      // 4. 5-Tier Street Basemap (including local residential streets s1 when zoomed in!)
+      if (state.layers.streets) {
+        if (sc >= 0.72) {
+          const wMinX = toWorldX(0) - 10, wMaxX = toWorldX(cw) + 10, wMinY = toWorldY(ch) - 10, wMaxY = toWorldY(0) + 10;
+          const c0 = Math.max(0, Math.floor(wMinX / cellW) - 1), c1 = Math.min(GX - 1, Math.floor(wMaxX / cellW) + 1);
+          const r0 = Math.max(0, Math.floor(wMinY / cellH) - 1), r1 = Math.min(GY - 1, Math.floor(wMaxY / cellH) + 1);
+          ctx.beginPath();
+          for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+            const bucket = s1Grid[r * GX + c];
+            for (let k = 0; k < bucket.length; k++) tracePoly(bucket[k]);
+          }
+          ctx.strokeStyle = pal.s1;
+          ctx.lineWidth = Math.max(0.75, Math.min(1.6, sc * 0.48));
+          ctx.stroke();
+        }
+        if (sc >= 0.36) {
+          ctx.beginPath();
+          for (const ln of G.s2) tracePoly(ln);
+          ctx.strokeStyle = pal.s2;
+          ctx.lineWidth = Math.max(0.75, Math.min(1.8, sc * 0.75));
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        for (const ln of G.s3) tracePoly(ln);
+        ctx.strokeStyle = pal.s3;
+        ctx.lineWidth = Math.max(0.7, Math.min(2.1, sc * 1.1));
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (const ln of G.s4) tracePoly(ln);
+        ctx.strokeStyle = pal.s4;
+        ctx.lineWidth = Math.max(1.0, Math.min(2.6, sc * 1.5));
+        ctx.stroke();
+
+        const hwyW = Math.max(2.0, Math.min(4.6, sc * 3.0));
+        ctx.beginPath();
+        for (const ln of G.s5) tracePoly(ln);
+        ctx.strokeStyle = pal.s5Case;
+        ctx.lineWidth = hwyW;
+        ctx.stroke();
+        if (hwyW >= 2.8) {
+          ctx.strokeStyle = pal.s5Core;
+          ctx.lineWidth = hwyW - 1.4;
+          ctx.stroke();
+        }
       }
 
-      // Creeks & Railroads (vital context for connectors!)
+      // 5. Creeks & Railroads (vital context for connectors!)
       if (state.layers.barriers) {
-        strokePolys(G.creeks, pal.creek, sc >= 1.0 ? 1.8 : 1.1);
-        strokePolys(G.rails, pal.rail, sc >= 1.0 ? 2.0 : 1.3, [5, 4]);
+        ctx.beginPath();
+        for (const ln of G.creeks) tracePoly(ln);
+        ctx.strokeStyle = pal.creek;
+        ctx.lineWidth = Math.max(1.1, Math.min(2.4, sc * 1.8));
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        for (const ln of G.rails) tracePoly(ln);
+        ctx.strokeStyle = pal.rail;
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = Math.max(1.2, Math.min(2.3, sc * 1.4));
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Built Today AAA Complete
+      // 6. Built Today AAA Complete
       if (state.layers.built) {
-        strokePolys(G.built, pal.built, Math.max(1.4, Math.min(3.0, sc * 2.2)));
+        ctx.beginPath();
+        for (const ln of G.built) tracePoly(ln);
+        ctx.strokeStyle = pal.built;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(1.5, Math.min(3.4, sc * 2.4));
+        ctx.globalAlpha = 0.78;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
-      // Connectors! Draw lower ranks first so top connectors sit cleanly on top
+      // 7. Connectors! Draw lower ranks first so top connectors sit cleanly on top
       const conns = getFiltered();
       const ordered = conns.slice().reverse();
       for (const c of ordered) {
         const sx1 = toScreenX(c.x1), sy1 = toScreenY(c.y1);
         const sx2 = toScreenX(c.x2), sy2 = toScreenY(c.y2);
         const mx = (sx1 + sx2) * 0.5, my = (sy1 + sy2) * 0.5;
-        if (mx < -40 || mx > cw + 40 || my < -40 || my > ch + 40) continue;
+        if (mx < -50 || mx > cw + 50 || my < -50 || my > ch + 50) continue;
 
         const isSel = state.selected && state.selected.id === c.id;
         const isHov = state.hovered && state.hovered.id === c.id;
@@ -566,18 +665,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           ctx.moveTo(sx1, sy1);
           ctx.lineTo(sx2, sy2);
           ctx.strokeStyle = pal.halo;
-          ctx.lineWidth = isSel || isHov ? 7 : 5;
+          ctx.lineWidth = isSel || isHov ? 7.5 : 5.2;
           ctx.lineCap = "round";
           ctx.stroke();
 
+          ctx.save();
           ctx.beginPath();
           ctx.moveTo(sx1, sy1);
           ctx.lineTo(sx2, sy2);
           ctx.strokeStyle = col;
-          ctx.lineWidth = isSel || isHov ? 4.2 : 2.8;
+          ctx.lineWidth = isSel || isHov ? 4.4 : 3.0;
           ctx.setLineDash([5, 3]);
           ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Endpoint dots when zoomed in
+          if (lineLenPx >= 10 || isSel) {
+            for (const [ex, ey] of [[sx1, sy1], [sx2, sy2]]) {
+              ctx.beginPath();
+              ctx.arc(ex, ey, isSel ? 4.5 : 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = pal.card;
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = col;
+              ctx.stroke();
+            }
+          }
         }
 
         // Crisp circular midpoint pin
@@ -591,30 +704,117 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ctx.stroke();
       }
 
-      // Neighborhood labels
+      // 8. Collision-Free Neighborhood, Highway, Park & Street Labels
       if (state.layers.streets) {
-        ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        for (const [name, wx, wy, minSc] of G.lm) {
-          if (sc < minSc) continue;
-          const sx = toScreenX(wx), sy = toScreenY(wy);
-          if (sx < -60 || sx > cw + 60 || sy < -20 || sy > ch + 20) continue;
-          ctx.lineWidth = 3.2;
-          ctx.strokeStyle = pal.labelHalo;
-          ctx.strokeText(name, sx, sy);
-          ctx.fillStyle = pal.label;
-          ctx.fillText(name, sx, sy);
+        const boxes = [];
+        const canPlace = (x, y, w, h) => {
+          const x0 = x - w * 0.5 - 3, x1 = x + w * 0.5 + 3, y0 = y - h * 0.5 - 2, y1 = y + h * 0.5 + 2;
+          for (let i = 0; i < boxes.length; i++) {
+            const b = boxes[i];
+            if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) return false;
+          }
+          boxes.push([x0, y0, x1, y1]);
+          return true;
+        };
+
+        ctx.font = "700 12px system-ui, sans-serif";
+        for (const d of G.districts) {
+          const sx = toScreenX(d.cx), sy = toScreenY(d.cy);
+          if (sx < 10 || sx > cw - 10 || sy < 10 || sy > ch - 10) continue;
+          ctx.fillStyle = pal.light ? "rgba(51,65,85,0.40)" : "rgba(203,213,225,0.30)";
+          ctx.fillText("D" + d.d, sx, sy);
+        }
+
+        for (const wantKind of [2, 1, 3, 4]) {
+          for (const lm of G.lm) {
+            const [name, gx, gy, kind, minScale] = lm;
+            if (kind !== wantKind || sc < minScale) continue;
+            const sx = toScreenX(gx), sy = toScreenY(gy);
+            if (sx < 24 || sx > cw - 24 || sy < 14 || sy > ch - 14) continue;
+            if (kind === 2) {
+              ctx.font = "700 11px system-ui, sans-serif";
+              const tw = ctx.measureText(name).width + 10;
+              if (!canPlace(sx, sy, tw, 18)) continue;
+              ctx.fillStyle = pal.light ? "rgba(255,255,255,0.92)" : "rgba(24,24,27,0.90)";
+              ctx.strokeStyle = pal.distStroke;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(sx - tw / 2, sy - 9, tw, 18, 4);
+              else ctx.rect(sx - tw / 2, sy - 9, tw, 18);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = pal.fg;
+              ctx.fillText(name, sx, sy + 0.5);
+            } else if (kind === 1) {
+              ctx.font = "700 12px system-ui, sans-serif";
+              const tw = ctx.measureText(name).width + 6;
+              if (!canPlace(sx, sy, tw, 16)) continue;
+              ctx.lineWidth = 3.2;
+              ctx.strokeStyle = pal.light ? "rgba(255,255,255,0.90)" : "rgba(11,14,19,0.90)";
+              ctx.strokeText(name, sx, sy);
+              ctx.fillStyle = pal.fg;
+              ctx.fillText(name, sx, sy);
+            } else if (kind === 3) {
+              ctx.font = "italic 600 12px system-ui, sans-serif";
+              const tw = ctx.measureText(name).width + 6;
+              if (!canPlace(sx, sy, tw, 15)) continue;
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = pal.light ? "rgba(255,255,255,0.88)" : "rgba(11,14,19,0.88)";
+              ctx.strokeText(name, sx, sy);
+              ctx.fillStyle = name.includes("Lake") ? (pal.light ? "#0369a1" : "#7dd3fc") : (pal.light ? "#15803d" : "#86efac");
+              ctx.fillText(name, sx, sy);
+            } else if (kind === 4) {
+              ctx.font = "600 11px system-ui, sans-serif";
+              const tw = ctx.measureText(name).width + 6;
+              if (!canPlace(sx, sy, tw, 14)) continue;
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = pal.light ? "rgba(255,255,255,0.90)" : "rgba(11,14,19,0.90)";
+              ctx.strokeText(name, sx, sy);
+              ctx.fillStyle = pal.muted;
+              ctx.fillText(name, sx, sy);
+            }
+          }
         }
       }
+
+      // Floating callout pill for selected connector
+      if (state.selected) {
+        const s = state.selected;
+        const sx = toScreenX(s.cx), sy = toScreenY(s.cy) - 18;
+        const lbl = (s.n || "").slice(0, 42);
+        ctx.font = "700 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const tw = ctx.measureText(lbl).width + 14;
+        ctx.fillStyle = pal.card;
+        ctx.strokeStyle = pal.halo;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(sx - tw / 2, sy - 11, tw, 22, 6);
+        else ctx.rect(sx - tw / 2, sy - 11, tw, 22);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pal.fg;
+        ctx.fillText(lbl, sx, sy + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function distToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+      let t = lenSq > 0 ? ((px - x1) * dx + (py - y1) * dy) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
 
     function hitTest(sx, sy) {
       const conns = getFiltered();
       let best = null, bestD = 14;
       for (const c of conns) {
-        const mx = toScreenX(c.cx), my = toScreenY(c.cy);
-        const d = Math.hypot(sx - mx, sy - my);
+        const d = distToSeg(sx, sy, toScreenX(c.x1), toScreenY(c.y1), toScreenX(c.x2), toScreenY(c.y2));
         if (d < bestD) { bestD = d; best = c; }
       }
       return best;
@@ -894,21 +1094,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     document.getElementById("toggleSidebarBtn").addEventListener("click", () => { sb.classList.toggle("hidden"); sb.classList.toggle("flex"); });
     document.getElementById("closeSidebarBtn").addEventListener("click", () => { sb.classList.add("hidden"); sb.classList.remove("flex"); });
 
-    function resize() {
+    function resize(refit) {
       const rect = canvas.parentElement.getBoundingClientRect();
-      cw = Math.max(200, Math.floor(rect.width));
-      ch = Math.max(200, Math.floor(rect.height));
+      const nw = Math.max(200, Math.floor(rect.width));
+      const nh = Math.max(200, Math.floor(rect.height));
+      if (nw === cw && nh === ch && canvas.width > 0 && !refit) return;
+      cw = nw;
+      ch = nh;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.floor(cw * dpr);
       canvas.height = Math.floor(ch * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      if (refit) fitCitywide(); else draw();
     }
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => resize(false));
+    if (typeof ResizeObserver !== "undefined") {
+      let fittedOnce = false;
+      new ResizeObserver(() => {
+        const shouldRefit = !fittedOnce && !state.selected;
+        fittedOnce = true;
+        resize(shouldRefit);
+      }).observe(canvas.parentElement);
+    }
     window.addEventListener("themechange", () => { syncUI(); draw(); });
 
-    resize();
-    fitCitywide();
+    resize(true);
     syncUI();
   })();
   </script>
@@ -1004,6 +1214,7 @@ def main() -> None:
         "s4": base["s4"],
         "s3": base["s3"],
         "s2": base["s2"],
+        "s1": base["s1"],
         "built": base["built"],
         "hex": base["hex"],
         "lm": base["lm"],
