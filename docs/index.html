@@ -115,6 +115,7 @@
         <a href="index.html" class="px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Overview</a>
         <a href="evaluation.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Plan Evaluation</a>
         <a href="map.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Interactive Map</a>
+        <a href="connectors.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Connectors</a>
         <a href="dashboard.html" class="px-2.5 py-1.5 rounded-lg font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85">Dashboard</a>
         <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 shrink-0"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
@@ -137,6 +138,9 @@
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <a href="map.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">
           Open Interactive Street Map &rarr;
+        </a>
+        <a href="connectors.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm font-semibold hover:opacity-85">
+          Neighborhood Connectors
         </a>
         <a href="evaluation.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm font-semibold hover:opacity-85">
           Read Bike Plan Evaluation
@@ -537,6 +541,20 @@
           </div>
           <span class="font-mono text-[var(--link)] shrink-0">CSV &darr;</span>
         </a>
+        <a href="data/austin_neighborhood_connectors.csv" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-[var(--foreground)]">250 Low-Stress Neighborhood Connectors</div>
+            <div class="text-[var(--muted-foreground)]">CSV &middot; Bridges, rail crossings &amp; cul-de-sac cut-throughs</div>
+          </div>
+          <span class="font-mono text-[var(--link)] shrink-0">CSV &darr;</span>
+        </a>
+        <a href="data/austin_neighborhood_connectors.geojson" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-[var(--foreground)]">Neighborhood Connectors (Map Layer)</div>
+            <div class="text-[var(--muted-foreground)]">GeoJSON &middot; WGS84 connector lines &amp; attributes</div>
+          </div>
+          <span class="font-mono text-[var(--link)] shrink-0">GeoJSON &darr;</span>
+        </a>
       </div>
     </section>
 
@@ -545,6 +563,7 @@
       <div class="flex items-center gap-3">
         <a href="evaluation.html" class="hover:underline">Plan Evaluation</a>
         <a href="map.html" class="hover:underline">Interactive Map</a>
+        <a href="connectors.html" class="hover:underline">Connectors</a>
         <a href="dashboard.html" class="hover:underline">Dashboard</a>
       </div>
     </footer>
