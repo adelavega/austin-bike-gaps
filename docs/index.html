@@ -94,6 +94,7 @@
     })();
   </script>
   <style>
+    html { scroll-behavior: smooth; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     details > summary { list-style: none; cursor: pointer; }
     details > summary::-webkit-details-marker { display: none; }
@@ -164,7 +165,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
         <div class="text-xs text-[var(--muted-foreground)]">City Street Segments Scored</div>
         <div class="text-xl sm:text-2xl font-bold tabular-nums mt-1">1,294</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">uniform ~3-block high-stress chunks</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">uniform ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-2 hover:opacity-80">high-stress</a> chunks</div>
       </div>
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
         <div class="text-xs text-[var(--muted-foreground)]">In Bike Plan, Not on AAA List</div>
@@ -178,7 +179,7 @@
       <div class="space-y-1">
         <h2 class="text-lg sm:text-xl font-bold tracking-tight">1. How Importance Scores Are Calculated</h2>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          We split Austin's high-stress city streets into <strong class="text-[var(--foreground)]">1,294 uniform ~3-block segments</strong> (excluding highway frontage roads) and give each one a <strong class="text-[var(--foreground)]">0–100 Importance Score</strong> in two simple steps:
+          We split Austin's <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-2 hover:opacity-80 font-medium">high-stress</a> city streets into <strong class="text-[var(--foreground)]">1,294 uniform ~3-block segments</strong> (excluding highway frontage roads) and give each one a <strong class="text-[var(--foreground)]">0–100 Importance Score</strong> in two simple steps:
         </p>
       </div>
 
@@ -355,6 +356,38 @@
       </p>
 
       <div class="space-y-2">
+        <details id="high-stress-def" class="scroll-mt-20 bg-[var(--card)] border border-[var(--border)] rounded-xl">
+          <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
+            <span>How do we define "high-stress" streets? (Level of Traffic Stress 3 &amp; 4)</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-[var(--border)] text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2.5 leading-relaxed">
+            <p>
+              We classify every Austin street segment from <strong class="text-[var(--foreground)]">LTS 1 to LTS 4</strong> using the standard <strong class="text-[var(--foreground)]">Level of Traffic Stress</strong> framework (Mineta Transportation Institute / PeopleForBikes), evaluated strictly on <em>what is built on the ground today</em> using City of Austin CTN speeds &amp; lane counts (with TxDOT/ASMP/OSM fallbacks), TxDOT traffic volumes (AADT), and existing bike infrastructure.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-bold" style="color:var(--success)">Low-Stress Today (LTS 1–2) &middot; Not Flagged as Gaps</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  <li>Off-street urban trails, shared-use paths, or physically protected bike lanes (LTS 1).</li>
+                  <li>Neighborhood bikeways &amp; quiet 2-lane streets (&le;25 mph, or &le;30 mph with &le;3,000 cars/day).</li>
+                  <li>Standard painted bike lanes on &le;30 mph 2-lane streets, or buffered painted lanes on &le;35 mph roads (&le;4 lanes).</li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="font-bold" style="color:var(--error)">High-Stress Today (LTS 3–4) &middot; 1,294 Scored Segments</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+                  <li><strong class="text-[var(--foreground)]">LTS 3 (458 segments):</strong> Unprotected painted lanes or shoulders on 35 mph / 4-lane roads, buffered lanes on 40 mph roads, or mixed traffic on 2-lane 35 mph collectors (or 30 mph streets &gt;3,000 cars/day).</li>
+                  <li><strong class="text-[var(--foreground)]">LTS 4 (836 segments):</strong> Multi-lane (4+ lane) or fast (40+ mph) streets without physical protection—or unprotected painted lanes above 35 mph.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="text-xs">
+              Limited-access freeways and TxDOT freeway frontage/service roads are excluded so the 1,294 scored segments focus strictly on Austin's city street grid.
+            </p>
+          </div>
+        </details>
+
         <details class="bg-[var(--card)] border border-[var(--border)] rounded-xl">
           <summary class="px-4 py-3 text-sm font-semibold flex items-center justify-between gap-2">
             <span>How does the Parallel Bypass Test separate chokepoints from streets with calm side streets?</span>
@@ -510,6 +543,20 @@
     </footer>
 
   </main>
+  <script>
+    (function () {
+      function openTargetDetails(hash) {
+        if (!hash || hash.length < 2) return;
+        const el = document.getElementById(hash.slice(1));
+        if (el && el.tagName === "DETAILS") el.open = true;
+      }
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener("click", () => openTargetDetails(a.getAttribute("href")));
+      });
+      window.addEventListener("hashchange", () => openTargetDetails(location.hash));
+      openTargetDetails(location.hash);
+    })();
+  </script>
 <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>
