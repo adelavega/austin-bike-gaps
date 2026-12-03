@@ -16,21 +16,21 @@
       --foreground: #0f172a;
       --muted-foreground: #475569;
       --placeholder: #94a3b8;
-      --primary: #2563eb;
+      --primary: #0072b2;
       --primary-foreground: #ffffff;
       --secondary: #e2e8f0;
       --secondary-foreground: #0f172a;
       --accent: #dbeafe;
-      --link: #2563eb;
-      --success: #059669;
-      --warning: #d97706;
-      --error: #dc2626;
-      --chart-1: #2563eb;
-      --chart-2: #0d9488;
-      --chart-3: #d97706;
-      --chart-4: #e11d48;
-      --chart-5: #7c3aed;
-      --chart-6: #0284c7;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
     }
     html.dark {
       --background: #0b0e13;
@@ -42,20 +42,20 @@
       --foreground: #f1f5f9;
       --muted-foreground: #94a3b8;
       --placeholder: #64748b;
-      --primary: #3b82f6;
+      --primary: #0284c7;
       --primary-foreground: #ffffff;
       --secondary: #1e293b;
       --secondary-foreground: #f1f5f9;
       --accent: #1e3a5f;
-      --link: #60a5fa;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #f87171;
-      --chart-1: #3b82f6;
-      --chart-2: #14b8a6;
-      --chart-3: #f59e0b;
-      --chart-4: #fb7185;
-      --chart-5: #a78bfa;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
       --chart-6: #38bdf8;
     }
     body {
@@ -186,11 +186,11 @@
 
       <!-- Legend -->
       <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#6366f1"></span>Under Construction</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#0284c7"></span>Active / In Design</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#f59e0b"></span>Unfunded AAA Priority</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#c026d3"></span>In Bike Plan (Not on AAA List)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#e11d48"></span>Not in Bike Plan</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#009e73"></span>Under Construction</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#0072b2"></span>Active / In Design</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#e69f00"></span>Unfunded AAA Priority</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#882255"></span>In Bike Plan (Not on AAA List)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#c2410c"></span>Not in Bike Plan</span>
       </div>
 
       <div id="compBars" class="space-y-4 pt-1"></div>
@@ -207,7 +207,7 @@
         <div>
           <h2 class="text-base sm:text-lg font-bold">3. Alignment With Austin's May 2026 Prioritization (Scenario 3)</h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            All 501 unfunded AAA projects with an official City Scenario 3 score plotted against our independent priority score. Hover any dot to inspect the project.
+            All 501 unfunded AAA projects with an official City Scenario 3 score plotted against our independent priority score. Hover any point to inspect the project.
           </p>
         </div>
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs shrink-0 self-start" role="group" aria-label="Scatter Y-axis model">
@@ -218,9 +218,9 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap gap-3">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--success)"></span>Consensus Top Priority</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--warning)"></span>Hidden Gem (Higher in Our Model)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--muted-foreground);opacity:0.55"></span>Other Unfunded AAA Projects</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-1)"></span>Consensus Top Priority (Circle)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:var(--chart-4)"></span>Hidden Gem — Higher in Our Model (Diamond)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:var(--muted-foreground);opacity:0.55"></span>Other Unfunded AAA Projects</span>
         </div>
         <span id="corrNote" class="font-mono text-[var(--muted-foreground)]">Spearman r = 0.605 (n = 501)</span>
       </div>
@@ -241,9 +241,9 @@
       </div>
 
       <div class="flex flex-wrap gap-4 text-xs">
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--success)"></span>Direct Low-Stress Route</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--warning)"></span>Low-Stress but &ge; 30% Detour</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--error)"></span>Completely Cut Off (High-Stress Required)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--chart-1)"></span>Direct Low-Stress Route</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--chart-3)"></span>Low-Stress but &ge; 30% Detour</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:var(--chart-5)"></span>Completely Cut Off (High-Stress Required)</span>
       </div>
 
       <div id="stageBars" class="space-y-3.5"></div>
@@ -323,11 +323,11 @@ const SCATTER_DATA = {"r_prop":0.605,"r_main":0.403,"pts":[[48.0,82.1,89.2,"Proj
     "use strict";
 
     const TIERS = [
-      { status: "Under Construction",             color: "#6366f1", segs: 50,  pct: 3.9,  miles: 15.7,  bf_prop: 26.1, orig_prop: 27.9, bf_main: 39.0, t100: 8,  t200: 12, noalt: 36.0 },
-      { status: "Active / In Design",             color: "#0284c7", segs: 207, pct: 16.0, miles: 63.1,  bf_prop: 24.0, orig_prop: 28.7, bf_main: 36.5, t100: 30, t200: 47, noalt: 30.4 },
-      { status: "Unfunded AAA Priority",          color: "#f59e0b", segs: 581, pct: 44.9, miles: 174.1, bf_prop: 19.5, orig_prop: 21.7, bf_main: 31.9, t100: 37, t200: 95, noalt: 33.0 },
-      { status: "In Bike Plan (Not on AAA List)", color: "#c026d3", segs: 236, pct: 18.2, miles: 73.8,  bf_prop: 18.0, orig_prop: 20.9, bf_main: 29.4, t100: 18, t200: 39, noalt: 30.5 },
-      { status: "Not in Bike Plan",               color: "#e11d48", segs: 220, pct: 17.0, miles: 61.6,  bf_prop: 12.2, orig_prop: 14.0, bf_main: 21.6, t100: 7,  t200: 9,  noalt: 22.7 },
+      { status: "Under Construction",             color: "#009e73", txt: "#ffffff", segs: 50,  pct: 3.9,  miles: 15.7,  bf_prop: 26.1, orig_prop: 27.9, bf_main: 39.0, t100: 8,  t200: 12, noalt: 36.0 },
+      { status: "Active / In Design",             color: "#0072b2", txt: "#ffffff", segs: 207, pct: 16.0, miles: 63.1,  bf_prop: 24.0, orig_prop: 28.7, bf_main: 36.5, t100: 30, t200: 47, noalt: 30.4 },
+      { status: "Unfunded AAA Priority",          color: "#e69f00", txt: "#0f172a", segs: 581, pct: 44.9, miles: 174.1, bf_prop: 19.5, orig_prop: 21.7, bf_main: 31.9, t100: 37, t200: 95, noalt: 33.0 },
+      { status: "In Bike Plan (Not on AAA List)", color: "#882255", txt: "#ffffff", segs: 236, pct: 18.2, miles: 73.8,  bf_prop: 18.0, orig_prop: 20.9, bf_main: 29.4, t100: 18, t200: 39, noalt: 30.5 },
+      { status: "Not in Bike Plan",               color: "#c2410c", txt: "#ffffff", segs: 220, pct: 17.0, miles: 61.6,  bf_prop: 12.2, orig_prop: 14.0, bf_main: 21.6, t100: 7,  t200: 9,  noalt: 22.7 },
     ];
 
     const STAGES = [
@@ -410,8 +410,8 @@ const SCATTER_DATA = {"r_prop":0.605,"r_main":0.403,"pts":[[48.0,82.1,89.2,"Proj
           <div class="h-7 rounded-lg overflow-hidden flex border border-[var(--border)]">
             ${row.vals.map((v, i) => `
               <div title="${TIERS[i].status}: ${v}%"
-                style="width:${v}%;background:${TIERS[i].color}"
-                class="h-full flex items-center justify-center text-[11px] font-bold text-white/95 tabular-nums overflow-hidden whitespace-nowrap px-1">
+                style="width:${v}%;background:${TIERS[i].color};color:${TIERS[i].txt}"
+                class="h-full flex items-center justify-center text-[11px] font-bold tabular-nums overflow-hidden whitespace-nowrap px-1">
                 ${v >= 9 ? v + "%" : ""}
               </div>`).join("")}
           </div>
@@ -466,18 +466,23 @@ const SCATTER_DATA = {"r_prop":0.605,"r_main":0.403,"pts":[[48.0,82.1,89.2,"Proj
       // Trendline
       html += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 4" opacity="0.85" />`;
 
-      // Points (draw standard first, then hidden gems & consensus on top)
+      // Points: distinct shapes + CVD-safe Okabe-Ito Blue circle vs Vermilion diamond
       const sorted = pts.map((p, i) => ({ p, i })).sort((a, b) => a.p[5] - b.p[5]);
       for (const { p, i } of sorted) {
-        const cx = sx(p[0]).toFixed(1), cy = sy(p[yIdx]).toFixed(1);
-        const col = p[5] === 1 ? "var(--success)" : p[5] === 2 ? "var(--warning)" : "var(--muted-foreground)";
-        const op = p[5] === 0 ? "0.42" : "0.85";
-        const r = p[5] === 0 ? "3.2" : "4.2";
-        html += `<circle data-idx="${i}" cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="${op}" class="cursor-pointer" />`;
+        const cx = sx(p[0]), cy = sy(p[yIdx]);
+        if (p[5] === 2) {
+          const r = 5.4;
+          const ptsStr = `${cx.toFixed(1)},${(cy - r).toFixed(1)} ${(cx + r).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + r).toFixed(1)} ${(cx - r).toFixed(1)},${cy.toFixed(1)}`;
+          html += `<polygon data-idx="${i}" points="${ptsStr}" fill="var(--chart-4)" fill-opacity="0.92" stroke="var(--card)" stroke-width="0.9" class="scatter-pt cursor-pointer" />`;
+        } else if (p[5] === 1) {
+          html += `<circle data-idx="${i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="var(--chart-1)" fill-opacity="0.90" stroke="var(--card)" stroke-width="0.9" class="scatter-pt cursor-pointer" />`;
+        } else {
+          html += `<circle data-idx="${i}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.0" fill="var(--muted-foreground)" fill-opacity="0.40" class="scatter-pt cursor-pointer" />`;
+        }
       }
       svg.innerHTML = html;
 
-      svg.querySelectorAll("circle").forEach(c => {
+      svg.querySelectorAll(".scatter-pt").forEach(c => {
         c.addEventListener("mouseenter", e => {
           const p = pts[Number(c.dataset.idx)];
           const tag = p[5] === 1 ? "Consensus Top Priority" : p[5] === 2 ? "Hidden Gem (Under-Ranked by City)" : "Unfunded AAA Backlog";
@@ -495,18 +500,18 @@ const SCATTER_DATA = {"r_prop":0.605,"r_main":0.403,"pts":[[48.0,82.1,89.2,"Proj
       });
     }
 
-    // 4. Render 4-Stage Commute Access Bars
+    // 4. Render 4-Stage Commute Access Bars (CVD-safe Blue / Gold / Wine-Purple)
     function renderStages() {
       document.getElementById("stageBars").innerHTML = STAGES.map(st => `
         <div class="space-y-1 text-xs">
           <div class="flex flex-wrap justify-between gap-2">
             <span class="font-semibold">${st.label} <span class="font-normal text-[var(--muted-foreground)]">(${st.sub})</span></span>
-            <span class="font-mono tabular-nums font-bold" style="color:var(--success)">${st.direct}% direct low-stress</span>
+            <span class="font-mono tabular-nums font-bold" style="color:var(--chart-1)">${st.direct}% direct low-stress</span>
           </div>
           <div class="h-6 rounded-lg overflow-hidden flex border border-[var(--border)]">
-            <div style="width:${st.direct}%;background:var(--success)" class="h-full flex items-center justify-center text-[11px] font-bold text-white tabular-nums">${st.direct}%</div>
-            <div style="width:${st.detour}%;background:var(--warning)" class="h-full flex items-center justify-center text-[11px] font-bold text-white tabular-nums">${st.detour >= 8 ? st.detour + "%" : ""}</div>
-            <div style="width:${st.cutoff}%;background:var(--error)" class="h-full flex items-center justify-center text-[11px] font-bold text-white tabular-nums">${st.cutoff >= 8 ? st.cutoff + "%" : ""}</div>
+            <div style="width:${st.direct}%;background:var(--chart-1);color:#ffffff" class="h-full flex items-center justify-center text-[11px] font-bold tabular-nums">${st.direct}%</div>
+            <div style="width:${st.detour}%;background:var(--chart-3);color:#0f172a" class="h-full flex items-center justify-center text-[11px] font-bold tabular-nums">${st.detour >= 8 ? st.detour + "%" : ""}</div>
+            <div style="width:${st.cutoff}%;background:var(--chart-5);color:#ffffff" class="h-full flex items-center justify-center text-[11px] font-bold tabular-nums">${st.cutoff >= 8 ? st.cutoff + "%" : ""}</div>
           </div>
         </div>`).join("");
     }

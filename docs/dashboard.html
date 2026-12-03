@@ -16,21 +16,21 @@
       --foreground: #0f172a;
       --muted-foreground: #475569;
       --placeholder: #94a3b8;
-      --primary: #2563eb;
+      --primary: #0072b2;
       --primary-foreground: #ffffff;
       --secondary: #e2e8f0;
       --secondary-foreground: #0f172a;
       --accent: #dbeafe;
-      --link: #2563eb;
-      --success: #059669;
-      --warning: #d97706;
-      --error: #dc2626;
-      --chart-1: #2563eb;
-      --chart-2: #0d9488;
-      --chart-3: #d97706;
-      --chart-4: #e11d48;
-      --chart-5: #7c3aed;
-      --chart-6: #0284c7;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
     }
     html.dark {
       --background: #0b0e13;
@@ -42,20 +42,20 @@
       --foreground: #f1f5f9;
       --muted-foreground: #94a3b8;
       --placeholder: #64748b;
-      --primary: #3b82f6;
+      --primary: #0284c7;
       --primary-foreground: #ffffff;
       --secondary: #1e293b;
       --secondary-foreground: #f1f5f9;
       --accent: #1e3a5f;
-      --link: #60a5fa;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #f87171;
-      --chart-1: #3b82f6;
-      --chart-2: #14b8a6;
-      --chart-3: #f59e0b;
-      --chart-4: #fb7185;
-      --chart-5: #a78bfa;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
       --chart-6: #38bdf8;
     }
     body {
@@ -630,7 +630,7 @@
       const cap = document.getElementById("propCaption");
       const head = document.getElementById("propHead");
       const body = document.getElementById("propBody");
-      const fmtShift = sh => sh > 0 ? `<span style="color:var(--success)" class="font-semibold">+${sh}</span>` : (sh < 0 ? `<span style="color:var(--error)" class="font-semibold">${sh}</span>` : `0`);
+      const fmtShift = sh => sh > 0 ? `<span style="color:var(--success)" class="font-semibold">▲ +${sh}</span>` : (sh < 0 ? `<span style="color:var(--error)" class="font-semibold">▼ ${sh}</span>` : `—`);
 
       if (activePropView === "arterials") {
         cap.textContent = "Missed 'off-limits' high-stress arterials re-ranked by surrounding 1.5-mile Area Cycling Propensity (notice Central/East corridors rise while River Place Blvd drops -7).";
