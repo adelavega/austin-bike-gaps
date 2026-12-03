@@ -132,7 +132,7 @@
         Finding the Missing Links in Austin's Bicycle Network
       </h1>
       <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed max-w-3xl">
-        Austin has an ambitious plan for an <strong class="text-[var(--foreground)]">All Ages and Abilities (AAA) Bicycle Priority Network</strong>—but today only a fraction is built, and the unfunded backlog spans 773 miles. This project uses public travel, street, and safety data to find where today's network actually breaks down, which short street gaps matter most, and which high-demand corridors slipped through planning cracks.
+        An open-data guide to where Austin's built bicycle network breaks down today, which short street gaps matter most, and how well the City's Bike Plan covers them.
       </p>
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <a href="map.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-90">
@@ -149,6 +149,14 @@
         </a>
       </div>
     </header>
+
+    <!-- TL;DR -->
+    <section aria-label="TL;DR summary" class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-1.5">
+      <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">TL;DR</div>
+      <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+        We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-2 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data—not today's cyclist counts—to pinpoint irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's 2023 Bike Plan and <strong class="text-[var(--foreground)]">All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, but 59% of short commutes remain blocked today and 15% of Top-100 gaps sit outside the AAA funding queue. Skip straight to the <a href="map.html" class="text-[var(--link)] font-semibold hover:underline">Interactive Map</a> to explore your neighborhood, or scroll below to see how the scores work.
+      </p>
+    </section>
 
     <!-- At-a-Glance Reality Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
