@@ -4,11 +4,11 @@ Solves three core limitations of project-level & car-crash-heavy prioritization:
   1. Arbitrary city project lengths (e.g., 11-mile trail packages vs. 0.2-mile gaps).
   2. Plan-centric blind spots — high-stress streets omitted from the Bike Plan OR recommended
      in the 2023 Bike Plan yet missing from Austin's AAA Priority Network delivery tracker.
-  3. Parallel-alternative & car-crash bias — empirically computes each ~3-block segment's
-     Built-Today low-stress bypass detour (Graph A Dijkstra) to distinguish true irreplaceable
-     chokepoints (no nearby calm parallel street) from big arterials that already have a
-     connected parallel low-stress alternative 1-2 blocks away, AND separates Bike/Ped-only
-     crashes from all motor-vehicle crashes.
+  3. Parallel-alternative & car-crash bias — computes each ~3-block segment's Built-Today
+     closure detour (how much farther a trip along the street has to go on calm streets if this
+     segment is closed, routed on the real network) to distinguish true irreplaceable
+     chokepoints from big arterials that already have a connected calm way around,
+     AND separates Bike/Ped-only crashes from all motor-vehicle crashes.
 
 Preserves ALL 6 normalized 0-100 pillar sub-scores so users can switch cleanly between:
   - Original Balanced (preserved exact formula)
@@ -144,17 +144,45 @@ def _build_node_cross_streets(all_edges: gpd.GeoDataFrame) -> dict[int, list[tup
     }
 
 
-def _build_built_today_low_stress_graph(
+# --- Tunable scoring constants (kept in one place so they are easy to audit and change) ---
+MIN_ISLAND_ACTIVITY = 100.0     # residents + jobs; smaller low-stress fragments are not counted as islands
+SIGNAL_HOP_MAX_M = 65.0         # short high-stress hop allowed at a signalized node
+SIGNAL_HOP_PENALTY_M = 55.0
+DETOUR_GRACE_M = 0.25 * 1609.344   # 402 m: detours up to here score 0
+DETOUR_SPAN_M = 1650.0             # score reaches 100 at grace + span (~2,052 m of extra distance)
+DETOUR_CAP_M = DETOUR_GRACE_M + DETOUR_SPAN_M
+DETOUR_RUNUP_M = 400.0             # the trip starts and ends this far along the street beyond the segment
+STRAIGHT_ON_MAX_TURN_DEG = 40.0    # a bigger turn than this is a different street, not the same one carrying on
+DETOUR_ACCESS_M = 150.0            # how far a rider may go on any street to get between this street and calm streets
+_NOT_A_STREET = {"service", "footway", "path", "cycleway", "track", "steps", "pedestrian", "bridleway", "corridor"}
+# True cuts each street into equal pieces instead of 500 m pieces plus a short leftover. It trims the
+# small remaining tendency of longer segments to score higher, but renumbers every segment.
+EQUAL_LENGTH_BINS = False
+_BIG = 1.0e12
+
+# Default "No-alt gaps (bike-first)" lens. Bike/ped crash counts on ~0.3 mi segments are too sparse to
+# rank on (most segments have zero, and one crash moves a segment from the bottom to the upper half),
+# so safety carries a small weight and demand carries the difference.
+BIKE_FIRST_WEIGHTS = {
+    "no_alternative": 0.35,
+    "connectivity": 0.20,
+    "demand": 0.35,
+    "safety_bikeped": 0.05,
+    "equity": 0.05,
+}
+
+
+def _build_low_stress_islands(
     all_edges: gpd.GeoDataFrame,
     nodes_gdf: gpd.GeoDataFrame,
     cfg: StudyConfig,
 ):
-    """Build Built-Today strict island graph (LTS <= 2) AND signalized-crossing bypass graph."""
-    in_fp = all_edges[all_edges["in_austin_fp"]].copy()
-    sig_set = set(nodes_gdf.loc[nodes_gdf["is_signalized"].fillna(False), "node_id"].astype(np.int64).tolist())
+    """Label Built-Today low-stress islands (connected LTS <= 2 components) and their residents + jobs.
 
-    # 1. Strict Built-Today LTS <= 2 graph for island-bridging count
-    ls = in_fp[in_fp["lts_built_today"] <= 2].copy()
+    Uses the whole study-area network rather than only Austin Full Purpose edges, so that a calm street
+    passing through an enclave (Sunset Valley, Rollingwood, West Lake Hills) is not cut into separate islands.
+    """
+    ls = all_edges[all_edges["lts_built_today"] <= 2]
     u_raw = ls["u"].to_numpy(dtype=np.int64)
     v_raw = ls["v"].to_numpy(dtype=np.int64)
     ls_nodes = np.unique(np.concatenate([u_raw, v_raw]))
@@ -187,7 +215,8 @@ def _build_built_today_low_stress_graph(
     for isl, pop in zip(ls_isl[idx_b[ok_b]], b_pos["POP20"].to_numpy()[ok_b]):
         island_activity[int(isl)] += float(pop)
 
-    wac = pd.read_parquet(cfg.raw_dir / "census" / "lodes_wac_2024_austin.parquet")
+    lodes_year = int(cfg.datasets["census"]["lodes_year"])
+    wac = pd.read_parquet(cfg.raw_dir / "census" / f"lodes_wac_{lodes_year}_austin.parquet")
     blk_jobs = blocks[["GEOID20", "geometry"]].merge(
         wac[["geoid20", "workplace_jobs"]], left_on="GEOID20", right_on="geoid20", how="inner"
     )
@@ -199,108 +228,244 @@ def _build_built_today_low_stress_graph(
         for isl, jobs in zip(ls_isl[idx_j[ok_j]], blk_jobs["workplace_jobs"].to_numpy()[ok_j]):
             island_activity[int(isl)] += float(jobs)
 
-    # 2. Realistic Parallel-Bypass Graph: Built-Today LTS <= 2 PLUS short signalized intersection crossings (<= 65m)
-    # so calm parallel bikeways like Guadalupe / Shoal Creek / Woodrow aren't severed by single traffic signals!
-    u_all = in_fp["u"].to_numpy(dtype=np.int64)
-    v_all = in_fp["v"].to_numpy(dtype=np.int64)
-    len_all = in_fp["length_m"].to_numpy(dtype=np.float64).clip(min=1.0)
-    is_ls = (in_fp["lts_built_today"] <= 2).to_numpy()
-    touches_sig = np.array([(int(u) in sig_set or int(v) in sig_set) for u, v in zip(u_all, v_all)], dtype=bool)
-    is_sig_cross = (~is_ls) & touches_sig & (len_all <= 65.0) & (~in_fp["highway"].isin({"motorway", "motorway_link"}))
+    return node_to_island, dict(island_activity), ls_tree, ls_isl
 
-    keep_bp = is_ls | is_sig_cross
-    bp_u = u_all[keep_bp]
-    bp_v = v_all[keep_bp]
-    bp_w = np.where(is_ls[keep_bp], len_all[keep_bp], len_all[keep_bp] + 55.0)
 
-    bp_nodes = np.unique(np.concatenate([bp_u, bp_v]))
-    bpu_i = np.searchsorted(bp_nodes, bp_u)
-    bpv_i = np.searchsorted(bp_nodes, bp_v)
-    n_bp = len(bp_nodes)
+def _bridged_islands(touched: set[int], island_activity: dict[int, float]) -> tuple[int, float]:
+    """Count the populated islands a segment joins and the residents + jobs it would newly connect.
 
-    pairs_df = pd.DataFrame({
-        "a": np.minimum(bpu_i, bpv_i),
-        "b": np.maximum(bpu_i, bpv_i),
-        "w": bp_w,
-    })
-    pairs_df = pairs_df[pairs_df["a"] != pairs_df["b"]].groupby(["a", "b"], as_index=False)["w"].min()
-    a = pairs_df["a"].to_numpy(dtype=np.int32)
-    b = pairs_df["b"].to_numpy(dtype=np.int32)
-    w = pairs_df["w"].to_numpy(dtype=np.float64)
-    graph_bypass = csr_matrix(
-        (np.concatenate([w, w]), (np.concatenate([a, b]), np.concatenate([b, a]))),
-        shape=(n_bp, n_bp),
+    Only islands holding at least ``MIN_ISLAND_ACTIVITY`` residents + jobs count. A stub of calm street or a
+    stretch of path with nobody living or working on it is not an island worth bridging, and counting those
+    made the old tally grow with the number of driveways and side paths a segment happened to touch.
+    """
+    acts = sorted(
+        (island_activity.get(i, 0.0) for i in touched if island_activity.get(i, 0.0) >= MIN_ISLAND_ACTIVITY),
+        reverse=True,
     )
-
-    # Filter KDTree candidate snap points to connected bypass components with >= 15 nodes (skip tiny dead-end stubs!)
-    _, bp_comp = connected_components(graph_bypass, directed=False)
-    comp_sizes = np.bincount(bp_comp)
-    good_bp_mask = (comp_sizes[bp_comp] >= 15) & np.isin(bp_nodes, nd.index.to_numpy())
-    bp_valid_ids = bp_nodes[good_bp_mask]
-    bp_valid_dense = np.where(good_bp_mask)[0].astype(np.int32)
-    bp_nd = nd.loc[bp_valid_ids]
-    bp_xy = np.column_stack([bp_nd.geometry.x.to_numpy(), bp_nd.geometry.y.to_numpy()])
-    bp_tree = cKDTree(bp_xy)
-
-    return graph_bypass, node_to_island, dict(island_activity), ls_tree, ls_isl, bp_tree, bp_valid_dense
+    if len(acts) < 2:
+        return 0, 0.0
+    return len(acts) - 1, float(sum(acts[1:]))
 
 
-def _compute_parallel_alternative_detours(
-    endpoints: list[tuple[float, float, float, float, float]],
-    graph_bypass: csr_matrix,
-    bp_tree: cKDTree,
-    bp_valid_dense: np.ndarray,
-    *,
-    snap_radius_m: float = 450.0,   # ~2-3 Austin blocks parallel bikeway search radius
-    max_detour_m: float = 3200.0,
+def _compute_closure_detours(
+    all_edges: gpd.GeoDataFrame,
+    nodes_gdf: gpd.GeoDataFrame,
+    seg_edge_ids: list[np.ndarray],
+    seg_corridor: list[int],
+    corridor_edge_ids: dict[int, np.ndarray],
+    seg_end_nodes: list[tuple[int, int]],
+    seg_direct_m: list[float],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """For every ~3-block segment (start_xy, end_xy, direct_m), find the shortest Built-Today
-    low-stress bypass route (with signalized arterial crossings) within a 450m (~3-block) corridor!"""
-    n = len(endpoints)
-    s_xy = np.array([[e[0], e[1]] for e in endpoints], dtype=np.float64)
-    e_xy = np.array([[e[2], e[3]] for e in endpoints], dtype=np.float64)
-    direct_m = np.array([max(e[4], 180.0) for e in endpoints], dtype=np.float64)
+    """Closure detour: if this segment were closed, how much farther is the best calm way around it?
 
-    K = 8
-    d_s, i_s = bp_tree.query(s_xy, k=K, distance_upper_bound=snap_radius_m)
-    d_e, i_e = bp_tree.query(e_xy, k=K, distance_upper_bound=snap_radius_m)
+    The trip runs along the street, from up to ``DETOUR_RUNUP_M`` before the segment to the same distance
+    past it. "Along the street" follows the road straight on through each intersection, so it carries on
+    where the name changes (South Lamar into North Lamar, W MLK into E MLK). The route may use
+      * every Built-Today low-stress edge (LTS <= 2),
+      * short high-stress hops at signalized nodes (as before),
+      * the run-up and run-out stretches themselves and the rest of the same named street, so a rider can
+        leave the street at an earlier cross-street and rejoin at a later one, and
+      * any street within ``DETOUR_ACCESS_M`` (network distance) of the run-up, and likewise of the
+        run-out, so a short hop on a busy side street to reach the calm network is allowed.
+    The segment's own edges are removed. The two access areas are kept from touching (each is at most
+    45% of the any-street distance around the segment), so a route cannot go around on busy streets alone.
+    The detour is the route's length minus the length of the same trip straight down the street.
 
-    valid_starts = set()
-    for row in range(n):
-        for k in range(K):
-            if np.isfinite(d_s[row, k]):
-                valid_starts.add(int(bp_valid_dense[i_s[row, k]]))
+    Every metre is on a real edge: nothing is snapped across blocks, fences or creeks, and the access
+    hops cannot run along the closed segment itself. Neighbouring segments on one street therefore get
+    consistent answers, and the answer does not depend on how long the segment is.
 
-    unique_starts = np.array(sorted(valid_starts), dtype=np.int32)
-    start_pos = {int(u): idx for idx, u in enumerate(unique_starts)}
+    Returns ``(alt_route_m, alt_extra_m, is_cutoff)``; a detour longer than ``DETOUR_CAP_M`` extra metres
+    (the point at which the score reaches 100) is reported as cut off.
+    """
+    n_seg = len(seg_edge_ids)
+    direct = np.asarray(seg_direct_m, dtype=np.float64)
+    alt_extra = np.full(n_seg, DETOUR_CAP_M, dtype=np.float64)
+    is_cutoff = np.ones(n_seg, dtype=bool)
 
-    dist_mat = dijkstra(graph_bypass, directed=False, indices=unique_starts, limit=max_detour_m)
+    e = all_edges[~all_edges["highway"].isin({"motorway", "motorway_link"})]
+    eid = e["edge_id"].to_numpy(dtype=np.int64)
+    u = e["u"].to_numpy(dtype=np.int64)
+    v = e["v"].to_numpy(dtype=np.int64)
+    length = e["length_m"].to_numpy(dtype=np.float64).clip(min=1.0)
+    is_ls = (e["lts_built_today"] <= 2).to_numpy()
+    # Edges a trip "along the street" may continue on: streets, not driveways, paths or trails
+    is_street = (~e["highway"].isin(_NOT_A_STREET)).to_numpy()
 
-    alt_route_m = np.full(n, max_detour_m, dtype=np.float64)
-    for row in range(n):
-        best = max_detour_m
-        for ks in range(K):
-            ds = d_s[row, ks]
-            if not np.isfinite(ds):
-                continue
-            u_d = int(bp_valid_dense[i_s[row, ks]])
-            u_row = start_pos[u_d]
-            for ke in range(K):
-                de = d_e[row, ke]
-                if not np.isfinite(de):
+    sig_ids = nodes_gdf.loc[nodes_gdf["is_signalized"].fillna(False), "node_id"].to_numpy(dtype=np.int64)
+    touches_sig = np.isin(u, sig_ids) | np.isin(v, sig_ids)
+    is_hop = (~is_ls) & touches_sig & (length <= SIGNAL_HOP_MAX_M)
+
+    n_eid = int(all_edges["edge_id"].max()) + 1
+    seg_of_edge = np.full(n_eid, -1, dtype=np.int64)
+    corr_of_edge = np.full(n_eid, -1, dtype=np.int64)
+    for c, ids in corridor_edge_ids.items():
+        corr_of_edge[ids] = c
+    for s, ids in enumerate(seg_edge_ids):
+        seg_of_edge[ids] = s
+    e_seg = seg_of_edge[eid]
+    e_corr = corr_of_edge[eid]
+    is_corr = e_corr >= 0
+
+    # Compass direction of each edge as it leaves its u end and as it leaves its v end
+    geoms = e.geometry.to_numpy()
+    n_pts = shapely.get_num_points(geoms)
+    has_line = n_pts >= 2
+    safe = np.where(has_line, geoms, shapely.LineString([(0.0, 0.0), (1.0, 0.0)]))
+    last = np.maximum(shapely.get_num_points(safe) - 1, 1)
+    p0 = shapely.get_coordinates(shapely.get_point(safe, 0))
+    p1 = shapely.get_coordinates(shapely.get_point(safe, 1))
+    q0 = shapely.get_coordinates(shapely.get_point(safe, last))
+    q1 = shapely.get_coordinates(shapely.get_point(safe, last - 1))
+    nd_xy = nodes_gdf.set_index("node_id").geometry
+    ux = nd_xy.x.reindex(u).to_numpy()
+    uy = nd_xy.y.reindex(u).to_numpy()
+    starts_at_u = np.hypot(p0[:, 0] - ux, p0[:, 1] - uy) <= np.hypot(q0[:, 0] - ux, q0[:, 1] - uy)
+    head_first = np.degrees(np.arctan2(p1[:, 1] - p0[:, 1], p1[:, 0] - p0[:, 0]))
+    head_last = np.degrees(np.arctan2(q1[:, 1] - q0[:, 1], q1[:, 0] - q0[:, 0]))
+    head_u = np.where(starts_at_u, head_first, head_last)
+    head_v = np.where(starts_at_u, head_last, head_first)
+    is_street = is_street & has_line & np.isfinite(ux)
+
+    node_ids = np.unique(np.concatenate([u, v]))
+    n = len(node_ids)
+    ui = np.searchsorted(node_ids, u)
+    vi = np.searchsorted(node_ids, v)
+    not_loop = ui != vi
+    ui, vi, length = ui[not_loop], vi[not_loop], length[not_loop]
+    is_ls, is_hop, is_corr, is_street = is_ls[not_loop], is_hop[not_loop], is_corr[not_loop], is_street[not_loop]
+    e_seg, e_corr = e_seg[not_loop], e_corr[not_loop]
+    head_u, head_v = head_u[not_loop], head_v[not_loop]
+
+    a = np.minimum(ui, vi).astype(np.int64)
+    b = np.maximum(ui, vi).astype(np.int64)
+    uniq_key, pair = np.unique(a * n + b, return_inverse=True)
+    n_pair = len(uniq_key)
+
+    # Cheapest way to use each node pair, by kind of edge
+    ls_w = np.full(n_pair, np.inf)
+    np.minimum.at(ls_w, pair[is_ls], length[is_ls])
+    hop_w = np.full(n_pair, np.inf)
+    np.minimum.at(hop_w, pair[is_hop], length[is_hop] + SIGNAL_HOP_PENALTY_M)
+    corr_w = np.full(n_pair, np.inf)
+    np.minimum.at(corr_w, pair[is_corr], length[is_corr])
+    street_w = np.full(n_pair, np.inf)
+    np.minimum.at(street_w, pair[is_street], length[is_street])
+    base_w = np.minimum(ls_w, hop_w)
+    base_w[~np.isfinite(base_w)] = _BIG
+    any_w = np.minimum(ls_w, street_w)
+    any_w[~np.isfinite(any_w)] = _BIG
+
+    pairs_of_corr = pd.Series(pair[is_corr]).groupby(e_corr[is_corr]).unique().to_dict()
+    in_seg = e_seg >= 0
+    pairs_of_seg = pd.Series(pair[in_seg]).groupby(e_seg[in_seg]).unique().to_dict()
+
+    # Street edges touching each node, for walking straight on along the street
+    st_idx = np.flatnonzero(is_street)
+    inc_node = np.concatenate([ui[st_idx], vi[st_idx]])
+    inc_edge = np.concatenate([st_idx, st_idx])
+    order = np.argsort(inc_node, kind="stable")
+    inc_node, inc_edge = inc_node[order], inc_edge[order]
+    inc_ptr = np.searchsorted(inc_node, np.arange(n + 1))
+
+    def _leaving(k: int, node: int) -> float:
+        return float(head_u[k] if ui[k] == node else head_v[k])
+
+    def _run_along_street(node: int, s: int) -> tuple[int, float, list[int], list[int]]:
+        """Walk away from segment ``s`` starting at its end ``node``, going straight on at each junction."""
+        here = inc_edge[inc_ptr[node]:inc_ptr[node + 1]]
+        own = [int(k) for k in here if e_seg[k] == s]
+        if not own:
+            return node, 0.0, [], [node]
+        k0 = max(own, key=lambda k: length[k])
+        heading = (_leaving(k0, node) + 180.0) % 360.0
+        total, used, cur, passed = 0.0, [], node, [node]
+        while total < DETOUR_RUNUP_M:
+            best_k, best_turn = -1, STRAIGHT_ON_MAX_TURN_DEG
+            for k in inc_edge[inc_ptr[cur]:inc_ptr[cur + 1]]:
+                k = int(k)
+                if e_seg[k] == s or k in used:
                     continue
-                v_d = int(bp_valid_dense[i_e[row, ke]])
-                d_net = float(dist_mat[u_row, v_d])
-                if np.isfinite(d_net):
-                    # Realistic total bypass distance = calm parallel ride + 1.15x lateral offset to reach it
-                    tot = d_net + 1.15 * (float(ds) + float(de))
-                    if tot < best:
-                        best = tot
-        alt_route_m[row] = min(max_detour_m, max(best, direct_m[row]))
+                turn = abs((_leaving(k, cur) - heading + 180.0) % 360.0 - 180.0)
+                if turn <= best_turn:
+                    best_k, best_turn = k, turn
+            if best_k < 0:
+                break
+            used.append(best_k)
+            total += float(length[best_k])
+            nxt = int(vi[best_k] if ui[best_k] == cur else ui[best_k])
+            heading = (_leaving(best_k, nxt) + 180.0) % 360.0
+            cur = nxt
+            passed.append(cur)
+        return cur, total, used, passed
 
-    alt_extra_m = np.maximum(0.0, alt_route_m - direct_m)
-    alt_detour_ratio = np.clip(alt_route_m / direct_m, 1.0, 8.0)
-    return alt_route_m, alt_extra_m, alt_detour_ratio
+    # One symmetric CSR whose stored values are rewritten per segment
+    pa = (uniq_key // n).astype(np.int64)
+    pb = (uniq_key % n).astype(np.int64)
+    tag = np.arange(1, n_pair + 1, dtype=np.float64)
+    mat = csr_matrix((np.concatenate([tag, tag]), (np.concatenate([pa, pb]), np.concatenate([pb, pa]))), shape=(n, n))
+    pos_pair = mat.data.astype(np.int64) - 1
+
+    for s in range(n_seg):
+        a_id, b_id = seg_end_nodes[s]
+        if a_id < 0 or b_id < 0:
+            continue
+        if a_id == b_id:
+            alt_extra[s], is_cutoff[s] = 0.0, False
+            continue
+        ia = int(np.searchsorted(node_ids, a_id))
+        ib = int(np.searchsorted(node_ids, b_id))
+        if ia >= n or ib >= n or node_ids[ia] != a_id or node_ids[ib] != b_id:
+            continue
+
+        ps = pairs_of_seg.get(s)
+        seg_w = None if ps is None else np.where(np.isfinite(ls_w[ps]), ls_w[ps], _BIG)
+
+        # Where the trip starts and ends: up to DETOUR_RUNUP_M straight on along the street beyond each end
+        run_a = run_b = 0.0
+        used_a: list[int] = []
+        used_b: list[int] = []
+        src_a, src_b = [ia], [ib]
+        if DETOUR_RUNUP_M > 0:
+            ia, run_a, used_a, src_a = _run_along_street(ia, s)
+            ib, run_b, used_b, src_b = _run_along_street(ib, s)
+
+        w = base_w.copy()
+        pc = pairs_of_corr.get(seg_corridor[s])
+        if pc is not None:
+            w[pc] = np.minimum(w[pc], corr_w[pc])
+        if used_a or used_b:
+            pr = pair[np.asarray(used_a + used_b, dtype=np.int64)]
+            w[pr] = np.minimum(w[pr], street_w[pr])
+
+        # Access areas: any street within DETOUR_ACCESS_M of the run-up, and of the run-out
+        if DETOUR_ACCESS_M > 0:
+            wa = any_w.copy()
+            if ps is not None:
+                wa[ps] = seg_w
+            mat.data[:] = wa[pos_pair]
+            from_a = dijkstra(mat, directed=True, indices=src_a, limit=2.3 * DETOUR_ACCESS_M, min_only=True)
+            around = float(np.min(from_a[src_b]))  # any-street distance around the closed segment
+            reach = min(DETOUR_ACCESS_M, 0.45 * around) if np.isfinite(around) else DETOUR_ACCESS_M
+            from_b = dijkstra(mat, directed=True, indices=src_b, limit=reach, min_only=True)
+            near_a = from_a <= reach
+            near_b = from_b <= reach
+            in_area = (near_a[pa] & near_a[pb]) | (near_b[pa] & near_b[pb])
+            w[in_area] = np.minimum(w[in_area], any_w[in_area])
+
+        if ps is not None:
+            w[ps] = seg_w  # the segment itself is closed; only a truly separate calm edge on the same nodes stays
+        mat.data[:] = w[pos_pair]
+
+        straight = float(run_a + direct[s] + run_b)
+        limit = straight + DETOUR_CAP_M
+        d = float(dijkstra(mat, directed=True, indices=ia, limit=limit)[ib])
+        if np.isfinite(d) and d <= limit:
+            alt_extra[s] = max(0.0, d - straight)
+            is_cutoff[s] = False
+
+    alt_route = direct + alt_extra
+    return alt_route, alt_extra, is_cutoff
 
 
 def run_segment_grid_scoring(
@@ -322,9 +487,7 @@ def run_segment_grid_scoring(
 
     print("  [1/6] Indexing cross-streets & Built-Today low-stress Graph A (islands + detour graph)...")
     node_cross = _build_node_cross_streets(all_edges)
-    graph_bypass, node_to_island, island_activity, ls_tree, ls_isl, bp_tree, bp_valid_dense = _build_built_today_low_stress_graph(
-        all_edges, nodes_gdf, cfg
-    )
+    node_to_island, island_activity, ls_tree, ls_isl = _build_low_stress_islands(all_edges, nodes_gdf, cfg)
     node_xy_map = {
         int(nid): (float(x), float(y))
         for nid, x, y in zip(nodes_gdf["node_id"], nodes_gdf.geometry.x, nodes_gdf.geometry.y)
@@ -372,7 +535,11 @@ def run_segment_grid_scoring(
 
     segment_records = []
     seg_geoms = []
-    seg_endpoints: list[tuple[float, float, float, float, float]] = []
+    seg_edge_ids: list[np.ndarray] = []
+    seg_corridor: list[int] = []
+    seg_end_nodes: list[tuple[int, int]] = []
+    seg_direct_m: list[float] = []
+    corridor_edge_ids: dict[int, np.ndarray] = {}
     seg_counter = 0
 
     for ckey, grp in hs.groupby("corridor_key", sort=False):
@@ -401,6 +568,8 @@ def run_segment_grid_scoring(
             sub = grp.iloc[np.where(comp_labels == comp_id)[0]].copy()
             if sub["corridor_miles"].sum() < 0.04:
                 continue
+            corridor_uid = len(corridor_edge_ids)
+            corridor_edge_ids[corridor_uid] = sub["edge_id"].to_numpy(dtype=np.int64)
 
             sub_pts = sub[["mx", "my"]].to_numpy()
             if len(sub) == 1:
@@ -422,10 +591,17 @@ def run_segment_grid_scoring(
             t_rel = proj_t - t_min
             span_m = float(t_rel.max())
 
-            n_bins = max(1, int(math.ceil((span_m + 1.0) / target_bin_m)))
-            bins = np.floor(t_rel / target_bin_m).astype(int)
+            if EQUAL_LENGTH_BINS:
+                # Cut the street into equal pieces as close to target_bin_m as possible, so no short
+                # leftover piece is scored against full-length neighbours
+                n_bins = max(1, int(round((span_m + 1.0) / target_bin_m)))
+                bin_w = (span_m + 1.0) / n_bins
+            else:
+                n_bins = max(1, int(math.ceil((span_m + 1.0) / target_bin_m)))
+                bin_w = target_bin_m
+            bins = np.floor(t_rel / bin_w).astype(int)
             bins = np.clip(bins, 0, n_bins - 1)
-            if n_bins >= 2:
+            if n_bins >= 2 and not EQUAL_LENGTH_BINS:
                 last_mask = bins == (n_bins - 1)
                 if last_mask.any():
                     tail_span = float(t_rel[last_mask].max() - t_rel[last_mask].min())
@@ -463,16 +639,18 @@ def run_segment_grid_scoring(
                 else:
                     seg_label = f"{display_name} (Segment {int(b_id)+1})"
 
-                # Start/End coordinates for empirical Parallel Low-Stress Bypass Detour test!
+                # End nodes and along-street length for the closure-detour test
                 if len(node_t) >= 2:
                     sx, sy = node_t[0][3], node_t[0][4]
                     ex, ey = node_t[-1][3], node_t[-1][4]
                     direct_span = max(math.hypot(ex - sx, ey - sy), c_miles * 1609.344)
+                    seg_end_nodes.append((node_t[0][1], node_t[-1][1]))
                 else:
-                    sx, sy = float(bgrp["mx"].iloc[0]), float(bgrp["my"].iloc[0])
-                    ex, ey = sx, sy
                     direct_span = c_miles * 1609.344
-                seg_endpoints.append((sx, sy, ex, ey, direct_span))
+                    seg_end_nodes.append((-1, -1))
+                seg_edge_ids.append(bgrp["edge_id"].to_numpy(dtype=np.int64))
+                seg_corridor.append(corridor_uid)
+                seg_direct_m.append(direct_span)
 
                 # 5 Mutually Exclusive Plan/Delivery Categories
                 w_len = bgrp["length_m"].to_numpy(dtype=np.float64)
@@ -517,12 +695,7 @@ def run_segment_grid_scoring(
                         for idx in idxs:
                             touched_islands.add(int(ls_isl[idx]))
 
-                n_islands = len(touched_islands)
-                if n_islands >= 2:
-                    acts = sorted([island_activity.get(i, 0.0) for i in touched_islands], reverse=True)
-                    unlocked_act = float(sum(acts[1:]))
-                else:
-                    unlocked_act = 0.0
+                islands_bridged, unlocked_act = _bridged_islands(touched_islands, island_activity)
 
                 geom_u = bgrp.geometry.union_all()
                 if isinstance(geom_u, shapely.MultiLineString):
@@ -565,7 +738,7 @@ def run_segment_grid_scoring(
                     "facility_today": str(fac_today),
                     "lts_today": lts_med,
                     "is_txdot": is_txdot,
-                    "islands_bridged_today": int(max(0, n_islands - 1)) if n_islands >= 2 else 0,
+                    "islands_bridged_today": int(islands_bridged),
                     "unlocked_pop_jobs_today": round(unlocked_act, 0),
                     "barrier_pairs_relieved": round(bar_relieved, 0),
                     "blocked_commute_3mi": round(blk_commute, 1),
@@ -585,21 +758,22 @@ def run_segment_grid_scoring(
                 })
 
     seg_gdf = gpd.GeoDataFrame(segment_records, geometry=seg_geoms, crs=cfg.metric_crs)
-    print(f"  [3/6] Computing empirical Built-Today parallel low-stress bypass detours for {len(seg_gdf):,} city street segments...")
-    alt_route_m, alt_extra_m, alt_ratio = _compute_parallel_alternative_detours(
-        seg_endpoints, graph_bypass, bp_tree, bp_valid_dense
+    print(f"  [3/6] Computing Built-Today closure detours for {len(seg_gdf):,} city street segments...")
+    alt_route_m, alt_extra_m, is_cutoff = _compute_closure_detours(
+        all_edges, nodes_gdf, seg_edge_ids, seg_corridor, corridor_edge_ids, seg_end_nodes, seg_direct_m
     )
+    direct_arr = np.asarray(seg_direct_m, dtype=np.float64)
     seg_gdf["alt_route_m"] = np.round(alt_route_m, 0).astype(int)
     seg_gdf["alt_extra_m"] = np.round(alt_extra_m, 0).astype(int)
-    seg_gdf["alt_detour_ratio"] = np.round(alt_ratio, 2)
+    seg_gdf["alt_detour_ratio"] = np.round(np.clip(alt_route_m / np.maximum(direct_arr, 180.0), 1.0, 8.0), 2)
+    seg_gdf["alt_cutoff"] = is_cutoff
 
-    # Human-readable parallel-alternative label (based on absolute extra detour distance, avoiding short-segment ratio traps)
-    is_cutoff = seg_gdf["alt_route_m"] >= 3100
+    # Human-readable parallel-alternative label (absolute extra distance, so short segments are not penalised by ratios)
     seg_gdf["parallel_alt_class"] = np.select(
         [
-            is_cutoff | (seg_gdf["alt_extra_m"] >= 2050),
-            seg_gdf["alt_extra_m"] >= 1100,
-            seg_gdf["alt_extra_m"] >= 402,
+            is_cutoff | (alt_extra_m >= DETOUR_CAP_M - 2.0),
+            alt_extra_m >= 1100,
+            alt_extra_m >= DETOUR_GRACE_M,
         ],
         [
             "No Low-Stress Bypass (Cut Off / 1.3+ mi)",
@@ -612,12 +786,10 @@ def run_segment_grid_scoring(
     # --- 4/6 Six Transparent Normalized Sub-Scores (0-100) ---
     print("  [4/6] Scoring 6 transparent pillars & precomputing Original vs. Bike-First No-Alternative lenses...")
 
-    # Pillar 1: No Parallel Low-Stress Alternative (Local Pinch Convex Large-Bypass Curve)
-    # 0 pts for easy bypasses <= 0.25 mi (402.3 m), convex (^1.8) ramp so moderate detours stay low
-    # and only genuinely large local pinch detours (1.0-1.28+ mi or cut off) score heavily.
-    grace_m = 0.25 * 1609.344  # 402.3 m (0.25 mi)
-    span_m = 1650.0            # reaches 100 at ~2,052 m (~1.28 mi extra)
-    t_alt = np.clip((seg_gdf["alt_extra_m"].to_numpy(dtype=float) - grace_m) / span_m, 0.0, 1.0)
+    # Pillar 1: No Parallel Low-Stress Alternative
+    # 0 pts for detours <= 0.25 mi (402 m), convex (^1.8) ramp so moderate detours stay low and only
+    # large detours (about 1.0-1.28+ mi, or no calm way around at all) score heavily.
+    t_alt = np.clip((alt_extra_m - DETOUR_GRACE_M) / DETOUR_SPAN_M, 0.0, 1.0)
     seg_gdf["score_no_alternative"] = np.where(is_cutoff, 100.0, (t_alt ** 1.8) * 100.0).round(1)
 
     # Pillar 2: Connectivity & Island Bridging Today
@@ -677,11 +849,11 @@ def run_segment_grid_scoring(
 
     # Lens B: No-Alternative Gaps (Bike-First — rewards irreplaceable chokepoints, drops car-on-car crash bias!)
     seg_gdf["bike_first_main_score"] = (
-        0.35 * seg_gdf["score_no_alternative"]
-        + 0.20 * seg_gdf["score_connectivity"]
-        + 0.25 * seg_gdf["score_demand"]
-        + 0.15 * seg_gdf["score_safety_bikeped"]
-        + 0.05 * seg_gdf["score_equity"]
+        BIKE_FIRST_WEIGHTS["no_alternative"] * seg_gdf["score_no_alternative"]
+        + BIKE_FIRST_WEIGHTS["connectivity"] * seg_gdf["score_connectivity"]
+        + BIKE_FIRST_WEIGHTS["demand"] * seg_gdf["score_demand"]
+        + BIKE_FIRST_WEIGHTS["safety_bikeped"] * seg_gdf["score_safety_bikeped"]
+        + BIKE_FIRST_WEIGHTS["equity"] * seg_gdf["score_equity"]
     ).round(1)
     seg_gdf["bike_first_prop_score"] = (
         (seg_gdf["bike_first_main_score"] * seg_gdf["propensity_multiplier"]) / 1.35

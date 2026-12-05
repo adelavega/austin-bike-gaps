@@ -14,7 +14,7 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 - **Interactive Street-Level Multi-Lens Map:** `docs/map.html`
   - **1,294 plan-blind ~3–4 block (~0.3 mi) high-stress city street segments** across Austin Full Purpose (excluding TxDOT highway frontage roads), automatically named by intersecting cross-streets (e.g., `N Lamar Blvd (W 45th St to W 46th St)`).
   - **Live 4-Lens Priority Switcher & Custom Weight Sliders:**
-    - **No-Alt Gaps (Bike-First)** — weights empirical Built-Today parallel low-stress bypass detours + Bike/Ped-only crashes (removing car-on-car stroad crash inflation).
+    - **No-Alt Gaps (Bike-First)** — 35% Built-Today low-stress bypass detour, 35% short-trip demand, 20% island connectivity, 5% Bike/Ped-only crashes, 5% zero-car equity.
     - **Original Balanced (Preserved)** — Island Connectivity (30%), Blocked Short-Trip Demand (35%), All Vision Zero Crashes & Speed (25%), and Zero-Car Equity (10%).
     - **Stroad Safety Urgency** — highlights the highest-speed, highest-crash arterials.
     - **Custom Live Sliders** — drag all 6 pillar weights live and toggle between the **Main Model** and the **1.5-mile Area Cycling Propensity Variant**.
@@ -33,7 +33,7 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 2. **Two-Tier Plan Crack (`Bike Plan (Not AAA)`):**
    - Starting from Austin's entire high-stress street grid (instead of only city project lists) reveals **370 ~3-block street segments (115.9 corridor miles)** where Austin's 2023 Bike Plan recommends protected bike lanes (`Bike Lane - Protected One-Way`), yet **`REC_BICYCLE_AAANETWORK` is blank**—so they never enter Austin's AAA prioritization or bond queue (e.g., `S 1st St`, `N Lamar Blvd 38th–51st`, `W 45th St`, `W 38th St`, `W Braker Ln`).
 3. **Empirical Parallel-Bypass Test:**
-   - Routing around every ~3-block high-stress segment on Austin's Built-Today low-stress network (allowing short signalized arterial crossings and searching 450 m laterally) shows **39.3% (509 segments)** already have a close low-stress parallel alternative (`≤ 1.5×` detour), while **23.3% (301 segments)** have no viable bypass—separating true chokepoints like `N Lamar Blvd (W 45th St to W 46th St)` (`5.0×` detour, #13 Bike-First) from corridors with calm parallel alternatives like `N Lamar Blvd (W 47th St to W 51st St)` (`2.0×` detour, #58).
+   - Each ~3-block high-stress segment is closed in turn and a trip along the street (from up to 400 m before the segment to 400 m past it, following the road through name changes) is routed over Austin's Built-Today low-stress network, short signalized arterial crossings, the rest of the same street, and up to 150 m of any street at each end. The extra distance is the bypass detour; nothing is snapped across blocks. **24.6% (318 segments)** have a calm way around within 0.25 mi, **23.0% (297)** within 0.7 mi, **10.2% (132)** within 1.3 mi, and **42.3% (547)** have no calm route within 1.3 extra miles—separating true chokepoints like `Brodie Ln (Convict Hill Rd to W William Cannon Dr)` (calm detour of about 3 mi) and `N Lamar Blvd (W 45th St to W 46th St)` (+0.89 mi) from corridors with calm parallel alternatives like `N Lamar Blvd (W 47th St to W 51st St)` (+0.12 mi).
 
 ---
 

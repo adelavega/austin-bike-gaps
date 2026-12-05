@@ -31,6 +31,8 @@ def run_safety_and_bias_analysis(cfg: StudyConfig) -> dict[str, Path]:
     if "is_deleted" in vz.columns:
         vz = vz[vz["is_deleted"].astype(str).str.lower() != "true"].copy()
     vz = vz[vz.geometry.notna() & (~vz.geometry.is_empty)].copy()
+    # A crash record with a missing longitude or latitude survives the emptiness test and crashes the nearest join
+    vz = vz[np.isfinite(vz.geometry.x) & np.isfinite(vz.geometry.y)].copy()
 
     num_cols = [
         "bicycle_death_count",

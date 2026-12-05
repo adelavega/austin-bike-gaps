@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from atx_bike.analysis.barrier_circuity import run_barrier_circuity_analysis
+from atx_bike.analysis.demand import build_everyday_destinations, build_short_trip_lodes_od
 from atx_bike.analysis.island_gaps import run_island_gaps_analysis
 from atx_bike.analysis.latent_flow import run_latent_flow_analysis
 from atx_bike.analysis.safety_and_bias import run_safety_and_bias_analysis
@@ -115,6 +116,9 @@ def main() -> None:
     if "islands" in args.only:
         run_island_gaps_analysis(cfg, bundle)
     if "latent" in args.only:
+        # Demand inputs read by the latent-flow, prioritization and propensity steps (skipped if already built)
+        build_short_trip_lodes_od(cfg)
+        build_everyday_destinations(cfg)
         run_latent_flow_analysis(cfg, bundle)
     if "safety" in args.only:
         run_safety_and_bias_analysis(cfg)
