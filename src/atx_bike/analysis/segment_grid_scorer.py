@@ -841,6 +841,11 @@ def run_segment_grid_scoring(
                 })
 
     seg_gdf = gpd.GeoDataFrame(segment_records, geometry=seg_geoms, crs=cfg.metric_crs)
+    # Which network edges make up each segment (used by later analyses, e.g. ride roles)
+    seg_edge_map = pd.DataFrame({
+        "segment_id": np.repeat(seg_gdf["segment_id"].to_numpy(), [len(ids) for ids in seg_edge_ids]),
+        "edge_id": np.concatenate(seg_edge_ids),
+    })
     print(f"  [3/6] Computing Built-Today closure detours for {len(seg_gdf):,} city street segments...")
     alt_route_m, alt_extra_m, is_cutoff = _compute_closure_detours(
         all_edges, nodes_gdf, seg_edge_ids, seg_corridor, corridor_edge_ids, seg_end_nodes, seg_direct_m
@@ -968,6 +973,7 @@ def run_segment_grid_scoring(
     gj_out = pub_dir / "austin_street_segments_top300.geojson"
 
     seg_gdf.to_parquet(pq_out, index=False)
+    seg_edge_map.to_parquet(out_dir / "segment_edge_map.parquet", index=False)
     seg_gdf.drop(columns=["geometry"]).to_csv(csv_out, index=False)
 
     top_gj = seg_gdf.head(300).to_crs("EPSG:4326").copy()

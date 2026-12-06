@@ -144,6 +144,7 @@
         <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium nav-tr whitespace-nowrap">Overview</a>
         <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium nav-tr whitespace-nowrap">Plan evaluation</a>
         <a href="map.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] pb-0.5 whitespace-nowrap">Street map</a>
+        <a href="ride-roles.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium nav-tr whitespace-nowrap">Long vs local</a>
         <a href="dashboard.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium nav-tr whitespace-nowrap">Data tables</a>
       </nav>
       <!-- Demand Weighting Switcher (Connected Segmented Control) -->
@@ -189,6 +190,7 @@
           <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Overview</a>
           <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Plan evaluation</a>
           <a href="map.html" aria-current="page" class="font-semibold text-[var(--foreground)]">Street map</a>
+          <a href="ride-roles.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Long vs local</a>
           <a href="dashboard.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Data tables</a>
         </nav>
 
@@ -271,10 +273,16 @@
             </div>
           </div>
 
-          <!-- Visible Top % Slider -->
+          <!-- Visible Top / Bottom % Slider -->
           <div class="space-y-2 pt-3.5 border-t border-[var(--border)]">
             <div class="flex items-center justify-between gap-2 text-[13px]">
-              <label for="segPctSlider" class="font-semibold text-[var(--foreground)]">Show top streets</label>
+              <div class="flex items-center gap-2">
+                <label for="segPctSlider" class="font-semibold text-[var(--foreground)]">Show</label>
+                <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden" role="group" aria-label="Show the highest or the lowest ranked streets">
+                  <button type="button" data-pctside="top" class="pctside-btn px-2 py-0.5 font-medium nav-tr">Top</button>
+                  <button type="button" data-pctside="bottom" class="pctside-btn px-2 py-0.5 font-medium nav-tr">Bottom</button>
+                </div>
+              </div>
               <span id="segPctReadout" class="font-semibold tabular-nums text-[var(--muted-foreground)]">Top 15%</span>
             </div>
             <input id="segPctSlider" type="range" min="5" max="100" step="5" value="15" class="w-full accent-[var(--primary)]" />
@@ -298,7 +306,7 @@
             <div id="segLegendScore" class="space-y-1 pt-0.5">
               <div id="scoreGradBar" class="h-2 rounded-[2px] w-full" style="background:linear-gradient(90deg,#94a3b8 0%,#d97706 42%,#c2410c 72%,#581c87 100%)"></div>
               <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-                <span>Lower</span><span>Higher</span><span>Top priority</span>
+                <span id="scoreGradLo">Lower</span><span id="scoreGradMid">Higher</span><span id="scoreGradHi">Top priority</span>
               </div>
             </div>
             <div id="segLegendStatus" class="hidden text-xs text-[var(--muted-foreground)] pt-0.5">
@@ -515,6 +523,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       segColor: "score",
       segStatuses: new Set(["1", "2"]),   // default: Unfunded in Plan (Bike Plan Not AAA + Unfunded AAA)
       segTopPct: 15,                      // default: Top 15% of matching segments
+      segPctSide: "top",                  // "top" = highest ranked share, "bottom" = lowest ranked share
       segNoAltOnly: false,
       lastMatchTotal: 0,
       phaseFilter: "all",
@@ -664,6 +673,17 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       return light ? "rgb(88,28,135)" : "rgb(254,240,138)";
     }
 
+    // Bottom view: the lowest scores get the strongest blue, so they stand out instead of fading into the basemap
+    function lowRampColor(score, light) {
+      const t = Math.max(0, Math.min(1, score / 30));
+      const a = light ? [30, 64, 175] : [224, 242, 254];
+      const b = light ? [125, 211, 252] : [56, 189, 248];
+      return `rgb(${Math.round(a[0] + t * (b[0] - a[0]))},${Math.round(a[1] + t * (b[1] - a[1]))},${Math.round(a[2] + t * (b[2] - a[2]))})`;
+    }
+    function segScoreColor(score, light) {
+      return state.segPctSide === "bottom" ? lowRampColor(score, light) : scoreRampColor(score, light);
+    }
+
     function propColor(score, alpha) {
       // Cividis universal colorblind-safe ramp (Nuñez et al. 2018)
       const stops = [
@@ -706,9 +726,9 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       state.lastMatchTotal = list.length;
       if (!hasSearch && list.length > 0 && state.segTopPct < 100) {
         const keep = Math.max(1, Math.round(list.length * (state.segTopPct / 100)));
-        return list.slice(0, keep);
+        return state.segPctSide === "bottom" ? list.slice(list.length - keep).reverse() : list.slice(0, keep);
       }
-      return list;
+      return state.segPctSide === "bottom" ? list.reverse() : list;
     }
 
     function getProjRank(p) {
@@ -867,11 +887,11 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
           const sx = w2sx(s.cx), sy = w2sy(s.cy);
           if (sx < -80 || sx > cw + 80 || sy < -80 || sy > ch + 80) continue;
           const isAct = (state.selected === s || state.hovered === s);
-          const isTop50 = s.liveRank <= 50;
-          const isTop150 = s.liveRank <= 150;
+          const isTop50 = state.segPctSide === "bottom" ? i < 50 : s.liveRank <= 50;
+          const isTop150 = s.liveRank <= 150 || state.segPctSide === "bottom";
           const col = state.segColor === "status" ? pal.stColors[s.st]
             : state.segColor === "bypass" ? bypassColor(s, pal.light)
-            : scoreRampColor(s.liveScore, pal.light);
+            : segScoreColor(s.liveScore, pal.light);
           const dash = state.segColor === "bypass" ? bypassDash(s) : [];
 
           ctx.beginPath();
@@ -1215,6 +1235,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       stylePills(".unit-btn", state.unit, "unit");
       stylePills(".mode-btn", state.mode, "mode");
       stylePills(".lens-btn", state.lens, "lens");
+      stylePills(".pctside-btn", state.segPctSide, "pctside");
       stylePills(".sc-btn", state.segColor, "sc");
       document.querySelectorAll(".st-chk").forEach(chk => {
         chk.checked = state.segStatuses.has(chk.dataset.st);
@@ -1230,9 +1251,15 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       // Keep CVD-safe legend swatches synced with active Light/Dark theme
       const gradBar = document.getElementById("scoreGradBar");
       if (gradBar) {
-        gradBar.style.background = pal.light
-          ? "linear-gradient(90deg,#94a3b8 0%,#d97706 42%,#c2410c 72%,#581c87 100%)"
-          : "linear-gradient(90deg,#64748b 0%,#c084fc 38%,#fb923c 70%,#fef08a 100%)";
+        const bottom = state.segPctSide === "bottom";
+        gradBar.style.background = bottom
+          ? (pal.light ? "linear-gradient(90deg,#1e40af 0%,#7dd3fc 100%)" : "linear-gradient(90deg,#e0f2fe 0%,#38bdf8 100%)")
+          : pal.light
+            ? "linear-gradient(90deg,#94a3b8 0%,#d97706 42%,#c2410c 72%,#581c87 100%)"
+            : "linear-gradient(90deg,#64748b 0%,#c084fc 38%,#fb923c 70%,#fef08a 100%)";
+        document.getElementById("scoreGradLo").textContent = bottom ? "Lowest score" : "Lower";
+        document.getElementById("scoreGradMid").textContent = bottom ? "" : "Higher";
+        document.getElementById("scoreGradHi").textContent = bottom ? "Score 30+" : "Top priority";
       }
       document.querySelectorAll("[data-st-dot]").forEach(el => {
         const c = pal.stColors[Number(el.dataset.stDot)];
@@ -1254,9 +1281,9 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
       if (state.unit === "segments") {
         const segList = getFilteredSegs();
         const pctEl = document.getElementById("segPctReadout");
-        if (pctEl) pctEl.textContent = `Top ${state.segTopPct}% (${segList.length} of ${state.lastMatchTotal})`;
+        if (pctEl) pctEl.textContent = `${state.segPctSide === "bottom" ? "Bottom" : "Top"} ${state.segTopPct}% (${segList.length} of ${state.lastMatchTotal})`;
         badge.innerHTML = `<span class="font-semibold">${LENS_PRESETS[state.lens].name}</span> <span class="text-[var(--muted-foreground)] tabular-nums">&middot; ${modeTxt} &middot; ${segList.length} shown</span>`;
-        document.getElementById("listTitle").textContent = "Top ranked streets";
+        document.getElementById("listTitle").textContent = state.segPctSide === "bottom" ? "Lowest ranked streets" : "Top ranked streets";
         document.getElementById("listCount").textContent = `${segList.length} of ${state.lastMatchTotal}`;
 
         if (!segList.length) {
@@ -1265,7 +1292,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
           for (const s of segList.slice(0, 22)) {
             const dot = state.segColor === "status" ? pal.stColors[s.st]
               : state.segColor === "bypass" ? bypassColor(s, pal.light)
-              : scoreRampColor(s.liveScore, pal.light);
+              : segScoreColor(s.liveScore, pal.light);
             const btn = document.createElement("button");
             btn.className = "w-full text-left py-2.5 px-1.5 hover:bg-[var(--background)] nav-tr flex items-start gap-2";
             btn.innerHTML = `
@@ -1427,6 +1454,7 @@ const MAP_DATA = {"meta":{"w":1929,"h":2446,"unit_m":20.0,"hex_r":37.5},"distric
     document.getElementById("stPresetUnfunded").addEventListener("click", () => { state.segStatuses = new Set(["1", "2"]); syncUI(); });
     document.getElementById("stPresetAll").addEventListener("click", () => { state.segStatuses = new Set(["0", "1", "2", "3", "4"]); syncUI(); });
     document.getElementById("segPctSlider").addEventListener("input", e => { state.segTopPct = Number(e.target.value); syncUI(); });
+    document.querySelectorAll(".pctside-btn").forEach(b => b.addEventListener("click", () => { state.segPctSide = b.dataset.pctside; syncUI(); }));
     document.getElementById("segNoAltChk").addEventListener("change", e => { state.segNoAltOnly = e.target.checked; syncUI(); });
 
     document.getElementById("districtSel").addEventListener("change", e => {

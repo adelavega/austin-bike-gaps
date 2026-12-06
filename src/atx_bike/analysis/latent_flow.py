@@ -34,8 +34,12 @@ def _accumulate_shortest_path_flows(
     n_master_edges: int,
     *,
     limit_m: float = 14000.0,
+    max_dist_m: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Route batched (src, tgt, weight) trips via bounded scipy Dijkstra and accumulate edge flows.
+
+    ``max_dist_m`` optionally caps each trip: a trip whose route is longer than its cap keeps its distance
+    in the result but adds nothing to the edge flows (used to count only reasonably direct routes).
 
     Returns ``(edge_flow_array, trip_network_distances_m)``.
     """
@@ -69,6 +73,8 @@ def _accumulate_shortest_path_flows(
                 if not np.isfinite(d_val):
                     continue
                 trip_dist[r_idx] = d_val
+                if max_dist_m is not None and d_val > float(max_dist_m[r_idx]):
+                    continue
                 w = float(weights[r_idx])
                 cur = tgt
                 while cur != src and cur >= 0:
@@ -81,6 +87,73 @@ def _accumulate_shortest_path_flows(
                     cur = prev
 
     return edge_flow, trip_dist
+
+
+def build_everyday_gravity_pairs(
+    cfg: StudyConfig,
+    bundle: NetworkBundle,
+    austin_geom,
+    *,
+    everyday_max_m: float = 4828.03,
+) -> tuple[list[int], list[int], list[float]]:
+    """Gravity-modelled everyday trips from populated blocks to nearby destinations.
+
+    Returns ``(origin_node_idx, destination_node_idx, trips)``: each populated block (30+ residents) sends
+    its residents to up to 12 of the 1,500 heaviest destinations within ``everyday_max_m``, in proportion
+    to destination weight and exp(-distance / 1.8 km).
+    """
+    blocks = gpd.read_parquet(cfg.raw_dir / "census" / "census_blocks_2020_austin.parquet").to_crs(cfg.metric_crs)
+    blocks = blocks[shapely.within(blocks.geometry.centroid.to_numpy(), austin_geom)].copy()
+    blocks = blocks[blocks["POP20"] >= 30].reset_index(drop=True)
+    b_nidx, _ = bundle.snap_points(blocks, max_dist_m=350.0)
+    blocks["node_idx"] = b_nidx
+    blocks = blocks[blocks["node_idx"] >= 0]
+    b_cent = blocks.geometry.centroid
+    blocks["x"] = b_cent.x.to_numpy()
+    blocks["y"] = b_cent.y.to_numpy()
+    orig = blocks.groupby("node_idx", as_index=False).agg(pop=("POP20", "sum"), x=("x", "mean"), y=("y", "mean"))
+
+    dests = gpd.read_parquet(cfg.processed_dir / "austin_destinations.parquet").to_crs(cfg.metric_crs)
+    dests = dests[shapely.within(dests.geometry.to_numpy(), austin_geom)].copy()
+    d_nidx, _ = bundle.snap_points(dests, max_dist_m=350.0)
+    dests["node_idx"] = d_nidx
+    dests = dests[dests["node_idx"] >= 0]
+    dests["x"] = dests.geometry.x.to_numpy()
+    dests["y"] = dests.geometry.y.to_numpy()
+    d_agg = (
+        dests.groupby("node_idx", as_index=False)
+        .agg(weight=("weight", "sum"), x=("x", "mean"), y=("y", "mean"))
+        .sort_values("weight", ascending=False)
+        .head(1500)
+        .reset_index(drop=True)
+    )
+
+    d_tree = cKDTree(d_agg[["x", "y"]].to_numpy())
+    o_xy = orig[["x", "y"]].to_numpy()
+    o_nodes = orig["node_idx"].to_numpy()
+    o_pop = orig["pop"].to_numpy(dtype=np.float64)
+    d_nodes = d_agg["node_idx"].to_numpy()
+    d_wt = d_agg["weight"].to_numpy(dtype=np.float64)
+
+    dists_k, idxs_k = d_tree.query(o_xy, k=min(12, len(d_agg)), distance_upper_bound=everyday_max_m, workers=-1)
+    ev_src, ev_tgt, ev_w = [], [], []
+    for i in range(len(orig)):
+        row_d = dists_k[i]
+        row_idx = idxs_k[i]
+        valid = np.isfinite(row_d) & (row_idx < len(d_agg)) & (row_d >= 150.0)
+        if not valid.any():
+            continue
+        dd = row_d[valid]
+        ii = row_idx[valid]
+        raw_g = d_wt[ii] * np.exp(-dd / 1800.0)
+        probs = raw_g / raw_g.sum()
+        trips = o_pop[i] * probs
+        for t_idx, tr in zip(ii, trips):
+            if d_nodes[t_idx] != o_nodes[i]:
+                ev_src.append(int(o_nodes[i]))
+                ev_tgt.append(int(d_nodes[t_idx]))
+                ev_w.append(float(tr))
+    return ev_src, ev_tgt, ev_w
 
 
 def run_latent_flow_analysis(
@@ -195,57 +268,7 @@ def run_latent_flow_analysis(
             limit_m=10000.0,
         )
 
-        blocks = gpd.read_parquet(cfg.raw_dir / "census" / "census_blocks_2020_austin.parquet").to_crs(cfg.metric_crs)
-        blocks = blocks[shapely.within(blocks.geometry.centroid.to_numpy(), austin_geom)].copy()
-        blocks = blocks[blocks["POP20"] >= 30].reset_index(drop=True)
-        b_nidx, _ = bundle.snap_points(blocks, max_dist_m=350.0)
-        blocks["node_idx"] = b_nidx
-        blocks = blocks[blocks["node_idx"] >= 0]
-        b_cent = blocks.geometry.centroid
-        blocks["x"] = b_cent.x.to_numpy()
-        blocks["y"] = b_cent.y.to_numpy()
-        orig = blocks.groupby("node_idx", as_index=False).agg(pop=("POP20", "sum"), x=("x", "mean"), y=("y", "mean"))
-
-        dests = gpd.read_parquet(cfg.processed_dir / "austin_destinations.parquet").to_crs(cfg.metric_crs)
-        dests = dests[shapely.within(dests.geometry.to_numpy(), austin_geom)].copy()
-        d_nidx, _ = bundle.snap_points(dests, max_dist_m=350.0)
-        dests["node_idx"] = d_nidx
-        dests = dests[dests["node_idx"] >= 0]
-        dests["x"] = dests.geometry.x.to_numpy()
-        dests["y"] = dests.geometry.y.to_numpy()
-        d_agg = (
-            dests.groupby("node_idx", as_index=False)
-            .agg(weight=("weight", "sum"), x=("x", "mean"), y=("y", "mean"))
-            .sort_values("weight", ascending=False)
-            .head(1500)
-            .reset_index(drop=True)
-        )
-
-        d_tree = cKDTree(d_agg[["x", "y"]].to_numpy())
-        o_xy = orig[["x", "y"]].to_numpy()
-        o_nodes = orig["node_idx"].to_numpy()
-        o_pop = orig["pop"].to_numpy(dtype=np.float64)
-        d_nodes = d_agg["node_idx"].to_numpy()
-        d_wt = d_agg["weight"].to_numpy(dtype=np.float64)
-
-        dists_k, idxs_k = d_tree.query(o_xy, k=min(12, len(d_agg)), distance_upper_bound=everyday_max_m, workers=-1)
-        ev_src, ev_tgt, ev_w = [], [], []
-        for i in range(len(orig)):
-            row_d = dists_k[i]
-            row_idx = idxs_k[i]
-            valid = np.isfinite(row_d) & (row_idx < len(d_agg)) & (row_d >= 150.0)
-            if not valid.any():
-                continue
-            dd = row_d[valid]
-            ii = row_idx[valid]
-            raw_g = d_wt[ii] * np.exp(-dd / 1800.0)
-            probs = raw_g / raw_g.sum()
-            trips = o_pop[i] * probs
-            for t_idx, tr in zip(ii, trips):
-                if d_nodes[t_idx] != o_nodes[i]:
-                    ev_src.append(int(o_nodes[i]))
-                    ev_tgt.append(int(d_nodes[t_idx]))
-                    ev_w.append(float(tr))
+        ev_src, ev_tgt, ev_w = build_everyday_gravity_pairs(cfg, bundle, austin_geom, everyday_max_m=everyday_max_m)
 
         print(f"  Routing {len(ev_src):,} everyday origin->destination gravity pairs on Graph C...")
         flow_everyday, _ = _accumulate_shortest_path_flows(

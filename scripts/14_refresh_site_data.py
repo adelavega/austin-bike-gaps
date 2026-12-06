@@ -5,7 +5,9 @@ Run after ``12_run_segment_grid_scoring.py``. It rewrites, in place:
   - docs/map.html        the per-segment statistics inside ``MAP_DATA`` (geometry and base layers untouched)
   - docs/dashboard.html  ``SEG_DATA``: every scored segment plus the city projects summarized by segment
   - docs/evaluation.html ``SCATTER_DATA``: unfunded city projects, average segment score against the city's score
-  - docs/data/           the segment CSV, the top-300 GeoJSON and the project-by-segment CSV
+  - docs/ride-roles.html ``ROLE_DATA``: long-ride and local scores per segment, completed projects, base map layers
+                         (only when ``15_run_ride_roles.py`` has been run)
+  - docs/data/           the segment CSV, the top-300 GeoJSON, the project-by-segment CSV and the ride-role CSVs
 
 Page text that quotes specific numbers (overview, evaluation, README) is not touched.
 """
@@ -21,6 +23,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 SEG_DIR = ROOT / "data" / "outputs" / "segment_grid"
+ROLE_DIR = ROOT / "data" / "outputs" / "ride_roles"
 STATUS_CODE = {
     "Not in Bike Plan": 0,
     "In Bike Plan (Not on AAA List)": 1,
@@ -131,6 +134,29 @@ def refresh_evaluation(proj: pd.DataFrame) -> int:
     return len(pts)
 
 
+def refresh_ride_roles() -> tuple[int, int] | None:
+    """Embed the ride-role analysis in docs/ride-roles.html, drawn on the street map's own base layers."""
+    payload_path = ROLE_DIR / "site_payload.json"
+    if not payload_path.exists():
+        return None
+    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    lines = (DOCS / "map.html").read_text(encoding="utf-8").split("\n")
+    idx = next(i for i, ln in enumerate(lines) if ln.startswith("const MAP_DATA = "))
+    base = json.loads(lines[idx][len("const MAP_DATA = "):].rstrip().rstrip(";"))
+    geom = {row[0]: row for row in base["segs"]}
+    missing = [r[0] for r in payload["segs"] if r[0] not in geom]
+    if missing:
+        raise SystemExit(f"docs/map.html has no geometry for {len(missing)} segments; rebuild the map first")
+    # id, label, district, miles, status, centre x, centre y, lines, then the ride-role columns
+    segs = [geom[r[0]][:5] + [geom[r[0]][26], geom[r[0]][27], geom[r[0]][28]] + r[1:] for r in payload["segs"]]
+    data = {k: base[k] for k in ["meta", "districts", "parks", "lakes", "creeks", "s5", "s4", "s3", "s2", "s1", "lm"]}
+    data.update({"cuts": payload["cuts"], "trips": payload["trips"], "segs": segs, "done": payload["done"]})
+    _replace_const_line(DOCS / "ride-roles.html", "ROLE_DATA", data)
+    for name in ["segment_ride_roles.csv", "completed_project_ride_roles.csv"]:
+        shutil.copy2(ROLE_DIR / name, DOCS / "data" / name)
+    return len(segs), len(payload["done"])
+
+
 def main() -> None:
     seg = pd.DataFrame(pd.read_parquet(SEG_DIR / "austin_street_segments_scored.parquet").drop(columns=["geometry"]))
     proj = pd.read_csv(SEG_DIR / "aaa_projects_by_segment.csv")
@@ -148,6 +174,11 @@ def main() -> None:
     for src in exports:
         shutil.copy2(src, DOCS / "data" / src.name)
     print(f"[site] docs/data: copied {', '.join(p.name for p in exports)}")
+    roles = refresh_ride_roles()
+    if roles is None:
+        print("[site] docs/ride-roles.html: skipped (run scripts/15_run_ride_roles.py first)")
+    else:
+        print(f"[site] docs/ride-roles.html: {roles[0]:,} segments and {roles[1]:,} completed projects embedded")
 
 
 if __name__ == "__main__":
