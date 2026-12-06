@@ -14,13 +14,13 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 - **Interactive Street-Level Multi-Lens Map:** `docs/map.html`
   - **1,294 plan-blind ~3–4 block (~0.3 mi) high-stress city street segments** across Austin Full Purpose (excluding TxDOT highway frontage roads), automatically named by intersecting cross-streets (e.g., `N Lamar Blvd (W 45th St to W 46th St)`).
   - **Live 4-Lens Priority Switcher & Custom Weight Sliders:**
-    - **No-Alt Gaps (Bike-First)** — 35% Built-Today low-stress bypass detour, 35% short-trip demand, 20% island connectivity, 5% Bike/Ped-only crashes, 5% zero-car equity.
+    - **No-Alt Gaps (Bike-First)** — 20% Built-Today low-stress bypass detour around the segment, 15% bypass detour on a longer ride (about a mile of the same street closed), 35% short-trip demand, 20% island connectivity, 5% Bike/Ped-only crashes, 5% zero-car equity.
     - **Original Balanced (Preserved)** — Island Connectivity (30%), Blocked Short-Trip Demand (35%), All Vision Zero Crashes & Speed (25%), and Zero-Car Equity (10%).
     - **Stroad Safety Urgency** — highlights the highest-speed, highest-crash arterials.
-    - **Custom Live Sliders** — drag all 6 pillar weights live and toggle between the **Main Model** and the **1.5-mile Area Cycling Propensity Variant**.
+    - **Custom Live Sliders** — drag every pillar weight live, and set how strongly the **1.5-mile Area Cycling Propensity** weighting applies (0% = off, 100% = standard 0.35×–1.35×, up to 200%).
   - **1-click switcher to City AAA Projects** (Unfunded `Potential`, `Active` / In Design, and `Construction`) + full 5-tier City of Austin ASMP street basemap (including 15,500+ local residential street blocks when zoomed in).
 - **5-Tab Executive Dashboard:** `docs/dashboard.html`
-  - Built Today vs. Funded Pipeline vs. Full Plan 4-stage connectivity & commute benchmarks, ranked unfunded AAA projects vs. Austin's May 2026 Scenario 3 scores, deduplicated plain-English plan-bias audit, Area Demand Variant risers/droppers, and Austin 10-1 Council District scorecard.
+  - Built Today vs. Funded Pipeline vs. Full Plan 4-stage connectivity & commute benchmarks, the ranked ~3-block street segments, city projects summarized by their segments (average segment score, so length earns nothing) next to Austin's May 2026 Scenario 3 scores, deduplicated plain-English plan-bias audit, Area Demand Variant risers/droppers, and Austin 10-1 Council District scorecard.
 - **Downloadable Open Outputs:** `docs/data/` (CSVs & GeoJSONs).
 
 ---
@@ -33,7 +33,8 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 2. **Two-Tier Plan Crack (`Bike Plan (Not AAA)`):**
    - Starting from Austin's entire high-stress street grid (instead of only city project lists) reveals **370 ~3-block street segments (115.9 corridor miles)** where Austin's 2023 Bike Plan recommends protected bike lanes (`Bike Lane - Protected One-Way`), yet **`REC_BICYCLE_AAANETWORK` is blank**—so they never enter Austin's AAA prioritization or bond queue (e.g., `S 1st St`, `N Lamar Blvd 38th–51st`, `W 45th St`, `W 38th St`, `W Braker Ln`).
 3. **Empirical Parallel-Bypass Test:**
-   - Each ~3-block high-stress segment is closed in turn and a trip along the street (from up to 400 m before the segment to 400 m past it, following the road through name changes) is routed over Austin's Built-Today low-stress network, short signalized arterial crossings, the rest of the same street, and up to 150 m of any street at each end. The extra distance is the bypass detour; nothing is snapped across blocks. **24.6% (318 segments)** have a calm way around within 0.25 mi, **23.0% (297)** within 0.7 mi, **10.2% (132)** within 1.3 mi, and **42.3% (547)** have no calm route within 1.3 extra miles—separating true chokepoints like `Brodie Ln (Convict Hill Rd to W William Cannon Dr)` (calm detour of about 3 mi) and `N Lamar Blvd (W 45th St to W 46th St)` (+0.89 mi) from corridors with calm parallel alternatives like `N Lamar Blvd (W 47th St to W 51st St)` (+0.12 mi).
+   - Each ~3-block high-stress segment is closed in turn and a trip along the street (from up to 400 m before the segment to 400 m past it, following the road through name changes) is routed over Austin's Built-Today low-stress network, short signalized arterial crossings, the rest of the same street, and up to 150 m of any street at each end. The extra distance is the bypass detour; nothing is snapped across blocks. **24.9% (322 segments)** have a calm way around within 0.25 mi, **23.0% (297)** within 0.7 mi, **10.0% (129)** within 1.3 mi, and **42.2% (546)** have no calm route within 1.3 extra miles—separating true chokepoints like `Brodie Ln (Convict Hill Rd to W William Cannon Dr)` (calm detour of about 3 mi) and `N Lamar Blvd (W 45th St to W 46th St)` (+0.89 mi) from corridors with calm parallel alternatives like `N Lamar Blvd (W 47th St to W 51st St)` (+0.12 mi).
+   - Because riders stay on one street for more than three blocks, the test is repeated with a **longer ride** closed: the segment plus its neighbors on the same street (at least 500 m more on each side, median 0.83 mi in all). `Red River St (Duncan Ln to E 38th St)` can be stepped around with a +0.31 mi zigzag, but a mile of Red River has no calm route shorter than +0.88 mi. With the longer stretch closed, **54.0% (699 segments)** have no calm route within 1.3 extra miles.
 
 ---
 
@@ -57,11 +58,14 @@ uv sync
 .venv/bin/python scripts/06_district_scorecard.py
 .venv/bin/python scripts/09_prioritize_built_network.py
 .venv/bin/python scripts/10_run_propensity_variant.py
-.venv/bin/python scripts/12_run_segment_grid_scoring.py
+.venv/bin/python scripts/12_run_segment_grid_scoring.py   # also writes the city-projects-by-segment table
 
 # 4. Build interactive map payload & GitHub Pages site under docs/
 .venv/bin/python scripts/11_build_interactive_map.py
 .venv/bin/python scripts/13_build_public_site.py
+
+# 5. After re-scoring: refresh the scores embedded in docs/ (map, dashboard, evaluation scatter, downloads)
+.venv/bin/python scripts/14_refresh_site_data.py
 ```
 
 ### Optional Strava Metro Integration

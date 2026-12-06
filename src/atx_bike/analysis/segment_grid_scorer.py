@@ -9,6 +9,9 @@ Solves three core limitations of project-level & car-crash-heavy prioritization:
      segment is closed, routed on the real network) to distinguish true irreplaceable
      chokepoints from big arterials that already have a connected calm way around,
      AND separates Bike/Ped-only crashes from all motor-vehicle crashes.
+     The same test is run a second time with about a mile of the street closed around the
+     segment (the longer-ride test): a segment that is easy to get around on its own can still
+     sit on a street where a rider would have to zigzag block after block to avoid it.
 
 Preserves ALL 6 normalized 0-100 pillar sub-scores so users can switch cleanly between:
   - Original Balanced (preserved exact formula)
@@ -152,6 +155,7 @@ DETOUR_GRACE_M = 0.25 * 1609.344   # 402 m: detours up to here score 0
 DETOUR_SPAN_M = 1650.0             # score reaches 100 at grace + span (~2,052 m of extra distance)
 DETOUR_CAP_M = DETOUR_GRACE_M + DETOUR_SPAN_M
 DETOUR_RUNUP_M = 400.0             # the trip starts and ends this far along the street beyond the segment
+RIDE_EXTEND_M = 500.0               # longer-ride test: close about this much more of the street on each side
 STRAIGHT_ON_MAX_TURN_DEG = 40.0    # a bigger turn than this is a different street, not the same one carrying on
 DETOUR_ACCESS_M = 150.0            # how far a rider may go on any street to get between this street and calm streets
 _NOT_A_STREET = {"service", "footway", "path", "cycleway", "track", "steps", "pedestrian", "bridleway", "corridor"}
@@ -162,9 +166,11 @@ _BIG = 1.0e12
 
 # Default "No-alt gaps (bike-first)" lens. Bike/ped crash counts on ~0.3 mi segments are too sparse to
 # rank on (most segments have zero, and one crash moves a segment from the bottom to the upper half),
-# so safety carries a small weight and demand carries the difference.
+# so safety carries a small weight and demand carries the difference. The bypass weight is split between
+# the segment on its own (a single missing link) and the longer ride along the street through it.
 BIKE_FIRST_WEIGHTS = {
-    "no_alternative": 0.35,
+    "no_alternative": 0.20,
+    "no_alternative_ride": 0.15,
     "connectivity": 0.20,
     "demand": 0.35,
     "safety_bikeped": 0.05,
@@ -247,6 +253,82 @@ def _bridged_islands(touched: set[int], island_activity: dict[int, float]) -> tu
     return len(acts) - 1, float(sum(acts[1:]))
 
 
+def _segment_end_nodes(seg_edges: pd.DataFrame, rest_of_street: pd.DataFrame, node_t: list[tuple]) -> tuple[tuple, tuple]:
+    """The two ends of a segment: where the street carries on into a neighbouring segment, or where it stops.
+
+    ``node_t`` holds the segment's nodes sorted along the street's main axis. On a straight street its first
+    and last entries are the ends. On a street that curves back on itself (a circle, a crescent) the nodes
+    furthest along the axis can sit in the middle of the segment, which would start the detour trip inside
+    the closed stretch. So the ends are picked among the nodes that touch the rest of the street or that have
+    only one of the segment's edges, taking the pair furthest apart.
+    """
+    first, last = node_t[0], node_t[-1]
+    seg_u = seg_edges["u"].to_numpy(dtype=np.int64)
+    seg_v = seg_edges["v"].to_numpy(dtype=np.int64)
+    nodes, counts = np.unique(np.concatenate([seg_u, seg_v]), return_counts=True)
+    single = set(nodes[counts == 1].tolist())
+    joins = set(rest_of_street["u"].astype(np.int64).tolist()) | set(rest_of_street["v"].astype(np.int64).tolist())
+    cand = [x for x in node_t if x[1] in single or x[1] in joins]
+    if len(cand) < 2:
+        # One end closes on itself (a small loop): fall back on the junctions with cross streets
+        cand = [x for x in node_t if x[1] in single or x[1] in joins or x[2]]
+    if len(cand) < 2:
+        return first, last
+    xy = np.array([[x[3], x[4]] for x in cand], dtype=np.float64)
+    gap = np.hypot(xy[:, None, 0] - xy[None, :, 0], xy[:, None, 1] - xy[None, :, 1])
+    i, j = np.unravel_index(int(np.argmax(gap)), gap.shape)
+    # Keep the axis ends when the candidates are bunched at one end (two carriageways that merge where the street stops)
+    if gap[i, j] < 0.5 * math.hypot(last[3] - first[3], last[4] - first[4]):
+        return first, last
+    return (cand[i], cand[j]) if cand[i][0] <= cand[j][0] else (cand[j], cand[i])
+
+
+def _longer_ride_stretches(
+    seg_edge_ids: list[np.ndarray],
+    seg_corridor: list[int],
+    seg_end_nodes: list[tuple[int, int]],
+    seg_direct_m: list[float],
+    node_xy: dict[int, tuple[float, float]],
+) -> tuple[list[np.ndarray], list[tuple[int, int]], list[float]]:
+    """For each segment, the longer stretch of the same street used by the longer-ride test.
+
+    The stretch is the segment plus its neighbours on the street, added on each side until about
+    ``RIDE_EXTEND_M`` more is covered or the high-stress part of the street runs out. Segments of one
+    street are stored in order along it, so neighbours are the adjacent entries with the same street id.
+    """
+    n_seg = len(seg_edge_ids)
+    edge_ids: list[np.ndarray] = []
+    end_nodes: list[tuple[int, int]] = []
+    direct: list[float] = []
+    for s in range(n_seg):
+        lo = hi = s
+        added = 0.0
+        while lo > 0 and seg_corridor[lo - 1] == seg_corridor[s] and added < RIDE_EXTEND_M:
+            lo -= 1
+            added += seg_direct_m[lo]
+        added = 0.0
+        while hi < n_seg - 1 and seg_corridor[hi + 1] == seg_corridor[s] and added < RIDE_EXTEND_M:
+            hi += 1
+            added += seg_direct_m[hi]
+        ends = seg_end_nodes[s]
+        if hi > lo:
+            # Outer ends of the stretch: the pair of segment ends, one from each outer segment, furthest apart
+            best = -1.0
+            for a in seg_end_nodes[lo]:
+                for b in seg_end_nodes[hi]:
+                    if a < 0 or b < 0 or a == b or a not in node_xy or b not in node_xy:
+                        continue
+                    gap = math.hypot(node_xy[a][0] - node_xy[b][0], node_xy[a][1] - node_xy[b][1])
+                    if gap > best:
+                        best, ends = gap, (a, b)
+            if best < 0:
+                lo = hi = s
+        edge_ids.append(np.concatenate([seg_edge_ids[i] for i in range(lo, hi + 1)]))
+        end_nodes.append(ends)
+        direct.append(float(sum(seg_direct_m[lo:hi + 1])))
+    return edge_ids, end_nodes, direct
+
+
 def _compute_closure_detours(
     all_edges: gpd.GeoDataFrame,
     nodes_gdf: gpd.GeoDataFrame,
@@ -297,13 +379,9 @@ def _compute_closure_detours(
     is_hop = (~is_ls) & touches_sig & (length <= SIGNAL_HOP_MAX_M)
 
     n_eid = int(all_edges["edge_id"].max()) + 1
-    seg_of_edge = np.full(n_eid, -1, dtype=np.int64)
     corr_of_edge = np.full(n_eid, -1, dtype=np.int64)
     for c, ids in corridor_edge_ids.items():
         corr_of_edge[ids] = c
-    for s, ids in enumerate(seg_edge_ids):
-        seg_of_edge[ids] = s
-    e_seg = seg_of_edge[eid]
     e_corr = corr_of_edge[eid]
     is_corr = e_corr >= 0
 
@@ -334,7 +412,11 @@ def _compute_closure_detours(
     not_loop = ui != vi
     ui, vi, length = ui[not_loop], vi[not_loop], length[not_loop]
     is_ls, is_hop, is_corr, is_street = is_ls[not_loop], is_hop[not_loop], is_corr[not_loop], is_street[not_loop]
-    e_seg, e_corr = e_seg[not_loop], e_corr[not_loop]
+    e_corr = e_corr[not_loop]
+    # Row of each edge in the arrays above, so a stretch can be given as a list of edge ids
+    row_of_edge = np.full(n_eid, -1, dtype=np.int64)
+    row_of_edge[eid[not_loop]] = np.arange(int(not_loop.sum()))
+    in_s = np.zeros(int(not_loop.sum()), dtype=bool)  # marks the edges of the stretch being tested
     head_u, head_v = head_u[not_loop], head_v[not_loop]
 
     a = np.minimum(ui, vi).astype(np.int64)
@@ -357,8 +439,6 @@ def _compute_closure_detours(
     any_w[~np.isfinite(any_w)] = _BIG
 
     pairs_of_corr = pd.Series(pair[is_corr]).groupby(e_corr[is_corr]).unique().to_dict()
-    in_seg = e_seg >= 0
-    pairs_of_seg = pd.Series(pair[in_seg]).groupby(e_seg[in_seg]).unique().to_dict()
 
     # Street edges touching each node, for walking straight on along the street
     st_idx = np.flatnonzero(is_street)
@@ -374,7 +454,7 @@ def _compute_closure_detours(
     def _run_along_street(node: int, s: int) -> tuple[int, float, list[int], list[int]]:
         """Walk away from segment ``s`` starting at its end ``node``, going straight on at each junction."""
         here = inc_edge[inc_ptr[node]:inc_ptr[node + 1]]
-        own = [int(k) for k in here if e_seg[k] == s]
+        own = [int(k) for k in here if in_s[k]]
         if not own:
             return node, 0.0, [], [node]
         k0 = max(own, key=lambda k: length[k])
@@ -384,7 +464,7 @@ def _compute_closure_detours(
             best_k, best_turn = -1, STRAIGHT_ON_MAX_TURN_DEG
             for k in inc_edge[inc_ptr[cur]:inc_ptr[cur + 1]]:
                 k = int(k)
-                if e_seg[k] == s or k in used:
+                if in_s[k] or k in used:
                     continue
                 turn = abs((_leaving(k, cur) - heading + 180.0) % 360.0 - 180.0)
                 if turn <= best_turn:
@@ -418,8 +498,11 @@ def _compute_closure_detours(
         if ia >= n or ib >= n or node_ids[ia] != a_id or node_ids[ib] != b_id:
             continue
 
-        ps = pairs_of_seg.get(s)
+        rows = row_of_edge[seg_edge_ids[s]]
+        rows = rows[rows >= 0]
+        ps = np.unique(pair[rows]) if len(rows) else None
         seg_w = None if ps is None else np.where(np.isfinite(ls_w[ps]), ls_w[ps], _BIG)
+        in_s[rows] = True
 
         # Where the trip starts and ends: up to DETOUR_RUNUP_M straight on along the street beyond each end
         run_a = run_b = 0.0
@@ -460,6 +543,7 @@ def _compute_closure_detours(
         straight = float(run_a + direct[s] + run_b)
         limit = straight + DETOUR_CAP_M
         d = float(dijkstra(mat, directed=True, indices=ia, limit=limit)[ib])
+        in_s[rows] = False
         if np.isfinite(d) and d <= limit:
             alt_extra[s] = max(0.0, d - straight)
             is_cutoff[s] = False
@@ -641,10 +725,9 @@ def run_segment_grid_scoring(
 
                 # End nodes and along-street length for the closure-detour test
                 if len(node_t) >= 2:
-                    sx, sy = node_t[0][3], node_t[0][4]
-                    ex, ey = node_t[-1][3], node_t[-1][4]
-                    direct_span = max(math.hypot(ex - sx, ey - sy), c_miles * 1609.344)
-                    seg_end_nodes.append((node_t[0][1], node_t[-1][1]))
+                    end_a, end_b = _segment_end_nodes(bgrp, sub[sub["bin_id"] != b_id], node_t)
+                    direct_span = max(math.hypot(end_b[3] - end_a[3], end_b[4] - end_a[4]), c_miles * 1609.344)
+                    seg_end_nodes.append((end_a[1], end_b[1]))
                 else:
                     direct_span = c_miles * 1609.344
                     seg_end_nodes.append((-1, -1))
@@ -762,6 +845,18 @@ def run_segment_grid_scoring(
     alt_route_m, alt_extra_m, is_cutoff = _compute_closure_detours(
         all_edges, nodes_gdf, seg_edge_ids, seg_corridor, corridor_edge_ids, seg_end_nodes, seg_direct_m
     )
+    # Longer ride: the same test with the segment and its neighbours on the street closed together
+    ride_edge_ids, ride_end_nodes, ride_direct = _longer_ride_stretches(
+        seg_edge_ids, seg_corridor, seg_end_nodes, seg_direct_m, node_xy_map
+    )
+    _, ride_extra_m, ride_cutoff = _compute_closure_detours(
+        all_edges, nodes_gdf, ride_edge_ids, seg_corridor, corridor_edge_ids, ride_end_nodes, ride_direct
+    )
+    seg_gdf["ride_closed_m"] = np.round(ride_direct, 0).astype(int)
+    seg_gdf["ride_extra_m"] = np.round(ride_extra_m, 0).astype(int)
+    seg_gdf["ride_cutoff"] = ride_cutoff
+    t_ride = np.clip((ride_extra_m - DETOUR_GRACE_M) / DETOUR_SPAN_M, 0.0, 1.0)
+    seg_gdf["score_no_alternative_ride"] = np.where(ride_cutoff, 100.0, (t_ride ** 1.8) * 100.0).round(1)
     direct_arr = np.asarray(seg_direct_m, dtype=np.float64)
     seg_gdf["alt_route_m"] = np.round(alt_route_m, 0).astype(int)
     seg_gdf["alt_extra_m"] = np.round(alt_extra_m, 0).astype(int)
@@ -850,6 +945,7 @@ def run_segment_grid_scoring(
     # Lens B: No-Alternative Gaps (Bike-First — rewards irreplaceable chokepoints, drops car-on-car crash bias!)
     seg_gdf["bike_first_main_score"] = (
         BIKE_FIRST_WEIGHTS["no_alternative"] * seg_gdf["score_no_alternative"]
+        + BIKE_FIRST_WEIGHTS["no_alternative_ride"] * seg_gdf["score_no_alternative_ride"]
         + BIKE_FIRST_WEIGHTS["connectivity"] * seg_gdf["score_connectivity"]
         + BIKE_FIRST_WEIGHTS["demand"] * seg_gdf["score_demand"]
         + BIKE_FIRST_WEIGHTS["safety_bikeped"] * seg_gdf["score_safety_bikeped"]
@@ -861,7 +957,10 @@ def run_segment_grid_scoring(
     seg_gdf["bike_first_main_rank"] = seg_gdf["bike_first_main_score"].rank(ascending=False, method="min").astype(int)
     seg_gdf["bike_first_prop_rank"] = seg_gdf["bike_first_prop_score"].rank(ascending=False, method="min").astype(int)
 
-    seg_gdf = seg_gdf.sort_values("propensity_segment_score", ascending=False).reset_index(drop=True)
+    # Rows (and the top-300 public layer) follow the site's default ranking: bike-first, area-weighted
+    seg_gdf = seg_gdf.sort_values(
+        ["bike_first_prop_score", "bike_first_main_score", "segment_id"], ascending=[False, False, True]
+    ).reset_index(drop=True)
 
     # --- 6/6 Save Parquet, CSV, and Public GeoJSON ---
     pq_out = out_dir / "austin_street_segments_scored.parquet"
@@ -881,8 +980,8 @@ def run_segment_grid_scoring(
 
     cols_cmp = [
         "bike_first_prop_rank", "propensity_rank", "segment_label", "council_district",
-        "corridor_miles", "plan_status", "alt_detour_ratio", "alt_extra_m",
-        "score_no_alternative", "bike_first_prop_score", "propensity_segment_score",
+        "corridor_miles", "plan_status", "alt_extra_m", "ride_extra_m",
+        "score_no_alternative", "score_no_alternative_ride", "bike_first_prop_score", "propensity_segment_score",
     ]
     print("\n=== TOP 20 SEGMENTS UNDER NEW 'NO-ALTERNATIVE GAPS (BIKE-FIRST)' LENS (AREA DEMAND VARIANT) ===")
     print(seg_gdf.sort_values("bike_first_prop_rank")[cols_cmp].head(20).round(1).to_string(index=False))

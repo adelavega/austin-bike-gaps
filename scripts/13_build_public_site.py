@@ -221,8 +221,7 @@ def main() -> None:
     exports = [
         ROOT / "data/outputs/segment_grid/austin_street_segments_scored.csv",
         ROOT / "data/outputs/public_map/austin_street_segments_top300.geojson",
-        ROOT / "data/outputs/propensity_variant/all_unbuilt_aaa_propensity_variant.csv",
-        ROOT / "data/outputs/propensity_variant/unfunded_aaa_propensity_variant.csv",
+        ROOT / "data/outputs/segment_grid/aaa_projects_by_segment.csv",
         ROOT / "data/outputs/propensity_variant/district_cycling_propensity.csv",
         ROOT / "data/outputs/propensity_variant/missed_arterials_propensity_variant.csv",
         ROOT / "data/outputs/public_map/neighborhood_cycling_propensity.geojson",

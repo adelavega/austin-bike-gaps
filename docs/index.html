@@ -153,7 +153,7 @@
         <div aria-label="TL;DR summary" class="border-y border-[var(--border)] py-5 space-y-2 max-w-[65ch]">
           <div class="text-sm font-semibold text-[var(--primary)]">TL;DR</div>
           <p class="text-base text-[var(--foreground)] leading-relaxed">
-            We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data rather than today's cyclist counts, isolating irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's Bike Plan and <strong>All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, yet 59% of short commutes remain blocked today and 18% of Top-100 gaps sit outside the AAA funding queue.
+            We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data rather than today's cyclist counts, isolating irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's Bike Plan and <strong>All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, yet 59% of short commutes remain blocked today and 21% of Top-100 gaps sit outside the AAA funding queue.
           </p>
         </div>
 
@@ -198,15 +198,16 @@
         </p>
       </div>
 
-      <!-- Step 1: 5-Ingredient Recipe Bar (Okabe-Ito Colorblind-Safe Tokens) -->
+      <!-- Step 1: 6-Ingredient Recipe Bar (Okabe-Ito Colorblind-Safe Tokens) -->
       <div class="space-y-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-base font-semibold text-[var(--foreground)]">Step 1: Score each street segment across five weighted factors</h3>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Step 1: Score each street segment across six weighted factors</h3>
           <span class="text-sm text-[var(--muted-foreground)] tabular-nums">Default: No-alt gaps (bike-first)</span>
         </div>
 
         <div class="h-8 rounded-[3px] overflow-hidden flex text-sm font-semibold tabular-nums">
-          <div style="width:35%;background:var(--chart-4);color:#ffffff" class="flex items-center justify-center px-2 whitespace-nowrap overflow-hidden" title="No parallel alternative: 35%">35% No bypass</div>
+          <div style="width:20%;background:var(--chart-4);color:#ffffff" class="flex items-center justify-center px-2 whitespace-nowrap overflow-hidden" title="No bypass around this segment: 20%">20% No bypass</div>
+          <div style="width:15%;background:var(--chart-4);color:#ffffff;border-left:1px solid rgba(255,255,255,0.65)" class="flex items-center justify-center px-2 whitespace-nowrap overflow-hidden" title="No bypass on a longer ride (about a mile of the street): 15%">15% Longer ride</div>
           <div style="width:35%;background:var(--chart-2);color:#ffffff" class="flex items-center justify-center px-2 whitespace-nowrap overflow-hidden" title="Trip-to-trip demand: 35%">35% Demand</div>
           <div style="width:20%;background:var(--chart-1);color:#ffffff" class="flex items-center justify-center px-2 whitespace-nowrap overflow-hidden" title="Network connectivity: 20%">20% Links</div>
           <div style="width:5%;background:var(--chart-3);color:#11161b" class="flex items-center justify-center px-1" title="Bike and pedestrian safety: 5%">5%</div>
@@ -218,10 +219,19 @@
           <div class="space-y-1">
             <dt class="text-base font-semibold flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:var(--chart-4)"></span>
-              <span>35% No parallel alternative</span>
+              <span>20% No bypass around this segment</span>
             </dt>
             <dd class="text-base text-[var(--muted-foreground)] leading-relaxed pl-5">
-              Measures how much farther a trip along this street has to go on today's calm streets to get around this stretch. Streets with no calm way around score highest.
+              Measures how much farther a trip along this street has to go on today's calm streets to get around these ~3 blocks. Streets with no calm way around score highest.
+            </dd>
+          </div>
+          <div class="space-y-1">
+            <dt class="text-base font-semibold flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:var(--chart-4)"></span>
+              <span>15% No bypass on a longer ride</span>
+            </dt>
+            <dd class="text-base text-[var(--muted-foreground)] leading-relaxed pl-5">
+              Repeats the test with about a mile of the same street closed (this segment plus its neighbors). A street you can only avoid by zigzagging block after block scores high here even when each block has a short way around.
             </dd>
           </div>
           <div class="space-y-1">
@@ -251,12 +261,12 @@
               Captures Vision Zero bicycle, micromobility, and pedestrian serious injuries or fatalities (KSI) per mile, plus Bike/Ped High-Injury Network status. Weighted lightly because most 3-block segments have no recorded bike or pedestrian KSI, so a single crash swings the score.
             </dd>
           </div>
-          <div class="md:col-span-2 space-y-1 pt-4 border-t border-[var(--border)]">
+          <div class="space-y-1">
             <dt class="text-base font-semibold flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-[2px] shrink-0" style="background:var(--chart-5)"></span>
               <span>5% Zero-car household equity</span>
             </dt>
-            <dd class="text-base text-[var(--muted-foreground)] leading-relaxed pl-5 max-w-[65ch]">
+            <dd class="text-base text-[var(--muted-foreground)] leading-relaxed pl-5">
               Reflects the share of nearby households without a car (2024 Census ACS), prioritizing people who rely on walking, biking, and transit every day.
             </dd>
           </div>
@@ -397,17 +407,26 @@
             <p>
               Safety-heavy models often spotlight wide arterials even when a quiet parallel neighborhood street already runs two blocks away. To test whether a gap is truly irreplaceable, we run an empirical <strong class="text-[var(--foreground)]">Built-Today Parallel Bypass Test</strong> on every ~3-block segment: we close the segment and route a trip along the street, from up to a quarter mile before it to a quarter mile past it, over today's low-stress streets (plus short signalized arterial crossings, the rest of the same street, and up to 150 m of any street at each end to reach the calm network). The extra distance over riding straight through is the bypass detour. Every metre of the route is on a real street link, so cul-de-sacs, creeks, and fences count.
             </p>
+            <p>
+              Riders tend to stay on one street for more than three blocks, so each segment gets a second, <strong class="text-[var(--foreground)]">longer-ride test</strong>: we close the segment together with its neighbors on the same street (about 0.3 mile more on each side, typically 0.8 mile in all) and route the same kind of trip around the whole stretch. A segment that is easy to step around on its own can still sit in a mile of street with no good parallel route. The two tests carry 20% and 15% of the score.
+            </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
               <div class="bg-[var(--card)] p-4 rounded-[4px] space-y-1">
                 <div class="text-sm font-semibold text-[var(--foreground)]">True local pinch example</div>
                 <p class="text-sm text-[var(--muted-foreground)]">
-                  <strong>N Lamar (W 45th to 46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>+0.89 mi (+1,437 m) bypass detour</strong>, scoring <strong>43/100</strong> for No Bypass. <strong>Brodie Ln (Convict Hill to William Cannon)</strong> has no calm way around within 1.3 miles and scores <strong>100/100</strong>.
+                  <strong>N Lamar (W 45th to 46th)</strong> is pinched by Central Market, Shoal Creek, and the State Hospital: <strong>+0.89 mi (+1,437 m) bypass detour</strong>, scoring <strong>43/100</strong> for No Bypass. <strong>Brodie Ln (Convict Hill to William Cannon)</strong> has no calm way around within 1.3 miles and scores <strong>100/100</strong> on both tests.
                 </p>
               </div>
               <div class="bg-[var(--card)] p-4 rounded-[4px] space-y-1">
                 <div class="text-sm font-semibold text-[var(--foreground)]">Easy parallel alternative example</div>
                 <p class="text-sm text-[var(--muted-foreground)]">
-                  <strong>N Lamar (W 47th to 51st)</strong> sits close to Guadalupe and calm grid streets: <strong>+0.12 mi (+198 m) bypass detour</strong>, receiving no bypass penalty (<strong>0/100</strong>).
+                  <strong>Guadalupe St (W 28th to 30th)</strong> sits inside a calm grid: <strong>+0.04 mi (+59 m) bypass detour</strong>, and only +0.22 mi with a full mile of Guadalupe closed. It scores <strong>0/100</strong> on both tests.
+                </p>
+              </div>
+              <div class="sm:col-span-2 bg-[var(--card)] p-4 rounded-[4px] space-y-1">
+                <div class="text-sm font-semibold text-[var(--foreground)]">Easy for three blocks, hard for a mile</div>
+                <p class="text-sm text-[var(--muted-foreground)]">
+                  <strong>Red River St (Duncan Ln to E 38th)</strong> can be stepped around with a six-turn zigzag (<strong>+0.31 mi</strong>, <strong>1/100</strong> on the segment test), but with a mile of Red River closed the best calm route adds <strong>+0.88 mi (+1,417 m)</strong>, scoring <strong>42/100</strong> on the longer-ride test.
                 </p>
               </div>
             </div>
@@ -431,11 +450,12 @@
 
         <details>
           <summary class="py-4 text-base font-semibold flex items-center justify-between gap-4 hover:text-[var(--primary)] nav-tr">
-            <span>Exact formulas for all six pillar sub-scores and the neighborhood multiplier</span>
+            <span>Exact formulas for every sub-score and the neighborhood multiplier</span>
             <span class="chev text-[var(--muted-foreground)] text-lg leading-none">&rsaquo;</span>
           </summary>
           <div class="pb-6 pt-1 text-base text-[var(--muted-foreground)] space-y-2.5 leading-relaxed max-w-[68ch]">
             <p><strong class="text-[var(--foreground)]">No Parallel Alt (0 to 100):</strong> Convex curve on the extra distance of the best calm route around the closed segment (routed on the network, for a trip along the street): 0 for easy bypasses &le; 0.25 mi (402 m), rising steeply (power 1.8) so moderate 0.3 to 0.5 mi detours stay below 5 points while 1.0 to 1.3+ mi local pinches score 70 to 100. Segments with no calm route within 1.28 extra miles score 100.</p>
+            <p><strong class="text-[var(--foreground)]">No Parallel Alt, Longer Ride (0 to 100):</strong> The same test and the same curve with a longer stretch closed: the segment plus neighboring segments of the same street, added on each side until at least 500 m more is covered (median 0.83 mi closed). A segment with no neighbors on its street keeps its single-segment result.</p>
             <p><strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0 to 100):</strong> 45% percentile rank of blocked or detoured LODES8 commutes (&le; 3 mi) + 30% gravity-modeled everyday trips (&le; 3 mi) + 25% total combined short-trip flow.</p>
             <p><strong class="text-[var(--foreground)]">Island Connectivity (0 to 100):</strong> 45% residents and jobs unlocked on smaller Built-Today low-stress islands + 35% count of distinct islands bridged + 20% nearby severed barrier pairs relieved. Only islands with at least 100 residents and jobs count.</p>
             <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0 to 100):</strong> 65% Vision Zero bicycle, micromobility, and pedestrian KSI per mile + 35% Bike/Ped High-Injury Network flag.</p>
@@ -478,7 +498,7 @@
         <a href="data/austin_street_segments_scored.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
           <div>
             <div class="text-sm font-semibold text-[var(--foreground)]">All 1,294 scored ~3-block street segments</div>
-            <div class="text-sm text-[var(--muted-foreground)]">Six pillars, parallel bypass detours, both rankings</div>
+            <div class="text-sm text-[var(--muted-foreground)]">Every sub-score, both bypass tests, both rankings</div>
           </div>
           <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
         </a>
@@ -489,10 +509,10 @@
           </div>
           <span class="text-sm font-semibold text-[var(--link)] shrink-0">GeoJSON &darr;</span>
         </a>
-        <a href="data/all_unbuilt_aaa_propensity_variant.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
+        <a href="data/aaa_projects_by_segment.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
           <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">All unbuilt AAA projects</div>
-            <div class="text-sm text-[var(--muted-foreground)]">Main, area demand, and City Scenario 3 scores</div>
+            <div class="text-sm font-semibold text-[var(--foreground)]">245 unbuilt city projects, by segment</div>
+            <div class="text-sm text-[var(--muted-foreground)]">Average segment score, segments in the top 15%, best segment, City Scenario 3 score</div>
           </div>
           <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
         </a>
