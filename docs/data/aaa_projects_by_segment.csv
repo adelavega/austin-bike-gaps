@@ -1,246 +1,213 @@
 project_rank,project_name,council_district,plan_status,city_phase,n_segments,segment_miles,city_project_miles,avg_segment_score,avg_segment_score_unweighted,avg_area_multiplier,n_top_15pct,n_top_100,n_no_bypass,n_no_bypass_longer_ride,best_segment,best_segment_id,best_segment_rank,best_segment_score,city_scenario3_score
 1,Padron Elem. SRTS Unfunded Needs,4,Unfunded AAA Priority,Potential,1,0.31,0.31,64.8,77.1,1.14,1,1,1,1,Northgate Blvd (Research Blvd to W Rundberg Ln),SEG-0165,4,64.8,49.1
-2,Baty Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,2,0.78,2.04,63.6,82.1,1.04,2,2,2,2,Crossing Pl (E Riverside Dr to Faro Dr),SEG-1096,1,68.9,42.1
-3,Oltorf St. from Burleson Rd. to Pleasant Valley Rd.,3,Active / In Design,Active,3,0.74,0.56,56.8,71.4,1.07,3,3,1,3,E Oltorf St (Greenfield Pkwy to Burleson Rd),SEG-0221,7,58.4,
-4,Lamar from Transit Center to Thurmond,4,Unfunded AAA Priority,Potential,1,0.33,0.41,55.8,68.7,1.1,1,1,1,1,N Lamar Blvd (W Powell Ln to Thurmond St),SEG-0414,13,55.8,47.0
-5,Menchaca Rd. from Lamar Blvd. to Ben White,5,Active / In Design,Potential,2,0.6,1.12,52.2,71.2,0.99,2,2,0,2,Menchaca Rd (Gathright Cove to Prather Ln),SEG-0256,14,55.3,27.8
-6,Slaughter Ln. from West of S Congress Ave. to Bluff Springs Rd.,5,Under Construction,Construction,1,0.21,0.1,48.1,76.4,0.85,1,1,1,1,W Slaughter Ln (S Congress Ave to S Interstate 35),SEG-0875,40,48.1,
-7,Victory Dr. / Pack Saddle Pass from Panther Tr. To Redd St.,5,Active / In Design,Active,1,0.34,0.69,46.1,63.7,0.98,1,1,1,1,Victory Dr (W Ben White Blvd to Prather Ln),SEG-0702,56,46.1,39.4
-8,Burnet Road from US 183 to Bright Verde Way,7,Under Construction,Construction,3,0.99,1.04,45.6,57.7,1.07,3,3,1,3,Burnet Rd (Research Blvd to Helen Milton Smith Way),SEG-0986,22,51.1,46.5
-9,Redbud Tr. from Stratford Ln. to Lake Austin Blvd._Bridge,10,Active / In Design,Active,1,0.31,0.67,45.5,69.0,0.89,1,1,1,1,Redbud Trl (near Lake Austin Blvd),SEG-0557,62,45.5,18.2
-10,Lyndhurst from Lakeline to Turnbull,6,Unfunded AAA Priority,Potential,1,0.05,0.18,44.2,74.2,0.8,1,1,1,1,Lyndhurst St (Bloomfield Groves St to Lakeline Blvd),SEG-0975,85,44.2,45.3
-11,Metric Blvd. from Rutland Dr. to Kramer Ln. and from Bittern Hollow to Cedar Bend,4,Unfunded AAA Priority,Potential,3,0.87,0.93,43.1,55.4,1.05,2,1,1,2,Metric Blvd (Rutland Dr to Boyer Blvd),SEG-1028,9,57.7,41.8
-12,Burnet Road from Bright Verde Way to Loop 1,7,Under Construction,Construction,6,1.84,1.6,43.0,57.2,1.01,5,4,2,4,Burnet Rd (Panhandle Rd to Gracie Kiltz Ln),SEG-0990,16,54.9,31.6
-13,Banister Ln. from Morgan Ln. to Casey St.,5,Active / In Design,Active,1,0.12,0.23,42.8,60.0,0.96,1,1,1,1,Banister Ln (Marcy St to W Ben White Blvd),SEG-1111,100,42.8,37.6
-14,Red River St from Dean Keeton St to Park Blvd,9,Unfunded AAA Priority,Potential,1,0.31,1.08,42.8,45.9,1.26,1,1,0,0,Red River St (Duncan Ln to E 38th St),SEG-1042,100,42.8,50.6
-15,Project Connect Orange Line,9,Active / In Design,Active / Potential,5,1.63,2.86,42.3,46.3,1.24,4,2,0,0,S Congress Ave (The Cir to Nellie St),SEG-0698,6,60.8,51.3
-16,Braker Ln from N Lamar to Dessau,1,Unfunded AAA Priority,Potential,4,1.48,1.4,42.3,71.8,0.79,3,3,3,4,E Braker Ln (W Braker Ln to N Interstate 35),SEG-0716,36,48.8,45.7
-17,Project Connect High Capacity AAA Bikeway Connectors,3,Unfunded AAA Priority,Potential,4,1.02,2.66,42.1,55.0,1.04,2,2,2,2,E Riverside Dr (S Congress Ave to Newning Ave),SEG-0056,5,61.4,47.2
-18,Oltorf St. from Willow Creek Dr. to Montopolis Dr.,3,Active / In Design,Active,4,1.28,1.39,41.7,58.1,0.97,3,1,3,4,E Oltorf St (Sunridge Dr to Alvin Devane Blvd),SEG-0225,23,51.0,48.8
-19,"Project Connect Blue Line, Riverside Drive",3,Active / In Design,Active / Potential,11,3.34,4.86,41.7,57.3,1.01,7,5,4,7,E Riverside Dr (Wickersham Ln to Kirksey Dr),SEG-0063,2,68.6,47.2
-20,Great Hills Trail from Stonelake to 360,10,Unfunded AAA Priority,Potential,4,1.56,1.54,41.5,67.3,0.84,4,2,4,4,Great Hills Trl (N Capital of Texas Hwy to Agate Cove),SEG-0158,61,45.6,39.9
-21,Route 370 from Rundberg to Walnut Creek Trail,1,Unfunded AAA Priority,Potential,1,0.43,1.36,41.5,60.5,0.93,1,0,1,1,Middle Fiskville Rd (E Grady Dr to E Braker Ln),SEG-0785,119,41.5,43.3
-22,Montopolis Dr. from Burleson Rd. to Grove Blvd.,2,Unfunded AAA Priority,Potential,4,1.26,1.17,40.5,63.5,0.87,3,2,4,4,Montopolis Dr (near E Oltorf St),SEG-0151,84,44.3,48.8
-23,FM 2222 from Balcones Dr. to Shoal Creek Blvd.,7,Unfunded AAA Priority,Potential,2,0.76,0.53,40.3,61.9,0.88,2,0,1,0,Northland Dr (Louise Ln to Allandale Rd),SEG-1099,105,42.6,46.1
-24,Barton Springs from Congress to S 1st,9,Unfunded AAA Priority,Potential,1,0.14,0.24,40.1,44.6,1.22,1,0,0,0,Barton Springs Rd (W Riverside Dr to S Congress Ave),SEG-1064,137,40.1,50.4
-25,South Lamar Blvd. from South of Barton Springs Rd. to US 290],5,Active / In Design,Active,7,2.32,3.08,40.0,52.6,1.03,5,3,1,2,S Lamar Blvd (S Cap Tx Sb To Lamar Sb Ramp to W Ben White Wb To Lama Nb Ramp),SEG-0096,27,50.3,49.3
-26,Far West Blvd. from Northledge Dr. to MoPac Expy.,10,Active / In Design,Active,2,0.53,1.32,40.0,59.7,0.9,1,1,1,2,Far W Blvd (Austin Center Blvd to N Mopac Service Rd),SEG-1084,55,46.2,30.9
-27,360 Capital of Texas Hwy (US 183 to Mopac),7,Unfunded AAA Priority,Potential,2,0.65,0.75,39.2,58.8,0.9,2,0,2,2,N Capital of Texas Hwy (near N Mopac Service Rd),SEG-0863,127,40.8,34.2
-28,Stassney Ln. from IH 35 to Dove Springs Dr.,2,In Bike Plan (Not on AAA List),Potential,2,0.68,0.51,39.0,59.3,0.89,1,1,1,2,E Stassney Ln (Conestoga Trl to Jacaranda Dr),SEG-0362,32,49.7,53.2
-29,South Lamar Blvd. from Riverside Dr. to Barton Springs Rd.,9,Unfunded AAA Priority,On hold,2,0.57,0.27,38.6,44.7,1.17,1,1,0,0,S Lamar Blvd (Bluff St to Butler Rd),SEG-0103,40,48.1,50.4
-30,Cesar Chavez from Trinity to Pleasant Valley,9,Unfunded AAA Priority,Potential,2,0.63,0.28,38.4,41.4,1.25,1,0,0,0,E Cesar Chavez St (Red River St to San Marcos St),SEG-0137,146,39.7,50.3
-31,Burnet Rd from White Horse Trail to US 183,7,Under Construction,Construction,7,2.2,2.51,38.3,48.9,1.05,3,2,1,2,Burnet Rd (Polaris Ave to Research Blvd),SEG-0985,18,53.1,54.3
-32,Widen Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,4,1.28,1.42,38.0,64.5,0.8,3,0,4,4,Nuckols Crossing Rd (E Stassney Ln to Spring Meadow Rd),SEG-0322,122,41.4,30.7
-33,6th St. from Lamar Blvd. to Patterson Ave.,9,Unfunded AAA Priority,Potential,3,0.85,0.82,37.8,43.9,1.16,1,0,0,0,W 6th St (W Lynn St to Winflo Dr),SEG-0580,137,40.1,47.3
-34,Jollyville Rd. from Great Hills Trail to Barrington Way,10,Unfunded AAA Priority,Potential,9,3.38,3.25,37.8,63.6,0.8,4,3,5,7,Jollyville Rd (Morado Cir to Hamilton Ln),SEG-0087,30,49.9,39.9
-35,Pond Springs Road from US 183 to US 183,6,Unfunded AAA Priority,Potential,6,1.89,1.89,37.4,64.6,0.78,3,1,2,4,Pond Springs Rd (San Felipe Blvd to Research Blvd),SEG-0965,68,45.0,33.2
-36,Sunset Valley Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.69,0.28,37.1,59.0,0.86,1,0,1,2,W Gate Blvd (Choctaw Trl to S Lamar Blvd),SEG-0272,169,38.9,29.7
-37,Lakeline from Staked Plains to Bell,6,Unfunded AAA Priority,Potential,2,0.73,0.9,37.1,62.3,0.8,1,0,2,2,Lakeline Blvd (Research Blvd to N 183A Hwy Svrd Nb),SEG-0900,194,37.3,45.3
-38,South 1st Street Bridge (Between Barton Springs and Cesar Chavez),9,Active / In Design,Active,2,0.36,0.77,36.9,41.0,1.22,1,1,0,0,S 1st St (near W Riverside Dr),SEG-0193,66,45.1,50.4
-39,McCallen Pass from Chnyon Ridge Dr. to Parmer Ln.,1,Unfunded AAA Priority,Potential,1,0.58,0.47,36.8,66.8,0.74,0,0,1,1,McCallen Pass (W Canyon Ridge Dr to E Parmer Ln),SEG-0113,208,36.8,25.1
-40,Teri Rd. from Stassney Ln. to Nuckols Crossing,2,Unfunded AAA Priority,Potential,1,0.46,0.48,36.8,67.1,0.74,0,0,1,1,Teri Rd (Beryl Oak Dr to E Stassney Ln),SEG-1282,208,36.8,27.9
-41,IH 35 from US 290 to SH45_CapExNorth,7,In Bike Plan (Not on AAA List),Construction,1,0.31,18.8,36.7,65.4,0.76,0,0,1,1,Farm to Market Rd 1825 (N Interstate 35 to Wells Branch Pkwy),SEG-0395,212,36.7,48.9
-42,Rutherford from Furness to Cameron,4,Unfunded AAA Priority,Potential,2,0.65,0.47,36.4,53.4,0.92,1,1,1,2,Rutherford Ln (Brettonwoods Ln to Connor Ln),SEG-0770,90,43.8,47.7
-43,Palo Blanco Ln from Nuckols Crossing Rd to Teri Rd,2,Unfunded AAA Priority,Potential,2,0.8,1.16,36.4,60.7,0.81,1,0,2,2,Palo Blanco Ln (Village Ln to Chaparral Trl),SEG-0126,178,38.2,37.6
-44,Enfield Rd. from Winstead Ln. to Hartford Rd._Trail Connection,9,Unfunded AAA Priority,Potential,1,0.29,0.21,36.4,41.7,1.18,0,0,0,0,Enfield Rd (Wethersfield Rd to Pease Rd),SEG-0920,219,36.4,43.2
-45,Bergstrom Central (S. Congress Ave. to Todd Ln.),2,Active / In Design,Active,3,1.0,3.17,36.2,60.5,0.81,1,0,3,3,Burleson Rd (E Ben White Blvd to Chapman Ln),SEG-1122,168,39.0,52.0
-46,Duval Rd. from Jollyville Rd. to Mopac Expy.,7,Active / In Design,Active,1,0.38,0.51,36.1,57.9,0.84,0,0,0,1,Duval Rd (near Amherst Dr),SEG-1070,222,36.1,31.2
-47,Hunters Trace and Mountain Quail from Payton Gin to Rutland,4,Unfunded AAA Priority,Potential,2,0.42,0.61,36.0,42.6,1.14,1,1,0,0,Hunters Trace (Payton Gin Rd to E Hunters Trace),SEG-0790,90,43.8,57.1
-48,Riverside Dr. from US 71 to US 183,2,Active / In Design,Active,1,0.5,0.58,35.8,68.0,0.71,0,0,1,1,E Riverside Dr (Metro Center Dr to US Hwy 183 S),SEG-0070,229,35.8,40.4
-49,St. Elmo from IH-35 to Todd PV,2,Active / In Design,Active,1,0.33,0.85,35.7,52.2,0.92,0,0,1,1,E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd),SEG-1257,230,35.7,52.0
-50,183 North Side from Rutherford to 290,1,Unfunded AAA Priority,Potential,5,1.39,1.1,35.1,57.1,0.82,2,2,5,5,E Anderson Ln (near Cameron Rd),SEG-0337,74,44.8,36.5
-51,Lakeline Boulevard CAMPO Roadway Expansion,6,Active / In Design,Active,4,1.33,2.59,34.9,67.1,0.7,1,1,4,4,Lakeline Blvd (near Lyndhurst St),SEG-0902,87,44.0,45.3
-52,Stonelake from 183 to Braker,7,Under Construction,Construction,3,1.15,1.13,34.9,52.2,0.9,1,0,3,3,Stonelake Blvd (Research Blvd to N Capital of Texas Hwy),SEG-0243,156,39.4,41.2
-53,Monterey Oaks Blvd. from US 290 to MoPac Expy.,8,Unfunded AAA Priority,Potential,2,0.63,0.93,34.8,59.0,0.79,1,0,2,2,Monterey Oaks Blvd (near S Mopac Service Rd),SEG-0440,194,37.3,36.6
-54,Park Bend Drive from MoPac Service Road to Cedar Bend Drive,7,Unfunded AAA Priority,Potential,2,0.7,0.74,34.6,53.2,0.88,0,0,0,2,Park Bend Dr (Waters Park Rd to Renfert Way),SEG-0755,232,35.6,45.2
-55,Lamar Blvd. from US 183 to IH 35,7,Active / In Design,Active,18,5.9,5.93,34.6,49.7,0.93,8,4,4,4,N Lamar Blvd (Rutland Dr to W Longspur Blvd),SEG-0418,27,50.3,57.1
-56,Barbara Jordan Elem. SRTS Unfunded Needs,1,Unfunded AAA Priority,Potential,1,0.37,1.01,34.3,61.8,0.75,0,0,1,1,Johnny Morris Rd (Craybrough Cir to Point N Dr),SEG-0234,271,34.3,37.0
-57,Montopolis Dr - US183 to Riverside Drive,3,Active / In Design,Active,5,1.63,1.91,34.2,49.6,0.92,2,1,0,2,Montopolis Dr (E Riverside Dr to Santos St),SEG-0154,43,47.6,48.8
-58,Rundberg from Metric to Dessau,4,Unfunded AAA Priority,Potential,5,1.62,1.63,34.1,40.5,1.13,2,2,0,0,W Rundberg Ln (Northgate Blvd to E Meadow Vale),SEG-0750,38,48.5,49.1
-59,US 290 from Airport to US 183,4,Active / In Design,Active,4,0.77,5.7,33.6,38.8,1.13,2,1,2,2,E Koenig Ln (Clayton Ln to E US Hwy 290),SEG-0376,10,56.0,46.4
-60,Pleasant Valley Rd. from Lakeshore Blvd. to Oltorf St.,3,Active / In Design,Active,1,0.22,0.89,33.6,40.7,1.11,0,0,0,0,S Pleasant Valley Rd (near E Riverside Dr),SEG-0864,288,33.6,32.9
-61,William Cannon Dr. from Southwest Parkway to US 290_CorridorCCP,8,Active / In Design,Active,2,1.58,1.61,33.0,62.5,0.71,0,0,2,2,W William Cannon Dr (Southwest Pkwy to Rialto Blvd),SEG-0727,267,34.5,30.2
-62,Wells Branch from FM 1825 to Drusillas,7,Unfunded AAA Priority,,2,0.57,,32.9,58.6,0.76,0,0,2,2,Wells Branch Pkwy (near Drusilla's Dr),SEG-1138,299,33.2,
-63,Perez Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,3,1.11,1.55,32.5,55.5,0.79,1,0,3,3,Stonleigh Pl (Quicksilver Blvd to Blue Meadow Dr),SEG-1272,163,39.3,40.2
-64,5th St. / 6th St. from Congress Ave. to Lamar Blvd.,9,Unfunded AAA Priority,Potential,6,1.43,1.43,32.3,35.2,1.24,2,1,0,0,W 5th St (Baylor St to W Ave),SEG-0051,87,44.0,57.7
-65,Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.,4,Active / In Design,Active,5,1.46,1.47,32.2,38.9,1.12,0,0,0,0,Mearns Meadow Blvd (Quail Blvd to Parkfield Dr),SEG-1103,200,37.1,41.4
-66,St. Johns and N. Lamar Blvd_Safety Improvements,4,In Bike Plan (Not on AAA List),,1,0.17,,32.1,41.6,1.04,0,0,0,1,N Lamar Blvd (W Saint John's Ave to Banyon St),SEG-0411,339,32.1,
-67,"Project Connect Orange Line, Lamar from 38th to Airport",9,Unfunded AAA Priority,Potential,10,3.0,2.69,31.9,35.4,1.22,1,1,0,0,N Lamar Blvd (W 47th St to W 51st St),SEG-0405,76,44.7,48.0
-68,Lake Creek from Lakeline to Hymeadow,6,Unfunded AAA Priority,Potential,9,2.32,2.26,31.7,54.0,0.8,5,0,7,9,Lake Creek Pkwy (Mellow Meadow Dr to Research Blvd),SEG-0834,134,40.2,47.1
-69,Centre Creek Dr from Rutherford to Cross Park,1,Unfunded AAA Priority,Potential,1,0.3,0.29,31.7,57.1,0.75,0,0,1,1,Centre Creek Dr (Rutherford Ln to Cross Park Dr),SEG-0553,353,31.7,37.4
-70,Brodie from Williamson Creek to Slaughter Ln.,5,Unfunded AAA Priority,Potential,10,3.01,3.12,31.7,59.3,0.72,1,0,9,10,Brodie Ln (Convict Hill Rd to W William Cannon Dr),SEG-0628,171,38.8,30.2
-71,Ben Garza Lane from Mopac to Brodie Lane,8,Unfunded AAA Priority,Potential,2,0.49,0.49,31.6,54.6,0.78,0,0,2,2,Ben Garza Ln (S Mopac Service Rd to Pecana Trl),SEG-1249,283,33.8,29.3
-72,Casis Elem. SRTS Unfunded Needs,10,Unfunded AAA Priority,Potential,2,0.52,1.08,31.4,40.5,1.05,0,0,0,0,Enfield Rd (Kent Ln to Forest Trl),SEG-0919,321,32.6,43.2
-73,Menchaca from S Lamar to FM 1626_CorridorPER,5,Active / In Design,Active,9,2.91,4.66,31.4,45.7,0.92,1,1,1,2,Menchaca Rd (Redd St to Gathright Cove),SEG-0255,15,55.0,42.9
-74,Riverside from Travis Heights to Edgecliff Terrace_SUP,9,Active / In Design,Active,1,0.33,0.1,31.2,35.8,1.18,0,0,0,0,E Riverside Dr (Alta Vista Ave to S Interstate 35),SEG-0058,370,31.2,36.3
-75,Dittmar from S 1st to S Boggy Creek,2,Unfunded AAA Priority,Potential,1,0.18,0.61,30.7,50.9,0.81,0,0,1,1,W Dittmar Rd (near S Congress Ave),SEG-0465,387,30.7,29.9
-76,Connection to Lamar Transit Center,7,In Bike Plan (Not on AAA List),Potential,1,0.13,0.38,30.5,39.7,1.04,0,0,0,1,N Lamar Blvd (near Morrow St),SEG-0412,392,30.5,56.8
-77,YBC Trail PER,8,Active / In Design,Active,1,0.26,2.5,30.4,57.5,0.71,0,0,1,1,Vega Ave (W William Cannon Dr to Eiger Rd),SEG-0377,395,30.4,30.2
-78,MoPac South from Lady Bird Lake to Slaughter_Environmental Study,8,Not in Bike Plan,Active,1,0.24,6.81,30.3,43.9,0.93,0,0,0,0,Spyglass Dr (Wallingwood Dr to S Mopac Service Rd),SEG-0638,397,30.3,37.4
-79,Lamar to Payton Gin Connector with Jamestown extension across US 183,4,Unfunded AAA Priority,Potential,1,0.32,1.22,30.1,37.1,1.1,0,0,0,0,Jamestown Dr (Research Blvd to Leesburg Cir),SEG-0611,405,30.1,57.1
-80,Covington Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,5,1.79,4.7,30.1,54.9,0.74,1,0,3,5,W Gate Blvd (W William Cannon Dr to Cornish Cir),SEG-0267,186,37.8,34.8
-81,Freidrich Ln from Teri to Woodward,2,Unfunded AAA Priority,Potential,2,0.61,0.6,30.0,44.0,0.92,1,0,1,2,Freidrich Ln (near Teri Rd),SEG-1224,119,41.5,45.1
-82,Spicewood Springs from Spicewood Ln to Shoal Creek Blvd,10,In Bike Plan (Not on AAA List),Potential,3,1.2,1.16,29.9,41.4,0.95,1,1,1,0,W Anderson Ln (Spicewood Springs Rd to Shoal Creek Blvd),SEG-0042,29,50.0,42.6
-83,Circle S Rd from S Congress Ave to Foremost Dr,2,In Bike Plan (Not on AAA List),Active,2,0.67,1.3,29.8,42.2,0.95,0,0,0,0,S Congress Ave (Eberhart Ln to Little Texas Ln),SEG-0694,296,33.3,29.9
-84,Rutherford from I35 to 290,1,Unfunded AAA Priority,Potential,2,0.52,0.57,29.7,53.4,0.75,0,0,1,2,Rutherford Ln (Centre Park Dr to E Anderson Ln),SEG-0773,299,33.2,44.3
-85,Pleasant Valley Rd. S. from St Elmo Rd. to Onion Creek Park,2,Under Construction,Construction,6,2.02,2.04,29.6,54.9,0.71,1,1,6,4,S Pleasant Valley Rd (Village Ln to Village Walk),SEG-0870,71,44.9,38.6
-86,North University-Heritage-Rosedale Neighborhood Bikeways,9,In Bike Plan (Not on AAA List),Active,1,0.3,0.49,29.3,31.9,1.24,0,0,0,0,N Lamar Blvd (W 38th St to W 40th St),SEG-0402,425,29.3,48.5
-87,Parmer Ln. (FM 734) from SH 45 to FM 1431,6,Unfunded AAA Priority,Potential,7,2.16,4.38,29.1,63.4,0.62,1,0,6,7,W Parmer Ln (near N Ranch Rd 620),SEG-0818,163,39.3,33.9
-88,Industrial Oaks Blvd. from US 290 to future YBC Trail,8,Unfunded AAA Priority,Potential,1,0.32,0.23,29.0,51.0,0.77,0,0,1,1,Monterey Oaks Blvd (Staggerbrush Rd to W US 290 Frntg Rd),SEG-0442,438,29.0,36.6
-89,Smith Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.46,1.82,29.0,67.6,0.58,0,0,1,1,Breckenridge Dr (Burleson Rd to Aspen Glenn Blvd),SEG-1159,438,29.0,34.9
-90,Ed Bluestein / US 183 at Manor / Springdale,1,Active / In Design,Active,2,0.45,0.44,28.8,52.0,0.75,0,0,1,0,Manor Rd (Ed Bluestein Blvd Svrd Sb To Manor Ramp to Ed Bluestein Blvd),SEG-0666,430,29.2,44.7
-91,Capital Express Central - MLK,1,Under Construction,Construction,1,0.34,0.33,28.7,31.5,1.23,0,0,0,0,E MLK Jr Blvd (near N Interstate 35),SEG-0481,451,28.7,
-92,Odom Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,9,2.78,3.23,28.7,44.9,0.88,0,0,2,4,S 1st St (Hyde Park Pl to Great Britain Blvd),SEG-0173,258,34.8,42.8
-93,Amherst Dr. from Duval to Parmer,7,Unfunded AAA Priority,Potential,2,0.58,1.03,28.2,47.4,0.79,0,0,0,0,Amherst Dr (Duval Rd to Scribe Dr),SEG-1230,203,37.0,31.2
-94,Staked Plains from Parmer to Avery Ranch,6,Unfunded AAA Priority,Potential,3,0.93,0.94,27.9,52.7,0.71,1,0,1,2,Staked Plains Dr (Lakeline Blvd to Abervil Trl),SEG-1086,122,41.4,45.3
-95,Dawson Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,6,1.9,3.19,27.8,34.6,1.08,1,0,0,0,S 1st St (Lightsey Rd to Sacramento Dr),SEG-0187,184,37.9,49.6
-96,Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.,6,Active / In Design,Active,5,1.59,2.27,27.7,47.8,0.78,1,1,2,3,Anderson Mill Rd (Research Blvd to Pond Springs Rd),SEG-0349,78,44.5,33.2
-97,Parmer Ln from FM 620 to Yager,7,Unfunded AAA Priority,Potential,22,7.33,9.46,27.7,48.2,0.78,4,1,8,12,W Parmer Ln (N Mopac Service Rd to Tomanet Trl),SEG-0811,48,47.0,37.0
-98,Capital Express Central - University Advanced Construction  (UTAC),4,Active / In Design,Active,2,0.18,5.1,27.6,30.6,1.19,1,1,0,0,E 38½ St (Harmon Ave to N Interstate 35),SEG-0761,78,44.5,51.8
-99,1st St. S. from Slaughter Ln. to FM 1626,5,Active / In Design,Active,5,1.65,2.07,27.6,58.0,0.65,0,0,4,5,S 1st St (Taft Ln to Southpark Meadows Dr),SEG-0170,308,33.0,31.1
-100,FM 969 from Decker to FN973,1,Active / In Design,Potential,2,0.59,2.1,27.6,55.0,0.68,0,0,1,2,FM 969 (near Decker Ln),SEG-1025,278,34.0,27.4
-101,2nd Street from West Avenue to Trinity St,9,Unfunded AAA Priority,Potential,1,0.29,0.71,27.5,30.1,1.24,0,0,0,0,W 2nd St (San Antonio St to Congress Ave),SEG-0195,496,27.5,47.9
-102,MLK from Robbins Pl to Rio Grande,9,In Bike Plan (Not on AAA List),Potential,1,0.23,0.27,27.4,29.2,1.26,0,0,0,0,W MLK Jr Blvd (W Ave to San Antonio St),SEG-0341,501,27.4,48.9
-103,Delco Elem. SRTS Unfunded Needs,1,Unfunded AAA Priority,Potential,6,1.94,4.79,27.2,60.6,0.61,1,0,3,5,Dessau Rd (Bradbury Ln to Dessau Ridge Ln),SEG-1209,192,37.5,34.3
-104,Old San Antonio Road and Brezza Lane from FM 1626 to IH 35,5,Unfunded AAA Priority,Potential,1,0.37,0.77,27.1,63.8,0.57,0,0,1,1,Old San Antonio Rd (E FM 1626 to Brezza Ln),SEG-1266,514,27.1,24.4
-105,Longhorn Dam Phase 2 / North Shore Trail between Pleasant Valley and 183,3,Active / In Design,Active,4,1.17,2.05,27.1,35.6,1.04,0,0,1,3,E Cesar Chavez St (Linden St to Red Bluff Rd),SEG-0143,288,33.6,54.6
-106,MLK Red Line Shared Use Path Connection,1,In Bike Plan (Not on AAA List),Active,1,0.3,0.05,26.9,30.7,1.18,0,0,0,0,E MLK Jr Blvd (Miriam Ave to Sanchez St),SEG-0485,520,26.9,
-107,Convict Hill Rd. from Kandy Dr. to Brodie Ln.,8,Unfunded AAA Priority,Potential,1,0.14,0.18,26.8,47.3,0.76,0,0,1,1,Convict Hill Rd (Lochinvar St to Brodie Ln),SEG-0110,525,26.8,27.7
-108,Congress from Live Oak to Mary,3,Unfunded AAA Priority,Potential,1,0.33,0.24,26.7,30.8,1.17,0,0,0,0,S Congress Ave (E Live Oak St to E Annie St),SEG-0696,529,26.7,51.3
-109,Red River St. from 10th St. to 15th St.,9,Unfunded AAA Priority,Potential,1,0.15,0.38,26.7,28.4,1.27,0,0,0,0,Red River St (E 10th St to E 12th St),SEG-1040,529,26.7,58.3
-110,McCallen Pass from Parmer to Howard,7,Unfunded AAA Priority,Potential,3,0.91,1.02,26.6,44.8,0.8,0,0,1,0,McCallen Pass (near Center Lake Dr),SEG-0114,232,35.6,25.1
-111,Stassney Ln. from  Congress Ave. to IH-35,3,Active / In Design,Active,3,1.02,0.77,26.6,39.4,0.91,0,0,0,1,E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb),SEG-0361,339,32.1,43.9
-112,William Cannon Dr. from Southwest Parkway to McKinney Falls Parkway,2,Active / In Design,Active,24,7.53,8.32,26.4,45.6,0.79,1,1,9,15,E William Cannon Dr (N Bluff Dr to S Interstate 35),SEG-0889,68,45.0,41.8
-113,Ohlen Rd. from US 183 to Payton Gin Rd.,4,Unfunded AAA Priority,Potential,1,0.28,0.2,26.2,32.3,1.1,0,0,0,0,Ohlen Rd (Contour Dr to Payton Gin Rd),SEG-0639,546,26.2,58.7
-114,Quicksilver Blvd. from Bluff Springs Rd. to Pleasant Valley Rd.,2,In Bike Plan (Not on AAA List),On hold,3,1.11,1.21,26.1,49.5,0.7,0,0,2,3,Quicksilver Blvd (Bluff Springs Rd to Silverstone Dr),SEG-0162,237,35.5,38.2
-115,Airport Blvd. from MLK Jr. Blvd to Mokan Bridge (East of Springdale Rd.),1,Under Construction,Construction,4,1.24,1.33,26.0,33.1,1.06,1,0,0,0,Airport Blvd (Oak Springs Dr to Tillery St),SEG-0077,178,38.2,43.0
-116,AAA Potential Projects - 2014 Bike Plan,9,Unfunded AAA Priority,Potential,1,0.17,1.67,25.9,27.6,1.27,0,0,0,0,E 12th St (Red River St to N Interstate 35),SEG-1063,559,25.9,58.3
-117,Cunningham Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,1,0.31,0.89,25.9,45.8,0.76,0,0,1,1,Whispering Oaks Dr (Whispering Winds Dr to W William Cannon Dr),SEG-0779,559,25.9,42.9
-118,Grandview Hills Elem. SRTS Unfunded Needs,6,Unfunded AAA Priority,Potential,5,2.31,4.5,25.8,61.7,0.57,0,0,5,5,Boulder Ln (Cinnabar Trl to Chestnut Ridge Rd),SEG-0551,395,30.4,27.5
-119,Tuscany Way from Springdale Rd. Ferguson Ln.,1,Not in Bike Plan,Potential,4,1.41,1.58,25.8,55.8,0.62,0,0,4,4,Tuscany Way (near E US Hwy 290),SEG-0296,316,32.8,44.7
-120,Capital Express Central - University Ultimate Construction (UTUC),9,Active / In Design,Active,3,0.91,4.46,25.5,28.6,1.2,0,0,0,0,E 45th St (Depew Ave to Airport Blvd),SEG-0280,438,29.0,48.5
-121,S 1st from 800' north of Wayne Riddell to 800' south,5,Active / In Design,Active,1,0.36,0.38,25.5,60.1,0.57,0,0,1,1,S 1st St (near Wayne Riddell Loop),SEG-0167,580,25.5,
-122,Convict Hill Rd. from Woodcreek Rd. to Vermillion Dr.,8,Unfunded AAA Priority,Potential,2,0.72,0.8,25.4,44.8,0.77,0,0,1,2,Convict Hill Rd (near Brush Country Rd),SEG-0107,465,28.4,37.4
-123,St Elmo Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,5,1.58,1.46,25.4,36.3,0.94,0,0,0,0,S 1st St (Normandy St to Post Rd Dr),SEG-0185,272,34.2,43.3
-124,Williams Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,3,0.83,2.23,25.3,41.9,0.81,0,0,2,3,Ralph Ablanedo Dr (Peaceful Hill Ln to Chick Pea Ln),SEG-1000,433,29.1,35.0
-125,Galindo Elem. SRTS Unfunded Needs,3,Not in Bike Plan,Potential,1,0.4,0.36,25.1,33.3,1.02,0,0,0,0,S 2nd St (Banister Ln to Cardinal Ln),SEG-1162,595,25.1,37.9
-126,Shoal Creek Trail along Lamar from 24th St. to Shoal Creek Blvd.,9,Active / In Design,Active,1,0.1,0.3,25.1,27.2,1.24,0,0,0,0,N Lamar Blvd (W 25th St to Shoal Creek Blvd),SEG-0436,595,25.1,
-127,Red River St. from 4th St. to 10th St.,9,Unfunded AAA Priority,Potential,1,0.2,0.41,25.0,26.9,1.25,0,0,0,0,Red River St (E 4th St to E 7th St),SEG-1039,597,25.0,58.0
-128,MLK Jr. Blvd. from US 183 to Decker Ln.,1,Active / In Design,Active,5,1.65,1.75,24.8,58.6,0.57,0,0,4,5,FM 969 (Sendero Hills Pkwy to Nixon Ln),SEG-1023,444,28.9,37.7
-129,ATXWBR New AAA Bicycle Network 40+ Streets with 2-3 Lanes,6,Unfunded AAA Priority,Potential,95,27.95,71.3,24.7,41.8,0.82,17,12,50,58,W 35th St (Jackson Ave to Kerbey Ln),SEG-0760,17,53.5,58.7
-130,RM 620 from Hudson Bend Rd. to US 183,6,Unfunded AAA Priority,Potential,9,2.33,11.15,24.5,49.0,0.67,1,0,5,7,N FM 620 Rd (Deerbrook Trl to N Ranch Rd 620),SEG-0024,124,41.1,44.6
-131,Dean Keeton from Guadalupe to San Jacinto,9,Unfunded AAA Priority,Potential,2,0.37,0.4,24.5,26.0,1.27,0,0,0,0,W Dean Keeton St (Segment 1),SEG-1085,505,27.3,50.0
-132,ATXWBR AAA Network Additions,1,Unfunded AAA Priority,Potential,79,25.0,105.59,24.3,39.4,0.86,10,5,31,43,E Oltorf St (Schriber St to S I-35 Svrd Nb),SEG-0220,3,66.0,58.7
-133,Springdale Rd. from Pecan Brook to US 290,1,Unfunded AAA Priority,Potential,1,0.33,0.53,24.3,48.4,0.68,0,0,1,1,Springdale Rd (near E US Hwy 290),SEG-1032,616,24.3,44.7
-134,FM 1626 from Menchaca Rd to IH 35,5,Active / In Design,Active,3,0.79,2.37,24.3,59.4,0.55,0,0,2,3,W FM 1626 (Wayne Riddell Loop to E FM 1626),SEG-1212,451,28.7,24.4
-135,Airport Boulevard - Springdale Rd. to Boggy Creek,3,Active / In Design,Active,1,0.33,0.45,24.2,30.5,1.07,0,0,0,0,Airport Blvd (Segment 4),SEG-0074,618,24.2,48.7
-136,Congress Ave. from Mockingbird Ln. to Wasson Rd.,3,Active / In Design,Active,1,0.26,0.23,24.1,35.9,0.91,0,0,0,0,S Congress Ave (E Mockingbird Ln to Ramble Ln),SEG-0695,625,24.1,43.9
-137,Avery Ranch from Staked Plains to Meyrick Park,6,Unfunded AAA Priority,Potential,9,2.9,2.82,23.9,56.3,0.57,0,0,6,8,Avery Ranch Blvd (Quarry Oaks Trl to Casitas),SEG-0015,320,32.7,33.9
-138,Post ATXWBR AAA Bicycle Network Additions,6,Unfunded AAA Priority,Potential,7,2.26,8.6,23.8,52.9,0.6,1,0,6,4,Cooper Ln (Buckingham Pl to Eberhart Ln),SEG-0354,115,41.7,44.7
-139,Lamar Middle SRTS Unfunded Needs,7,Unfunded AAA Priority,Potential,15,4.46,9.12,23.7,34.2,1.01,0,0,2,3,W Koenig Ln (Allandale Rd to William Holland Ave),SEG-0539,373,31.1,53.7
-140,7th St. from Chicon St. to Pleasant Valley Rd.,3,Active / In Design,Active,3,0.88,0.77,23.5,27.7,1.15,0,0,0,0,E 7th St (Chicon St to Prospect Ave),SEG-0671,316,32.8,54.6
-141,Pleasant Valley S. from Oltorf to Slaughter_CorridorPER,2,In Bike Plan (Not on AAA List),Active,1,0.35,1.41,23.2,59.4,0.53,0,0,1,1,Old Lockhart Hwy (Raines Pass to E Slaughter Ln),SEG-0597,652,23.2,33.3
-142,Scofield Ridge Pkwy from MoPac to Howard Ln,7,Unfunded AAA Priority,Potential,4,1.23,1.17,23.2,40.8,0.77,0,0,2,2,Scofield Ridge Pkwy (N Mopac Service Rd to Winwick Way),SEG-0274,414,29.7,
-143,14th St. / 14th 1/2 St. / Tillery St. / 17th St. / Loreto Dr. from Boggy Creek Trail to MLK Blvd. / Pershing Trail,1,In Bike Plan (Not on AAA List),Potential,1,0.32,0.79,23.1,29.2,1.07,0,0,0,0,E MLK Jr Blvd (Pershing Dr to E M Franklin Ave),SEG-0487,657,23.1,46.6
-144,Forest Trail Elem. SRTS Unfunded Needs,8,In Bike Plan (Not on AAA List),Potential,1,0.17,1.82,22.9,53.3,0.58,0,0,1,1,Lost Creek Blvd (Wilson Heights Dr to S Capital of Texas Hwy),SEG-1013,663,22.9,27.9
-145,Northcrest Blvd. from St. Johns to US 183,4,Active / In Design,Active,2,0.32,0.94,22.8,29.7,1.04,1,0,1,1,Northcrest Blvd (E Anderson Ln to W Anderson Ln),SEG-0618,148,39.6,40.1
-146,La Crosse Ave. from Escarpment Dr. to Veloway,8,Unfunded AAA Priority,Potential,2,0.68,1.11,22.7,60.0,0.51,0,0,2,2,La Crosse Ave (Dahlgreen Ave to Eclipse Ln),SEG-1006,636,23.8,32.1
-147,Cesar Chavez St. from IH 35 to Linden St.,3,Unfunded AAA Priority,Potential,4,1.23,1.48,22.2,24.7,1.21,0,0,0,0,E Cesar Chavez St (Comal St to Chalmers Ave),SEG-0139,559,25.9,56.3
-148,Violet Crown Trail from Latta Dr to Deer Park Trailhead,8,Under Construction,Construction,1,0.45,0.14,22.2,47.8,0.63,0,0,1,1,Davis Ln (Mule Deer Dr to Copano Dr),SEG-0309,693,22.2,30.2
-149,Johnny Morris Road ,1,Active / In Design,Active,3,1.32,1.33,22.1,51.8,0.57,0,0,3,3,Johnny Morris Rd (Segment 1),SEG-0237,640,23.6,31.9
-150,Boone Elem. SRTS Unfunded Needs,8,Unfunded AAA Priority,Potential,3,0.9,3.56,21.9,39.2,0.75,0,0,2,2,Convict Hill Rd (Saffron St to Lochinvar St),SEG-0109,505,27.3,36.8
-151,William Cannon Dr from IH-35 to Pleasant Valley,2,Active / In Design,Active,2,0.66,1.59,21.7,36.0,0.82,0,0,0,1,E William Cannon Dr (near Bluff Springs Rd),SEG-0890,373,31.1,41.8
-152,Capital Express Central - Downtown Ultimate Construction (DTUC),9,Active / In Design,Active,1,0.07,4.53,21.7,23.6,1.24,0,0,0,0,E Ave (River St to N Interstate 35),SEG-0123,717,21.7,58.7
-153,Dean Keeton St. from San Jacinto Blvd. to Red River St.,9,Unfunded AAA Priority,Potential,1,0.28,0.46,21.4,23.0,1.26,0,0,0,0,E Dean Keeton St (Beanna St to Oldham St),SEG-1075,731,21.4,50.0
-154,Slaughter Lane - Brodie Lane to Loop 1,8,Under Construction,Construction,4,1.41,1.93,21.3,48.4,0.59,0,0,3,4,W Slaughter Ln (near Wolftrap Dr),SEG-0884,465,28.4,28.2
-155,River Place Elem. SRTS Unfunded Needs,10,Unfunded AAA Priority,Potential,10,2.64,2.73,21.1,49.6,0.58,0,0,7,10,River Pl Blvd (Merrywing Cir to Milky Way Dr),SEG-0035,352,31.8,27.5
-156,Howard from Howard Stn to Howard Ln,7,Unfunded AAA Priority,Potential,2,0.3,0.27,21.1,46.8,0.61,0,0,2,2,Wells Branch Pkwy (near N Mopac Service Rd),SEG-1141,625,24.1,40.4
-157,Slaughter Ln. from FM 1826 to Vertex Rd.,8,Active / In Design,Active,6,2.17,3.56,21.1,49.3,0.58,0,0,3,4,Brodie Ln (Aspen Creek Pkwy to Graybuck Rd),SEG-0620,488,27.7,38.0
-158,Parmer Ln. from Yager Ln. to Harris Branch Pkwy.,1,Unfunded AAA Priority,Potential,7,2.14,2.66,21.0,48.8,0.58,0,0,3,6,E Parmer Ln (Samsung Blvd to Innovar Cir),SEG-0664,448,28.8,29.0
-159,La Crosse Ave. from Spruce Canyon Dr. to Escarpment Dr.,8,Unfunded AAA Priority,Potential,1,0.49,1.66,20.8,56.7,0.5,0,0,1,1,La Crosse Ave (Spruce Canyon Dr to Sky Rock Dr),SEG-1007,752,20.8,17.6
-160,Spicewood Springs Road Regional Mobility Improvements,10,Under Construction,Construction,2,0.46,1.17,20.7,44.4,0.64,0,0,0,0,Spicewood Springs Rd (Segment 5),SEG-0602,640,23.6,31.2
-161,Wellington/North Hampton/ Willamette Windsor Park Connections,4,Unfunded AAA Priority,Potential,1,0.3,1.14,20.5,32.0,0.86,0,0,0,0,N Hampton Dr (Wheless Ln to Northeast Dr),SEG-1151,765,20.5,51.8
-162,Buffered to Protected Group 2,2,Unfunded AAA Priority,Potential,6,1.82,2.67,20.4,46.4,0.61,0,0,4,6,Burleson Rd (Silver Dollar Cir to Dime Cir),SEG-1126,520,26.9,48.8
-163,Southwest Parkway,8,Unfunded AAA Priority,Potential,9,3.14,5.9,20.4,43.6,0.63,0,0,5,8,Southwest Pkwy (Tecoma Cir to Foster Ranch Rd),SEG-0513,288,33.6,17.4
-164,7th St at Springdale Rd Protected Intersection,3,Under Construction,Construction,1,0.27,0.24,20.3,30.1,0.91,0,0,0,1,E 7th St (near Springdale Rd),SEG-0675,777,20.3,52.8
-165,Rundberg Ln. from Mearns Meadow to Cameron Rd.,4,Under Construction,Construction,5,1.73,1.84,20.2,28.8,0.96,0,0,0,0,E Rundberg Ln (N I-35 Svrd Sb to Middle Fiskville Rd),SEG-0446,652,23.2,49.1
-166,Walsh Tarlton from HW360 to Bee Caves Rd.,8,Active / In Design,Active,2,0.7,1.35,20.0,41.7,0.66,0,0,1,1,Walsh Tarlton Ln (S Capital of Texas Hwy to Tamarron Blvd),SEG-1012,494,27.6,23.2
-167,Airport Blvd. from MLK Jr. Blvd to Parkwood Rd.,1,Active / In Design,Active,4,1.31,2.53,20.0,23.4,1.16,0,0,0,0,Airport Blvd (E MLK Jr Blvd to Moss St),SEG-0079,483,27.8,41.7
-168,Rutherford from I35 to Furness,4,Unfunded AAA Priority,Potential,1,0.32,0.39,20.0,29.3,0.92,0,0,0,1,Rutherford Ln (N Interstate 35 to Brettonwoods Ln),SEG-0769,788,20.0,57.2
-169,12th St. from Lamar Blvd. to Colorado St.,9,Unfunded AAA Priority,Potential,2,0.56,0.57,19.9,21.2,1.26,0,0,0,0,W 12th St (N Lamar Blvd to Nueces St),SEG-0612,721,21.6,47.9
-170,Latta Dr/Brush Country from Nairn to William Cannon,8,Active / In Design,Active,2,0.53,1.02,19.7,36.4,0.73,0,0,0,0,Latta Dr (Islander Dr to Brush Country Rd),SEG-0799,520,26.9,37.4
-171,Lamplight Village from 500' S of Parmer to Scofield Ridge,7,Active / In Design,Active,1,0.32,1.0,19.5,34.7,0.76,0,0,0,0,Lamplight Village Ave (Lamplight Village Cir to Scofield Ln),SEG-1223,810,19.5,37.0
-172,Spicewood Springs from Mesa to Spicewood Ln,10,In Bike Plan (Not on AAA List),Potential,1,0.43,0.16,19.4,30.4,0.86,0,0,0,0,Spicewood Springs Rd (Greenslope Dr to Spicewood Ln),SEG-0600,817,19.4,42.6
-173,John P Ojeda Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,2,0.52,2.33,19.4,45.0,0.58,0,0,2,2,Aspen Glenn Blvd (Colorado High Ave to Yarborough Ave),SEG-1160,711,21.8,35.7
-174,Anderson Mill Rd. from FM 620 to Spicewood Pkwy.,6,Unfunded AAA Priority,Potential,5,1.49,1.34,19.2,46.8,0.55,0,0,1,3,Anderson Mill Rd (Bristle Oak Trl to Randy Rd),SEG-0346,693,22.2,35.7
-175,Alexandria from Latta Dr to Dittmar,5,Unfunded AAA Priority,Potential,3,0.95,3.45,19.2,36.0,0.72,0,0,1,3,Cameron Loop (Davis Ln to W Gate Blvd),SEG-0587,505,27.3,37.4
-176,Red Line Trail from Mc Neil Rd. to Howard Station,7,Active / In Design,Active,1,0.4,0.49,19.2,47.7,0.54,0,0,1,1,W Howard Ln (near McNeil-Merriltown Rd),SEG-0368,825,19.2,40.4
-177,Kiker Elem. SRTS Unfunded Needs,8,Unfunded AAA Priority,Potential,1,0.44,2.78,19.0,51.3,0.5,0,0,1,1,Dahlgreen Ave (Gorham Glen Ln to La Crosse Ave),SEG-1198,832,19.0,32.1
-178,51st St. from Cameron Rd. to Berkman Dr.,9,Active / In Design,Active,1,0.27,0.74,18.7,22.2,1.14,0,0,0,0,E 51st St (Mueller Blvd to Berkman Dr),SEG-1148,842,18.7,49.5
-179,Riverside from S 1st to Pfluger Bridge_Auditorium Shores Improvements,9,Unfunded AAA Priority,Potential,1,0.07,0.54,18.7,21.5,1.17,0,0,0,0,W Riverside Dr (S Lamar Blvd to Lee Barton Dr),SEG-1145,842,18.7,50.4
-180,Mearns Meadow Blvd./Collinfield Dr. from Rundberg Dr. to Payton Gin Rd.,4,Unfunded AAA Priority,Potential,1,0.4,0.4,18.5,22.4,1.11,0,0,0,0,Collinfield Dr (Payton Gin Rd to Quail Park Dr),SEG-0701,852,18.5,57.1
-181,Thompkins Dr from Yager Ln to Shropshire Blvd,1,Unfunded AAA Priority,Potential,2,0.71,0.72,18.4,37.9,0.66,0,0,0,0,Thompkins Dr (Shropshire Blvd to Peggotty Pl),SEG-1239,836,18.9,25.9
-182,Airport Blvd. from Bolm Rd. to US 183,3,Active / In Design,Active,3,0.97,0.76,18.3,27.1,0.91,0,0,1,1,Airport Blvd (Shady Ln to Gullett St),SEG-0073,514,27.1,41.3
-183,Oak Springs Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,3,1.03,1.14,18.3,23.1,1.07,0,0,0,0,Govalle Ave (Webberville Rd to Tillery St),SEG-0232,537,26.5,55.9
-184,Spicewood Pkwy. from Anderson Mill Rd. to Pickfair Dr.,6,Unfunded AAA Priority,Potential,1,0.17,2.08,18.2,49.0,0.5,0,0,1,1,Spicewood Pkwy (Pickfair Dr to Vista View Dr),SEG-1222,861,18.2,35.7
-185,Burnet Middle SRTS Unfunded Needs,7,Unfunded AAA Priority,Potential,3,0.76,8.0,18.0,22.9,1.06,0,0,0,0,Rockwood Ln (near Burnet Rd),SEG-0768,796,19.8,58.7
-186,SL360 @ Courtyard/2222,10,Active / In Design,Active,2,0.43,1.54,17.7,51.8,0.46,0,0,2,2,Ranch Rd 2222 (Lakewood Dr to Ranch to Market Rd 2222),SEG-0943,667,22.8,33.0
-187,Blue Meadow Dr. from Bluff Springs Rd. to Meadow Lake Blvd.,2,Unfunded AAA Priority,Potential,3,0.93,0.93,17.5,29.8,0.79,0,0,0,0,Blue Meadow Dr (Bluff Springs Rd to Blue Dawn Trl),SEG-0681,796,19.8,39.1
-188,Briarcliff/Gaston from I35 to Manor,4,Unfunded AAA Priority,Potential,2,0.51,1.91,17.4,27.2,0.86,0,0,0,0,Wheless Ln (Wheless Cove to Manor Rd),SEG-0332,895,17.4,51.8
-189,Ohlen Rd. from Burnet Rd. to US 183,4,Unfunded AAA Priority,Potential,1,0.06,0.75,17.2,20.7,1.12,0,0,0,0,Ohlen Rd (Burnet Rd to Bowling Green Dr),SEG-0640,901,17.2,58.7
-190,Elsa England Elem/Pearson Ranch Middle Phase 1,6,Active / In Design,Active,2,0.56,1.62,17.2,41.4,0.56,0,0,1,2,Pearson Ranch Rd (Regan Grace Dr to Avery Ranch Blvd),SEG-1185,731,21.4,33.9
-191,Pleasant Valley Rd. N. from Cesar Chavez St. to 7th St.,3,Active / In Design,Potential,2,0.65,0.53,17.2,19.6,1.17,0,0,0,0,Pleasant Valley Rd (E Cesar Chavez St to E 5th St),SEG-1171,750,20.9,54.6
-192,Davis Ln. From Escarpment Blvd. to Brodie Ln.,8,Unfunded AAA Priority,Potential,7,2.37,2.57,17.1,35.0,0.65,0,0,2,5,Davis Ln (near Brodie Ln),SEG-0313,269,34.4,36.1
-193,US 183 and Avery Ranch Trail connection,6,Not in Bike Plan,Active,1,0.33,0.6,17.0,37.1,0.62,0,0,1,0,Avery Ranch Blvd (S Bell Blvd to N Lake Creek Pkwy),SEG-0010,915,17.0,33.2
-194,River Place Elementary Phase 1,10,Active / In Design,Active,2,0.76,0.66,16.8,55.6,0.41,0,0,2,2,Ranch Rd 2222 (FM 2222 Rd to Ribelin Ranch Dr),SEG-0956,901,17.2,27.6
-195,Exposition from Enfield to 35th,10,Unfunded AAA Priority,Potential,1,0.07,1.45,16.6,21.3,1.06,0,0,0,0,Exposition Blvd (Greenlee Dr to McCullough St),SEG-1243,923,16.6,33.6
-196,Bedichek Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,4,1.39,4.05,16.2,25.2,0.88,0,0,1,1,Meadow Lea Dr (S 1st St to Loganberry Dr),SEG-0794,384,30.8,42.8
-197,Duval Rd. from Jollyville Rd. to US 183,10,Unfunded AAA Priority,Potential,1,0.23,0.21,16.2,26.5,0.83,0,0,0,0,Duval Rd (Jollyville Rd to Research Blvd),SEG-1072,936,16.2,33.2
-198,Woodrow Ave. from Koenig Ln. to Mullen Dr.,7,Under Construction,Construction,1,0.13,1.84,16.1,20.8,1.04,0,0,0,0,Woodrow Ave (Aggie Ln to Dartmouth Ave),SEG-1002,940,16.1,53.7
-199,Spicewood Springs Rd. from Chancellroy Dr. to Talleyran Dr.,6,Unfunded AAA Priority,Potential,4,1.39,1.79,15.9,38.8,0.57,0,0,1,2,Spicewood Springs Rd (Old Lampasas Trl to Saber Creek Trl),SEG-0603,739,21.1,23.1
-200,Capital Express Central - Downtown Advanced Construction (DTAC),9,Not in Bike Plan,Active,1,0.11,1.17,15.8,16.8,1.27,0,0,0,0,E 8th St (Red River St to N Interstate 35),SEG-1038,951,15.8,58.7
-201,Canyon Vista MS SRTS Unfunded Needs,6,Unfunded AAA Priority,Potential,1,0.32,6.43,15.5,35.6,0.59,0,0,0,0,Fireoak Dr (Yaupon Dr to Rain Creek Pkwy),SEG-0959,964,15.5,25.6
-202,White Rock Dr. from Great Northern Blvd. to Allandale Rd.,7,Active / In Design,Active,1,0.37,0.84,15.3,21.0,0.98,0,0,0,0,White Rock Dr (Shoal Creek Blvd to Shoalwood Ave),SEG-1136,976,15.3,38.4
-203,Cowan Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,4,1.33,3.47,15.2,28.6,0.72,0,0,1,2,W Gate Blvd (Davis Ln to Sea Jay Dr),SEG-0262,580,25.5,30.4
-204,Trail to the Airport from Riverside/Streetcar,2,Not in Bike Plan,Potential,2,1.41,1.19,15.0,30.1,0.67,0,0,1,1,Presidential Blvd (near Service Ave),SEG-0453,817,19.4,12.6
-205,Davis Ln from Brodie Ln to West Gate Blvd and Leo St to Menchaca Rd,5,Active / In Design,Active,3,0.78,1.23,14.7,27.6,0.73,0,0,0,1,Davis Ln (Cameron Loop to Piney Creek Bend),SEG-0314,765,20.5,30.4
-206,Clayton Lane / Koenig Lane from IH35 to Middle Fiskville,4,Active / In Design,Active,1,0.05,0.2,14.6,17.6,1.12,0,0,0,0,Clayton Ln (near E Koenig Ln),SEG-1073,999,14.6,41.9
-207,Bridge Point Elem. SRTS Unfunded Needs,8,In Bike Plan (Not on AAA List),Potential,2,0.77,1.25,14.4,48.8,0.4,0,0,2,2,Westlake Dr (N Capital Of Texas Hwy Sb to Belmont Park Dr),SEG-1003,940,16.1,25.3
-208,Exposition from Lake Austin to Enfield,10,Unfunded AAA Priority,Potential,1,0.09,0.65,14.2,22.6,0.85,0,0,0,0,Exposition Blvd (Lake Austin Blvd to W 8th St),SEG-1244,1017,14.2,33.6
-209,51st St. from Berkman Dr. to Old Manor Rd.,4,Under Construction,Construction,2,0.46,0.68,14.0,18.9,1.0,0,0,0,0,E 51st St (Tilley St to Cloverdale Ln),SEG-1150,909,17.1,49.5
-210,Mc Kinney Falls Pkwy. From Thaxton Rd. to US 183,2,Unfunded AAA Priority,Potential,5,1.72,4.82,13.7,35.0,0.53,0,0,4,4,McKinney Falls Pkwy (Burleson Rd to Cedar Edge Dr),SEG-0380,667,22.8,35.7
-211,Highland Mall Blvd. from Airport Blvd. to Middle Fiskville Rd.,4,Active / In Design,Active,2,0.53,0.54,13.7,16.4,1.12,0,0,0,0,E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd),SEG-1110,717,21.7,41.9
-212,Ferguson from Cameron to Springdale,1,Unfunded AAA Priority,Potential,1,0.31,1.83,13.7,29.7,0.62,0,0,0,1,Ferguson Ln (Cameron Rd to Leisure Dr),SEG-0574,1038,13.7,26.4
-213,William Cannon Dr. from Running Water Dr. to McKinney Falls Pkwy.,2,Under Construction,Construction,3,0.91,0.7,13.4,32.8,0.55,0,0,0,0,E William Cannon Dr (near Janes Ranch Rd),SEG-0896,1017,14.2,35.7
-214,Bradshaw Rd (Old Lockhart Rd to FM1327),2,Unfunded AAA Priority,Potential,4,1.14,2.81,13.2,44.8,0.4,0,0,3,4,Bradshaw Rd (River Plantation Dr to Lehman Way),SEG-0775,951,15.8,34.5
-215,Latta Dr from Nairn to Davis,8,Active / In Design,Active,2,0.66,0.73,12.5,24.4,0.69,0,0,0,0,Latta Dr (Muskdeer Dr to Alta Loma Dr),SEG-0796,951,15.8,30.2
-216,Blazier Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.22,0.85,12.4,28.5,0.58,0,0,0,0,Nuckols Crossing Rd (Vertex Blvd to Thaxton Rd),SEG-0324,1082,12.4,33.3
-217,Harris Branch Pkwy from 290 to Lindell Ln,1,Unfunded AAA Priority,Potential,6,2.26,3.89,12.2,36.7,0.45,0,0,4,5,Harris Branch Pkwy (near Speyside Dr),SEG-0469,877,17.8,37.2
-218,Braker from Worn Sole to Harris Branch,1,Active / In Design,Active,2,0.56,2.48,12.2,32.8,0.51,0,0,1,1,Blue Goose Rd (Giles Ln to Amaranth Ln),SEG-1181,1045,13.5,39.2
-219,FM 1826 Shared Use path,8,Unfunded AAA Priority,Potential,3,0.52,0.44,11.4,34.9,0.46,0,0,0,0,Ranch Rd 1826 (near Twilight Mesa Dr),SEG-1213,877,17.8,35.8
-220,Slaughter Ln. from Bluff Springs to Thaxton Rd.,2,Unfunded AAA Priority,Potential,3,0.62,2.39,11.2,28.5,0.53,0,0,1,1,E Slaughter Ln (Winter Haven Rd to Derby Downs Dr),SEG-1195,976,15.3,38.0
-221,Kocurek Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.3,2.73,11.0,21.2,0.71,0,0,0,0,Old Manchaca Rd (Lynnbrook Dr to Menchaca Rd),SEG-0199,1012,14.3,32.6
-222,Esperanza Crossing from Burnet Ln. to MoPac Expy.,7,Unfunded AAA Priority,Potential,1,0.28,0.8,10.9,13.8,1.07,0,0,0,0,Kramer Ln (Domain Dr to Alterra Pkwy),SEG-1065,1122,10.9,31.3
-223,Purple Sage Dr,1,Unfunded AAA Priority,Potential,2,0.64,0.77,10.9,21.6,0.68,0,0,0,0,Purple Sage Dr (near Lazy Creek Dr),SEG-0449,1096,11.6,36.3
-224,Ross Road North,2,Under Construction,Construction / Potential,3,0.78,2.68,10.3,25.4,0.55,0,0,0,1,Pearce Ln (Ross Rd to Las Alas Trl),SEG-1254,790,19.9,26.1
-225,Berkman Dr. from 51st St. to US 290,4,Active / In Design,Active,1,0.04,1.32,9.7,13.9,0.94,0,0,0,0,Berkman Dr (near E US Hwy 290),SEG-0039,1155,9.7,51.8
-226,Kathy Caraway Elem. SRTS Unfunded Needs,10,Not in Bike Plan,Potential,2,1.07,0.87,9.7,20.5,0.64,0,0,0,0,Oak View Dr (Yaupon Dr to Windridge Dr),SEG-0281,1155,9.7,21.3
-227,Atkinson (Camino La Costa to Camino La Costa),4,Unfunded AAA Priority,Potential,2,0.48,0.5,9.6,12.2,1.05,0,0,0,0,Atkinson Rd (Blessing Ave to Camino La Costa),SEG-0726,1082,12.4,53.2
-228,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,3,Active / In Design,Active,2,0.3,0.39,9.3,11.2,1.1,0,0,0,0,Pleasant Valley Rd (Prado St to Halcyon Dr),SEG-1173,976,15.3,56.7
-229,Frate Barker Rd. from Brodie Ln. to Menchaca Rd.,5,Active / In Design,Active,3,0.94,1.31,8.8,21.1,0.56,0,0,0,0,Frate Barker Rd (Brodie Ln to Vintage Stave Rd),SEG-0318,1054,13.3,21.5
-230,Howard Ln from Dessau to SH 130,1,Unfunded AAA Priority,Potential,6,1.93,4.27,8.6,23.0,0.5,0,0,1,2,E Howard Ln (Harris Branch Pkwy to Titanium St),SEG-0463,1047,13.4,34.3
-231,Paredes Middle SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.63,5.5,8.2,16.2,0.68,0,0,0,0,Bilbrook Pl (Messinger Way to W Slaughter Ln),SEG-0642,1178,8.4,31.5
-232,Del Valle Es Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.21,2.26,8.1,21.1,0.52,0,0,0,1,Pearce Ln (Ross Rd to Alomar Cove),SEG-1255,1180,8.1,28.3
-233,5th St. from Patterson to Baylor,9,Unfunded AAA Priority,Potential,1,0.21,0.71,8.0,9.5,1.14,0,0,0,0,W 5th St (Segment 1),SEG-0050,1184,8.0,44.0
-234,Hartford from Enfield to Windsor,10,Unfunded AAA Priority,Potential,1,0.2,0.52,7.5,8.6,1.18,0,0,0,0,Hartford Rd (Enfield Rd to Niles Rd),SEG-0636,1195,7.5,39.2
-235,Woodward from Ben White to St Elmo,2,Unfunded AAA Priority,Potential,1,0.24,0.49,7.1,10.4,0.92,0,0,0,0,Woodward St (E Saint Elmo Rd to Freidrich Ln),SEG-0715,1203,7.1,52.0
-236,US 183 and Waterford Centre development,7,Active / In Design,Active,1,0.19,0.2,6.6,8.4,1.07,0,0,0,0,Waterford Centre Blvd (near Research Blvd),SEG-1102,1209,6.6,34.0
-237,Stonehollow Dr. from Metric Blvd. to Metric Blvd.,7,Unfunded AAA Priority,Potential,1,0.04,0.92,6.4,8.8,0.99,0,0,0,0,Stonehollow Dr (Segment 1),SEG-1069,1212,6.4,
-238,Brodie Ln. from FM 1626 to Slaughter Ln.,8,Active / In Design,Active,4,1.28,3.41,6.2,15.5,0.54,0,0,0,0,Brodie Ln (Frate Barker Rd to Gatling Gun Ln),SEG-0632,1180,8.1,28.2
-239,Westminister Drive,4,Unfunded AAA Priority,Potential,2,0.5,1.04,5.8,8.4,0.94,0,0,0,0,Westminster Dr (Peacedale Ln to Waterbrook Dr),SEG-0555,1212,6.4,51.8
-240,Applegate from Cameron to I35,1,Unfunded AAA Priority,Potential,3,0.89,0.9,5.8,9.7,0.81,0,0,0,0,E Applegate Dr (Newport Ave to Dessau Rd),SEG-0202,1184,8.0,45.7
-241,Montopolis Neighborhood connections,3,Unfunded AAA Priority,Potential,1,0.27,0.78,3.9,5.6,0.94,0,0,0,0,Hogan Ave (Community Dr to Montopolis Dr),SEG-1170,1253,3.9,47.2
-242,Bertha Sadler Means Middle SRTS Unfunded Needs,1,In Bike Plan (Not on AAA List),Potential,1,0.33,1.85,3.7,5.8,0.86,0,0,0,0,Northeast Dr (Betty Cook Dr to Manor Rd),SEG-1165,1257,3.7,41.4
-243,Bluebonnet Trail Elementary Phase 3,1,Unfunded AAA Priority,Potential,1,0.34,0.39,3.1,10.0,0.42,0,0,0,0,Farmhaven Rd (Bellingham Dr to Armagh Dr),SEG-0466,1272,3.1,19.4
-244,Onion Creek Pkw from Old San Antonio Rd to Pebble Beach Dr,5,Unfunded AAA Priority,Potential,2,0.3,0.91,3.0,8.4,0.48,0,0,0,0,Onion Creek Pkwy (Pinehurst Dr to Point Clear Ct),SEG-1146,1246,4.7,33.8
-245,Technicenter Drive to Southern Walnut Creek Trail connection,1,Unfunded AAA Priority,Potential,1,0.12,0.66,2.0,4.4,0.6,0,0,0,0,Techni Center Dr (Ed Bluestein Blvd to Semi Conductor Dr),SEG-0040,1282,2.0,43.7
+2,Baty Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,2,0.78,2.04,62.3,80.6,1.04,2,2,2,2,Crossing Pl (E Riverside Dr to Faro Dr),SEG-1096,1,68.9,42.1
+3,Oltorf St. from IH35 to Burleson Rd.,3,Active / In Design,Active,1,0.17,0.17,56.9,70.4,1.09,1,1,0,1,E Oltorf St (Greenfield Pkwy to Burleson Rd),SEG-0221,8,56.9,51.8
+4,Oltorf St. from Burleson Rd. to Pleasant Valley Rd.,3,Active / In Design,Active,2,0.57,0.56,56.0,71.4,1.06,2,2,0,2,E Oltorf St (Burton Dr to Willow Creek Dr),SEG-0222,10,56.0,
+5,Lamar from Transit Center to Thurmond,4,Unfunded AAA Priority,Potential,1,0.33,0.41,55.8,68.7,1.1,1,1,1,1,N Lamar Blvd (W Powell Ln to Thurmond St),SEG-0414,12,55.8,47.0
+6,Menchaca Rd. from Lamar Blvd. to Ben White,5,Active / In Design,Potential,3,0.91,1.12,52.7,71.9,0.99,3,3,1,3,Menchaca Rd (Redd St to Gathright Cove),SEG-0255,14,55.0,27.8
+7,Slaughter Ln. from West of S Congress Ave. to Bluff Springs Rd.,5,Under Construction,Construction,1,0.21,0.1,48.1,76.4,0.85,1,1,1,1,W Slaughter Ln (S Congress Ave to S Interstate 35),SEG-0875,37,48.1,
+8,Victory Dr. / Pack Saddle Pass from Panther Tr. To Redd St.,5,Active / In Design,Active,1,0.34,0.69,46.1,63.7,0.98,1,1,1,1,Victory Dr (W Ben White Blvd to Prather Ln),SEG-0702,48,46.1,39.4
+9,Redbud Tr. from Stratford Ln. to Lake Austin Blvd._Bridge,10,Active / In Design,Active,1,0.31,0.67,45.5,69.0,0.89,1,1,1,1,Redbud Trl (near Lake Austin Blvd),SEG-0557,55,45.5,18.2
+10,Burnet Road from US 183 to Bright Verde Way,7,Under Construction,Construction,3,0.99,1.04,44.3,56.1,1.07,3,2,0,3,Burnet Rd (Research Blvd to Helen Milton Smith Way),SEG-0986,30,49.4,46.5
+11,Metric Blvd. from Rutland Dr. to Kramer Ln. and from Bittern Hollow to Cedar Bend,4,Unfunded AAA Priority,Potential,3,0.87,0.93,43.9,55.6,1.07,2,1,1,2,Metric Blvd (Rutland Dr to Boyer Blvd),SEG-1028,7,57.7,41.8
+12,Red River St from Dean Keeton St to Park Blvd,9,Unfunded AAA Priority,Potential,1,0.31,1.08,43.4,46.6,1.26,1,1,0,0,Red River St (Duncan Ln to E 38th St),SEG-1042,81,43.4,50.6
+13,Banister Ln. from Morgan Ln. to Casey St.,5,Active / In Design,Active,1,0.12,0.23,42.8,60.0,0.96,1,1,1,1,Banister Ln (Marcy St to W Ben White Blvd),SEG-1111,89,42.8,37.6
+14,Project Connect High Capacity AAA Bikeway Connectors,9,Unfunded AAA Priority,Potential,4,1.02,2.66,42.3,55.2,1.05,2,2,1,2,E Riverside Dr (S Congress Ave to Newning Ave),SEG-0056,9,56.1,47.2
+15,Project Connect Orange Line,9,Active / In Design,Active / Potential,5,1.63,2.86,42.2,46.2,1.24,4,2,0,0,S Congress Ave (The Cir to Nellie St),SEG-0698,5,60.7,51.3
+16,Oltorf St. from Willow Creek Dr. to Montopolis Dr.,3,Active / In Design,Active,4,1.28,1.39,42.1,58.6,0.97,3,1,3,4,E Oltorf St (Sunridge Dr to Alvin Devane Blvd),SEG-0225,22,51.0,48.8
+17,US 290 from Airport to US 183,4,Active / In Design,Active,3,0.56,5.7,41.8,48.2,1.16,2,1,0,2,E Koenig Ln (Clayton Ln to E US Hwy 290),SEG-0376,13,55.3,46.4
+18,Route 370 from Rundberg to Walnut Creek Trail,1,Unfunded AAA Priority,Potential,1,0.43,1.36,41.5,60.5,0.93,1,0,1,1,Middle Fiskville Rd (E Grady Dr to E Braker Ln),SEG-0785,103,41.5,43.3
+19,Capital Express Central - Downtown Advanced Construction (DTAC),9,Active / In Design,Active,1,0.12,1.17,41.3,44.0,1.27,1,0,0,0,E 11th St (Sabine St to N Interstate 35),SEG-0303,107,41.3,58.7
+20,Braker Ln from N Lamar to Dessau,1,Unfunded AAA Priority,Potential,4,1.48,1.4,41.1,70.4,0.78,3,3,3,4,E Braker Ln (W Braker Ln to N Interstate 35),SEG-0716,34,48.8,45.7
+21,Montopolis Dr. from Burleson Rd. to Grove Blvd.,2,Unfunded AAA Priority,Potential,4,1.26,1.17,40.4,63.4,0.87,3,2,4,4,Montopolis Dr (near E Oltorf St),SEG-0151,71,44.3,48.8
+22,Stassney Ln. from IH 35 to Dove Springs Dr.,2,Unfunded AAA Priority,Potential,2,0.69,0.51,40.4,61.6,0.89,1,1,1,2,E Stassney Ln (Conestoga Trl to Jacaranda Dr),SEG-0362,28,49.7,53.2
+23,Burnet Road from Bright Verde Way to Loop 1,7,Under Construction,Construction,6,1.84,1.6,40.2,53.0,1.02,4,2,1,3,Burnet Rd (Panhandle Rd to Gracie Kiltz Ln),SEG-0990,15,54.9,31.6
+24,FM 2222 from Balcones Dr. to Shoal Creek Blvd.,10,Unfunded AAA Priority,Potential,2,0.76,0.53,40.2,61.9,0.88,2,1,0,0,Northland Dr (Louise Ln to Allandale Rd),SEG-1099,83,43.2,46.1
+25,Barton Springs from Congress to S 1st,9,Unfunded AAA Priority,Potential,1,0.14,0.24,40.1,44.6,1.22,1,0,0,0,Barton Springs Rd (W Riverside Dr to S Congress Ave),SEG-1064,122,40.1,50.4
+26,Great Hills Trail from Stonelake to 360,10,Unfunded AAA Priority,Potential,3,1.02,1.54,40.1,64.2,0.85,3,1,3,3,Great Hills Trl (near Rain Creek Pkwy),SEG-0159,79,43.5,39.9
+27,"Project Connect Blue Line, Riverside Drive",3,Active / In Design,Active / Potential,11,3.34,4.86,39.8,55.6,1.0,5,4,4,6,E Riverside Dr (Wickersham Ln to Kirksey Dr),SEG-0063,2,68.6,47.2
+28,Northcrest Blvd. from St. Johns to US 183,4,Active / In Design,Active,1,0.13,0.94,39.6,51.4,1.04,1,0,1,1,Northcrest Blvd (E Anderson Ln to W Anderson Ln),SEG-0618,134,39.6,40.1
+29,360 Capital of Texas Hwy (US 183 to Mopac),7,Unfunded AAA Priority,Potential,2,0.65,0.75,39.1,58.6,0.9,2,0,2,2,N Capital of Texas Hwy (near N Mopac Service Rd),SEG-0863,113,40.8,34.2
+30,Hunters Trace and Mountain Quail from Payton Gin to Rutland,4,Unfunded AAA Priority,Potential,2,0.42,0.61,39.0,46.1,1.14,1,1,0,0,Hunters Trace (Payton Gin Rd to E Hunters Trace),SEG-0790,77,43.8,57.1
+31,South Lamar Blvd. from Riverside Dr. to Barton Springs Rd.,9,Unfunded AAA Priority,On hold,2,0.57,0.27,38.9,45.2,1.16,1,1,0,0,S Lamar Blvd (Bluff St to Butler Rd),SEG-0103,43,46.6,50.4
+32,Cesar Chavez from Trinity to Pleasant Valley,9,Unfunded AAA Priority,Potential,2,0.63,0.28,38.5,41.5,1.25,2,0,0,0,E Cesar Chavez St (Red River St to San Marcos St),SEG-0137,132,39.7,50.3
+33,Far West Blvd. from Northledge Dr. to MoPac Expy.,10,Active / In Design,Active,2,0.53,1.32,38.5,57.8,0.9,1,1,1,2,Far W Blvd (Austin Center Blvd to N Mopac Service Rd),SEG-1084,47,46.2,30.9
+34,6th St. from Lamar Blvd. to Patterson Ave.,9,Unfunded AAA Priority,Potential,3,0.85,0.82,37.8,43.9,1.16,1,0,0,0,W 6th St (W Lynn St to Winflo Dr),SEG-0580,122,40.1,47.3
+35,South Lamar Blvd. from South of Barton Springs Rd. to US 290],5,Active / In Design,Active,6,2.04,3.08,37.8,49.3,1.03,4,2,0,1,S Lamar Blvd (near Panther Trl),SEG-0097,83,43.2,49.3
+36,Burnet Rd from White Horse Trail to US 183,7,Under Construction,Construction,7,2.2,2.51,37.6,48.1,1.05,3,2,0,1,Burnet Rd (Polaris Ave to Research Blvd),SEG-0985,19,51.7,54.3
+37,Widen Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,4,1.28,1.42,37.6,64.1,0.79,3,0,4,4,Nuckols Crossing Rd (E Stassney Ln to Spring Meadow Rd),SEG-0322,105,41.4,30.7
+38,Sunset Valley Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.69,0.28,37.4,60.6,0.85,1,0,1,2,W Gate Blvd (Choctaw Trl to S Lamar Blvd),SEG-0272,153,38.9,29.7
+39,Lakeline from Staked Plains to Bell,6,Unfunded AAA Priority,Potential,2,0.73,0.9,37.1,62.3,0.8,2,0,2,2,Lakeline Blvd (Research Blvd to N 183A Hwy Svrd Nb),SEG-0900,178,37.3,45.3
+40,Teri Rd. from Stassney Ln. to Nuckols Crossing,2,Unfunded AAA Priority,Potential,1,0.46,0.48,36.9,67.2,0.74,1,0,1,1,Teri Rd (Beryl Oak Dr to E Stassney Ln),SEG-1282,186,36.9,27.9
+41,183 North Side from Rutherford to 290,1,Unfunded AAA Priority,Potential,3,0.72,1.1,36.7,60.6,0.82,1,1,3,3,E Anderson Ln (near Rutherford Ln),SEG-0338,89,42.8,36.5
+42,Palo Blanco Ln from Nuckols Crossing Rd to Teri Rd,2,Unfunded AAA Priority,Potential,2,0.8,1.16,36.6,60.8,0.81,1,0,2,2,Palo Blanco Ln (Village Ln to Chaparral Trl),SEG-0126,161,38.2,37.6
+43,Bergstrom Central (S. Congress Ave. to Todd Ln.),2,Active / In Design,Active,3,1.0,3.17,36.4,60.9,0.81,1,0,3,3,Burleson Rd (E Ben White Blvd to Chapman Ln),SEG-1122,151,39.0,52.0
+44,Rutherford from Furness to Cameron,4,Unfunded AAA Priority,Potential,2,0.65,0.47,36.3,53.2,0.92,1,1,1,2,Rutherford Ln (Brettonwoods Ln to Connor Ln),SEG-0770,77,43.8,47.7
+45,Riverside Dr. from US 71 to US 183,2,Active / In Design,Active,1,0.5,0.58,35.8,68.0,0.71,0,0,1,1,E Riverside Dr (Metro Center Dr to US Hwy 183 S),SEG-0070,210,35.8,40.4
+46,St. Elmo from IH-35 to Todd PV,2,Active / In Design,Active,1,0.33,0.85,35.7,52.2,0.92,0,0,1,1,E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd),SEG-1257,211,35.7,52.0
+47,Pond Springs Road from US 183 to US 183,6,Unfunded AAA Priority,Potential,6,1.89,1.89,35.7,61.5,0.78,3,1,2,4,Pond Springs Rd (San Felipe Blvd to Research Blvd),SEG-0965,60,45.0,33.2
+48,Park Bend Drive from MoPac Service Road to Cedar Bend Drive,7,Unfunded AAA Priority,Potential,2,0.7,0.74,34.6,53.2,0.88,0,0,0,2,Park Bend Dr (Waters Park Rd to Renfert Way),SEG-0755,214,35.6,45.2
+49,Lakeline Boulevard CAMPO Roadway Expansion,6,Active / In Design,Active,4,1.33,2.59,34.4,66.7,0.69,1,1,4,4,Lakeline Blvd (near Lyndhurst St),SEG-0902,74,44.0,45.3
+50,Barbara Jordan Elem. SRTS Unfunded Needs,1,Unfunded AAA Priority,Potential,1,0.37,1.01,34.3,61.9,0.75,0,0,1,1,Johnny Morris Rd (Craybrough Cir to Point N Dr),SEG-0234,251,34.3,37.0
+51,Jollyville Rd. from Great Hills Trail to Barrington Way,10,Unfunded AAA Priority,Potential,7,2.58,3.25,34.3,58.0,0.8,2,1,3,5,Jollyville Rd (Arboretum Blvd to Morado Cir),SEG-0086,79,43.5,39.9
+52,Rundberg from Metric to Dessau,4,Unfunded AAA Priority,Potential,5,1.62,1.63,34.1,40.6,1.13,2,2,0,0,W Rundberg Ln (Metric Blvd to Northgate Blvd),SEG-0749,40,47.1,49.1
+53,5th St. / 6th St. from Congress Ave. to Lamar Blvd.,9,Unfunded AAA Priority,Potential,6,1.43,1.43,34.0,37.2,1.24,2,1,0,0,W 5th St (Baylor St to W Ave),SEG-0051,74,44.0,57.7
+54,Pleasant Valley Rd. from Lakeshore Blvd. to Oltorf St.,3,Active / In Design,Active,1,0.22,0.89,33.6,40.7,1.11,0,0,0,0,S Pleasant Valley Rd (near E Riverside Dr),SEG-0864,268,33.6,32.9
+55,Wells Branch from FM 1825 to Drusillas,7,Unfunded AAA Priority,,1,0.18,,33.3,59.3,0.76,0,0,1,1,Wells Branch Pkwy (near Drusilla's Dr),SEG-1138,274,33.3,
+56,Lamar Blvd. from US 183 to IH 35,7,Active / In Design,Active,18,5.9,5.93,33.1,47.2,0.93,7,4,1,4,N Lamar Blvd (Rutland Dr to W Longspur Blvd),SEG-0418,33,49.0,57.1
+57,Stonelake from 183 to Braker,7,Under Construction,Construction,2,0.64,1.13,33.0,49.4,0.9,0,0,2,2,Stonelake Blvd (Great Hills Trl to W Braker Ln),SEG-0245,258,34.0,41.2
+58,Tuscany Way from Springdale Rd. Ferguson Ln.,1,Unfunded AAA Priority,Potential,1,0.34,1.58,32.8,71.1,0.62,0,0,1,1,Tuscany Way (near E US Hwy 290),SEG-0296,293,32.8,44.7
+59,William Cannon Dr. from Southwest Parkway to US 290_CorridorCCP,8,Active / In Design,Active,2,1.58,1.61,32.6,61.8,0.71,0,0,2,2,W William Cannon Dr (Southwest Pkwy to Rialto Blvd),SEG-0727,244,34.5,30.2
+60,Ben Garza Lane from Mopac to Brodie Lane,8,Unfunded AAA Priority,Potential,2,0.49,0.49,32.3,55.8,0.78,0,0,2,2,Ben Garza Ln (S Mopac Service Rd to Pecana Trl),SEG-1249,262,33.8,29.3
+61,St. Johns and N. Lamar Blvd_Safety Improvements,4,In Bike Plan (Not on AAA List),,1,0.17,,32.1,41.6,1.04,0,0,0,1,N Lamar Blvd (W Saint John's Ave to Banyon St),SEG-0411,313,32.1,
+62,Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.,4,Active / In Design,Active,5,1.46,1.47,31.7,38.2,1.12,1,0,0,0,Mearns Meadow Blvd (Quail Blvd to Parkfield Dr),SEG-1103,183,37.1,41.4
+63,Perez Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,3,1.11,1.55,31.7,53.9,0.8,1,0,3,3,Stonleigh Pl (Quicksilver Blvd to Blue Meadow Dr),SEG-1272,145,39.3,40.2
+64,Centre Creek Dr from Rutherford to Cross Park,1,Unfunded AAA Priority,Potential,1,0.3,0.29,31.7,57.1,0.75,0,0,1,1,Centre Creek Dr (Rutherford Ln to Cross Park Dr),SEG-0553,328,31.7,37.4
+65,Brodie from Williamson Creek to Slaughter Ln.,5,Unfunded AAA Priority,Potential,10,3.01,3.12,31.7,59.4,0.72,1,0,9,10,Brodie Ln (Convict Hill Rd to W William Cannon Dr),SEG-0628,155,38.8,30.2
+66,Freidrich Ln from Teri to Woodward,2,Unfunded AAA Priority,Potential,2,0.61,0.6,31.4,45.9,0.92,1,0,1,2,Freidrich Ln (near Teri Rd),SEG-1224,103,41.5,45.1
+67,South 1st Street Bridge (Between Barton Springs and Cesar Chavez),9,Active / In Design,Active,2,0.36,0.77,31.4,34.8,1.22,0,0,0,0,S 1st St (near W Riverside Dr),SEG-0193,211,35.7,50.4
+68,Dittmar from S 1st to S Boggy Creek,2,Unfunded AAA Priority,Potential,1,0.18,0.61,30.7,50.9,0.81,0,0,1,1,W Dittmar Rd (near S Congress Ave),SEG-0465,361,30.7,29.9
+69,Staked Plains from Parmer to Avery Ranch,6,Unfunded AAA Priority,Potential,2,0.64,0.94,30.6,57.8,0.71,1,0,1,1,Staked Plains Dr (Lakeline Blvd to Abervil Trl),SEG-1086,105,41.4,45.3
+70,Montopolis Dr - US183 to Riverside Drive,3,Active / In Design,Active,5,1.63,1.91,30.5,44.5,0.92,1,0,0,2,Montopolis Dr (E Riverside Dr to Santos St),SEG-0154,139,39.4,48.8
+71,YBC Trail PER,8,Active / In Design,Active,1,0.26,2.5,30.4,57.5,0.71,0,0,1,1,Vega Ave (W William Cannon Dr to Eiger Rd),SEG-0377,369,30.4,30.2
+72,Riverside from Travis Heights to Edgecliff Terrace_SUP,9,Active / In Design,Active,1,0.33,0.1,30.2,34.7,1.18,0,0,0,0,E Riverside Dr (Alta Vista Ave to S Interstate 35),SEG-0058,372,30.2,36.3
+73,Casis Elem. SRTS Unfunded Needs,10,Unfunded AAA Priority,Potential,2,0.52,1.08,30.1,38.9,1.05,0,0,0,0,Enfield Rd (Kent Ln to Forest Trl),SEG-0919,331,31.6,43.2
+74,Pleasant Valley Rd. S. from St Elmo Rd. to Onion Creek Park,2,Under Construction,Construction,6,2.02,2.04,30.1,55.2,0.72,1,1,6,6,S Pleasant Valley Rd (Village Ln to Village Walk),SEG-0870,53,45.6,38.6
+75,"Project Connect Orange Line, Lamar from 38th to Airport",9,Unfunded AAA Priority,Potential,9,2.64,2.69,30.0,33.5,1.21,1,0,0,0,N Lamar Blvd (Houston St to W Koenig Ln),SEG-0407,185,37.0,48.0
+76,Lake Creek from Lakeline to Hymeadow,6,Unfunded AAA Priority,Potential,7,1.55,2.26,29.8,50.8,0.8,3,0,5,7,N Lake Creek Pkwy (School House Ln to Mellow Meadows),SEG-0911,147,39.2,47.1
+77,Lamar to Payton Gin Connector with Jamestown extension across US 183,4,Unfunded AAA Priority,Potential,1,0.32,1.22,29.7,36.5,1.1,0,0,0,0,Jamestown Dr (Research Blvd to Leesburg Cir),SEG-0611,387,29.7,57.1
+78,Duval Rd. from Jollyville Rd. to Mopac Expy.,7,Active / In Design,Active,1,0.38,0.51,29.3,47.1,0.84,0,0,0,0,Duval Rd (near Amherst Dr),SEG-1070,404,29.3,31.2
+79,Parmer Ln. (FM 734) from SH 45 to FM 1431,6,Unfunded AAA Priority,Potential,7,2.16,4.38,29.2,63.1,0.63,1,0,5,7,W Parmer Ln (near N Ranch Rd 620),SEG-0818,145,39.3,33.9
+80,Smith Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.46,1.82,29.1,67.6,0.58,0,0,1,1,Breckenridge Dr (Burleson Rd to Aspen Glenn Blvd),SEG-1159,412,29.1,34.9
+81,Rutherford from I35 to 290,1,Unfunded AAA Priority,Potential,2,0.52,0.57,29.0,52.2,0.75,0,0,1,2,Rutherford Ln (Centre Park Dr to E Anderson Ln),SEG-0773,279,33.2,44.3
+82,Monterey Oaks Blvd. from US 290 to MoPac Expy.,8,Unfunded AAA Priority,Potential,2,0.63,0.93,28.6,48.3,0.8,0,0,0,1,Monterey Oaks Blvd (near S Mopac Service Rd),SEG-0440,203,36.3,36.6
+83,Capital Express Central - MLK,1,Under Construction,Construction,1,0.34,0.33,28.6,31.4,1.23,0,0,0,0,E MLK Jr Blvd (near N Interstate 35),SEG-0481,433,28.6,
+84,Dawson Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,7,2.24,3.19,28.3,35.6,1.07,1,0,0,0,S 1st St (Lightsey Rd to Sacramento Dr),SEG-0187,167,37.8,49.6
+85,Delco Elem. SRTS Unfunded Needs,1,Unfunded AAA Priority,Potential,6,1.94,4.79,28.3,62.9,0.61,1,0,3,5,Dessau Rd (Bradbury Ln to Dessau Ridge Ln),SEG-1209,173,37.5,34.3
+86,Menchaca from S Lamar to FM 1626_CorridorPER,5,Active / In Design,Active,8,2.6,4.66,28.1,41.6,0.91,0,0,0,1,Menchaca Rd (Oakglen Dr to Frontier Trl),SEG-0253,281,33.1,42.9
+87,Ed Bluestein / US 183 at Manor / Springdale,1,Active / In Design,Active,2,0.45,0.44,28.0,50.6,0.75,0,0,0,0,Manor Rd (Turner Ln to Ed Bluestein Blvd Svrd Sb To Manor Ramp),SEG-0665,438,28.5,44.7
+88,Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.,6,Active / In Design,Active,5,1.59,2.27,27.9,48.1,0.78,2,1,2,3,Anderson Mill Rd (Research Blvd to Pond Springs Rd),SEG-0349,68,44.5,33.2
+89,1st St. S. from Slaughter Ln. to FM 1626,5,Active / In Design,Active,5,1.65,2.07,27.8,57.9,0.65,0,0,4,5,S 1st St (Taft Ln to Southpark Meadows Dr),SEG-0170,285,33.0,31.1
+90,Covington Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,4,1.39,4.7,27.7,51.1,0.73,0,0,2,4,W Gate Blvd (Edenwood Dr to W William Cannon Dr),SEG-0266,211,35.7,34.8
+91,2nd Street from West Avenue to Trinity St,9,Unfunded AAA Priority,Potential,1,0.29,0.71,27.5,30.1,1.24,0,0,0,0,W 2nd St (San Antonio St to Congress Ave),SEG-0195,467,27.5,47.9
+92,RM 620 from Hudson Bend Rd. to US 183,6,Unfunded AAA Priority,Potential,9,2.33,11.15,27.4,56.0,0.66,2,0,5,7,N FM 620 Rd (Deerbrook Trl to N Ranch Rd 620),SEG-0024,108,41.1,44.6
+93,Old San Antonio Road and Brezza Lane from FM 1626 to IH 35,5,Unfunded AAA Priority,Potential,1,0.37,0.77,27.1,63.8,0.57,0,0,1,1,Old San Antonio Rd (E FM 1626 to Brezza Ln),SEG-1266,486,27.1,24.4
+94,Parmer Ln from FM 620 to Yager,7,Unfunded AAA Priority,Potential,21,6.92,9.46,26.9,47.0,0.77,5,1,7,12,W Parmer Ln (N Mopac Service Rd to Tomanet Trl),SEG-0811,40,47.1,37.0
+95,Convict Hill Rd. from Kandy Dr. to Brodie Ln.,8,Unfunded AAA Priority,Potential,1,0.14,0.18,26.8,47.3,0.76,0,0,1,1,Convict Hill Rd (Lochinvar St to Brodie Ln),SEG-0110,497,26.8,27.7
+96,FM 969 from Decker to FN973,1,Unfunded AAA Priority,Potential,2,0.59,2.1,26.8,53.5,0.68,0,0,1,2,FM 969 (near Decker Ln),SEG-1025,258,34.0,27.4
+97,Odom Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,9,2.78,3.23,26.8,41.6,0.88,0,0,0,2,S 1st St (W William Cannon Dr to Eberhart Ln),SEG-0178,293,32.8,42.8
+98,Congress from Live Oak to Mary,3,Unfunded AAA Priority,Potential,1,0.33,0.24,26.7,30.8,1.17,0,0,0,0,S Congress Ave (E Live Oak St to E Annie St),SEG-0696,498,26.7,51.3
+99,Ohlen Rd. from US 183 to Payton Gin Rd.,4,Unfunded AAA Priority,Potential,1,0.28,0.2,26.2,32.3,1.1,0,0,0,0,Ohlen Rd (Contour Dr to Payton Gin Rd),SEG-0639,512,26.2,58.7
+100,Airport Blvd. from MLK Jr. Blvd to Mokan Bridge (East of Springdale Rd.),1,Under Construction,Construction,4,1.24,1.33,25.9,32.9,1.07,1,0,0,0,Airport Blvd (Oak Springs Dr to Tillery St),SEG-0077,161,38.2,43.0
+101,Cunningham Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,1,0.31,0.89,25.9,45.8,0.76,0,0,1,1,Whispering Oaks Dr (Whispering Winds Dr to W William Cannon Dr),SEG-0779,527,25.9,42.9
+102,Red River St. from 10th St. to 15th St.,9,Unfunded AAA Priority,Potential,1,0.15,0.38,25.8,27.5,1.27,0,0,0,0,Red River St (E 10th St to E 12th St),SEG-1040,535,25.8,58.3
+103,S 1st from 800' north of Wayne Riddell to 800' south,5,Active / In Design,Active,1,0.36,0.38,25.5,60.1,0.57,0,0,1,1,S 1st St (near Wayne Riddell Loop),SEG-0167,548,25.5,
+104,Quicksilver Blvd. from Bluff Springs Rd. to Pleasant Valley Rd.,2,In Bike Plan (Not on AAA List),On hold,3,1.11,1.21,25.4,48.0,0.71,0,0,1,3,Quicksilver Blvd (Bluff Springs Rd to Silverstone Dr),SEG-0162,372,30.2,38.2
+105,Shoal Creek Trail along Lamar from 24th St. to Shoal Creek Blvd.,9,Active / In Design,Active,1,0.1,0.3,25.0,27.1,1.24,0,0,0,0,N Lamar Blvd (W 25th St to Shoal Creek Blvd),SEG-0436,569,25.0,
+106,FM 1626 from Menchaca Rd to IH 35,5,Active / In Design,Active,3,0.79,2.37,25.0,61.4,0.55,0,0,2,3,W FM 1626 (Wayne Riddell Loop to E FM 1626),SEG-1212,428,28.7,24.4
+107,MLK Jr. Blvd. from US 183 to Decker Ln.,1,Active / In Design,Active,5,1.65,1.75,24.9,59.2,0.57,0,0,4,5,FM 969 (Sendero Hills Pkwy to Nixon Ln),SEG-1023,423,28.9,37.7
+108,Koenig Lane to Duval Street Connector,4,Active / In Design,Active,1,0.37,0.25,24.8,28.3,1.18,0,0,0,0,E Koenig Ln (W Koenig Ln to Duval St),SEG-0374,574,24.8,38.3
+109,Williams Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,3,0.83,2.23,24.7,40.9,0.81,0,0,2,3,Ralph Ablanedo Dr (Peaceful Hill Ln to Chick Pea Ln),SEG-1000,412,29.1,35.0
+110,William Cannon Dr. from Southwest Parkway to McKinney Falls Parkway,2,Active / In Design,Active,24,7.53,8.32,24.6,42.5,0.78,3,1,7,15,E William Cannon Dr (N Bluff Dr to S Interstate 35),SEG-0889,60,45.0,41.8
+111,McCallen Pass from Parmer to Howard,7,Unfunded AAA Priority,Potential,3,0.91,1.02,24.6,41.3,0.8,0,0,0,0,McCallen Pass (near Center Ridge Dr),SEG-0115,400,29.4,25.1
+112,Convict Hill Rd. from Woodcreek Rd. to Vermillion Dr.,8,Unfunded AAA Priority,Potential,2,0.72,0.8,24.3,42.7,0.77,0,0,1,2,Convict Hill Rd (near Brush Country Rd),SEG-0107,441,28.4,37.4
+113,Springdale Rd. from Pecan Brook to US 290,1,Unfunded AAA Priority,Potential,1,0.33,0.53,24.3,48.4,0.68,0,0,1,1,Springdale Rd (near E US Hwy 290),SEG-1032,590,24.3,44.7
+114,Airport Boulevard - Springdale Rd. to Boggy Creek,3,Active / In Design,Active,1,0.33,0.45,24.2,30.5,1.07,0,0,0,0,Airport Blvd (Segment 4),SEG-0074,591,24.2,48.7
+115,Congress Ave. from Mockingbird Ln. to Wasson Rd.,3,Active / In Design,Active,1,0.26,0.23,24.1,35.9,0.91,0,0,0,0,S Congress Ave (E Mockingbird Ln to Ramble Ln),SEG-0695,598,24.1,43.9
+116,St Elmo Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,3,0.92,1.46,24.1,35.2,0.92,0,0,0,0,S 1st St (Emerald Wood Dr to Orland Blvd),SEG-0182,544,25.6,43.3
+117,Lamar Middle SRTS Unfunded Needs,7,Unfunded AAA Priority,Potential,12,3.57,9.12,24.0,37.7,0.94,0,0,2,3,W Koenig Ln (Allandale Rd to William Holland Ave),SEG-0539,345,31.1,53.7
+118,Red River St. from 4th St. to 10th St.,9,Unfunded AAA Priority,Potential,1,0.2,0.41,24.0,25.9,1.25,0,0,0,0,Red River St (E 4th St to E 7th St),SEG-1039,603,24.0,58.0
+119,Scofield Ridge Pkwy from MoPac to Howard Ln,7,Unfunded AAA Priority,Potential,4,1.23,1.17,23.9,42.3,0.77,0,0,1,2,Scofield Ridge Pkwy (N Mopac Service Rd to Winwick Way),SEG-0274,387,29.7,
+120,7th St. from Chicon St. to Pleasant Valley Rd.,3,Active / In Design,Active,3,0.88,0.77,23.7,27.9,1.15,0,0,0,0,E 7th St (Chicon St to Prospect Ave),SEG-0671,293,32.8,54.6
+121,Stassney Ln. from  Congress Ave. to IH-35,3,Active / In Design,Active,2,0.66,0.77,23.5,34.7,0.91,0,0,0,0,E Stassney Ln (near S Congress Ave),SEG-0359,548,25.5,43.9
+122,Avery Ranch from Staked Plains to Meyrick Park,6,Unfunded AAA Priority,Potential,9,2.9,2.82,23.3,54.4,0.58,0,0,5,8,Avery Ranch Blvd (Quarry Oaks Trl to Casitas),SEG-0015,297,32.7,33.9
+123,River Place Elem. SRTS Unfunded Needs,10,Unfunded AAA Priority,Potential,10,2.64,2.73,22.8,52.9,0.58,0,0,6,9,River Pl Blvd (Merrywing Cir to Milky Way Dr),SEG-0035,326,31.8,27.5
+124,La Crosse Ave. from Escarpment Dr. to Veloway,8,Unfunded AAA Priority,Potential,2,0.68,1.11,22.7,60.0,0.51,0,0,2,2,La Crosse Ave (Dahlgreen Ave to Eclipse Ln),SEG-1006,610,23.8,32.1
+125,Boone Elem. SRTS Unfunded Needs,8,Unfunded AAA Priority,Potential,3,0.9,3.56,22.7,40.4,0.75,0,0,2,2,Convict Hill Rd (Saffron St to Lochinvar St),SEG-0109,477,27.3,36.8
+126,Grandview Hills Elem. SRTS Unfunded Needs,6,Unfunded AAA Priority,Potential,4,1.59,4.5,22.4,52.9,0.57,0,0,3,4,Boulder Ln (Corbe Dr to Cinnabar Trl),SEG-0550,582,24.6,27.5
+127,Cesar Chavez St. from IH 35 to Linden St.,3,Unfunded AAA Priority,Potential,5,1.53,1.48,22.3,24.8,1.21,0,0,0,0,E Cesar Chavez St (Comal St to Chalmers Ave),SEG-0139,527,25.9,56.3
+128,Violet Crown Trail from Latta Dr to Deer Park Trailhead,8,Under Construction,Construction,1,0.45,0.14,22.2,47.8,0.63,0,0,1,1,Davis Ln (Mule Deer Dr to Copano Dr),SEG-0309,667,22.2,30.2
+129,Dean Keeton St. from San Jacinto Blvd. to Red River St.,9,Unfunded AAA Priority,Potential,2,0.6,0.46,22.1,23.7,1.26,0,0,0,0,E Dean Keeton St (W Dean Keeton St to Park Pl),SEG-1074,660,22.3,50.0
+130,Winsted from Windsor to Bridal Path,10,Unfunded AAA Priority,Potential,1,0.29,0.58,22.0,28.8,1.03,0,0,0,0,Winsted Ln (W 12th St to Enfield Rd),SEG-0924,677,22.0,47.0
+131,Slaughter Lane - Brodie Lane to Loop 1,8,Under Construction,Construction,4,1.41,1.93,21.8,49.8,0.59,0,0,3,4,W Slaughter Ln (near Wolftrap Dr),SEG-0884,441,28.4,28.2
+132,Spicewood Springs from Spicewood Ln to Shoal Creek Blvd,10,Unfunded AAA Priority,Potential,1,0.4,1.16,21.8,30.9,0.95,0,0,0,0,Spicewood Springs Rd (W Anderson Ln to Hart Ln),SEG-0598,684,21.8,42.6
+133,Capital Express Central - University Ultimate Construction (UTUC),9,Active / In Design,Active,2,0.71,4.46,21.7,24.5,1.2,0,0,0,0,Airport Blvd (E 45th St to E 46th St),SEG-0084,617,23.5,48.5
+134,William Cannon Dr from IH-35 to Pleasant Valley,2,Active / In Design,Active,2,0.66,1.59,21.7,35.9,0.82,0,0,0,1,E William Cannon Dr (near Bluff Springs Rd),SEG-0890,367,30.5,41.8
+135,Johnny Morris Road,1,Active / In Design,,3,1.32,,21.3,50.8,0.56,0,0,3,3,Johnny Morris Rd (Segment 1),SEG-0237,615,23.6,
+136,La Crosse Ave. from Spruce Canyon Dr. to Escarpment Dr.,8,Unfunded AAA Priority,Potential,1,0.49,1.66,20.8,56.7,0.5,0,0,1,1,La Crosse Ave (Spruce Canyon Dr to Sky Rock Dr),SEG-1007,728,20.8,17.6
+137,Southwest Parkway,8,Unfunded AAA Priority,Potential,8,2.81,5.9,20.6,44.8,0.63,0,0,5,7,Southwest Pkwy (Tecoma Cir to Foster Ranch Rd),SEG-0513,268,33.6,17.4
+138,John P Ojeda Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,2,0.52,2.33,20.5,47.6,0.58,0,0,2,2,Aspen Glenn Blvd (Colorado High Ave to Yarborough Ave),SEG-1160,684,21.8,35.7
+139,7th St at Springdale Rd Protected Intersection,3,Under Construction,Construction,1,0.27,0.24,20.2,30.1,0.91,0,0,0,1,E 7th St (near Springdale Rd),SEG-0675,757,20.2,52.8
+140,Rundberg Ln. from Mearns Meadow to Cameron Rd.,4,Under Construction,Construction,5,1.73,1.84,20.2,28.7,0.96,0,0,0,0,E Rundberg Ln (N I-35 Svrd Sb to Middle Fiskville Rd),SEG-0446,627,23.2,49.1
+141,12th St. from Lamar Blvd. to Colorado St.,9,Unfunded AAA Priority,Potential,2,0.56,0.57,20.1,21.5,1.26,0,0,0,0,W 12th St (N Lamar Blvd to Nueces St),SEG-0612,693,21.6,47.9
+142,Davis Ln from Brodie Ln to West Gate Blvd and Leo St to Menchaca Rd,5,Active / In Design,Active,4,1.13,1.23,20.1,37.9,0.72,0,0,1,2,Davis Ln (near Brodie Ln),SEG-0313,244,34.5,30.4
+143,Longhorn Dam Phase 2 / North Shore Trail between Pleasant Valley and 183,3,Active / In Design,Active,3,0.87,2.05,20.0,27.0,1.01,0,0,0,2,E Cesar Chavez St (Linden St to Red Bluff Rd),SEG-0143,735,20.6,54.6
+144,Rutherford from I35 to Furness,4,Unfunded AAA Priority,Potential,1,0.32,0.39,20.0,29.3,0.92,0,0,0,1,Rutherford Ln (N Interstate 35 to Brettonwoods Ln),SEG-0769,763,20.0,57.2
+145,Airport Blvd. from MLK Jr. Blvd to Parkwood Rd.,1,Active / In Design,Active,4,1.31,2.53,20.0,23.4,1.16,0,0,0,0,Airport Blvd (E MLK Jr Blvd to Moss St),SEG-0079,456,27.8,41.7
+146,Lamplight Village from 500' S of Parmer to Scofield Ridge,7,Active / In Design,Active,1,0.32,1.0,19.6,34.9,0.76,0,0,0,0,Lamplight Village Ave (Lamplight Village Cir to Scofield Ln),SEG-1223,781,19.6,37.0
+147,Anderson Mill Rd. from FM 620 to Spicewood Pkwy.,6,Unfunded AAA Priority,Potential,5,1.49,1.34,19.6,47.2,0.56,0,0,1,3,Anderson Mill Rd (Windy Ridge Rd to N FM 620 Rd),SEG-0344,674,22.1,35.7
+148,Highland Mall Blvd. from Airport Blvd. to Middle Fiskville Rd.,4,Active / In Design,Active,2,0.53,0.54,19.2,23.1,1.12,0,0,0,0,E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd),SEG-1110,693,21.6,41.9
+149,Red Line Trail from Mc Neil Rd. to Howard Station,7,Active / In Design,Active,1,0.4,0.49,19.2,47.7,0.54,0,0,1,1,W Howard Ln (near McNeil-Merriltown Rd),SEG-0368,796,19.2,40.4
+150,Howard from Howard Stn to Howard Ln,7,Unfunded AAA Priority,Potential,2,0.3,0.27,19.1,45.5,0.57,0,0,2,2,Wells Branch Pkwy (near N Mopac Service Rd),SEG-1141,598,24.1,40.4
+151,Kiker Elem. SRTS Unfunded Needs,8,Unfunded AAA Priority,Potential,1,0.44,2.78,19.1,51.4,0.5,0,0,1,1,Dahlgreen Ave (Gorham Glen Ln to La Crosse Ave),SEG-1198,802,19.1,32.1
+152,Mearns Meadow Blvd./Collinfield Dr. from Rundberg Dr. to Payton Gin Rd.,4,Unfunded AAA Priority,Potential,1,0.4,0.4,18.5,22.4,1.11,0,0,0,0,Collinfield Dr (Payton Gin Rd to Quail Park Dr),SEG-0701,824,18.5,57.1
+153,Thompkins Dr from Yager Ln to Shropshire Blvd,1,Unfunded AAA Priority,Potential,2,0.71,0.72,18.5,38.1,0.66,0,0,0,0,Thompkins Dr (Shropshire Blvd to Peggotty Pl),SEG-1239,809,18.9,25.9
+154,Spicewood Pkwy. from Anderson Mill Rd. to Pickfair Dr.,6,Unfunded AAA Priority,Potential,1,0.17,2.08,18.2,49.0,0.5,0,0,1,1,Spicewood Pkwy (Pickfair Dr to Vista View Dr),SEG-1222,833,18.2,35.7
+155,Wellington/North Hampton/ Willamette Windsor Park Connections,4,Unfunded AAA Priority,Potential,1,0.3,1.14,18.2,28.4,0.87,0,0,0,0,N Hampton Dr (Wheless Ln to Northeast Dr),SEG-1151,833,18.2,51.8
+156,Slaughter Ln. from FM 1826 to Vertex Rd.,8,Active / In Design,Active,6,1.91,3.56,18.1,42.1,0.57,0,0,2,3,Brodie Ln (Aspen Creek Pkwy to Graybuck Rd),SEG-0620,463,27.7,38.0
+157,Oak Springs Elem. SRTS Unfunded Needs,3,Unfunded AAA Priority,Potential,3,1.03,1.14,17.8,22.5,1.07,0,0,0,0,Govalle Ave (Webberville Rd to Tillery St),SEG-0232,518,26.1,55.9
+158,Burnet Middle SRTS Unfunded Needs,7,Unfunded AAA Priority,Potential,3,0.76,8.0,17.8,22.8,1.05,0,0,0,0,Rockwood Ln (near Burnet Rd),SEG-0768,771,19.8,58.7
+159,Amherst Dr. from Duval to Parmer,7,Unfunded AAA Priority,Potential,2,0.58,1.03,17.5,29.9,0.78,0,0,0,0,Amherst Dr (Duval Rd to Scribe Dr),SEG-1230,684,21.8,31.2
+160,Briarcliff/Gaston from I35 to Manor,4,Unfunded AAA Priority,Potential,2,0.51,1.91,17.4,27.1,0.87,0,0,0,0,Wheless Ln (Wheless Cove to Manor Rd),SEG-0332,866,17.4,51.8
+161,Blue Meadow Dr. from Bluff Springs Rd. to Meadow Lake Blvd.,2,Unfunded AAA Priority,Potential,3,0.93,0.93,17.4,29.6,0.8,0,0,0,0,Blue Meadow Dr (Bluff Springs Rd to Blue Dawn Trl),SEG-0681,781,19.6,39.1
+162,Airport Blvd. from Bolm Rd. to US 183,3,Active / In Design,Active,1,0.31,0.76,17.3,25.7,0.91,0,0,0,0,Airport Blvd (Shady Ln to Gullett St),SEG-0073,870,17.3,41.3
+163,Parmer Ln. from Yager Ln. to Harris Branch Pkwy.,1,Unfunded AAA Priority,Potential,7,2.14,2.66,17.0,39.4,0.58,0,0,2,3,E Parmer Ln (Segment 1),SEG-0649,540,25.7,29.0
+164,Spicewood Springs Rd. from Chancellroy Dr. to Talleyran Dr.,6,Unfunded AAA Priority,Potential,4,1.39,1.79,16.8,43.5,0.54,0,0,1,2,Spicewood Springs Rd (Old Lampasas Trl to Saber Creek Trl),SEG-0603,713,21.1,23.1
+165,Pleasant Valley Rd. N. from Cesar Chavez St. to 7th St.,3,Unfunded AAA Priority,Potential,2,0.65,0.53,16.6,19.0,1.17,0,0,0,0,Pleasant Valley Rd (E Cesar Chavez St to E 5th St),SEG-1171,779,19.7,54.6
+166,River Place Elementary Phase 1,10,Active / In Design,Active,1,0.34,0.66,16.5,54.4,0.41,0,0,1,1,Ranch Rd 2222 (FM 2222 Rd to Sitio del Rio Blvd),SEG-0955,895,16.5,27.6
+167,Alexandria from Latta Dr to Dittmar,5,Unfunded AAA Priority,Potential,2,0.43,3.45,16.2,30.3,0.72,0,0,0,2,Cameron Loop (W Gate Blvd to Fort Sumter Rd),SEG-0588,859,17.6,37.4
+168,Cowan Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,4,1.33,3.47,16.2,30.4,0.72,0,0,1,2,W Gate Blvd (Davis Ln to Sea Jay Dr),SEG-0262,548,25.5,30.4
+169,Duval Rd. from Jollyville Rd. to US 183,10,Unfunded AAA Priority,Potential,1,0.23,0.21,16.2,26.5,0.83,0,0,0,0,Duval Rd (Jollyville Rd to Research Blvd),SEG-1072,904,16.2,33.2
+170,Bridge Point Elem. SRTS Unfunded Needs,8,Unfunded AAA Priority,Potential,1,0.3,1.25,16.1,54.5,0.4,0,0,1,1,Westlake Dr (N Capital Of Texas Hwy Sb to Belmont Park Dr),SEG-1003,911,16.1,25.3
+171,Woodrow Ave. from Koenig Ln. to Mullen Dr.,7,Under Construction,Construction,1,0.13,1.84,16.1,20.8,1.04,0,0,0,0,Woodrow Ave (Aggie Ln to Dartmouth Ave),SEG-1002,911,16.1,53.7
+172,Elsa England Elem/Pearson Ranch Middle Phase 1,6,Active / In Design,Active,2,0.56,1.62,16.1,38.8,0.56,0,0,1,2,Pearson Ranch Rd (Regan Grace Dr to Avery Ranch Blvd),SEG-1185,705,21.4,33.9
+173,Bedichek Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,4,1.39,4.05,16.1,25.0,0.88,0,0,1,1,Meadow Lea Dr (S 1st St to Loganberry Dr),SEG-0794,358,30.8,42.8
+174,Spicewood Springs Road Regional Mobility Improvements,10,Under Construction,Construction,2,0.46,1.17,16.0,33.5,0.65,0,0,0,0,Spicewood Springs Rd (Segment 5),SEG-0602,850,17.8,31.2
+175,Latta Dr/Brush Country from Nairn to William Cannon,8,Active / In Design,Active,2,0.53,1.02,15.8,29.5,0.72,0,0,0,0,Latta Dr (Islander Dr to Brush Country Rd),SEG-0799,674,22.1,37.4
+176,51st St. from Cameron Rd. to Berkman Dr.,9,Active / In Design,Active,1,0.27,0.74,15.8,18.8,1.14,0,0,0,0,E 51st St (Mueller Blvd to Berkman Dr),SEG-1148,928,15.8,49.5
+177,Canyon Vista MS SRTS Unfunded Needs,6,Unfunded AAA Priority,Potential,1,0.32,6.43,15.5,35.6,0.59,0,0,0,0,Fireoak Dr (Yaupon Dr to Rain Creek Pkwy),SEG-0959,939,15.5,25.6
+178,White Rock Dr. from Great Northern Blvd. to Allandale Rd.,7,Active / In Design,Active,1,0.37,0.84,15.3,21.0,0.98,0,0,0,0,White Rock Dr (Shoal Creek Blvd to Shoalwood Ave),SEG-1136,950,15.3,38.4
+179,Ross Road North,2,Under Construction,Construction / Potential,3,0.78,2.68,14.7,36.5,0.56,0,0,0,1,Pearce Ln (Ross Rd to Las Alas Trl),SEG-1254,766,19.9,26.1
+180,Bradshaw Rd (Old Lockhart Rd to FM1327),2,Unfunded AAA Priority,Potential,4,1.14,2.81,14.4,50.3,0.39,0,0,3,4,Bradshaw Rd (River Plantation Dr to Lehman Way),SEG-0775,923,15.9,34.5
+181,FM 1826 Shared Use path,8,Unfunded AAA Priority,Potential,3,0.52,0.44,14.1,44.3,0.44,0,0,0,0,Ranch Rd 1826 (near Twilight Mesa Dr),SEG-1213,850,17.8,35.8
+182,Davis Ln. From Escarpment Blvd. to Brodie Ln.,8,Unfunded AAA Priority,Potential,6,2.02,2.57,14.0,29.5,0.64,0,0,1,4,Davis Ln (near Coastal Dr),SEG-0312,603,24.0,36.1
+183,Ferguson from Cameron to Springdale,1,Unfunded AAA Priority,Potential,1,0.31,1.83,13.7,29.7,0.62,0,0,0,1,Ferguson Ln (Cameron Rd to Leisure Dr),SEG-0574,1014,13.7,26.4
+184,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,3,Active / In Design,Active,2,0.3,0.39,13.6,16.3,1.12,0,0,0,0,Pleasant Valley Rd (Prado St to Halcyon Dr),SEG-1173,955,15.2,56.7
+185,William Cannon Dr. from Running Water Dr. to McKinney Falls Pkwy.,2,Under Construction,Construction,2,0.56,0.7,13.4,32.6,0.55,0,0,0,0,E William Cannon Dr (near Janes Ranch Rd),SEG-0896,991,14.2,35.7
+186,Mc Kinney Falls Pkwy. From Thaxton Rd. to US 183,2,Unfunded AAA Priority,Potential,4,1.45,4.82,13.0,33.8,0.52,0,0,3,3,McKinney Falls Pkwy (Burleson Rd to Cedar Edge Dr),SEG-0380,640,22.8,35.7
+187,51st St. from Berkman Dr. to Old Manor Rd.,4,Under Construction,Construction,2,0.46,0.68,12.7,17.2,1.0,0,0,0,0,E 51st St (Tilley St to Cloverdale Ln),SEG-1150,974,14.6,49.5
+188,Slaughter Ln. from Bluff Springs to Thaxton Rd.,2,Unfunded AAA Priority,Potential,2,0.46,2.39,12.4,31.9,0.53,0,0,1,1,E Slaughter Ln (Winter Haven Rd to Derby Downs Dr),SEG-1195,950,15.3,38.0
+189,Blazier Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.22,0.85,12.4,28.5,0.58,0,0,0,0,Nuckols Crossing Rd (Vertex Blvd to Thaxton Rd),SEG-0324,1058,12.4,33.3
+190,Harris Branch Pkwy from 290 to Lindell Ln,1,Unfunded AAA Priority,Potential,6,2.26,3.89,12.3,37.0,0.45,0,0,3,5,Harris Branch Pkwy (near Speyside Dr),SEG-0469,850,17.8,37.2
+191,Walsh Tarlton from HW360 to Bee Caves Rd.,8,Active / In Design,Active,2,0.7,1.35,11.9,24.2,0.67,0,0,0,0,Walsh Tarlton Ln (Sanderling Trl to Bee Caves Rd),SEG-1011,1054,12.5,23.2
+192,Braker from Worn Sole to Harris Branch,1,Active / In Design,Active,2,0.56,2.48,11.8,32.6,0.5,0,0,1,1,Blue Goose Rd (Giles Ln to Amaranth Ln),SEG-1181,1019,13.5,39.2
+193,Latta Dr from Nairn to Davis,8,Active / In Design,Active,2,0.66,0.73,11.7,22.7,0.7,0,0,0,0,Latta Dr (Muskdeer Dr to Alta Loma Dr),SEG-0796,961,15.0,30.2
+194,Purple Sage Dr,1,Unfunded AAA Priority,Potential,2,0.64,0.77,10.8,21.5,0.68,0,0,0,0,Purple Sage Dr (near Lazy Creek Dr),SEG-0449,1075,11.6,36.3
+195,Esperanza Crossing from Burnet Ln. to MoPac Expy.,7,Unfunded AAA Priority,Potential,1,0.28,0.8,10.8,13.7,1.07,0,0,0,0,Kramer Ln (Domain Dr to Alterra Pkwy),SEG-1065,1104,10.8,31.3
+196,Frate Barker Rd. from Brodie Ln. to Menchaca Rd.,5,Active / In Design,Active,3,0.94,1.31,9.4,22.5,0.56,0,0,0,0,Frate Barker Rd (Brodie Ln to Vintage Stave Rd),SEG-0318,1029,13.3,21.5
+197,Kocurek Elem. SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.3,2.73,9.3,17.7,0.72,0,0,0,0,Old Manchaca Rd (Lynnbrook Dr to Menchaca Rd),SEG-0199,986,14.3,32.6
+198,Atkinson (Camino La Costa to Camino La Costa),4,Unfunded AAA Priority,Potential,2,0.48,0.5,8.5,10.9,1.04,0,0,0,0,Atkinson Rd (Blessing Ave to Camino La Costa),SEG-0726,1058,12.4,53.2
+199,Paredes Middle SRTS Unfunded Needs,5,Unfunded AAA Priority,Potential,2,0.63,5.5,8.1,16.2,0.68,0,0,0,0,Bilbrook Pl (Messinger Way to W Slaughter Ln),SEG-0642,1166,8.4,31.5
+200,Del Valle Es Elem. SRTS Unfunded Needs,2,Unfunded AAA Priority,Potential,1,0.21,2.26,8.1,21.1,0.52,0,0,0,1,Pearce Ln (Ross Rd to Alomar Cove),SEG-1255,1171,8.1,28.3
+201,5th St. from Patterson to Baylor,9,Unfunded AAA Priority,Potential,1,0.21,0.71,8.0,9.5,1.14,0,0,0,0,W 5th St (Segment 1),SEG-0050,1176,8.0,44.0
+202,Howard Ln from Dessau to SH 130,1,Unfunded AAA Priority,Potential,6,1.93,4.27,7.6,20.5,0.49,0,0,1,2,E Howard Ln (Harris Branch Pkwy to Titanium St),SEG-0463,1022,13.4,34.3
+203,Hartford from Enfield to Windsor,10,Unfunded AAA Priority,Potential,1,0.2,0.52,7.5,8.6,1.18,0,0,0,0,Hartford Rd (Enfield Rd to Niles Rd),SEG-0636,1189,7.5,39.2
+204,Woodward from Ben White to St Elmo,2,Unfunded AAA Priority,Potential,1,0.24,0.49,7.1,10.4,0.92,0,0,0,0,Woodward St (E Saint Elmo Rd to Freidrich Ln),SEG-0715,1197,7.1,52.0
+205,US 183 and Waterford Centre development,7,Active / In Design,Active,1,0.19,0.2,6.6,8.4,1.07,0,0,0,0,Waterford Centre Blvd (near Research Blvd),SEG-1102,1205,6.6,34.0
+206,Brodie Ln. from FM 1626 to Slaughter Ln.,8,Active / In Design,Active,3,0.81,3.41,6.4,16.1,0.54,0,0,0,0,Brodie Ln (Frate Barker Rd to Gatling Gun Ln),SEG-0632,1171,8.1,28.2
+207,Westminister Drive,4,Unfunded AAA Priority,Potential,2,0.5,1.04,5.8,8.3,0.94,0,0,0,0,Westminster Dr (Peacedale Ln to Waterbrook Dr),SEG-0555,1208,6.4,51.8
+208,Applegate from Cameron to I35,1,Unfunded AAA Priority,Potential,3,0.89,0.9,5.0,8.4,0.81,0,0,0,0,E Applegate Dr (Newport Ave to Dessau Rd),SEG-0202,1212,6.2,45.7
+209,Montopolis Neighborhood connections,3,Unfunded AAA Priority,Potential,1,0.27,0.78,3.9,5.6,0.94,0,0,0,0,Hogan Ave (Community Dr to Montopolis Dr),SEG-1170,1250,3.9,47.2
+210,Onion Creek Pkw from Old San Antonio Rd to Pebble Beach Dr,5,Unfunded AAA Priority,Potential,2,0.3,0.91,3.2,8.9,0.48,0,0,0,0,Onion Creek Pkwy (Pinehurst Dr to Point Clear Ct),SEG-1146,1240,4.8,33.8
+211,Bluebonnet Trail Elementary Phase 3,1,Unfunded AAA Priority,Potential,1,0.34,0.39,3.1,10.0,0.43,0,0,0,0,Farmhaven Rd (Bellingham Dr to Armagh Dr),SEG-0466,1269,3.1,19.4
+212,Technicenter Drive to Southern Walnut Creek Trail connection,1,Unfunded AAA Priority,Potential,1,0.12,0.66,2.0,4.4,0.6,0,0,0,0,Techni Center Dr (Ed Bluestein Blvd to Semi Conductor Dr),SEG-0040,1280,2.0,43.7
