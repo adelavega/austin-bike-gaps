@@ -3,8 +3,8 @@
 The main ranking mixes two different jobs a bikeway can do:
 
   * carry a **long ride** along a street (a 3 to 5 mile trip that stays on one corridor for a mile or more), and
-  * make a **local connection** (a trip under about 1.5 miles to a school, shop, stop or job, or a short link
-    that joins two low-stress neighbourhoods).
+  * make a **local connection** (a trip under about 1.5 miles to a school, shop, transit stop, or job, or a short
+    link that joins two low-stress neighborhoods).
 
 This module separates them. Trip demand is split by trip length and paired with the matching bypass test:
 
@@ -14,9 +14,10 @@ This module separates them. Trip demand is split by trip length and paired with 
 Both parts have to be high for a score to be high: a street that long trips want but that has a calm
 parallel route is not a long-ride gap, and neither is a street with no way around that no long trip uses.
 
-Completed projects get the mirror-image questions, asked of today's low-stress network: how many long and
-local trips have a calm route today that rides on the project, and how many residents and jobs would be cut
-off from their low-stress network if the project were not there.
+Completed projects get the mirror-image questions, asked of today's low-stress network (including short
+signalized crossings at traffic lights, matching the closure-detour router): how many long and local trips
+have a calm route today that rides on the project, and how many residents and jobs would be cut off from
+their low-stress network if the project were not there.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from atx_bike.analysis.latent_flow import _accumulate_shortest_path_flows, build_everyday_gravity_pairs
+from atx_bike.analysis.segment_grid_scorer import SIGNAL_HOP_MAX_M, SIGNAL_HOP_PENALTY_M
 from atx_bike.config import StudyConfig
 from atx_bike.network.graphs import NetworkBundle, load_network_bundle
 from atx_bike.spatial import load_austin_boundary
@@ -65,6 +67,17 @@ def _pct_rank_pos(series: pd.Series) -> pd.Series:
     return out
 
 
+def _calm_edge_masks(bundle: NetworkBundle) -> tuple[pd.Series, pd.Series]:
+    """Return ``(is_ls, is_sig_hop)`` over ``bundle.edges``, matching ``segment_grid_scorer``'s calm graph."""
+    edges = bundle.edges
+    is_ls = edges["lts_built_today"] <= 2
+    sig_ids = set(bundle.nodes.loc[bundle.nodes["is_signalized"].fillna(False), "node_id"].astype(int).tolist())
+    touches_sig = edges["u"].isin(sig_ids) | edges["v"].isin(sig_ids)
+    not_fwy = ~edges["highway"].isin({"motorway", "motorway_link"})
+    is_sig_hop = (~is_ls) & not_fwy & touches_sig & (edges["length_m"] <= SIGNAL_HOP_MAX_M)
+    return is_ls, is_sig_hop
+
+
 def _load_network(cfg: StudyConfig) -> NetworkBundle:
     """Network bundle whose edge table is the Built-Today master table (it carries ``lts_built_today``)."""
     bundle = load_network_bundle(cfg)
@@ -78,8 +91,8 @@ def compute_trip_flows(cfg: StudyConfig, bundle: NetworkBundle, *, force: bool =
 
     Returns one row per network edge with the trips routed over it:
       ``c_*``  shortest path on every traversable street (the same desire-line model as the demand pillar)
-      ``ls_*`` shortest path on today's low-stress network, counted only when that calm route is at most
-               ``CALM_DETOUR_MAX`` times the direct one (a trip that is cut off or sent far around adds nothing)
+      ``ls_*`` shortest path on today's low-stress network (plus short ``<= 65 m`` signalized crossings),
+               counted only when that calm route is at most ``CALM_DETOUR_MAX`` times the direct one
     """
     out_dir = cfg.outputs_dir / "ride_roles"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -90,8 +103,14 @@ def compute_trip_flows(cfg: StudyConfig, bundle: NetworkBundle, *, force: bool =
 
     edges = bundle.edges
     n_edges = int(edges["edge_id"].max()) + 1
+    is_ls, is_sig_hop = _calm_edge_masks(bundle)
+    edges["calm_route_weight_m"] = np.where(
+        is_sig_hop.to_numpy(),
+        edges["length_m"].to_numpy(dtype=np.float64) + SIGNAL_HOP_PENALTY_M,
+        edges["length_m"].to_numpy(dtype=np.float64),
+    )
     mat_c, pair_c = bundle.build_csr_matrix(edges["is_traversable_ideal"])
-    mat_ls, pair_ls = bundle.build_csr_matrix(edges["lts_built_today"] <= 2)
+    mat_ls, pair_ls = bundle.build_csr_matrix(is_ls | is_sig_hop, weight_col="calm_route_weight_m")
 
     austin_geom = load_austin_boundary(cfg, include_limited_purpose=False).geometry.iloc[0]
     shapely.prepare(austin_geom)
@@ -238,51 +257,72 @@ def _activity_points(cfg: StudyConfig) -> tuple[np.ndarray, np.ndarray]:
 def _removal_cutoffs(cfg: StudyConfig, bundle: NetworkBundle, groups: dict[str, np.ndarray]) -> pd.DataFrame:
     """Residents + jobs that lose their low-stress connection if a completed project's edges are taken away.
 
-    Today's low-stress network is rebuilt without the project. People and jobs are attached to the nearest
-    low-stress street still standing within 250 m (the island builder's rule). For every island the project
-    touches, the largest remaining piece is the island that survives; everyone who was on that island and is
-    now on another piece, or has no low-stress street within reach, counts as cut off.
+    Today's low-stress network (``LTS <= 2`` plus short ``<= 65 m`` signalized crossings at traffic lights,
+    matching the closure-detour router) is rebuilt without the project. People and jobs are attached to the
+    nearest genuine low-stress street (``LTS <= 2``) still standing within 250 m (the island builder's rule).
+    For every island the project touches, the largest remaining piece is the island that survives; everyone
+    who was on that island and is now on another piece, or has no low-stress street within reach, counts as
+    cut off.
     """
     edges = bundle.edges
-    ls = edges[edges["lts_built_today"] <= 2]
-    u_raw, v_raw = ls["u"].to_numpy(dtype=np.int64), ls["v"].to_numpy(dtype=np.int64)
-    ls_edge_ids = ls["edge_id"].to_numpy(dtype=np.int64)
-    ls_nodes = np.unique(np.concatenate([u_raw, v_raw]))
-    u_idx, v_idx = np.searchsorted(ls_nodes, u_raw), np.searchsorted(ls_nodes, v_raw)
-    n = len(ls_nodes)
-    node_xy = bundle.node_xy[[bundle.node_id_to_idx[int(nid)] for nid in ls_nodes]]
-    tree = cKDTree(node_xy)
+    is_ls, is_sig_hop = _calm_edge_masks(bundle)
+    calm_mask = is_ls | is_sig_hop
+    calm = edges[calm_mask]
+    calm_is_ls = is_ls[calm_mask].to_numpy(dtype=bool)
+
+    u_raw, v_raw = calm["u"].to_numpy(dtype=np.int64), calm["v"].to_numpy(dtype=np.int64)
+    calm_edge_ids = calm["edge_id"].to_numpy(dtype=np.int64)
+    calm_nodes = np.unique(np.concatenate([u_raw, v_raw]))
+    u_idx, v_idx = np.searchsorted(calm_nodes, u_raw), np.searchsorted(calm_nodes, v_raw)
+    n = len(calm_nodes)
+
+    # Residents and jobs attach only to nodes that sit on a genuine LTS <= 2 street (never a high-stress signal hop)
+    ls_node_mask = np.zeros(n, dtype=bool)
+    ls_node_mask[u_idx[calm_is_ls]] = True
+    ls_node_mask[v_idx[calm_is_ls]] = True
+    ls_pos = np.flatnonzero(ls_node_mask)
+    ls_xy = bundle.node_xy[[bundle.node_id_to_idx[int(calm_nodes[i])] for i in ls_pos]]
+    tree = cKDTree(ls_xy)
 
     act_xy, act_w = _activity_points(cfg)
     k = 12
-    dist, cand = tree.query(act_xy, k=k, distance_upper_bound=250.0, workers=-1)
+    dist, raw_cand = tree.query(act_xy, k=k, distance_upper_bound=250.0, workers=-1)
     reach = np.isfinite(dist[:, 0])
-    act_w, cand, dist = act_w[reach], cand[reach], dist[reach]   # points with no calm street nearby today are left out
+    act_w, raw_cand, dist = act_w[reach], raw_cand[reach], dist[reach]
     cand_ok = np.isfinite(dist)
-    cand = np.where(cand_ok, cand, 0)
+    cand = np.where(cand_ok, ls_pos[np.clip(raw_cand, 0, len(ls_pos) - 1)], 0)
 
     def components(keep: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         adj = csr_matrix((np.ones(int(keep.sum()), dtype=np.int8), (u_idx[keep], v_idx[keep])), shape=(n, n))
         _, labels = connected_components(adj + adj.T, directed=False)
-        degree = np.bincount(np.concatenate([u_idx[keep], v_idx[keep]]), minlength=n)
-        return labels, degree
+        keep_ls = keep & calm_is_ls
+        ls_degree = np.bincount(np.concatenate([u_idx[keep_ls], v_idx[keep_ls]]), minlength=n)
+        return labels, ls_degree
 
-    base_labels, _ = components(np.ones(len(ls), dtype=bool))
+    base_labels, _ = components(np.ones(len(calm), dtype=bool))
     base_island = base_labels[cand[:, 0]]
     order = np.argsort(base_island, kind="stable")
     starts = np.searchsorted(base_island[order], np.arange(base_labels.max() + 2))
 
     rows = []
     for name, edge_ids in groups.items():
-        gone = np.isin(ls_edge_ids, edge_ids)
+        gone = np.isin(calm_edge_ids, edge_ids)
+        if not gone.any():
+            rows.append({
+                "project_name": name,
+                "cut_off_pop_jobs": 0,
+                "pieces_split_off": 0,
+                "largest_piece_split_off": 0,
+            })
+            continue
         touched = np.unique(base_labels[np.concatenate([u_idx[gone], v_idx[gone]])])
-        labels, degree = components(~gone)
+        labels, ls_degree = components(~gone)
         cut_off, fragments, biggest = 0.0, 0, 0.0
         for isl in touched:
             pts = order[starts[isl]:starts[isl + 1]]
             if len(pts) == 0:
                 continue
-            ok = cand_ok[pts] & (degree[cand[pts]] > 0)
+            ok = cand_ok[pts] & (ls_degree[cand[pts]] > 0)
             first = ok.argmax(axis=1)
             has = ok.any(axis=1)
             piece = np.where(has, labels[cand[pts, first]], -1)

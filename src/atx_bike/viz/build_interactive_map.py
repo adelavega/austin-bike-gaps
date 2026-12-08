@@ -652,6 +652,8 @@ def build_interactive_map_assets(cfg: StudyConfig) -> dict[str, Path]:
                 lines,                                                              # 28 encoded polylines
                 str(r["project_name"])[:48] if pd.notna(r["project_name"]) else "", # 29
                 str(r["rec_facility"])[:32] if pd.notna(r["rec_facility"]) else "", # 30
+                round(float(r["score_no_alternative_ride"]), 1) if "score_no_alternative_ride" in r else round(float(r["score_no_alternative"]), 1),  # 31
+                int(r["ride_extra_m"]) if "ride_extra_m" in r else int(r["alt_extra_m"]),  # 32
             ])
 
     payload = {
