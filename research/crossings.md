@@ -1,5 +1,7 @@
 # Crossings: are points cheaper than miles?
 
+> **The numbers here are from before the street data was corrected.** The method holds. For current results see [README.md](README.md).
+
 December 26, 2026. Modeled results, not counts of real riders. Code: `src/atx_bike/packages/crossings.py`.
 
 ## The answer

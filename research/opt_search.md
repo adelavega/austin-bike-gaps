@@ -1,5 +1,7 @@
 # Which streets first, and in what order?
 
+> **The numbers here are from before the street data was corrected.** The method holds. For current results see [README.md](README.md).
+
 December 26, 2026. Code: `src/atx_bike/packages/opt_search.py`. Everything here is modeled, not observed.
 
 **The score.** J is the average of two shares: commutes under 3 miles, and everyday trips, that have a calm route less than 30% longer than the direct one. J is 52.4 once funded work is finished. It is 90.7 if the whole unfunded plan inside Austin (355 miles) is built. The search used half of the 2024 trips. Every score below is on the other half, unless it says otherwise. 2022 commutes were never searched on.

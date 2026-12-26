@@ -1,5 +1,7 @@
 # What it would take to make each street calm, and what SB 441 would stop
 
+> **The numbers here are from before the street data was corrected.** The method holds. For current results see [README.md](README.md).
+
 December 26, 2026. Code: `src/atx_bike/packages/buildability.py`. This is a screening of City and TxDOT records, not a design. The SB 441 part is a reading of a filed bill, not legal advice.
 
 **Scale used throughout.** J is the average of two shares: short commutes, and everyday trips, that have a calm route less than 30% longer than the direct one. J is 52.4 once funded work is finished and 90.7 if the whole unfunded plan inside Austin (355 miles) is built. "Share of the payoff" means share of that 38.3-point gain. All scores are on the half of trips held back for testing.

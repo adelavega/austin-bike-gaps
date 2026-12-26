@@ -1,5 +1,7 @@
 # What should a $40M bikeway bond buy first?
 
+> **The numbers here are from before the street data was corrected.** The method holds. For current results see [README.md](README.md).
+
 December 26, 2026. Code: `src/atx_bike/packages/opt_dollars.py`. Method: the search in `research/opt_search.md`, with dollars in place of miles. Costs come from `research/buildability.md`. Trips and costs are modeled, not observed.
 
 **The score.** J is the average of two shares: commutes under 3 miles, and everyday trips, that have a calm route less than 30% longer than the direct one. It is 52.9 once funded work is finished and 90.9 if the whole unfunded plan is built ($1.06 billion). These figures use the corrected everyday trips, so they differ slightly from `opt_search.md`. The search used half of the trips. All J values are on the other half unless marked.

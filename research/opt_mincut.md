@@ -1,5 +1,7 @@
 # What is the most N miles can unlock? Packages and a ceiling (`opt_mincut`)
 
+> **The numbers here are from before the street data was corrected.** The method holds. For current results see [README.md](README.md).
+
 Task: best sets of links to build at 10 to 200 miles from the 'plan' menu (unfunded Bike Plan links inside Austin,
 2,343 units, 355 mi), and a number no package of that length can beat. Everything here is modeled. Nobody has
 observed these trips change route.
