@@ -24,6 +24,7 @@ import shapely
 from shapely.geometry import LineString, MultiLineString, MultiPolygon, Point, Polygon
 from shapely.ops import linemerge
 
+from atx_bike.analysis.prioritize_existing import load_moped_projects
 from atx_bike.config import StudyConfig
 from atx_bike.spatial import load_austin_boundary
 
@@ -404,8 +405,8 @@ def build_interactive_map_assets(cfg: StudyConfig) -> dict[str, Path]:
     hexes = _build_hex_grid(bg_prop, austin_geom, x0, y0, unit_m, hex_radius_m=hex_radius_m)
 
     # 7. Built Today (Complete) & Funded/Construction AAA Bicycle Priority Network
-    aaa = gpd.read_parquet(cfg.raw_dir / "coa" / "aaa_moped_lines.parquet").to_crs(cfg.metric_crs)
-    aaa["phase"] = aaa["current_phase_name_simple"].fillna("Potential").astype(str)
+    aaa = load_moped_projects(cfg)
+    aaa = aaa[aaa["in_aaa_layer"]]
     aaa_in = aaa[aaa.geometry.intersects(austin_geom)].copy()
 
     built_gdf = aaa_in[aaa_in["phase"] == "Complete"].copy()

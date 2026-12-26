@@ -25,7 +25,7 @@ from atx_bike.config import StudyConfig
 from atx_bike.network.builder import normalize_coa_facility_tier
 from atx_bike.network.graphs import NetworkBundle, load_network_bundle
 from atx_bike.network.lts import score_dataframe_lts
-from atx_bike.spatial import conflate_lines_by_buffer_and_bearing, load_austin_boundary
+from atx_bike.spatial import load_austin_boundary, match_lines_locally
 
 
 def _pct_rank(series: pd.Series) -> pd.Series:
@@ -36,6 +36,55 @@ def _pct_rank(series: pd.Series) -> pd.Series:
     if pos.any():
         out.loc[pos] = s.loc[pos].rank(pct=True) * 100.0
     return out
+
+
+TIER_RANK = {"none": 0, "bike_lane": 1, "buffered_lane": 2, "neighborhood_bikeway": 3, "separated": 4}
+# When City projects overlap: Complete > Construction > Active > Potential > On hold
+PHASE_RANK = {"Complete": 4, "Construction": 3, "Active": 2, "Potential": 1, "On hold": 0}
+MOPED_COLS = ["project_id", "project_name", "phase", "component_name_full", "project_sponsor"]
+
+
+def load_moped_projects(cfg: StudyConfig) -> gpd.GeoDataFrame:
+    """City bikeway project components with a ``phase`` and a normalized facility ``tier``.
+
+    The AAA project layer plus the finished and under-construction bikeways it leaves out. Projects listed in
+    ``moped_active_but_not_funded`` keep their finished parts, and their Active parts count as Potential.
+    """
+    aaa = gpd.read_parquet(cfg.raw_dir / "coa" / "aaa_moped_lines.parquet").to_crs(cfg.metric_crs)
+    built = gpd.read_parquet(cfg.raw_dir / "coa" / "moped_built_lines.parquet").to_crs(cfg.metric_crs)
+    built = built[~built["project_component_id"].isin(aaa["project_component_id"])]
+    built = built[built["component_name_full"].map(normalize_coa_facility_tier).map(TIER_RANK) >= TIER_RANK["neighborhood_bikeway"]]
+    m = gpd.GeoDataFrame(pd.concat([aaa.assign(in_aaa_layer=True), built.assign(in_aaa_layer=False)], ignore_index=True), crs=cfg.metric_crs)
+    m = m[m.geometry.notna() & ~m.geometry.is_empty].reset_index(drop=True)
+    m["phase"] = m["current_phase_name_simple"].fillna("Potential").astype(str)
+    held = m["project_id"].isin([int(k) for k in cfg.raw.get("moped_active_but_not_funded", {})]) & m["phase"].eq("Active")
+    m.loc[held, "phase"] = "Potential"
+    m["phase_rank"] = m["phase"].map(PHASE_RANK).fillna(0).astype(int)
+    m["tier"] = m["component_name_full"].map(normalize_coa_facility_tier)
+    return m
+
+
+def match_moped_projects(edges: gpd.GeoDataFrame, moped: gpd.GeoDataFrame) -> pd.DataFrame:
+    """Put City projects on network edges. Returns, indexed like ``edges``:
+
+    ``tier_complete``, ``tier_funded``, ``tier_potential``: the best facility each group of projects builds there.
+    They are kept apart so that a finished painted lane cannot hide a funded protected one on the same block.
+    ``MOPED_COLS``: the one project that describes the edge. Low-stress bikeways come first, then the furthest-along phase.
+    """
+    hit = match_lines_locally(edges.geometry.to_numpy(), moped.geometry)
+    m = hit.groupby(["edge", "line"]).agg(samples=("s", "nunique"), d=("d", "mean")).reset_index()
+    m = m[m["samples"] >= 3]
+    m["tier"] = moped["tier"].map(TIER_RANK).to_numpy()[m["line"]]
+    m["phase_rank"] = moped["phase_rank"].to_numpy()[m["line"]]
+    out = pd.DataFrame(index=edges.index)
+    name = {v: k for k, v in TIER_RANK.items()}
+    for col, ranks in (("tier_complete", (4,)), ("tier_funded", (2, 3)), ("tier_potential", (1,))):
+        best = m[m["phase_rank"].isin(ranks)].groupby("edge")["tier"].max()
+        out[col] = pd.Series(np.arange(len(edges)), index=edges.index).map(best).fillna(0).astype(int).map(name)
+    m["calm"] = m["tier"] >= TIER_RANK["neighborhood_bikeway"]
+    one = m.sort_values(["calm", "phase_rank", "tier", "samples", "d"], ascending=[False, False, False, False, True]).drop_duplicates("edge")
+    rows = moped[MOPED_COLS].iloc[one["line"]].set_axis(edges.index[one["edge"]])
+    return out.join(rows)
 
 
 def _compute_commute_stage_stats(
@@ -166,28 +215,18 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
     shapely.prepare(austin_geom)
 
     # --- 1. Conflate Live Moped AAA Project Status onto Master Edges ---
-    moped = gpd.read_parquet(cfg.raw_dir / "coa" / "aaa_moped_lines.parquet").to_crs(cfg.metric_crs)
-    moped["phase"] = moped["current_phase_name_simple"].fillna("Potential").astype(str)
-    # Priority order when overlapping components exist: Complete > Construction > Active > Potential
-    phase_rank = {"Complete": 4, "Construction": 3, "Active": 2, "Potential": 1, "On hold": 0}
-    moped["phase_rank"] = moped["phase"].map(phase_rank).fillna(0)
-    moped_sorted = moped.sort_values("phase_rank", ascending=False).reset_index(drop=True)
-
     print("  [moped] Conflating live Nov 2026 Moped AAA implementation phases onto Austin edges...")
-    m_cols = ["project_id", "project_name", "phase", "component_name_full", "project_sponsor"]
-    matched_m = conflate_lines_by_buffer_and_bearing(master, moped_sorted, m_cols, buffer_m=20.0)
-    for c in m_cols:
+    moped = load_moped_projects(cfg)
+    matched_m = match_moped_projects(master, moped)
+    for c in MOPED_COLS:
         master[f"moped_{c}"] = matched_m[c]
 
     # Build refined Built-Today (Graph A) vs Funded-Pipeline (Graph A+) vs Full-Plan (Graph B) LTS
-    tier_rank = {"none": 0, "bike_lane": 1, "buffered_lane": 2, "neighborhood_bikeway": 3, "separated": 4}
-    moped_tier = master["moped_component_name_full"].map(normalize_coa_facility_tier)
+    tier_rank = TIER_RANK
 
     # Built Today: existing facility upgraded if Moped says Complete with AAA-grade facility
-    moped_complete = master["moped_phase"].eq("Complete")
     fac_today = [
-        max(ex, mt, key=lambda t: tier_rank[t]) if mc else ex
-        for ex, mt, mc in zip(master["facility_existing"], moped_tier, moped_complete)
+        max(ex, mt, key=lambda t: tier_rank[t]) for ex, mt in zip(master["facility_existing"], matched_m["tier_complete"])
     ]
     master["facility_built_today"] = fac_today
     master["lts_built_today"] = score_dataframe_lts(master, facility_col="facility_built_today")
@@ -196,20 +235,18 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
     trail_funded = master["trail_build_status"].fillna("").astype(str).str.upper().isin(
         {"CONSTRUCTION", "DESIGN", "PRELIMINARY_ENGINEERING"}
     )
-    moped_funded = master["moped_phase"].isin({"Construction", "Active"})
     fac_funded = [
-        "separated" if tf else (max(ft, mt, key=lambda t: tier_rank[t]) if mf else ft)
-        for ft, mt, mf, tf in zip(fac_today, moped_tier, moped_funded, trail_funded)
+        "separated" if tf else max(ft, mt, key=lambda t: tier_rank[t])
+        for ft, mt, tf in zip(fac_today, matched_m["tier_funded"], trail_funded)
     ]
     master["facility_funded_pipeline"] = fac_funded
     master["lts_funded_pipeline"] = score_dataframe_lts(master, facility_col="facility_funded_pipeline")
 
     # Full Plan (Graph B): the funded pipeline, the adopted plan and Moped Potential AAA, whichever is best on each edge.
     # Starting from the pipeline matters: some finished or funded work is not in the plan layers.
-    moped_pot = master["moped_phase"].eq("Potential")
     fac_full = [
-        max(ff, fp, mt if mp else "none", key=lambda t: tier_rank[t])
-        for ff, fp, mt, mp in zip(fac_funded, master["facility_planned"], moped_tier, moped_pot)
+        max(ff, fp, mt, key=lambda t: tier_rank[t])
+        for ff, fp, mt in zip(fac_funded, master["facility_planned"], matched_m["tier_potential"])
     ]
     master["facility_full_plan"] = fac_full
     master["lts_full_plan"] = score_dataframe_lts(master, facility_col="facility_full_plan")
@@ -355,7 +392,7 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
 
     # --- 4. Project-Level Prioritization of ALL Unbuilt Moped AAA Projects ---
     print("  [prioritize] Scoring all unbuilt Moped AAA projects against TODAY's built network (Graph A)...")
-    unbuilt = moped[moped["phase"].isin({"Potential", "Active", "Construction", "On hold"})].copy()
+    unbuilt = moped[moped["in_aaa_layer"] & moped["phase"].isin({"Potential", "Active", "Construction", "On hold"})].copy()
     # Keep projects intersecting Austin Full Purpose
     unbuilt = unbuilt[shapely.intersects(unbuilt.geometry.to_numpy(), austin_geom)].copy()
 
