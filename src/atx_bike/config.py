@@ -60,6 +60,11 @@ class StudyConfig:
         return self.raw["datasets"]
 
 
+def is_current(output: Path, *inputs: Path) -> bool:
+    """True if ``output`` exists and is newer than every input, so a saved result can be reused."""
+    return output.exists() and all(output.stat().st_mtime >= p.stat().st_mtime for p in inputs)
+
+
 def load_config(config_path: Path = DEFAULT_CONFIG_PATH) -> StudyConfig:
     with config_path.open("r", encoding="utf-8") as fh:
         data = yaml.safe_load(fh)

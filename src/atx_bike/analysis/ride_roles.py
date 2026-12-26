@@ -36,7 +36,7 @@ from scipy.spatial import cKDTree
 
 from atx_bike.analysis.latent_flow import _accumulate_shortest_path_flows, build_everyday_gravity_pairs
 from atx_bike.analysis.segment_grid_scorer import SIGNAL_HOP_MAX_M, SIGNAL_HOP_PENALTY_M
-from atx_bike.config import StudyConfig
+from atx_bike.config import StudyConfig, is_current
 from atx_bike.network.graphs import NetworkBundle, calm_edges, load_network_bundle
 from atx_bike.spatial import load_austin_boundary
 from atx_bike.viz.build_interactive_map import _geom_to_lines
@@ -97,7 +97,8 @@ def compute_trip_flows(cfg: StudyConfig, bundle: NetworkBundle, *, force: bool =
     out_dir = cfg.outputs_dir / "ride_roles"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "edge_trip_flows.parquet"
-    if out_path.exists() and not force:
+    master = cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet"
+    if not force and is_current(out_path, master, cfg.processed_dir / "austin_destinations.parquet"):
         print(f"  [skip] {out_path.name} already exists (pass force=True to re-route)")
         return pd.read_parquet(out_path)
 

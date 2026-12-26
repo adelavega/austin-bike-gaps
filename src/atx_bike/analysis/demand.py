@@ -14,7 +14,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from atx_bike.config import StudyConfig
+from atx_bike.config import StudyConfig, is_current
 
 
 def build_short_trip_lodes_od(
@@ -85,7 +85,8 @@ def build_short_trip_lodes_od(
 def build_everyday_destinations(cfg: StudyConfig, *, force: bool = False) -> Path:
     """Combine CoA Schools, CoA Parks, CapMetro Transit Hubs, and OSM Everyday POIs into one metric GeoParquet."""
     out_path = cfg.processed_dir / "austin_destinations.parquet"
-    if out_path.exists() and not force:
+    sources = ("coa/schools", "coa/parks", "transit/capmetro_stops_freq", "osm/osm_pois_austin")
+    if not force and is_current(out_path, *(cfg.raw_dir / f"{s}.parquet" for s in sources)):
         print(f"  [skip] {out_path.name} already exists")
         return out_path
 
