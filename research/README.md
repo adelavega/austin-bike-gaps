@@ -51,28 +51,45 @@ Share of the $40M gain that is left, after choosing the list again under each ru
 - Spending is uneven: about $1.4M in District 1 and $1.5M in District 4, against $6.9M in District 7 and $6.5M in District 9.
 - 77 of the 113 stretches are under half a mile.
 
-## Corrected data
+## Does the list still work on the fixed site network?
 
-The list uses a corrected street network (`src/atx_bike/packages/corrections.py`). **The published site does not.** Short commutes with a calm route:
+**Yes, with a slightly smaller gain.** The list was chosen before the site's own pipeline was fixed (next section). Scored on the fixed network, which also counts more commutes:
 
-| | Published | Corrected |
+| Spend | Short commuters with a calm route | Share of 76,913 |
 |---|---|---|
-| Today | 41% | 45% |
-| Funded work finished | 52% | 60% |
-| Whole Bike Plan | 91% | 93% |
+| Funded work only | 44,899 | 58.4% |
+| $5M | 48,401 | 62.9% |
+| $10M | 49,773 | 64.7% |
+| $15M | 50,440 | 65.6% |
+| $25M | 51,783 | 67.3% |
+| $40M | 53,206 | 69.2% |
 
-## Problems in the published pipeline, not yet fixed there
+That is about 8,300 more commuters, against 8,800 above. 96% of the list's miles are still stressful and unfunded. The list has not been chosen again on the fixed network, and the other lists have not been compared on it. To repeat this: `python -m atx_bike.packages.recheck`.
 
-1. About 16 miles of funded or finished work still counts as a gap. `prioritize_existing.py:171` sorts by project phase, `spatial.py:117` sorts again and loses it, and curved projects fail the direction match.
-2. About 47 miles are assumed to be 35 mph where the City posts 25 or 30. About 20 miles go the other way.
-3. `ingest/transit.py` adds up every schedule period, a median of 8.7 times too many departures. Transit gets 51% of destination weight where it should get 41%.
-4. `network/builder.py` reads `crossing:signals=no` as a signal. It is the only reason 3,974 of 10,237 corners are flagged as signalized.
-5. Corners mapped a few feet apart are blocked, such as W 6th at Blanco. This lowers today's commute share by 0.8 to 0.9 points.
-6. About 10% of commutes and 12% of everyday weight are dropped without a note, because their nearest corner is cut off from the network.
-7. The full-plan share leaves out 597 funded or finished links (about 21 miles). 90.8% should be about 91.8%, before the fixes above.
-8. The 65% to 29% calm-island figure is mostly an artifact of how the map is cut. Do not quote it.
+## Problems found in the published pipeline, fixed on this branch
 
-The list corrects 1, 2 and 3. It does not correct 4, 5, 6 or 8.
+The live site still has all eight until this branch is merged. Short commutes with a calm route:
+
+| | Live site | Fixed on this branch | Used to choose the list |
+|---|---|---|---|
+| Today | 40.8% | 46.5% | 45% |
+| Funded work finished | 52.2% | 58.4% | 60% |
+| Whole Bike Plan | 90.8% | 94.2% | 93% |
+
+1. About 16 miles of funded or finished work counted as a gap. Projects are now matched piece by piece, so curved and overlapping ones are found.
+2. About 47 miles were assumed to be 35 mph where the City posts 25 or 30, and about 20 miles went the other way. The City's posted limit now comes first.
+3. Bus departures were added up over every schedule period, a median of 8.7 times too many. Now one ordinary weekday counts.
+4. `crossing:signals=no` was read as a signal. It was the only reason 3,974 of 10,237 corners were flagged as signalized.
+5. Corners mapped a few feet apart were blocked, such as W 6th at Blanco. They now count as one crossing.
+6. About 10% of commutes were dropped without a note, because their nearest corner was cut off from the network. They now start from the nearest connected corner.
+7. The full-plan share left out funded or finished links that are not in the plan layers.
+8. The share of residents in the largest calm island fell from 65.9% to 29.0% once crossings needed a signal, mostly because of how the map was cut. It is now 72.2% and 48.2%.
+
+Five projects the City's tracker calls active are counted as unfunded, because the City's pages describe only a study or a hold: Loop 360, Brodie Ln, the YBC Trail, Menchaca Rd and William Cannon Dr. They are listed under `moped_active_but_not_funded` in the config.
+
+One small error is left: the bus feed calls the Red Line light rail, and `ingest/transit.py` looks for commuter rail, so its stations get no extra weight.
+
+The list itself was chosen with an overlay on the older network (`src/atx_bike/packages/corrections.py`), which corrects 1, 2 and 3 and not the rest. Commit `e45b9ab` has everything as it was then.
 
 ## Which file has what
 
@@ -85,4 +102,4 @@ The list corrects 1, 2 and 3. It does not correct 4, 5, 6 or 8.
 | `val_metrobike.md`, `val_city.md` | Tests against real riding and crashes | Current; the evidence is weak |
 | `opt_search.md`, `opt_dollars.md`, `opt_mincut.md`, `buildability.md`, `crossings.md` | How the list was found | Methods hold; numbers are from before the corrections |
 
-To rebuild the list: `python -m atx_bike.packages.opt_final`, then `python -m atx_bike.packages.finalize`.
+To rebuild the list, use commit `e45b9ab`: `python -m atx_bike.packages.opt_final`, then `python -m atx_bike.packages.finalize`.
