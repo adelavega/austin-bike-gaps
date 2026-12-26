@@ -355,7 +355,9 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     osm_x_path = cfg.raw_dir / "osm" / "osm_crossings_signals_austin.parquet"
     if osm_x_path.exists():
         ox = gpd.read_parquet(osm_x_path).to_crs(cfg.metric_crs)
-        ox_sig = ox[(ox["highway"] == "traffic_signals") | (ox["crossing_signals"].notna())]
+        # ``crossing:signals=no`` says there is no signal, so the tag has to be read, not just present
+        has_ped_signal = ox["crossing_signals"].fillna("no").astype(str).str.lower().ne("no")
+        ox_sig = ox[(ox["highway"] == "traffic_signals") | (ox["crossing"] == "traffic_signals") | has_ped_signal]
         sig_points.append(ox_sig[["geometry"]])
     if sig_points:
         print("[network] Tagging signalized/PHB intersection nodes...")
