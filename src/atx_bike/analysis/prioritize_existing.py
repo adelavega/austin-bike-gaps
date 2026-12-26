@@ -372,7 +372,7 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
         bias_v2_rows.append(
             {
                 "status_of_scary_road_today": bucket,
-                "miles": round(mi, 1),
+                "centerline_miles": round(mi, 1),
                 "share_of_scary_mi_pct": round(100.0 * mi / max(float(fp_hs["len_miles"].sum()), 0.1), 1),
                 "had_true_bike_lane_pct": round(100.0 * _wmean(g, "had_true_bike_lane"), 1),
                 "had_shoulder_only_pct": round(100.0 * _wmean(g, "had_shoulder_only"), 1),
@@ -383,7 +383,7 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
                 "mean_obs_speed_mph": round(_wmean(g, "obs_allspeed"), 1),
                 "total_ksi": int(g["vz_total_ksi"].sum()),
                 "ped_bike_ksi": int((g["vz_ped_ksi"] + g["vz_bike_micro_ksi"]).sum()),
-                "ksi_per_mile": round(float(g["vz_total_ksi"].sum()) / max(mi, 0.1), 2),
+                "ksi_per_centerline_mi": round(float(g["vz_total_ksi"].sum()) / max(mi, 0.1), 2),
                 "on_hin_pct": round(100.0 * _wmean(g, "is_hin_combined"), 1),
                 "zero_car_hh_pct": round(100.0 * _wmean(g, "zero_veh_share"), 1),
             }

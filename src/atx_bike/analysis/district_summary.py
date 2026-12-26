@@ -14,7 +14,8 @@ from atx_bike.config import StudyConfig
 def build_council_district_scorecard(cfg: StudyConfig) -> Path:
     """Aggregate network stress, planned upgrades, missing links, and Vision Zero KSI by Council District 1-10."""
     ml_dir = cfg.outputs_dir / "missing_links"
-    master = gpd.read_parquet(ml_dir / "austin_master_scored_edges.parquet")
+    # The full plan here is the same one the stage benchmarks use: funded, planned and City-tracked projects together
+    master = gpd.read_parquet(cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet")
     hot = pd.read_csv(ml_dir / "barrier_crossing_hotspots.csv")
     gaps_b = pd.read_csv(ml_dir / "island_gaps_remaining_after_plan.csv")
 
@@ -24,8 +25,8 @@ def build_council_district_scorecard(cfg: StudyConfig) -> Path:
         fp["ctn_maintenance_agency"].fillna("").astype(str).str.contains("TXDOT", case=False)
         | fp["txdot_hwy"].notna()
     )
-    fp["is_hs_existing"] = fp["lts_existing"] >= 3
-    fp["is_hs_planned"] = fp["lts_planned"] >= 3
+    fp["is_hs_existing"] = fp["lts_built_today"] >= 3
+    fp["is_hs_planned"] = fp["lts_full_plan"] >= 3
     fp["is_unplanned_missed_arterial"] = fp["is_hs_existing"] & fp["is_hs_planned"] & (fp["latent_demand_score"] >= 15.0)
 
     rows = []
