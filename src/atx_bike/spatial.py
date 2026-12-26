@@ -169,6 +169,19 @@ def match_lines_locally(
     return pd.concat(out, ignore_index=True)
 
 
+_STREET_WORDS = (
+    r"\b(?:N|S|E|W|NORTH|SOUTH|EAST|WEST|ST|STREET|RD|ROAD|DR|DRIVE|LN|LANE|AVE|AVENUE|BLVD|BOULEVARD|PKWY|PARKWAY|CIR|CIRCLE|"
+    r"CT|COURT|CV|COVE|TRL|TRAIL|WAY|PL|PLACE|LOOP|PASS|BND|BEND|RUN|HWY|EXPY|TRACE|TRCE|SKYWAY|SKWY|HOLLOW|HOLW|TER|TERRACE|"
+    r"SQ|SQUARE|XING|CROSSING|PT|POINT|PATH|SVRD|FRNTG|NB|SB|EB|WB)\b"
+)
+
+
+def street_name_key(names: pd.Series) -> pd.Series:
+    """The distinctive part of a street name ("N Lamar Blvd" and "NORTH LAMAR BOULEVARD" both give "LAMAR")."""
+    up = names.fillna("").astype(str).str.upper()
+    return up.str.replace(_STREET_WORDS, " ", regex=True).str.replace(r"[^A-Z0-9]+", "", regex=True)
+
+
 def _directed_bearing_deg(geom: LineString) -> float:
     """Compute directed bearing in [0, 360) degrees from start to end of a line."""
     if geom is None or geom.is_empty:

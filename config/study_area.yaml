@@ -32,6 +32,10 @@ datasets:
       service: "Bike_Level_of_Comfort_CTN"
       layer_id: 0
       description: "Comprehensive Transportation Network with Bike Level of Comfort & street attributes"
+    ctn_speed_limits:
+      service: "Comprehensive_Transportation_Network_Maint_Speed_Limitview"
+      layer_id: 0
+      description: "City posted speed limits, used where the comfort layer, TxDOT and OpenStreetMap have none"
     aaa_moped_lines:
       service: "All_Ages_and_Abilities_Bicycle_Network_(Moped)"
       layer_id: 1

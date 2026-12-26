@@ -32,7 +32,7 @@ from atx_bike.network.lts import (
     parse_maxspeed_mph,
     score_dataframe_lts,
 )
-from atx_bike.spatial import conflate_lines_by_buffer_and_bearing
+from atx_bike.spatial import conflate_lines_by_buffer_and_bearing, match_lines_locally, street_name_key
 
 # Highway classes considered part of the navigable street + trail graph (motorways kept for barrier/crossing context)
 ROUTABLE_HIGHWAYS = {
@@ -217,6 +217,20 @@ def infer_osm_facility_tier(df: pd.DataFrame) -> pd.Series:
     return out
 
 
+def city_posted_speed(edges_m: gpd.GeoDataFrame, limits: gpd.GeoDataFrame) -> pd.Series:
+    """City posted speed limit (mph) on each edge, or NaN.
+
+    The street name must match, so that an alley does not take the limit of the arterial beside it.
+    """
+    lim = limits[(limits["LINE_TYPE"] == "On-Street") & (limits["SPEED_LIMIT"] >= 15) & limits.geometry.notna()].reset_index(drop=True)
+    m = match_lines_locally(edges_m.geometry.to_numpy(), lim.geometry)
+    name = street_name_key(edges_m["name"]).to_numpy()[m["edge"]]
+    m = m[(name != "") & (name == street_name_key(lim["FULL_STREET_NAME"]).to_numpy()[m["line"]])]
+    m = m.sort_values("d").drop_duplicates(["edge", "s"])
+    mph = pd.Series(lim["SPEED_LIMIT"].to_numpy(float)[m["line"]]).groupby(m["edge"].to_numpy()).median()
+    return pd.Series(np.arange(len(edges_m)), index=edges_m.index).map(mph).astype(float)
+
+
 def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str, Path]:
     """Build and save the unified Austin network (edges & nodes in metric CRS) ready for Graphs A/B/C."""
     out_edges = cfg.processed_dir / "austin_network_edges.parquet"
@@ -360,7 +374,16 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     tx_spd = pd.to_numeric(edges_m.get("txdot_spd_max"), errors="coerce")
     tx_spd = tx_spd.where((tx_spd >= 10) & (tx_spd <= 85))
     default_spd = edges_m["highway"].map(DEFAULT_SPEED_BY_HIGHWAY).fillna(30.0)
-    edges_m["effective_speed_mph"] = ctn_spd.combine_first(tx_spd).combine_first(osm_spd).combine_first(default_spd)
+    known_spd = ctn_spd.combine_first(tx_spd).combine_first(osm_spd)
+    # Before assuming a limit from the street class, look in the City's own speed limit layer
+    lim_path = cfg.raw_dir / "coa" / "ctn_speed_limits.parquet"
+    edges_m["city_speed_limit"] = np.nan
+    if lim_path.exists():
+        print("[network] Filling missing speeds from CoA posted speed limits...")
+        todo = known_spd.isna() & ~edges_m["highway"].isin({"cycleway", "footway", "path", "pedestrian", "track", "bridleway"})
+        limits = gpd.read_parquet(lim_path).to_crs(cfg.metric_crs)
+        edges_m.loc[todo, "city_speed_limit"] = city_posted_speed(edges_m[todo], limits)
+    edges_m["effective_speed_mph"] = known_spd.combine_first(edges_m["city_speed_limit"]).combine_first(default_spd)
 
     osm_lanes = edges_m["lanes"].map(parse_lanes)
     ctn_lanes = pd.to_numeric(edges_m.get("ctn_thru_lane_count"), errors="coerce")
