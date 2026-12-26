@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Open-data analysis of Austin's bicycle network: 1,294 high-stress city street segments scored by parallel bypass detours, short-trip demand, connectivity, safety, and equity." />
+  <meta name="description" content="Open-data analysis of Austin's bicycle network: 1,219 high-stress city street segments scored by parallel bypass detours, short-trip demand, connectivity, safety, and equity." />
   <title>Austin Bike Gaps: Finding Missing Links in Austin's Bicycle Network</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -155,7 +155,7 @@
         <div aria-label="TL;DR summary" class="border-y border-[var(--border)] py-5 space-y-2 max-w-[65ch]">
           <div class="text-sm font-semibold text-[var(--primary)]">TL;DR</div>
           <p class="text-base text-[var(--foreground)] leading-relaxed">
-            We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,294 segments) using public Census commute, destination, crash, and street-network data rather than today's cyclist counts, isolating irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's Bike Plan and <strong>All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, yet 59% of short commutes remain blocked today and 22% of Top-100 gaps sit outside the AAA funding queue.
+            We score every ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city street in Austin (1,219 segments) using public Census commute, destination, crash, and street-network data rather than today's cyclist counts, isolating irreplaceable bottlenecks with heavy short-trip demand and no calm side-street bypass. Austin's Bike Plan and <strong>All Ages and Abilities (AAA)</strong> pipeline already target most top gaps, yet 54% of short commutes remain blocked today and 15% of Top-100 gaps sit outside the AAA funding queue.
           </p>
         </div>
 
@@ -169,24 +169,24 @@
       <!-- Marginal Architectural Key-Figure Ledger (No Rounded KPI Cards) -->
       <aside aria-label="Headline network figures" class="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-8 grid grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-6 lg:divide-y lg:divide-[var(--border)]">
         <div class="lg:pt-0">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">59.2%</div>
+          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">53.5%</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Short commutes blocked today</div>
           <div class="text-sm text-[var(--muted-foreground)] mt-0.5">&le; 3 mi jobs cut off or forced onto a &ge; 30% detour</div>
         </div>
         <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">773 mi</div>
+          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">804 mi</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Unfunded AAA backlog</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">Compared with 399 mi built and 322 mi active</div>
+          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">Compared with 401 mi built and 287 mi active</div>
         </div>
         <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">1,294</div>
+          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">1,219</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">City street segments scored</div>
           <div class="text-sm text-[var(--muted-foreground)] mt-0.5">Uniform ~3-block <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80">high-stress</a> city chunks</div>
         </div>
         <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">116 mi</div>
+          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">64 mi</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">In Bike Plan, off the AAA list</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">370 segments outside the funding queue</div>
+          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">204 segments outside the funding queue</div>
         </div>
       </aside>
     </section>
@@ -196,7 +196,7 @@
       <div class="space-y-3 max-w-[65ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">How importance scores are calculated</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          We split Austin's <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city streets into <strong class="text-[var(--foreground)]">1,294 uniform ~3-block segments</strong> (excluding highway frontage roads) and give each segment a <strong class="text-[var(--foreground)]">0 to 100 Importance Score</strong> in two steps.
+          We split Austin's <a href="#high-stress-def" class="text-[var(--link)] underline decoration-dotted underline-offset-4 hover:opacity-80 font-medium">high-stress</a> city streets into <strong class="text-[var(--foreground)]">1,219 uniform ~3-block segments</strong> (excluding highway frontage roads) and give each segment a <strong class="text-[var(--foreground)]">0 to 100 Importance Score</strong> in two steps.
         </p>
       </div>
 
@@ -310,9 +310,9 @@
           <!-- Stage 1 -->
           <rect x="2" y="6" width="256" height="124" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1" />
           <text x="18" y="30" font-size="13" font-weight="700" fill="var(--chart-2)">1. Real short trips (&le; 3 mi)</text>
-          <text x="18" y="56" font-size="13.5" font-weight="600" fill="var(--foreground)">69,390 job commutes</text>
+          <text x="18" y="56" font-size="13.5" font-weight="600" fill="var(--foreground)">76,913 job commutes</text>
           <text x="18" y="75" font-size="13" fill="var(--muted-foreground)">U.S. Census LODES8 (2024)</text>
-          <text x="18" y="101" font-size="13.5" font-weight="600" fill="var(--foreground)">7,471 local destinations</text>
+          <text x="18" y="101" font-size="13.5" font-weight="600" fill="var(--foreground)">7,469 local destinations</text>
           <text x="18" y="119" font-size="13" fill="var(--muted-foreground)">Schools, parks, transit, groceries</text>
 
           <line x1="262" y1="68" x2="290" y2="68" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arr)" />
@@ -342,13 +342,13 @@
         <div class="space-y-2 border-t-2 pt-4" style="border-color:var(--chart-2)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">Work commutes: U.S. Census LEHD LODES8 (2024)</h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-            Built from anonymous unemployment-insurance wage records, LODES8 measures how many workers live in Census Block A and work in Census Block B regardless of how they travel today. We filter to all <strong class="text-[var(--foreground)]">69,390 real Austin commutes under 3 miles</strong> and isolate the <strong class="text-[var(--foreground)]">59.2% cut off or forced onto long detours</strong> on today's low-stress network.
+            Built from anonymous unemployment-insurance wage records, LODES8 measures how many workers live in Census Block A and work in Census Block B regardless of how they travel today. We filter to all <strong class="text-[var(--foreground)]">76,913 real Austin commutes under 3 miles</strong> and isolate the <strong class="text-[var(--foreground)]">53.5% cut off or forced onto long detours</strong> on today's low-stress network.
           </p>
         </div>
         <div class="space-y-2 border-t-2 pt-4" style="border-color:var(--chart-1)">
-          <h3 class="text-base font-semibold text-[var(--foreground)]">Everyday errands and transit: 7,471 local destinations</h3>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Everyday errands and transit: 7,469 local destinations</h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-            Most short bike trips are not commutes to an office. From every populated Austin block (2020 Census), a gravity model routes trips under 3 miles to <strong class="text-[var(--foreground)]">279 schools</strong> and <strong class="text-[var(--foreground)]">370 parks</strong> (City of Austin), <strong class="text-[var(--foreground)]">2,339 transit stops</strong> (CapMetro GTFS), plus <strong class="text-[var(--foreground)]">600 groceries, 400 healthcare sites, 200 civic hubs, and 3,283 local food and retail spots</strong> (OpenStreetMap).
+            Most short bike trips are not commutes to an office. From every populated Austin block (2020 Census), a gravity model routes trips under 3 miles to <strong class="text-[var(--foreground)]">279 schools</strong> and <strong class="text-[var(--foreground)]">370 parks</strong> (City of Austin), <strong class="text-[var(--foreground)]">2,325 transit stops</strong> (CapMetro GTFS), plus <strong class="text-[var(--foreground)]">601 groceries, 403 healthcare sites, 202 civic hubs, and 3,289 local food and retail spots</strong> (OpenStreetMap).
           </p>
         </div>
       </div>
@@ -375,7 +375,7 @@
           </summary>
           <div class="pb-6 pt-1 text-base text-[var(--muted-foreground)] space-y-4 leading-relaxed max-w-[68ch]">
             <p>
-              We classify every Austin street segment from <strong class="text-[var(--foreground)]">LTS 1 to LTS 4</strong> using the standard Level of Traffic Stress framework (Mineta Transportation Institute / PeopleForBikes), evaluated strictly on what is built on the ground today using City of Austin CTN speeds and lane counts (with TxDOT, ASMP, and OSM fallbacks), TxDOT traffic volumes (AADT), and existing bike infrastructure.
+              We classify every Austin street segment from <strong class="text-[var(--foreground)]">LTS 1 to LTS 4</strong> using the standard Level of Traffic Stress framework (Mineta Transportation Institute / PeopleForBikes), evaluated strictly on what is built on the ground today using City of Austin CTN speeds and lane counts (with TxDOT, ASMP, OSM, and City posted-limit fallbacks), TxDOT traffic volumes (AADT), and existing bike infrastructure.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
               <div class="space-y-1.5 border-t-2 pt-3" style="border-color:var(--success)">
@@ -387,15 +387,15 @@
                 </ul>
               </div>
               <div class="space-y-1.5 border-t-2 pt-3" style="border-color:var(--error)">
-                <div class="text-sm font-semibold" style="color:var(--error)">High-stress today (LTS 3 and 4, 1,294 segments)</div>
+                <div class="text-sm font-semibold" style="color:var(--error)">High-stress today (LTS 3 and 4, 1,219 segments)</div>
                 <ul class="list-disc pl-5 space-y-1.5 text-base">
-                  <li><strong class="text-[var(--foreground)]">LTS 3 (458 segments):</strong> Unprotected painted lanes or shoulders on 35 mph / 4-lane roads, buffered lanes on 40 mph roads, or mixed traffic on 2-lane 35 mph collectors (or 30 mph streets above 3,000 cars/day).</li>
-                  <li><strong class="text-[var(--foreground)]">LTS 4 (836 segments):</strong> Multi-lane (4+ lane) or fast (40+ mph) streets without physical protection, or unprotected painted lanes above 35 mph.</li>
+                  <li><strong class="text-[var(--foreground)]">LTS 3 (356 segments):</strong> Unprotected painted lanes or shoulders on 35 mph / 4-lane roads, buffered lanes on 40 mph roads, or mixed traffic on 2-lane 35 mph collectors (or 30 mph streets above 3,000 cars/day).</li>
+                  <li><strong class="text-[var(--foreground)]">LTS 4 (863 segments):</strong> Multi-lane (4+ lane) or fast (40+ mph) streets without physical protection, or unprotected painted lanes above 35 mph.</li>
                 </ul>
               </div>
             </div>
             <p class="text-sm">
-              Limited-access freeways and TxDOT freeway frontage roads are excluded so the 1,294 scored segments focus strictly on Austin's city street grid.
+              Limited-access freeways and TxDOT freeway frontage roads are excluded so the 1,219 scored segments focus strictly on Austin's city street grid.
             </p>
           </div>
         </details>
@@ -410,7 +410,7 @@
               Safety-heavy models often spotlight wide arterials even when a quiet parallel neighborhood street already runs two blocks away. To test whether a gap is truly irreplaceable, we run an empirical <strong class="text-[var(--foreground)]">Built-Today Parallel Bypass Test</strong> on every ~3-block segment: we close the segment and route a trip along the street, from up to a quarter mile before it to a quarter mile past it, over today's low-stress streets (plus short signalized arterial crossings, the rest of the same street, and up to 150 m of any street at each end to reach the calm network). The extra distance over riding straight through is the bypass detour. Every meter of the route is on a real street link, so cul-de-sacs, creeks, and fences count.
             </p>
             <p>
-              Riders tend to stay on one street for more than three blocks, so each segment gets a paired <strong class="text-[var(--foreground)]">longer-ride test</strong> on the same corridor trip: we close the segment together with its neighbors on the same street (about 0.3 mile more on each side, median 0.82 mile in all) and measure the calm detour around the whole stretch. Because closing a mile of street is strictly more restrictive than closing three blocks inside it, the longer-ride detour is always at least as long as the local detour. The two tests carry 20% and 15% of the score.
+              Riders tend to stay on one street for more than three blocks, so each segment gets a paired <strong class="text-[var(--foreground)]">longer-ride test</strong> on the same corridor trip: we close the segment together with its neighbors on the same street (about 0.3 mile more on each side, median 0.90 mile in all) and measure the calm detour around the whole stretch. Because closing a mile of street is strictly more restrictive than closing three blocks inside it, the longer-ride detour is always at least as long as the local detour. The two tests carry 20% and 15% of the score.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
               <div class="bg-[var(--card)] p-4 rounded-[4px] space-y-1">
@@ -428,7 +428,7 @@
               <div class="sm:col-span-2 bg-[var(--card)] p-4 rounded-[4px] space-y-1">
                 <div class="text-sm font-semibold text-[var(--foreground)]">Easy for three blocks, hard for a mile</div>
                 <p class="text-sm text-[var(--muted-foreground)]">
-                  <strong>Red River St (Duncan Ln to E 38th)</strong> can be stepped around with a short local zigzag (<strong>+0.31 mi</strong>, <strong>1/100</strong> on the segment test), but with a mile of Red River closed the best calm route adds <strong>+0.91 mi (+1,470 m)</strong>, scoring <strong>46/100</strong> on the longer-ride test.
+                  <strong>Red River St (Duncan Ln to E 38th)</strong> can be stepped around with a short local zigzag (<strong>+0.31 mi</strong>, <strong>1/100</strong> on the segment test), but with a mile of Red River closed the best calm route adds <strong>+0.91 mi (+1,466 m)</strong>, scoring <strong>45/100</strong> on the longer-ride test.
                 </p>
               </div>
             </div>
@@ -457,7 +457,7 @@
           </summary>
           <div class="pb-6 pt-1 text-base text-[var(--muted-foreground)] space-y-2.5 leading-relaxed max-w-[68ch]">
             <p><strong class="text-[var(--foreground)]">No Parallel Alt (0 to 100):</strong> Convex curve on the extra distance of the best calm route around the closed segment (routed on the network, for a trip along the street): 0 for easy bypasses &le; 0.25 mi (402 m), rising steeply (power 1.8) so moderate 0.3 to 0.5 mi detours stay below 5 points while 1.0 to 1.3+ mi local pinches score 70 to 100. Segments with no calm route within 1.28 extra miles score 100.</p>
-            <p><strong class="text-[var(--foreground)]">No Parallel Alt, Longer Ride (0 to 100):</strong> The same curve evaluated on the same outer corridor trip with a longer stretch closed: the segment plus neighboring segments of the same street, added on each side until at least 500 m more is covered (median 0.82 mi closed). A segment with no neighbors on its street keeps its single-segment result.</p>
+            <p><strong class="text-[var(--foreground)]">No Parallel Alt, Longer Ride (0 to 100):</strong> The same curve evaluated on the same outer corridor trip with a longer stretch closed: the segment plus neighboring segments of the same street, added on each side until at least 500 m more is covered (median 0.90 mi closed). A segment with no neighbors on its street keeps its single-segment result.</p>
             <p><strong class="text-[var(--foreground)]">Trip-to-Trip Demand (0 to 100):</strong> 45% percentile rank of blocked or detoured LODES8 commutes (&le; 3 mi) + 30% gravity-modeled everyday trips (&le; 3 mi) + 25% total combined short-trip flow.</p>
             <p><strong class="text-[var(--foreground)]">Island Connectivity (0 to 100):</strong> 45% residents and jobs unlocked on smaller Built-Today low-stress islands + 35% count of distinct islands bridged + 20% nearby severed barrier pairs relieved. Only islands with at least 100 residents and jobs count.</p>
             <p><strong class="text-[var(--foreground)]">Bike/Ped Safety Only (0 to 100):</strong> 65% Vision Zero bicycle, micromobility, and pedestrian KSI per mile + 35% Bike/Ped High-Injury Network flag.</p>
@@ -499,7 +499,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 border-t border-[var(--border)]">
         <a href="data/austin_street_segments_scored.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
           <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">All 1,294 scored ~3-block street segments</div>
+            <div class="text-sm font-semibold text-[var(--foreground)]">All 1,219 scored ~3-block street segments</div>
             <div class="text-sm text-[var(--muted-foreground)]">Every sub-score, both bypass tests, both rankings</div>
           </div>
           <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
@@ -513,7 +513,7 @@
         </a>
         <a href="data/aaa_projects_by_segment.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
           <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">212 unbuilt corridor projects, by segment</div>
+            <div class="text-sm font-semibold text-[var(--foreground)]">204 unbuilt corridor projects, by segment</div>
             <div class="text-sm text-[var(--muted-foreground)]">Mile-weighted average segment score, top-15% count, best segment, City Scenario 3 score</div>
           </div>
           <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
@@ -543,7 +543,7 @@
     </section>
 
     <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
-      <span>Austin Bike Gaps (Nov 2026 public open-data snapshot)</span>
+      <span>Austin Bike Gaps (Dec 2026 public open-data snapshot)</span>
       <div class="flex items-center gap-5">
         <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Plan evaluation</a>
         <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street map</a>

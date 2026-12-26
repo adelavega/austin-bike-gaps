@@ -1,8 +1,8 @@
 stage,islands_pop_ge_500,largest_island_pop,largest_island_pop_pct
-1. Built Today (Graph A — Relaxed Crossings),178,616521,65.9
-1b. Built Today (Graph A — Strict Signalized Crossings),244,271404,29.0
-2. After Funded / In-Construction (Graph A+ — Relaxed),130,695115,74.3
-2b. After Funded / In-Construction (Graph A+ — Strict),180,539477,57.6
-3. After Full Plan Buildout (Graph B — Relaxed),42,867524,92.7
-3b. After Full Plan Buildout (Graph B — Strict),70,816997,87.3
-4. Ideal Direct Street Network (Graph C),26,893494,95.4
+1. Built Today (Graph A — Relaxed Crossings),151,690591,72.2
+1b. Built Today (Graph A — Strict Signalized Crossings),184,460364,48.2
+2. After Funded / In-Construction (Graph A+ — Relaxed),106,768833,80.4
+2b. After Funded / In-Construction (Graph A+ — Strict),123,741869,77.6
+3. After Full Plan Buildout (Graph B — Relaxed),13,937413,98.1
+3b. After Full Plan Buildout (Graph B — Strict),14,936237,97.9
+4. Ideal Direct Street Network (Graph C),1,956039,100.0
