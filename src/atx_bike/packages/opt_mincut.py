@@ -4,16 +4,18 @@ The question: with N miles to build, which set of units unlocks the most trips? 
 unit on one of its short-enough routes is built, so units are worth what they complete, not what they are.
 
 How it works
-  1. ``build_unit_graph``   shrink the street network to calm connectors plus "pay to enter" unit arcs.
-  2. ``price``              for one trip and any set of unit prices, the cheapest set of unbuilt units that
-                            unlocks it (label-setting on cost, then length; exact, or a hair optimistic).
-  3. ``mincut_package``     tie each trip to one route; maximizing trips minus mu x miles is then a minimum cut.
-  4. ``solve_lp``           many routes per trip: the linear relaxation, solved by a restarted primal-dual method.
-  5. ``bound``              re-price every trip over ALL routes at the LP's unit prices. By weak duality the result
-                            is a ceiling on any package, not only on packages made of the routes we listed.
-  6. ``anneal`` / ``polish``  whole packages (integer) searched on the route pool, then checked by true routing.
+  1. ``build_unit_graph``  shrink the street network to calm connectors plus "pay to enter" unit arcs.
+  2. ``price``             for one trip and any set of unit prices, the cheapest set of unbuilt units that unlocks it
+                           (label-setting on price, then length). Exact over every route within the length limit.
+  3. ``Relaxation``        if each trip had one fixed route, "trips minus mu x miles" would be a minimum cut. With many
+                           routes per trip the same problem is a linear program; it is solved by a restarted
+                           primal-dual method, and new routes are priced in until none helps (column generation).
+  4. ``ceiling``           the linear program's unit prices, checked against ALL routes, give a number no package of
+                           that many miles can beat (weak duality), not only packages made of the routes listed.
+  5. ``anneal``, ``improve``  whole packages searched on the route pool, then re-routed and swapped under true routing.
 
-Nothing here is fitted to fold 1 or to the 2019 / 2022 commutes.
+Packages are chosen on fold 0. Fold 1 is used only to report, for a ceiling on fold 1, and for a stability check
+(a second package chosen on fold 1 alone). The 2019 and 2022 commutes are never used to choose anything.
 """
 
 from __future__ import annotations
@@ -823,8 +825,6 @@ def _pdhg(tptr, pptr, prow, rtrip, runit, w, mi, can, B, f, x, y, mu, mu0, tol, 
                     f[:] = fm; x[:] = xm; y[:] = ym; mu = mm
                 dp = np.sqrt((((x - x0) ** 2) * wu).sum())
                 dq, dd = 0.0, ((mu - m0) / mu0) ** 2 * mu0 * summ
-                for p in range(npth):
-                    pass
                 for t in range(nt):
                     for p in range(tptr[t], tptr[t + 1]):
                         dq += w[t] / tau_t[t] * (f[p] - f0[p]) ** 2
@@ -1091,3 +1091,353 @@ def anneal(A: PoolArrays, w, mi, cand, start, B, lam, *, steps=3_000_000, seed=0
     v, b = _anneal(A.tptr, A.ptrip, A.pptr, A.punit, uptr, upath, w, mi, np.asarray(cand, np.int64), np.asarray(keep, np.int64),
                    float(B), float(lam), t0, t1, int(steps), int(seed))
     return v, np.flatnonzero(b)
+
+
+# --------------------------------------------------------------------------------------------- true routing and driver
+def true_gain(prob: Problem, t: Trips, built) -> float:
+    """J points unlocked by ``built`` on these trips, by the referee's own routing."""
+    d = pp.trip_distances(prob.indptr, prob.nbr, prob.arc_edge, prob.edge_len, prob.open_edges(np.asarray(built, np.int64)),
+                          t.src[t.sptr[:-1]], t.sptr, t.dst, t.lmax, THREADS)
+    return float(t.w[d < t.lmax].sum())
+
+
+def improve(prob: Problem, rx: Relaxation, B: float, lam: float, *, rounds: int = 3, n_true: int = 25, seed: int = 0, log=print):
+    """Whole package at ``B`` miles: anneal from the fractional optimum, re-route around the result, then try the
+    closest swaps under true routing and keep any that help."""
+    t, mi, cand = rx.t, rx.mi, rx.g.menu
+    base = np.argsort(-rx.x, kind="stable")
+    start = base[rx.x[base] > 0.3]
+    best, pack = -1.0, start
+    for r in range(rounds):
+        A = rx.pool.arrays()
+        got = [(best, pack)] if best > 0 else []
+        for k, (t0, t1, n) in enumerate(((1e-6, 1e-7, 400_000), (1e-3, 1e-5, 1_000_000), (5e-3, 1e-5, 1_500_000))):
+            _, b = anneal(A, t.w, mi, cand, pack if r else start, B, 0.9 * lam, steps=n, seed=seed + 10 * r + k, t0=t0, t1=t1)
+            got.append((true_gain(prob, t, b), b))
+        new, b = max(got, key=lambda z: z[0])
+        log(f"    B={B:g} package round {r}: true J {t.j0 + new:.4f}, {mi[b].sum():.2f} mi, {len(b)} units")
+        done = r and new <= best + 1e-4
+        best, pack = new, b
+        if done:
+            break
+        # routes that finish locked trips cheaply given this package, and fallbacks that avoid parts of it
+        have = np.zeros(len(mi), bool)
+        have[pack] = True
+        rng = np.random.default_rng(seed + r)
+        for z in range(4):
+            c = np.where(have, 1e-4 * mi if z < 2 else mi * rng.random(len(mi)), mi) * (np.exp(rng.normal(0, 0.4, len(mi))) if z else 1.0)
+            bb, _, cnt, un, _, _ = price(rx.g, t, c + 1e-6)
+            rx.pool.add(bb, cnt, un)
+    # true-routing pass over the swaps the pool rates closest
+    A = rx.pool.arrays()
+    path = np.repeat(np.arange(len(A.ptrip)), np.diff(A.pptr))
+    uptr, upath = _csr(len(mi), A.punit, path)[:2]
+    n_try = n_ok = 0
+    while n_try < n_true:
+        moves = _swaps(A.tptr, A.ptrip, A.pptr, A.punit, uptr, upath, t.w, mi, cand, np.asarray(pack, np.int64), float(B))
+        moves = moves[np.argsort(-moves[:, 2])][: n_true - n_try]
+        hit = False
+        for out, into, _ in moves:
+            n_try += 1
+            b = np.setdiff1d(pack, [int(out)])
+            if into >= 0:
+                b = np.append(b, int(into))
+            v = true_gain(prob, t, b)
+            if v > best + 1e-6:
+                best, pack, hit = v, b, True
+                n_ok += 1
+                break
+        if not hit:
+            break
+    log(f"    B={B:g} true-routing swaps tried {n_try}, kept {n_ok}: J {t.j0 + best:.4f}")
+    return best, np.sort(np.asarray(pack, np.int64))
+
+
+@njit(cache=True)
+def _swaps(tptr, ptrip, pptr, punit, uptr, upath, w, mi, cand, pack, B):
+    """Every one-out one-in swap (and plain add) that fits, with its change in weight on the pool; best 400 kept."""
+    built = np.zeros(len(mi), np.bool_)
+    miss = pptr[1:] - pptr[:-1]
+    nopen = np.zeros(len(w), np.int64)
+    use = 0.0
+    for u in pack:
+        _flip(u, built, uptr, upath, ptrip, miss, nopen, w)
+        use += mi[u]
+    out = np.full((400, 3), -1e9)
+    lo = 0
+    for i in range(-1, len(pack)):
+        o = pack[i] if i >= 0 else -1
+        d0 = _flip(o, built, uptr, upath, ptrip, miss, nopen, w) if o >= 0 else 0.0
+        room = B - use + (mi[o] if o >= 0 else 0.0)
+        for u in cand:
+            if built[u] or u == o or mi[u] > room:
+                continue
+            d = d0
+            for q in range(uptr[u], uptr[u + 1]):
+                p = upath[q]
+                if miss[p] == 1 and nopen[ptrip[p]] == 0:
+                    t = ptrip[p]
+                    dup = False  # count a trip once even if two of its routes end in this unit
+                    for p2 in range(tptr[t], p):
+                        if miss[p2] == 1:
+                            for z in range(pptr[p2], pptr[p2 + 1]):
+                                if punit[z] == u:
+                                    dup = True
+                    if not dup:
+                        d += w[t]
+            if d > out[lo, 2]:
+                out[lo, 0] = o; out[lo, 1] = u; out[lo, 2] = d
+                lo = np.argmin(out[:, 2])
+        if o >= 0:
+            _flip(o, built, uptr, upath, ptrip, miss, nopen, w)
+    return out[out[:, 2] > -1e8]
+
+
+BUDGETS = (10, 25, 50, 75, 100, 150, 200)
+
+
+def run(menu: str = "plan", budgets=BUDGETS, folds=(0, 1), *, resume: bool = False, log=print) -> dict:
+    """Packages and ceilings for one menu. Writes packages.json (fold 0) and results_<menu>.json as it goes."""
+    import json
+    import pickle
+    import time
+
+    from atx_bike.config import load_config
+
+    pp.N_THREADS = THREADS
+    prob = pp.load_problem()
+    can = R.eligible(prob, menu)
+    out = load_config().outputs_dir / "packages" / "opt_mincut"
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    trips = {f: open_trips(prob, can, f) for f in folds}
+    ends = np.unique(np.concatenate([x for t in trips.values() for x in (t.src, t.dst)]))
+    g = build_unit_graph(prob, can, ends)
+    log(f"[{time.time() - t0:.0f}s] graph {g.info}")
+    res = {}
+    for f in folds:
+        t = trips[f]
+        rx = Relaxation(prob, g, t)
+        old = out / f"pool_{menu}_{f}.pkl"
+        if resume and old.exists():  # routes found by an earlier run stay valid; they only save time
+            with old.open("rb") as fh:
+                rx.pool.sets, rx.x = pickle.load(fh)
+        else:
+            rx.seed()
+        log(f"[{time.time() - t0:.0f}s] fold {f}: {len(t.w)} trips to unlock, J {t.j0:.3f} to {t.j1:.3f}")
+        lines, rows = [], {}
+        for B in budgets:
+            lo, (_, mu, _) = rx.generate(B, log=log)
+            # final certificate: no tie-breaking, no label limit reached
+            _, up, A, y, mu, _ = rx.solve(B)
+            ub, const, (b, cnt, un), (nl, st) = rx.ceiling(B, A, y, mu)
+            rx.pool.add(b, cnt, un)
+            lines.append((mu, const))
+            v, pack = improve(prob, rx, B, mu, log=log)
+            rows[B] = {"units": pack.tolist(), "miles": float(rx.mi[pack].sum()), "J": t.j0 + v, "relaxed_pool": lo, "mu": mu,
+                       "cut_short": int((st == 3).sum())}
+            log(f"[{time.time() - t0:.0f}s] fold {f} B={B}: J {t.j0 + v:.3f}, ceiling {ub:.3f}")
+            res[f] = {str(b_): {**r_, "ceiling": min(c + m * b_ for m, c in lines)} for b_, r_ in rows.items()}
+            (out / f"results_{menu}.json").write_text(json.dumps({"start": {q: trips[q].j0 for q in folds}, "all": {q: trips[q].j1 for q in folds}, "folds": res}))
+            with (out / f"pool_{menu}_{f}.pkl").open("wb") as fh:
+                pickle.dump((rx.pool.sets, rx.x), fh)
+        if f == 0:
+            path = out / "packages.json"
+            d = json.loads(path.read_text()) if path.exists() else {}
+            d[menu] = {b_: r_["units"] for b_, r_ in res[0].items()}
+            path.write_text(json.dumps(d))
+    return res
+
+
+
+def check(n: int = 40, menu: str = "plan", *, seed: int = 7, log=print) -> float:
+    """Independent test of ``price``, the step the ceiling rests on. For random trips and unit prices, find the cheapest
+    unlocking set a second way that shares no code with it: guess the cheapest set that hits every known "still locked"
+    certificate (a small integer program), test it with the referee's router, and add a certificate when it fails."""
+    from scipy.optimize import Bounds, LinearConstraint, milp
+
+    prob = pp.load_problem()
+    can = R.eligible(prob, menu)
+    t = open_trips(prob, can, 0)
+    g = build_unit_graph(prob, can, np.unique(np.concatenate([t.src, t.dst])))
+    rng = np.random.default_rng(seed)
+    mi, xy = prob.units["miles"].to_numpy(), prob.units[["x", "y"]].to_numpy()[can]
+    c = (mi + 0.02) * np.exp(rng.normal(0, 1.0, len(mi)))
+    _, low, _, _, _, st = price(g, t, c)
+    pick = np.concatenate([rng.choice(np.flatnonzero(st == q), n // 2, replace=False) for q in (0, 2)])
+    worst = 0.0
+    for k in pick:
+        a, b, m = t.src[k : k + 1], t.dst[k : k + 1], t.lmax[k : k + 1]
+
+        def ok(z) -> bool:
+            op = prob.open_edges(np.asarray(z, np.int64))
+            return bool(pp.trip_distances(prob.indptr, prob.nbr, prob.arc_edge, prob.edge_len, op, a, np.array([0, 1]), b, m, 1)[0] < m[0])
+
+        far = np.hypot(*(xy - prob.node_xy[a[0]]).T) + np.hypot(*(xy - prob.node_xy[b[0]]).T)
+        near, cuts = can[far <= m[0] + 1500.0], []
+        while True:
+            sel = near[:0]
+            if cuts:
+                r = milp(c[near], constraints=LinearConstraint(np.array(cuts, float), 1, np.inf), integrality=np.ones(len(near)),
+                         bounds=Bounds(0, 1), options={"mip_rel_gap": 0})
+                sel = near[r.x > 0.5]
+            if ok(sel):
+                break
+            locked, stack = list(sel), [[u for u in near if u not in set(sel)]]
+            while stack:  # grow to a maximal set that still leaves the trip locked
+                z = stack.pop()
+                if z and not ok(locked + z):
+                    locked += z
+                elif len(z) > 1:
+                    stack += [z[len(z) // 2 :], z[: len(z) // 2]]
+            cuts.append(~np.isin(near, locked))
+        worst = max(worst, abs(c[sel].sum() - low[k]))
+    log(f"check: {len(pick)} trips, largest disagreement {worst:.2e}")
+    return worst
+
+
+# ------------------------------------------------------------------------------------------------------- the report
+def _removable(prob: Problem, built: np.ndarray) -> np.ndarray:
+    """Units that can all be dropped together without losing a single commute or everyday trip (greedy, longest first)."""
+    mi = prob.units["miles"].to_numpy()
+    sub = []
+    for nm in ("commute", "everyday"):  # only trips this package unlocks can be lost
+        t = prob.trips[nm]
+        k = np.flatnonzero(prob.unlocked(nm, prob.open_edges(built)) & ~prob.unlocked(nm, prob.open_edges(None)))
+        cut = np.concatenate([[0], np.flatnonzero(np.diff(t.src[k])) + 1, [len(k)]])
+        sub.append((t.src[k][cut[:-1]].astype(np.int64), cut.astype(np.int64), t.dst[k], t.direct[k] * DETOUR_MAX))
+
+    def same(b) -> bool:
+        op = prob.open_edges(np.asarray(b, np.int64))
+        return all((pp.trip_distances(prob.indptr, prob.nbr, prob.arc_edge, prob.edge_len, op, a, c, d, m, THREADS) < m).all()
+                   for a, c, d, m in sub)
+
+    left = np.asarray(built, np.int64)
+    gone: list[int] = []
+    stack = [list(left[np.argsort(-mi[left])])]
+    while stack:  # try to drop whole blocks, split those that matter
+        blk = stack.pop()
+        b = np.setdiff1d(left, blk)
+        if same(b):
+            left, gone = b, gone + blk
+        elif len(blk) > 1:
+            h = len(blk) // 2
+            stack += [blk[h:], blk[:h]]
+    return np.asarray(gone, np.int64)
+
+
+def report(menu: str = "plan", *, log=print) -> None:
+    """Score packages, baselines and ceilings; write scores_<menu>.csv, streets_<menu>.csv and facts_<menu>.json."""
+    import json
+
+    import pandas as pd
+
+    from atx_bike.config import load_config
+
+    pp.N_THREADS = THREADS
+    prob = pp.load_problem()
+    out = load_config().outputs_dir / "packages" / "opt_mincut"
+    res = json.loads((out / f"results_{menu}.json").read_text())["folds"]
+    u, mi = prob.units, prob.units["miles"].to_numpy()
+    budgets = [int(b) for b in res["0"]]
+    orders = R.baseline_orders(prob, menu=menu)
+    packs = {("package", b): np.array(res["0"][str(b)]["units"]) for b in budgets}
+    if "1" in res:
+        packs |= {("package_fold1", int(b)): np.array(r["units"]) for b, r in res["1"].items()}
+    packs |= {(k, b): R.take(prob, orders[k], b) for k in ("site_ranking", "city_scenario3", "site_ranking_unweighted") for b in budgets}
+    for sd in range(5):
+        o = R.baseline_orders(prob, menu=menu, seed=sd)["random"]
+        packs |= {(f"random{sd}", b): R.take(prob, o, b) for b in budgets}
+    rows, hits = [], {}
+    names = ("commute", "everyday", "commute_2022")
+    for (k, b), pk in packs.items():
+        nm = names if not k.startswith("random") else names[:2]
+        s = R.score(prob, pk, trips=nm)
+        rows.append({"who": k, "budget_mi": b, **s, "J_fold0": R.objective(s, fold=0), "J_fold1": R.objective(s, fold=1), "J_all": R.objective(s)})
+        if k in ("package", "site_ranking", "city_scenario3"):
+            op = prob.open_edges(pk)
+            hits[k, b] = {q: prob.unlocked(q, op) for q in names[:2]}
+        log(f"  {k} {b}: J fold1 {rows[-1]['J_fold1']:.2f}")
+    d = pd.DataFrame(rows)
+    for f in res:
+        d[f"ceiling_fold{f}"] = d["budget_mi"].map({int(b): r["ceiling"] for b, r in res[f].items()})
+    d.to_csv(out / f"scores_{menu}.csv", index=False)
+
+    # spread of the fold-1 lead over each baseline: resample start nodes (all trips of a start node move together)
+    facts: dict = {"lead": {}, "overlap": {}, "rank": {}, "removable": {}}
+    rng = np.random.default_rng(0)
+    for k in ("site_ranking", "city_scenario3"):
+        for b in budgets:
+            tot = np.zeros(1000)
+            for q in names[:2]:
+                t = prob.trips[q]
+                m = t.fold == 1
+                _, inv = np.unique(t.src[m], return_inverse=True)
+                n = inv.max() + 1
+                w = np.bincount(inv, t.w[m], n)
+                x = np.bincount(inv, t.w[m] * (hits["package", b][q][m].astype(float) - hits[k, b][q][m]), n)
+                c = rng.multinomial(n, np.full(n, 1 / n), size=1000)
+                tot += 50.0 * (c @ x) / (c @ w)
+            facts["lead"][f"{k}|{b}"] = [float(z) for z in np.percentile(tot, [2.5, 50, 97.5])]
+
+    def shared(a, b):
+        s = mi[np.intersect1d(a, b)].sum()
+        return [float(s / min(mi[a].sum(), mi[b].sum())), float(s / mi[np.union1d(a, b)].sum())]
+
+    for a, b in zip(budgets[:-1], budgets[1:]):
+        facts["overlap"][f"{a}->{b}"] = shared(packs["package", a], packs["package", b])
+    rk = u["bike_first_prop_rank"].to_numpy(float)
+    for b in budgets:
+        a = packs["package", b]
+        if ("package_fold1", b) in packs:
+            facts["overlap"][f"fold0 vs fold1 @{b}"] = shared(a, packs["package_fold1", b])
+        for k in ("package", "site_ranking", "city_scenario3"):
+            z = packs[k, b]
+            sh = lambda m: float(mi[z[m]].sum() / mi[z].sum())  # noqa: E731
+            facts["rank"][f"{k}|{b}"] = {
+                "unranked": sh(np.isnan(rk[z])), "top100": sh(rk[z] <= 100), "top200": sh(rk[z] <= 200), "top400": sh(rk[z] <= 400),
+                "below800": sh(rk[z] > 800), "in_site_package": shared(z, packs["site_ranking", b])[0], "units": len(z),
+                "txdot": float((mi[z] * u["txdot_share"].to_numpy()[z]).sum() / mi[z].sum()), "median_unit_mi": float(np.median(mi[z])),
+                "unnamed_mi": float(mi[z[(u["kind"].to_numpy()[z] == "unnamed")]].sum()),
+                "districts": (pd.Series(mi[z]).groupby(u["council_district"].to_numpy()[z]).sum()).round(2).to_dict(),
+            }
+        for k in ("package", "site_ranking"):
+            if b in (25, 50, 100):
+                z = _removable(prob, packs[k, b])
+                facts["removable"][f"{k}|{b}"] = float(mi[z].sum()) if len(z) else 0.0
+        log(f"  facts {b} done")
+    # how far is a locked trip from working?
+    t = open_trips(prob, R.eligible(prob, menu), None)
+    ends = np.unique(np.concatenate([t.src, t.dst]))
+    g = build_unit_graph(prob, R.eligible(prob, menu), ends)
+    need, _, cnt, _, _, _ = price(g, t, mi)
+    o = np.argsort(need)
+    cw = np.cumsum(t.w[o]) / t.w.sum()
+    facts["need_miles_quantiles"] = {q: float(need[o][np.searchsorted(cw, q / 100)]) for q in (10, 25, 50, 75, 90)}
+    facts["need_one_unit"] = float(t.w[cnt == 1].sum() / t.w.sum())
+    facts["need_over_1_mile"] = float(t.w[need > 1].sum() / t.w.sum())
+    (out / f"facts_{menu}.json").write_text(json.dumps(facts, indent=1))
+
+    # streets in each package
+    st = []
+    for k in ("package", "site_ranking"):
+        for b in budgets:
+            z = packs[k, b]
+            q = u.loc[z].assign(name=u.loc[z, "street"].replace("", None).fillna("(short unnamed links)"))
+            q.loc[q["kind"] == "unnamed", "name"] = "(short unnamed links)"
+            y = q.groupby("name").agg(miles=("miles", "sum"), units=("miles", "size"), best_rank=("bike_first_prop_rank", "min"),
+                                      median_rank=("bike_first_prop_rank", "median"), txdot=("txdot_share", "mean")).reset_index()
+            st.append(y.assign(who=k, budget_mi=b))
+    pd.concat(st).sort_values(["who", "budget_mi", "miles"], ascending=[True, True, False]).to_csv(out / f"streets_{menu}.csv", index=False)
+
+
+if __name__ == "__main__":
+    import sys
+
+    todo = sys.argv[1:] or ["plan"]  # e.g. "plan", "plan resume", "plan report", "plan check"
+    if "check" in todo:
+        check()
+        sys.exit()
+    if "report" not in todo:
+        run(todo[0], resume="resume" in todo)
+    report(todo[0])
