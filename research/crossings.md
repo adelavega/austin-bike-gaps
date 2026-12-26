@@ -8,7 +8,7 @@ December 26, 2026. Modeled results, not counts of real riders. Code: `src/atx_bi
 
 1. **Honest crossings cost the published numbers about 2 points.** Commutes with a calm direct route fall from 40.7% to 38.4% today, from 51.9% to 49.9% with the pipeline, and from 91.8% to 90.2% with the full plan. The site's headline survives.
 2. **The best 100 crossings add 1.0 point.** The best 25 add 0.64 (95% interval 0.51 to 0.79), and every realistic crossing in the city, 2,369 of them, adds 1.2. Among rules that block only the act of crossing, none I tested puts the ceiling above 3.7 points.
-3. **For the same money, lanes do far more.** At $300,000 a crossing, 25 crossings cost $7.5M. The same money buys about 12.5 miles of quick-build protected lane, which adds 3.6 points in the site's own ranking order.
+3. **For the same money, lanes do far more.** At $300,000 a crossing, 25 crossings cost $7.5M. (Corrected after review: the City's 2026 estimate is about $575,000 a beacon, so 25 cost about $14.4M and the case for lanes is stronger. The $7.5M comparisons below are kept as first run.) The same money buys about 12.5 miles of quick-build protected lane, which adds 3.6 points in the site's own ranking order.
 4. **Crossings pay better once miles are built.** After the first 100 miles of the site ranking, the best 25 crossings add 1.2 points, about what 11 more miles add at that stage. They belong inside a lane package, not in place of one.
 5. **The best crossings for access are not the injury locations.** Seven of the top 100 have had a serious injury or death of someone walking, biking or on a scooter since 2021. A random 100 would have about 4 (range 1 to 8). Fixing all 99 such crossings on the menu adds 0.07 points of access.
 
@@ -77,7 +77,7 @@ There are 9,548 blocked crossings in the region and 5,567 in Austin. The menu is
 
 ## Best crossings, with no new lanes
 
-| Crossings added | Gain, pipeline start | Gain, today start | Cost at $300,000 each |
+| Crossings added | Gain, pipeline start | Gain, today start | Cost at $300,000 each (nearly double at $575,000) |
 |---|---|---|---|
 | 5 | 0.33 | not run | $1.5M |
 | 25 | 0.64 | 0.80 | $7.5M |

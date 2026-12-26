@@ -11,7 +11,7 @@ I tried to break the premise with four datasets. It did not break, and it is not
 | Bike commuting, block groups | 12% more bike commuters per 10 points more calm connectivity (0.4% to 25%), after controls | Weak support. Fragile |
 | Bike commuting, change from 2015-19 to 2020-24 | 16% per 10 points gained. ACS sampling error alone gives -4% to +42% | Right direction, not established |
 | 6.8 million scooter and dockless-bike trips between tracts, 2018-22 | Fully calm pairs carry 0.90 times the trips of pairs with no calm route (0.65 to 1.23) | No support |
-| Injury crashes on 56 finished corridors | 13% fewer than matched unbuilt streets (26% fewer to 2% more) | Leans good. Interval touches zero |
+| Injury crashes on 56 finished corridors | 13% fewer than matched unbuilt streets (30% fewer to 8% more, corrected) | Cannot rule out no change. The drop is only in "possible injury" crashes; without them it is 3% more (15% fewer to 22% more). See `red_team_facts.md` |
 | Delivery pace | 28 new miles a year inside Austin, 768 left: about 2054 | The plan needs a build order |
 
 **Use "unlocked" as a measure of access: who could make this trip calmly. Do not turn it into a forecast of riders.** These data cannot say how many
@@ -72,7 +72,7 @@ people would ride, and one of the two riding datasets shows no response at all.
 ### 4. Pace: about 28 miles a year, so the plan finishes around 2054
 - Inside Austin, counting each street once: 13.7 net new high-comfort miles a year in 2016-2020, 28.5 in 2021-2025, 26.6 so far in 2026 (to December 8).
 - The ten-year trend is up 2.1 miles a year each year (0.2 to 4.0), but most of that is a step up in 2020-21. It was 39.5 in 2021, 30.1 in 2022 and about 24 in each of 2023, 2024 and 2025.
-- Remaining: 768 mi (534 unfunded, 234 active or in construction). At the 2021-25 pace that is **about 2054**. At the 2016-20 pace, about 2083. 2021-25 is the fastest five years on record, so 2054 is the optimistic end.
+- Remaining: 768 mi (534 unfunded, 234 active or in construction). At the 2021-25 pace that is **about 2054**. At the 2016-20 pace, about 2083. 2021-25 is the fastest five years on record, so 2054 leans optimistic. Corrected after review: say 2054 to 2059. It would be 2042 if growth continued and 2046 at the City's own 40 miles a year.
 - Three quarters of 2021-25 miles were City-led. The rest came from developers, the toll authority and the state.
 - Dates are nearly complete in the tracker: 659 of 664 components, 99% of post-2016 miles with a real day. Weak spots: 63 are dated January 1 (34 of them January 1, 2000), and the tracker is not every
   facility. About 32% of the street miles that are calm only because of a bikeway have no dated record. Early years are probably undercounted, which would exaggerate growth.

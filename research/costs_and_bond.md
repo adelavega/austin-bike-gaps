@@ -31,6 +31,8 @@ All ranges rest on Austin figures. The low, central and high columns are my sele
 | (g) Same, by length | $4,200 | $15,600 | $26,400 | foot of span | 2025 | MoKan Phase 5 contract, edims 458865 | Medium-low |
 | (g) Bike-ped crossing of a highway or river | $4.5M | $14.5M | $25M | each | 2017 for central | MoPac bike bridges (search extract) | Low |
 
+**Corrected after an independent fact check (`red_team_facts.md`):** use about **$575,000** for a beacon, not $300,000 (City Auditor, May 2026, edims 473583, a copy marked draft). The side path price is probably low: about $6M a mile, range $4M to $9M, fits recent projects better. Full rebuilds run $18M to $26M a mile. The quick-build price holds. The dollar packages use the prices in the table, not these.
+
 Three cautions for the model:
 
 1. **Dollar years are mixed.** Convert to one year before comparing. A federal statistics page says highway construction costs rose 63% from fiscal 2021 to 2025, and slowed to 0.6% most recently (search extract, [BTS](https://www.bts.gov/explore-topics-and-geography/topics/transportation-and-economy/increases-highway-construction-0)). The MoPac figure is in 2017 dollars and would cost much more today.
