@@ -6,10 +6,12 @@ Nothing in the published pipeline changes. This module takes the shared problem 
   2. work the City already lists as active, under construction or complete counts as funded even where the published
      matching missed it (long or curved projects, and a sort that drops the project phase)
   3. where the network had no speed limit and assumed one, the City's own limit is used; streets that are calm at that
-     limit are not bought again (a street name match is required, so an alley does not inherit the arterial next to it)
+     limit are not bought again, and streets that are stressful at it are closed (a street name match is required, so an
+     alley does not inherit the arterial next to it)
   4. prices: path $6M a mile; no in-street retrofit above 25,000 vehicles a day; one-way streets pay for both directions
   5. a floor of $50,000 a job
-  6. nine blocks with specific evidence are repriced or taken off the menu
+  6. unnamed links under 100 m are map detail, not projects: passable from the start, except freeway ramps
+  7. nine blocks with specific evidence are repriced or taken off the menu
 """
 
 from __future__ import annotations
@@ -30,7 +32,12 @@ PATH_PER_MILE = 6.0            # $M; was 4.7. Recent City projects run about $5.
 MIN_JOB = 0.05                 # $M; a 200-foot link still needs a crew, signs and traffic control
 INSTREET_MAX_AADT = 25_000     # above this, lanes and diets are priced as a path instead
 FUNDED = ("Active", "Construction", "Complete")
-FACILITY = "Protected|Trail|Shared Use|Neighborhood|Sidewalk"
+FACILITY = "Protected|Trail - Shared|Trail - Bridge|Trail - Tunnel|Trail - Grade|Neighborhood Bikeway"
+NOT_FUNDED = (2278, 2294, 1724, 2107, 2264)   # tracker says Active, but only a study, a held or a cancelled project: Loop 360, Brodie, YBC, Menchaca, W William Cannon
+BUILT_SERVICE = "Moped_Project_Components_Complete_and_Construction_(Public_view)"
+CALM_BY_LANES = (5617, 5030)       # Exposition at W 8th and Croftwood at Eskew: two lanes in City records, three in OpenStreetMap
+SHORT_LINK_MI = 0.0625             # 100 m
+FREEWAY = r"INTERSTATE|I-?H? ?35|MOPAC|FRNTG|SVRD|RESEARCH BLVD|US HWY|STATE HWY|BEN WHITE|ED BLUESTEIN|TOLL"
 OFF_MENU = {61: "light rail will rebuild E Riverside", 376: "light rail will rebuild E Riverside", 2303: "light rail will rebuild E Riverside",
             586: "S Lamar south of the river is funded", 1811: "S Lamar bridge, next to the Pfluger bike bridge", 4507: "S Lamar bridge approach"}
 REPRICE = {1780: 0.6, 1832: 0.6}   # E Dean Keeton, $M a mile: parking has to move before posts can go in
@@ -68,12 +75,14 @@ def _match(edges: np.ndarray, lines, *, buffer_m: float = 20.0, angle: float = 2
 
 def _name_key(s: pd.Series) -> pd.Series:
     """The distinctive word of a street name, for a loose match between two City naming styles."""
-    drop = r"\b(?:N|S|E|W|NORTH|SOUTH|EAST|WEST|ST|STREET|RD|ROAD|DR|DRIVE|LN|LANE|AVE|AVENUE|BLVD|BOULEVARD|PKWY|PARKWAY|CIR|CIRCLE|CT|COURT|CV|COVE|TRL|TRAIL|WAY|PL|PLACE|LOOP|PASS|BND|BEND|RUN|HWY|EXPY|SVRD|FRNTG|NB|SB|EB|WB)\b"
+    drop = r"\b(?:N|S|E|W|NORTH|SOUTH|EAST|WEST|ST|STREET|RD|ROAD|DR|DRIVE|LN|LANE|AVE|AVENUE|BLVD|BOULEVARD|PKWY|PARKWAY|CIR|CIRCLE|CT|COURT|CV|COVE|TRL|TRAIL|WAY|PL|PLACE|LOOP|PASS|BND|BEND|RUN|HWY|EXPY|TRACE|TRCE|SKYWAY|SKWY|HOLLOW|HOLW|TER|TERRACE|SQ|SQUARE|XING|CROSSING|PT|POINT|PATH|SVRD|FRNTG|NB|SB|EB|WB)\b"
     return s.fillna("").astype(str).str.upper().str.replace(drop, " ", regex=True).str.replace(r"[^A-Z0-9]+", "", regex=True)
 
 
 def edge_corrections(prob: Problem, *, force: bool = False) -> pd.DataFrame:
     """Per edge of ``prob``: funded work the matching missed, and calm or stressful at the City's limit. Cached."""
+    from atx_bike.ingest.arcgis import download_arcgis_layer
+
     cfg = load_config()
     f = cfg.outputs_dir / "packages" / "edge_corrections.parquet"
     if f.exists() and not force:
@@ -84,12 +93,13 @@ def edge_corrections(prob: Problem, *, force: bool = False) -> pd.DataFrame:
     out = pd.DataFrame({"missed_funded": False, "calm_at_city_limit": False, "stress_at_city_limit": False, "city_mph": np.nan}, index=range(len(E)))
 
     m = gpd.read_parquet(cfg.raw_dir / "coa" / "aaa_moped_lines.parquet").to_crs(cfg.metric_crs)
-    m = m[m["current_phase_name_simple"].isin(FUNDED) & m["component_name_full"].fillna("").str.contains(FACILITY)]
+    m = m[~m["project_id"].isin(NOT_FUNDED)]
+    b = download_arcgis_layer(cfg.datasets["coa_arcgis_base"], BUILT_SERVICE, 1, cfg.raw_dir / "coa" / "moped_built_lines.parquet")
+    m = pd.concat([m, gpd.read_parquet(b).to_crs(cfg.metric_crs)], ignore_index=True)
+    m = m[m["current_phase_name_simple"].isin(FUNDED) & m["component_name_full"].fillna("").str.contains(FACILITY) & m.geometry.notna()]
     hs = np.flatnonzero(~prob.edge_calm & ~prob.edge_pipeline & inside)
     h = _match(geom[hs], m.geometry).drop_duplicates(["edge", "s"]).groupby("edge").size()
     out.loc[hs[h.index[h >= 3]], "missed_funded"] = True
-
-    from atx_bike.ingest.arcgis import download_arcgis_layer
 
     p = download_arcgis_layer(cfg.datasets["coa_arcgis_base"], SPEED_SERVICE, 0, cfg.raw_dir / "coa" / "ctn_speed_limits.parquet")
     g = gpd.read_parquet(p).to_crs(cfg.metric_crs)
@@ -115,16 +125,45 @@ def edge_corrections(prob: Problem, *, force: bool = False) -> pd.DataFrame:
     return out
 
 
-def corrected(prob: Problem, c: pd.DataFrame, *, speeds: bool = True, funded: bool = True, prices: bool = True, one_way=None) -> tuple[Problem, pd.DataFrame]:
+def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
+    """Unnamed links under 100 m. The first array (median gaps, driveways, turn lanes at a corner) is passable already;
+    the second (freeway ramps and turnarounds) is not, and is not a project either. A reviewer looked at the ten such
+    links on the first corrected list: none was a street."""
+    u = prob.units
+    k = ((u["kind"] == "unnamed") & (u["miles"] <= 0.08) & (u["austin_share"] >= 0.5) & ~u["pipeline"]).to_numpy()
+    n = len(prob.indptr) - 1
+    tail = np.repeat(np.arange(n), np.diff(prob.indptr))
+    cols = ["name", "coa_full_street_name", "ctn_full_street_name"]
+    f = load_config().outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet"
+    E = pd.read_parquet(f, columns=["edge_id", *cols]).drop_duplicates("edge_id").set_index("edge_id").loc[prob.edge_id]
+    nm = E["name"].fillna(E["coa_full_street_name"]).fillna(E["ctn_full_street_name"]).fillna("").str.upper()
+    arc = pd.DataFrame({"n": tail, "e": prob.arc_edge, "u": prob.edge_unit[prob.arc_edge]})
+    own = arc[(arc["u"] >= 0) & k[arc["u"]]][["n", "u"]].drop_duplicates()
+    pr = own.merge(arc.rename(columns={"u": "u2"}), on="n")
+    pr = pr[pr["u"] != pr["u2"]]
+    pr["st"] = nm.to_numpy()[pr["e"]]
+    pr = pr[pr["st"] != ""]
+    fw = pr["st"].str.contains(FREEWAY).groupby(pr["u"]).mean()
+    ramp = u["highway"].isin(["trunk_link", "motorway_link"]).to_numpy() | (pd.Series(np.arange(len(u))).map(fw).fillna(0).to_numpy() > 0.5)
+    short = k & (u["miles"] <= SHORT_LINK_MI).to_numpy()
+    return np.flatnonzero(short & ~ramp), np.flatnonzero(k & ramp)
+
+
+def corrected(prob: Problem, c: pd.DataFrame, *, speeds: bool = True, funded: bool = True, links: bool = True, prices: bool = True, one_way=None) -> tuple[Problem, pd.DataFrame]:
     """Corrected copies of the problem and the cost table (``opt_dollars.load``)."""
     fix = edge_corrections(prob)
     p, c, u = copy.copy(prob), c.copy(), prob.units.copy()
     p.cache = {}
     p.edge_calm, p.edge_pipeline = prob.edge_calm.copy(), prob.edge_pipeline.copy()
     if speeds:
-        p.edge_calm |= fix["calm_at_city_limit"].to_numpy()
+        p.edge_calm |= fix["calm_at_city_limit"].to_numpy() | np.isin(prob.edge_unit, CALM_BY_LANES)
+        p.edge_calm &= ~fix["stress_at_city_limit"].to_numpy()   # no list can buy these back: they are not in the menu
     if funded:
         p.edge_pipeline |= fix["missed_funded"].to_numpy() & ~p.edge_calm
+    ramps = np.empty(0, int)
+    if links:
+        free, ramps = short_links(prob)
+        p.edge_calm |= np.isin(prob.edge_unit, free)
     # a unit costs, and is as long as, what is still left to do on it
     has = prob.edge_unit >= 0
     todo = ~(p.edge_calm | p.edge_pipeline)
@@ -134,6 +173,7 @@ def corrected(prob: Problem, c: pd.DataFrame, *, speeds: bool = True, funded: bo
     r = np.where(full > 0, left / np.maximum(full, 1e-12), 1.0)
     r[u["pipeline"].to_numpy(bool)] = 1.0
     u.loc[r < 0.15, "pipeline"] = True
+    u.loc[ramps, ["plan_share", "austin_share"]] = 0.0
     if prices:
         mi, k = u["miles"].to_numpy(), c["treatment_class"].to_numpy()
         rate = c["cost"].to_numpy() / np.maximum(mi, 1e-9)

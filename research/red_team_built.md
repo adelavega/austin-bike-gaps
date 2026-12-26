@@ -1,5 +1,7 @@
 # Red team: are the $40M streets really stressful, unbuilt and unfunded?
 
+*A second pass on the corrected list is at the end.*
+
 December 26, 2026. Independent check of every stretch of 0.25 mile or longer in the three lists (`projects_40M.csv`, `robust_core_projects.csv`, `practical_strict_40M.csv`): 99 stretches, 62.7 miles. One verdict and its evidence per stretch: `data/outputs/packages/red_team/built_check.csv`.
 
 **Scale.** The score is the average share of short commutes and everyday trips with a calm, direct route, on the half of trips held back for testing. It is modeled, not counted. Start is 52.94. The $40M list scores 69.66, a gain of 16.7 points.
@@ -111,3 +113,89 @@ Diets that look right: S 1st, Jollyville, E Stassney, W Gate, Menchaca, Red Rive
 - City pages: [Project Connect status](https://www.austintexas.gov/transportation-public-works/mobility-matters/whats-status-project-connect), [downtown plan slides, March 2026](https://services.austintexas.gov/edims/document.cfm?id=469050).
 - Method: points every 10 m along each stretch, matched to lines within 20 to 30 m and 25 degrees of the local direction. A block counts as affected if half its points match. Scoring uses `referee` trips with `everyday_fixed.pkl`; it reproduces 52.94, 69.66, 67.04 and 64.05 for the start and the three lists before any change.
 - Scripts are in `/tmp/claude-0/s/513774818725/scratchpad/red_built/` (`dl.py`, `cov.py`, `spd2.py`, `verdict.py`, `rescore.py`, `city.py`). That folder is temporary; copy it if the check needs to be rerun.
+
+## Second pass: the corrected list
+
+December 26, 2026. Covers `opt_final/robust_core_projects.csv` (105 stretches, 37.7 mi, $23.0M), the 21 stretches not seen before, and `src/atx_bike/packages/corrections.py`. Same method and verdicts. One row per stretch: `data/outputs/packages/red_team/built_check_pass2.csv`. Scores are modeled, on the corrected problem.
+
+**Findings**
+
+1. **Strike 16 of the 105 core stretches: 0.84 mi, $1.46M.** The core score goes from 70.75 to **69.96**, start 60.60, so the gain is 9.4 points instead of 10.2. That leaves 89 stretches, 36.8 mi, $21.5M.
+2. **Twelve of the 16 are map artifacts, not streets.** Three are I-35 turnaround ramps, including the first project on the list. The rest are driveways, gaps in a median, a neighborhood traffic circle and a turn lane counted as a third lane. They cost $1.12M and carry 0.5 of the 0.8 points lost, because modeled routes use them to get across. Fix those spots on the map rather than list them as projects.
+3. **Two are funded and two score calm already.** W William Cannon (#8) and E William Cannon (#12) are funded. Hunters Trace (#47) and Exposition (#39) are calm under the project's own rule.
+4. **Another 15 core stretches need a question to the City** (4.8 mi, $2.9M). If all 15 came off too, the core would score 68.66.
+5. **The new stretches mostly hold: 18 of 21.** Pleasant Valley, Quicksilver and Research Blvd have conflicting records. Only Quicksilver is in the core, and it was already flagged.
+6. **`corrections.py` counts studies as funded.** About 7.9 of its 23.8 funded miles rest only on a study, a held or cancelled project, or the Loop 360 path that TxDOT pays for only at interchanges. It also misses 1.8 mi of Burnet Rd path now in construction.
+7. **The speed limit step reads the right sign every time we checked (20 of 20), but uses only good news.** It leaves out 20.2 mi that the same City data says is worse than the model assumed.
+
+Striking costs more than chance: the same mileage removed at random costs 0.2 points (8 draws, standard deviation 0.2), against 0.8 here.
+
+**Strike from the core**
+
+| Core order | Street | Why |
+|---|---|---|
+| 1, 24, 96 | Unnamed links at I-35 | Turnaround ramps at Slaughter, Oltorf and Slaughter Creek |
+| 6, 85, 90, 91 | "W 24th St" and unnamed links | Driveways off W 24th, E Cesar Chavez, Stassney and E William Cannon |
+| 65, 94, 98 | Unnamed links | 12 to 19 m gaps in the medians of W Braker, Amherst and W Howard |
+| 86 | Unnamed link, W Annie St | Neighborhood traffic circle on a finished shared street |
+| 56 | Croftwood Dr | 44 m where a turn lane is counted as a third lane. The other ten blocks are calm |
+| 8 | W William Cannon Dr | Leftover of the funded project (#2321). Its other two map lines were caught |
+| 12 | E William Cannon Dr | Protected lanes in construction over all of it (#1213) |
+| 47 | Hunters Trace | City limit 25 mph. Missed because the City spells it HUNTERS TRCE |
+| 39 | Exposition Blvd | City striping, street plan and TxDOT show two lanes, not three. A bike lane at 30 mph then scores calm |
+
+Of the 43 pieces under 0.25 mi: 23 are real street gaps, 6 are real crossings the size of an intersection, 12 are artifacts, 1 is the funded leftover, and 1 (Esperanza Crossing, #104) is part real.
+
+**Ask the City before showing**
+
+| Core order | Street | Question |
+|---|---|---|
+| 2 | E Braker | Were painted buffers finished in May 2025 (project 3195)? If yes, it comes off |
+| 18, 92 | W Braker | Project 2888 lists a plain bike lane on 58% and 70%. Can it be protected while crews are there? |
+| 45 | W Rundberg | Does project 3550 put a bikeway between Collinfield and Northgate? The path being built (1715) stops about 50 m short |
+| 61 | Quicksilver | Going in with the 2026 resurfacing, or on hold (project 3290)? |
+| 87 | City Park Rd | What is the posted limit? None on record for 76%. At 25 mph it is already calm |
+| 93 | E Dean Keeton | Is the redesign (Transit Enhancement Project 23) funded through construction, with protected lanes? Posts will not fit as drawn |
+| 97 | La Crosse | Is speed management 22B on hold or scheduled for 2026? |
+| 105 | Balcones Woods | 183 North lists a plain bike lane on 59%. Is it in, and can posts be added? |
+| 10 | W Dean Keeton | Same redesign as #93 |
+| 3 | Tech Ridge at I-35 | Does the I-35 North work rebuild this approach? |
+| 52 | Scotland Well | Two lanes or three? With two it is calm already. A traffic count would settle it |
+| 58 | W Courtyard | Does the Loop 360 interchange project include a bikeway on Courtyard Dr? |
+| 79 | Lyndhurst | Two bits at intersections, 204 cars a day. Does the Lakeline widening cover them? A $0.27M path is not justified |
+| 102 | E 51st at Airport | Does the Red Line Trail work close this 30 m gap? |
+
+Of the nine carried over from the first pass, only Hunters Trace has evidence strong enough to take it off now.
+
+**Review of `corrections.py`**
+
+Samples are random draws of 20 street names from each step (seed 20261226, streets with at least 0.05 mi).
+
+| Step | Right | Wrong | Partly wrong | Cannot confirm |
+|---|---|---|---|---|
+| Funded match, 20 of 58 streets, 6.5 mi | 9 | 4 | 2 | 5 |
+| Speed limit, 20 of 116 streets, 8.7 mi | 13 | 1 | 1 | 5 |
+
+- **Funded, wrong:** Loop 360 (listed under two names), Vega Ave, W Riverside. By length that is 3.4 of 6.5 mi, nearly all Loop 360. "Cannot confirm" means the tracker says Active and no bond or state record backs it.
+- **Speed, wrong:** Barbara Jordan and half of Tamarron have four lanes in the City street plan. The five unproven ones are calm at 30 mph only because the traffic count is missing or a stock 195. Across the whole step that is 18.1 of 46.6 mi.
+
+| Problem in the code | Size | Start | Core | Core minus strikes |
+|---|---|---|---|---|
+| As shipped | | 60.60 | 70.75 | 69.96 |
+| Studies, held and cancelled work counted as funded: Loop 360 #2278, Brodie #2294, YBC Trail #1724, Menchaca #2107, W William Cannon #2264 | 7.9 mi | 59.56 | 69.63 | 68.87 |
+| Worse City limits computed (`stress_at_city_limit`) but never applied | 20.2 mi | 59.84 | 69.85 | 69.08 |
+| Only the tracker layer is read. The City's completed and construction layer adds Burnet Rd (Burnet Ln to Ohlen) and the E William Cannon piece | 2.2 mi | 61.08 | 71.20 | 70.52 |
+| Street endings not normalized (TRACE and TRCE, SKYWAY and SKWY, HOLLOW and HOLW) | 1.1 mi | 60.69 | 70.82 | 70.07 |
+| **All four fixed** | | **59.39** | **69.25** | **68.66** |
+
+The gain from the core stays near 10 points in every row (9.9 fully fixed, 9.3 after strikes). The start moves more than the gain does.
+
+Smaller points:
+- The $50,000 floor is applied per map unit, not per job as documented. River Place pays it three times and E Braker twice. About $0.1M too much on those two.
+- The facility filter lets in "Bike Lane - Ramp to Sidewalk" (0.98 mi, all E 7th St). That is a ramp, not a bikeway.
+- The match needs 3 of 5 points within 20 m, block by block. Long blocks beside a funded project can fall through, as W William Cannon did.
+- A driveway or median link can enter the list as a project. Dropping unnamed links under 100 m would have removed 9 of the 12.
+
+**Limits.** Records and map geometry only, no field visit. "Wrong" for Loop 360 means we found no funded project outside the interchanges, not that TxDOT has none. The samples count streets, not miles, so they do not give a citywide error rate by length. Money freed by the strikes is not re-spent. If the funded, calm and small artifact pieces are treated as open from the start and only the ramps stay closed, the start is 60.97 and the core minus strikes scores 70.38.
+
+Scripts: `p2_*.py` in the scratch folder named above; also temporary.
