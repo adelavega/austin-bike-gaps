@@ -22,6 +22,34 @@ def calm_edges(edges: pd.DataFrame, lts_col: str, max_lts: int = 2) -> pd.Series
     return (edges[lts_col] <= max_lts) | edges["is_corner_gap"]
 
 
+class MainNetworkTree:
+    """Nearest-corner lookup that only offers corners on the connected street network.
+
+    About one trip in ten used to start or end on a scrap of street cut off from everything else (a gated loop, a piece of
+    freeway), so no route existed and the trip was dropped. ``query`` returns positions in the full node table.
+    """
+
+    def __init__(self, node_xy: np.ndarray, on_network: np.ndarray) -> None:
+        self.positions = np.flatnonzero(on_network)
+        self.tree = cKDTree(node_xy[self.positions])
+
+    def query(self, xy: np.ndarray, workers: int = -1) -> tuple[np.ndarray, np.ndarray]:
+        dist, i = self.tree.query(xy, workers=workers)
+        return dist, self.positions[i]
+
+
+def on_main_network(edges: pd.DataFrame, node_id_to_idx: dict[int, int], n_nodes: int) -> np.ndarray:
+    """True for nodes in the largest connected piece of the non-freeway street and trail network."""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    e = edges.loc[edges["is_traversable_ideal"], ["u", "v"]]
+    u = e["u"].map(node_id_to_idx).to_numpy()
+    v = e["v"].map(node_id_to_idx).to_numpy()
+    _, piece = connected_components(csr_matrix((np.ones(len(u)), (u, v)), shape=(n_nodes, n_nodes)), directed=False)
+    return piece == np.bincount(piece).argmax()
+
+
 @dataclass
 class NetworkBundle:
     """Container holding Austin nodes, edges, and fast spatial/graph lookup structures."""
@@ -31,10 +59,10 @@ class NetworkBundle:
     node_id_to_idx: dict[int, int]
     idx_to_node_id: np.ndarray
     node_xy: np.ndarray
-    kdtree: cKDTree
+    kdtree: MainNetworkTree
 
     def snap_points(self, gdf: gpd.GeoDataFrame, max_dist_m: float = 500.0) -> tuple[np.ndarray, np.ndarray]:
-        """Snap point/polygon centroids (in metric CRS) to nearest graph node index.
+        """Snap point/polygon centroids (in metric CRS) to the nearest node on the connected street network.
 
         Returns ``(node_indices, distances_m)`` with ``-1`` where distance exceeds ``max_dist_m``.
         """
@@ -149,7 +177,7 @@ def load_network_bundle(cfg: StudyConfig) -> NetworkBundle:
     node_ids = nodes["node_id"].to_numpy()
     node_id_to_idx = {int(nid): i for i, nid in enumerate(node_ids)}
     node_xy = np.column_stack([nodes.geometry.x.to_numpy(), nodes.geometry.y.to_numpy()])
-    kdtree = cKDTree(node_xy)
+    kdtree = MainNetworkTree(node_xy, on_main_network(edges, node_id_to_idx, len(nodes)))
 
     return NetworkBundle(
         nodes=nodes,
