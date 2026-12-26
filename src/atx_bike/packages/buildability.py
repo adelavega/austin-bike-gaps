@@ -18,7 +18,8 @@ edge file does not carry the cross-section, so it is conflated here with the sam
 All fit tests are arithmetic on recorded widths, not designs. The SB 441 verdicts apply the rules table in
 ``research/sb441_rules.md``; they are a reading of a filed bill, not legal advice.
 
-Run: ``.venv/bin/python -m atx_bike.packages.buildability`` (about 20 minutes), then again with ``--money``.
+Run: ``.venv/bin/python -m atx_bike.packages.buildability`` (about an hour on two threads; scores are
+cached, so a repeat takes a minute), then again with ``--money`` for the price list and dollar budgets.
 ``--fresh`` rebuilds the street records; ``--no-score`` stops after the unit table.
 """
 
@@ -779,12 +780,28 @@ def run(menu_any: bool = True) -> None:
     print("done", flush=True)
 
 
+def export_costs(out_dir, u: pd.DataFrame) -> pd.DataFrame:
+    """Flat price list, one row per unit. Class 7 has no price of its own; ``cost_central_filled`` prices it by the
+    facility the City lists there (in-street lane or bikeway at the quick-build rate, anything else as a path)."""
+    k = pd.read_csv(out_dir.parents[3] / "research" / "unit_costs.csv").set_index("intervention")["central"].astype(float)
+    listed = u["listed_facility"].fillna(u["recommended_facility"]).fillna("").str.lower()
+    rate = np.where(listed.str.contains("bike lane|bikeway|shared lane"), k["quick_build_protected_lane"], k["arterial_shared_use_path"])
+    d = u[["label", "miles", "in_plan_menu", "in_any_menu", "treatment_class", "confidence", "control", "cost_low", "cost_central", "cost_high"]].copy()
+    d["cost_central_filled"] = d["cost_central"].where(d["treatment_class"] != 7, rate * d["miles"])
+    d["cost_is_filled"] = d["treatment_class"] == 7
+    d["sb441_blocked_low"], d["sb441_blocked_high"] = u["sb441_blocked_low"], u["sb441_blocked_high"]
+    d["sb441_listed_blocked_low"], d["sb441_listed_blocked_high"] = u["sb441_listed_blocked_low"], u["sb441_listed_blocked_high"]
+    d.to_csv(out_dir / "unit_costs_by_unit.csv")
+    return d
+
+
 def money() -> None:
     """Second pass, from the saved unit table: what a dollar budget buys, and what routing around SB 441 would cost."""
     cfg = load_config()
     out_dir = cfg.outputs_dir / "packages" / "buildability"
     prob = pp.load_problem(cfg)
     u = pd.read_parquet(out_dir / "units_buildability.parquet")
+    export_costs(out_dir, u)
     S, plan = Scorer(prob, out_dir / "score_cache.json"), eligible(prob, "plan")
     S0, SP = S(np.array([], dtype=int)), S(plan)
     order = [int(i) for i in baseline_orders(prob)["site_ranking"]]

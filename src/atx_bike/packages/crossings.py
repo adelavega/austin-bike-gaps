@@ -866,10 +866,12 @@ class _Trips:
             m = np.ones(len(t.w), bool) if fold is None else t.fold == fold
             self.sets.append((t, m, 50.0 * t.w * m / t.w[m].sum()))
 
-    def narrow(self, h, menu, U, start):
+    def narrow(self, h, menu, U, start, base=()):
         """Keep only trips the whole menu can unlock and that are not unlocked already: the rest cannot change."""
-        lo = h.open_items(None, None, start=start)
-        hi = h.open_items(menu[menu < U], menu[menu >= U] - U, start=start)
+        base = np.asarray(base, dtype=np.int64)
+        both = np.union1d(menu, base).astype(np.int64)
+        lo = h.open_items(base[base < U], base[base >= U] - U, start=start)
+        hi = h.open_items(both[both < U], both[both >= U] - U, start=start)
         for i, nm in enumerate(("commute", "everyday")):
             t, m, w = self.sets[i]
             lim = DETOUR_MAX * t.direct
@@ -885,9 +887,9 @@ class _Trips:
         return np.concatenate(N), np.concatenate(C), np.concatenate(W)
 
 
-def trips_for(h: Honest, menu, start="pipeline", fold=0) -> _Trips:
+def trips_for(h: Honest, menu, start="pipeline", fold=0, base=()) -> _Trips:
     """The trips a menu could change; make it once and pass it to several ``optimize`` calls."""
-    return _Trips(h, fold).narrow(h, np.asarray(menu), len(h.prob.units), start)
+    return _Trips(h, fold).narrow(h, np.asarray(menu), len(h.prob.units), start, base)
 
 
 def nested_order(h: Honest, built, pcost, *, start="pipeline", scale=300.0, kmax=8, tr=None) -> np.ndarray:
@@ -969,7 +971,7 @@ def optimize(h: Honest, *, budget: float, menu: np.ndarray, pcost: np.ndarray, s
     budget; then overbuild by ``over`` and drop the projects whose removal strands the least travel; repeat.
     ``scales`` turn a project's cost into metres of detour a rider would accept to avoid needing it.
     """
-    tr = tr or trips_for(h, menu, start)
+    tr = tr or trips_for(h, menu, start, base=() if base is None else base)
     fixed = np.empty(0, np.int64) if base is None else np.asarray(base, dtype=np.int64)
     built = fixed.copy()
     for r in range(rounds):
@@ -1025,6 +1027,37 @@ def _prune(tr, h, built, fixed, pcost, budget, scale, kmax, start, menu):
 
 # --- what decides funding: injuries and bus stops --------------------------------------------------------------
 
+def one_at_a_time(h: Honest, built, *, start="pipeline", units=None) -> pd.DataFrame:
+    """Exact J (both folds) each crossing adds alone to the start network, and loses if dropped from ``built``."""
+    built = np.asarray(built)
+    U = len(h.prob.units)
+    un = np.empty(0, np.int64) if units is None else np.asarray(units)
+    tr = trips_for(h, built + U, start, fold=None, base=un)
+    small = []
+    for t, m, w in tr.sets:
+        k = np.flatnonzero(m)
+        src, first = np.unique(t.src[k], return_index=True)
+        node = pd.Series(t.src_nodes, index=np.unique(t.src))
+        small.append((w[k], pp.TripSet(src=t.src[k], dst=t.dst[k], w=t.w[k], direct=t.direct[k], src_nodes=node.loc[src].to_numpy(np.int64),
+                                       src_ptr=np.append(first, len(k)).astype(np.int64), fold=t.fold[k])))
+
+    def gain(cr):
+        op = h.open_items(un, cr, start=start)
+        out = []
+        for w, t in small:
+            d = trip_distances(h.indptr, h.nbr, h.arc_item, h.item_len, op, t.src_nodes, t.src_ptr, t.dst, t.direct * DETOUR_MAX, pp.N_THREADS)
+            ok = d < DETOUR_MAX * t.direct
+            out += [w[ok].sum(), t.w[ok].sum()]
+        return np.array(out)
+
+    full, none = gain(built), gain(built[:0])
+    rows = []
+    for c in built:
+        a, b = gain(np.array([c])) - none, full - gain(built[built != c])
+        rows.append((c, a[0] + a[2], b[0] + b[2], a[1], b[1], a[3], b[3]))
+    return pd.DataFrame(rows, columns=["crossing", "j_alone", "j_if_dropped", "commutes_alone", "commutes_if_dropped", "everyday_alone", "everyday_if_dropped"])
+
+
 def add_context(cfg: StudyConfig, crossings: gpd.GeoDataFrame, *, crash_m: float = 45.0, bus_m: float = 75.0) -> gpd.GeoDataFrame:
     """Add serious injuries and deaths of people walking, biking or on scooters near each crossing (2021 on), and bus stops."""
     x = crossings.copy()
@@ -1051,3 +1084,164 @@ def add_context(cfg: StudyConfig, crossings: gpd.GeoDataFrame, *, crash_m: float
     x["bus_stops"] = [len(i) for i in near]
     x["weekday_buses"] = [int(dep[i].sum()) for i in near]
     return x
+
+
+# --- reproduce research/crossings.md ---------------------------------------------------------------------------
+
+SENSITIVITY = [Rule(name="free", free=True), Rule(), Rule(name="turn_free", track_sides=False), Rule(name="repo", repo_rule=True),
+               Rule(name="two_stage", two_stage=True), Rule(name="speed_m5", speed_shift=-5), Rule(name="speed_p5", speed_shift=5),
+               Rule(name="lane_p1", lane_shift=1), Rule(name="lane_m1", lane_shift=-1)]
+
+
+def crossing_menu(h: Honest) -> np.ndarray:
+    """Project ids of the crossings a City package could choose from."""
+    return len(h.prob.units) + np.flatnonzero((h.crossings["buildable"] & h.crossings["in_austin"]).to_numpy())
+
+
+def run_headline(cfg, out) -> pd.DataFrame:
+    """Trips with a calm direct route today, with the pipeline and with the full plan, under every version of the rule."""
+    prob = load_problem(cfg)
+    full = prob.open_edges(None) | prob.edge_plan
+    rows = []
+    for rule in SENSITIVITY:
+        h = load_honest(cfg, rule)
+        t = pd.read_parquet(cfg.outputs_dir / "packages" / "crossings" / "street_table.parquet",
+                            columns=["u", "v", "is_street", "lts_existing", "x_median_m", "x_lanes", "x_own_lanes", "x_speed", "twin"])
+        f = prob.edge_plan & ~prob.edge_calm & edge_barrier(t, rule, prob)
+        hot = np.isin(prob.node_ids, np.r_[t["u"][f], t["v"][f]])
+        on_plan = np.unique(h.corner["cross"][(h.corner["cross"] >= 0) & hot[h.corner["node"]]]) if len(h.corner) else np.empty(0, int)
+        for lab, kw in {"today": {"start": "today"}, "pipeline": {}, "full plan, lanes only": {"street_open": full},
+                        "full plan + crossings on its streets": {"street_open": full, "crossings": on_plan}}.items():
+            rows.append(dict(rule=rule.name, state=lab, **score_mix(h, **kw)))
+            print(rule.name, lab, round(rows[-1]["commute_pct"], 1), round(rows[-1]["everyday_pct"], 1), flush=True)
+        pd.DataFrame(rows).to_csv(out / "headline_by_rule.csv", index=False)
+    return pd.DataFrame(rows)
+
+
+def run_packages(cfg, out, counts=(5, 10, 25, 50, 100, 200)):
+    """Best crossings-only packages, each start, plus random picks and the held-out commute years."""
+    import json
+
+    h = load_honest(cfg)
+    U, menu = len(h.prob.units), crossing_menu(h)
+    pcost = np.r_[h.prob.units["miles"].to_numpy(), np.ones(len(h.crossings))]
+    names = ("commute", "everyday", "commute_2019", "commute_2022")
+    rows, sets = [], {}
+    for st in ("pipeline", "today"):
+        tr = trips_for(h, menu, st)
+        rows.append(dict(N=0, kind="start", **score_mix(h, start=st, trips=names)))
+        for n in counts:
+            b = optimize(h, budget=n, menu=menu, pcost=pcost, start=st, scales=(300.0, 60.0), refresh=0.1, tr=tr)
+            sets[f"{st}_{n}"] = (b - U).tolist()
+            rows.append(dict(N=n, kind="best set", **score_mix(h, None, b - U, start=st, trips=names)))
+            print(st, n, round(rows[-1]["J_fold1"], 3), flush=True)
+        o = nested_order(h, b, pcost, start=st, tr=tr) - U
+        sets[f"{st}_order"] = o.tolist()
+        rng = np.random.default_rng(0)
+        rows += [dict(N=n, kind="nested", **score_mix(h, None, o[:n], start=st)) for n in (25, 50, 100) if n < len(o)]
+        rows += [dict(N=100, kind="random", **score_mix(h, None, rng.choice(menu - U, 100, False), start=st)) for _ in range(3)]
+        pd.DataFrame(rows).to_csv(out / "opt_mineta.csv", index=False)
+        (out / "opt_mineta.json").write_text(json.dumps(sets))
+
+
+def run_lanes(cfg, out, budgets=(0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 25, 50, 100, 200), after=(25, 100, 200), counts=(25, 50, 100)):
+    """The site ranking in miles on the same network, and the best crossings once some of those miles are built."""
+    from atx_bike.packages import referee as rf
+
+    h = load_honest(cfg)
+    prob, U, menu = h.prob, len(h.prob.units), crossing_menu(h)
+    order = rf.baseline_orders(prob)["site_ranking"]
+    rows = []
+    for st in ("pipeline", "today"):
+        for b in (0, *budgets):
+            k = rf.take(prob, order, b) if b else None
+            r = score_mix(h, k, start=st)
+            q = rf.score(prob, k, start=st, trips=("commute", "everyday"))
+            rows += [dict(r, order="site_ranking", budget=b, net="honest"),
+                     dict(order="site_ranking", budget=b, net="base", start=st, miles=r["miles"], J=rf.objective(q), J_fold0=rf.objective(q, fold=0), J_fold1=rf.objective(q, fold=1))]
+    pd.DataFrame(rows).to_csv(out / "lane_curves.csv", index=False)
+    pcost = np.r_[np.full(U, 1e-9), np.ones(len(h.crossings))]
+    rows = []
+    for mi in after:
+        k = rf.take(prob, order, mi)
+        rows += [dict(score_mix(h, k), mi=mi, what="lanes only"), dict(score_mix(h, k, menu - U), mi=mi, what="all buildable"),
+                 dict(score_mix(h, k, "every corner"), mi=mi, what="every corner")]
+        tr = trips_for(h, menu, base=k)
+        for n in counts:
+            b = optimize(h, budget=n, menu=menu, pcost=pcost, scales=(300.0, 60.0), refresh=0.1, tr=tr, base=k)
+            rows.append(dict(score_mix(h, k, b[b >= U] - U), mi=mi, what=f"best {n}", ids=str((b[b >= U] - U).tolist())))
+        pd.DataFrame(rows).to_csv(out / "crossings_after_lanes.csv", index=False)
+
+
+def run_top_table(cfg, out):
+    """top_crossings.csv: best packages, what each crossing is worth, injuries, bus stops, nearest signal."""
+    import json
+
+    h = load_honest(cfg)
+    sets = json.loads((out / "opt_mineta.json").read_text())
+    x = add_context(cfg, h.crossings)
+    tiers = lambda o: [25 if i < 25 else 50 if i < 50 else 100 if i < 100 else 200 for i in range(len(o))]
+    o, p2 = np.array(sets["pipeline_order"]), np.array(sets["today_order"])
+    alone = one_at_a_time(h, o)[["crossing", "j_alone", "commutes_alone", "everyday_alone"]]
+    parts, n0 = [], 0
+    for n in (25, 50, 100, len(o)):
+        d = one_at_a_time(h, o[:n])
+        parts.append(d[d["crossing"].isin(o[n0:n])].assign(package_pipeline=n if n in (25, 50, 100) else 200)[
+            ["crossing", "package_pipeline", "j_if_dropped", "commutes_if_dropped", "everyday_if_dropped"]])
+        n0 = n
+    r = alone.merge(pd.concat(parts), on="crossing").merge(pd.DataFrame({"crossing": p2, "package_today": tiers(p2)}), on="crossing", how="outer")
+    r["kind"] = np.where(h.crossings["through"].loc[r["crossing"]], "street to street", "one side (reaches a bikeway)")
+    cols = ["name", "lat", "lon", "district", "speed", "lanes", "signal_m", "walk_bike_serious", "walk_bike_deaths", "bike_scooter_ksi", "bus_stops", "xlts", "divided", "speed_known"]
+    r = r.merge(x[cols], left_on="crossing", right_index=True).sort_values(["package_pipeline", "j_if_dropped"], ascending=[True, False], na_position="last")
+    r.insert(0, "rank", np.arange(1, len(r) + 1))
+    r.round(4).to_csv(out / "top_crossings.csv", index=False)
+
+
+def run_spots(cfg, out, budgets=(7.5, 15, 30, 60), offsets=(0, 10, 15, 25)):
+    """Extension: crossings plus side paths of up to 75 m between offset corners, and how much tiny map offsets hide."""
+    import json
+
+    h = load_honest(cfg, Rule(name="spots", jog_m=75.0))
+    prob, x, U, menu = h.prob, h.crossings, len(h.prob.units), crossing_menu(h)
+    cost = np.maximum(0.3 * x["new_crossing"].to_numpy() + 4.7 * x["path_m"].to_numpy() / 1609.344, 0.05)
+    pcost = np.r_[prob.units["miles"].to_numpy() * 0.6, cost]
+    tr = trips_for(h, menu)
+    rows, sets = [dict(budget_musd=0, **score_mix(h))], {}
+    for b in budgets:
+        c = optimize(h, budget=b, menu=menu, pcost=pcost, tr=tr, scales=(1000.0, 250.0), refresh=0.1) - U
+        sets[str(b)] = dict(crossings=c.tolist())
+        rows.append(dict(budget_musd=b, spent=cost[c].sum(), new_crossings=int(x["new_crossing"].to_numpy()[c].sum()),
+                         path_mi=x["path_m"].to_numpy()[c].sum() / 1609.344, **score_mix(h, None, c)))
+    pd.DataFrame(rows).to_csv(out / "opt_spots.csv", index=False)
+    (out / "opt_spots.json").write_text(json.dumps(sets))
+    full, ec, rows = prob.open_edges(None) | prob.edge_plan, h.item_cross[: len(prob.edge_len)], []
+    for lim in offsets:
+        tiny = (x["path_m"] > 0) & (x["path_m"] <= lim)
+        easy, tiny = np.flatnonzero((tiny & ~x["new_crossing"]).to_numpy()), np.flatnonzero(tiny.to_numpy())
+        for st in ("today", "pipeline", "full plan"):
+            so = full if st == "full plan" else prob.open_edges(None, start=st)
+            r = score_mix(h, None, easy, start="today" if st == "today" else "pipeline", street_open=so)
+            row = dict(offset_m=lim, state=st, honest_commute=r["commute_pct"], honest_everyday=r["everyday_pct"])
+            for nm in ("commute", "everyday"):
+                t = prob.trips[nm]
+                row[f"base_{nm}"] = 100 * t.w[prob.unlocked(nm, so | (np.isin(ec, tiny) & (ec >= 0)))].sum() / t.total
+            rows.append(row)
+    pd.DataFrame(rows).to_csv(out / "micro_offsets.csv", index=False)
+
+
+def main(argv=None):
+    """``python -m atx_bike.packages.crossings [headline] [packages] [lanes] [table] [spots]`` (default: all; about an hour on 2 threads)."""
+    import sys
+
+    cfg = load_config()
+    out = cfg.outputs_dir / "packages" / "crossings"
+    pp.N_THREADS = 2
+    steps = (argv or sys.argv[1:]) or ["headline", "packages", "lanes", "table", "spots"]
+    print("every corner open equals the base model:", self_test(load_honest(cfg)))
+    for name, fn in (("headline", run_headline), ("packages", run_packages), ("lanes", run_lanes), ("table", run_top_table), ("spots", run_spots)):
+        if name in steps:
+            fn(cfg, out)
+
+
+if __name__ == "__main__":
+    main()

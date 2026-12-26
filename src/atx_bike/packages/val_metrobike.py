@@ -2,14 +2,19 @@
 
 Every number in ``research/val_metrobike.md`` comes from this file. Steps, in order:
 
-    .venv/bin/python -m atx_bike.packages.val_metrobike stations   # kiosk coordinates + elevation contours (City open data)
-    .venv/bin/python -m atx_bike.packages.val_metrobike exposure   # direct and calm routes for every kiosk pair
-    .venv/bin/python -m atx_bike.packages.val_metrobike panel      # trips per ordered kiosk pair per month
-    .venv/bin/python -m atx_bike.packages.val_metrobike main       # gravity models, ladder of controls, subgroups
-    .venv/bin/python -m atx_bike.packages.val_metrobike placebo    # 200 networks with calm status shuffled within road class
-    .venv/bin/python -m atx_bike.packages.val_metrobike shape      # cut-off / decay curve / horse race
-    .venv/bin/python -m atx_bike.packages.val_metrobike openings   # projects finished inside the trip window
-    .venv/bin/python -m atx_bike.packages.val_metrobike extras     # duration test, negative control, reach of the data
+    .venv/bin/python -m atx_bike.packages.val_metrobike <step> [<step> ...]
+
+    stations    kiosk coordinates and elevation contours (City open data)
+    exposure    direct and calm routes for every kiosk pair
+    panel       trips per ordered kiosk pair per month
+    main        gravity models and the ladder of controls
+    placebo0/1  200 networks with calm status shuffled within road class (two halves, can run side by side)
+    qap         kiosk labels shuffled
+    groups      subgroups
+    race, shape cut-off, decay curve, held-out horse race
+    openings, events   projects finished inside the trip window
+    duration, lodes, sens, reach   trip times, negative control, sensitivity, how far results travel
+    stress4, stress4check, placebo4   exploratory: LTS 3 vs LTS 4
 
 The tests were written down in research/val_metrobike.md before any pair-level trip count was looked at.
 """
@@ -1574,6 +1579,27 @@ def step_placebo4(draws: int = 200) -> None:
         if r % 20 == 0:
             pd.DataFrame(rows).to_csv(OUT / "placebo_lts4.csv", index=False); print(r, flush=True)
     pd.DataFrame(rows).to_csv(OUT / "placebo_lts4.csv", index=False)
+
+
+
+def step_stress4check() -> None:
+    """Does the LTS 4 result hang on South Congress?"""
+    net = Net()
+    C3, *_ = net.routes(net.e["lts_built_today"].to_numpy() <= 3)
+    st = net.st["station"].to_numpy()
+    q = pd.read_parquet(OUT / "pair_totals.parquet")
+    q["ratio3"] = C3[q["o"], q["d"]] / q["direct_m"]
+    q["worst"] = (q["ratio3"] >= 1.30).astype(float)
+    q["mild"] = ((q["ratio"] >= 1.30) & (q["ratio3"] < 1.30)).astype(float)
+    sc = np.isin(st, ["S Congress/James", "S Congress/Elizabeth", "S Congress/Academy", "S Congress/Mary"])
+    k, al, rows = ~(sc[q["o"]] | sc[q["d"]]), est_alpha(q), []
+    for lab, m in (("no S Congress", k), ("no S Congress, no UT-internal", k & ~both_ut(q))):
+        for w, alpha in (("trip-weighted", 0.0), ("equal-weight", al)):
+            f = pfit(q, "M2", ["worst", "mild"], drop=~m, alpha=alpha)
+            jk = pjack(q, "M2", ["worst", "mild"], base=f, mask=m, alpha=alpha)
+            for r in _row(f, ["worst", "mild"], lab, "M2", q, jk):
+                rows.append({**r, "weighting": w})
+    pd.DataFrame(rows).to_csv(OUT / "stress4_no_south_congress.csv", index=False)
 
 
 if __name__ == "__main__":
