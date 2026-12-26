@@ -11,6 +11,7 @@ import pandas as pd
 import shapely
 from shapely.geometry import LineString, Point
 
+from atx_bike.analysis.prioritize_existing import MOPED_COLS, PHASE_RANK, match_moped_projects
 from atx_bike.ingest.transit import typical_wednesday_services
 from atx_bike.network.builder import corner_gaps
 from atx_bike.network.graphs import MainNetworkTree, NetworkBundle, on_main_network
@@ -98,6 +99,22 @@ class Matching(unittest.TestCase):
         self.assertGreaterEqual(hits[0], 3)
         self.assertGreaterEqual(hits[1], 3)
         self.assertLess(hits.get(2, 0), 3)
+
+    def test_projects_along_one_block(self):
+        def match(*projects):
+            m = gpd.GeoDataFrame({c: None for c in MOPED_COLS} | {
+                "project_id": range(len(projects)), "phase": [p[0] for p in projects], "tier": [p[1] for p in projects],
+                "phase_rank": [PHASE_RANK[p[0]] for p in projects]}, geometry=[LineString([(p[2], 5), (p[3], 5)]) for p in projects])
+            edge = gpd.GeoDataFrame({"edge_id": [7]}, geometry=[LineString([(0, 0), (200, 0)])], index=[7])
+            return match_moped_projects(edge, m).loc[7]
+
+        # a finished painted lane does not hide a funded protected one
+        r = match(("Complete", "bike_lane", 0, 200), ("Active", "separated", 0, 200))
+        self.assertEqual((r["tier_complete"], r["tier_funded"], r["project_id"]), ("bike_lane", "separated", 1))
+        # a project along less than half the block does not count
+        r = match(("Active", "separated", 0, 60))
+        self.assertEqual((r["tier_funded"], r["tier_potential"]), ("none", "none"))
+        self.assertTrue(pd.isna(r["project_id"]))
 
     def test_street_names_match_loosely(self):
         k = street_name_key(pd.Series(["West 6th Street", "W 6TH ST", "Alley", None]))
