@@ -204,11 +204,12 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
     master["facility_funded_pipeline"] = fac_funded
     master["lts_funded_pipeline"] = score_dataframe_lts(master, facility_col="facility_funded_pipeline")
 
-    # Full Plan (Graph B): also include Moped Potential AAA
+    # Full Plan (Graph B): the funded pipeline, the adopted plan and Moped Potential AAA, whichever is best on each edge.
+    # Starting from the pipeline matters: some finished or funded work is not in the plan layers.
     moped_pot = master["moped_phase"].eq("Potential")
     fac_full = [
-        max(fp, mt, key=lambda t: tier_rank[t]) if mp else fp
-        for fp, mt, mp in zip(master["facility_planned"], moped_tier, moped_pot)
+        max(ff, fp, mt if mp else "none", key=lambda t: tier_rank[t])
+        for ff, fp, mt, mp in zip(fac_funded, master["facility_planned"], moped_tier, moped_pot)
     ]
     master["facility_full_plan"] = fac_full
     master["lts_full_plan"] = score_dataframe_lts(master, facility_col="facility_full_plan")
