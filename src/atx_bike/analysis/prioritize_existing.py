@@ -319,7 +319,7 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
         mask = master[col] if col == "is_traversable_ideal" else calm_edges(master, col)
         g = bundle.build_igraph(mask, enforce_signalized_arterial_crossings=strict, crossing_lts_col=col if col != "is_traversable_ideal" else "lts_built_today")
         comps = g.connected_components()
-        mem = np.asarray(comps.membership)
+        mem = np.asarray(comps.membership)[: len(bundle.nodes)]
         p_by_c = pd.Series(pop_node).groupby(mem).sum().sort_values(ascending=False)
         j_by_c = pd.Series(jobs_node).groupby(mem).sum()
         if label.startswith("1. Built Today"):

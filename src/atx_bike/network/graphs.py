@@ -12,6 +12,7 @@ import geopandas as gpd
 import igraph as ig
 import numpy as np
 import pandas as pd
+import shapely
 from scipy.spatial import cKDTree
 
 from atx_bike.config import StudyConfig
@@ -20,6 +21,21 @@ from atx_bike.config import StudyConfig
 def calm_edges(edges: pd.DataFrame, lts_col: str, max_lts: int = 2) -> pd.Series:
     """Edges a calm route may use: low-stress ones, plus the few meters between the two halves of an offset corner."""
     return (edges[lts_col] <= max_lts) | edges["is_corner_gap"]
+
+
+def _edge_ends(edges: gpd.GeoDataFrame, node_id_to_idx: dict[int, int], end: str) -> pd.DataFrame:
+    """One row per edge at its ``u`` or ``v`` end: the node, and the compass heading in which the edge leaves it."""
+    g = edges.geometry.to_numpy()
+    a, b = (0, 1) if end == "u" else (-1, -2)
+    p, q = shapely.get_point(g, a), shapely.get_point(g, b)
+    out = pd.DataFrame({
+        "node": edges[end].map(node_id_to_idx).to_numpy(), "end": end,
+        "heading": np.degrees(np.arctan2(shapely.get_y(q) - shapely.get_y(p), shapely.get_x(q) - shapely.get_x(p))) % 360.0,
+        "bridge": edges["bridge"].to_numpy(), "tunnel": edges["tunnel"].to_numpy(),
+    })
+    if "_i" in edges:
+        out["_i"] = edges["_i"].to_numpy()
+    return out
 
 
 class MainNetworkTree:
@@ -83,33 +99,61 @@ class NetworkBundle:
     ) -> ig.Graph:
         """Build an undirected weighted igraph from a boolean mask over ``self.edges``.
 
-        When ``enforce_signalized_arterial_crossings=True``, unsignalized nodes touching an edge
-        with ``crossing_lts_col >= arterial_lts_threshold`` block low-stress street crossings
-        unless the crossing edge is grade-separated (bridge/tunnel).
+        When ``enforce_signalized_arterial_crossings=True``, nobody can cross a street with
+        ``crossing_lts_col >= arterial_lts_threshold`` at a corner without a signal. Riders may still turn there or pass
+        along their own side: each such corner is split into one node per side of the street. The extra nodes come after
+        the ``len(self.nodes)`` real ones. A corner with a bridge or tunnel is left whole, and an offset corner needs a
+        signal at one of its two halves.
         """
         sub = self.edges.loc[edge_mask].copy()
-
-        if enforce_signalized_arterial_crossings:
-            high_stress_edges = self.edges[self.edges[crossing_lts_col] >= arterial_lts_threshold]
-            hs_nodes = set(high_stress_edges["u"]).union(set(high_stress_edges["v"]))
-            sig_nodes = set(self.nodes.loc[self.nodes["is_signalized"], "node_id"])
-            blocked_nodes = hs_nodes - sig_nodes
-            is_grade_sep = sub["bridge"].notna() | sub["tunnel"].notna()
-            touches_blocked = sub["u"].isin(blocked_nodes) | sub["v"].isin(blocked_nodes)
-            sub = sub[~(touches_blocked & ~is_grade_sep)]
-
         u_idx = sub["u"].map(self.node_id_to_idx).to_numpy()
         v_idx = sub["v"].map(self.node_id_to_idx).to_numpy()
+        n_nodes = len(self.nodes)
+        if enforce_signalized_arterial_crossings:
+            u_idx, v_idx, n_nodes = self._split_unsignalized_corners(sub, u_idx, v_idx, crossing_lts_col, arterial_lts_threshold)
         valid = (~np.isnan(u_idx)) & (~np.isnan(v_idx))
         u_idx = u_idx[valid].astype(np.int64)
         v_idx = v_idx[valid].astype(np.int64)
         weights = sub[weight_col].to_numpy()[valid].astype(np.float64)
         edge_ids = sub["edge_id"].to_numpy()[valid].astype(np.int64)
 
-        g = ig.Graph(n=len(self.nodes), edges=list(zip(u_idx.tolist(), v_idx.tolist())), directed=False)
+        g = ig.Graph(n=n_nodes, edges=list(zip(u_idx.tolist(), v_idx.tolist())), directed=False)
         g.es["weight"] = weights.tolist()
         g.es["edge_id"] = edge_ids.tolist()
         return g
+
+    def _split_unsignalized_corners(self, sub, u_idx, v_idx, lts_col: str, threshold: int):
+        """Give each side of a busy street its own node at corners without a signal. Returns new ends and the node count.
+
+        Ends of short corner pieces that may not be used come back as NaN.
+        """
+        busy = self.edges[self.edges[lts_col] >= threshold]
+        signal = self.nodes["is_signalized"].to_numpy()
+        # Offset corners: a signal at either half serves both. Without one, the piece between them is just busy street.
+        gap = busy["is_corner_gap"].to_numpy()
+        gu, gv = (busy[k].map(self.node_id_to_idx).to_numpy() for k in ("u", "v"))
+        served = gap & (signal[gu] | signal[gv])
+        closed = sub["edge_id"].isin(busy.loc[gap & ~served, "edge_id"]).to_numpy()
+        u_idx, v_idx = np.where(closed, np.nan, u_idx), np.where(closed, np.nan, v_idx)
+        sub = sub.assign(_i=np.arange(len(sub)))[~closed]
+        b = pd.concat([_edge_ends(busy, self.node_id_to_idx, "u"), _edge_ends(busy, self.node_id_to_idx, "v")])
+        c = pd.concat([_edge_ends(sub, self.node_id_to_idx, "u"), _edge_ends(sub, self.node_id_to_idx, "v")])
+        level = c["bridge"].isna() & c["tunnel"].isna()
+        whole = set(np.flatnonzero(signal)) | set(gu[served]) | set(gv[served]) | set(c.loc[~level, "node"])
+        arms = {n: np.sort(g.to_numpy()) for n, g in b.groupby("node")["heading"] if len(g) >= 2 and n not in whole}
+        c = c[c["node"].isin(arms.keys())]
+        # which gap between two arms of the busy street each calm edge leaves through
+        c["side"] = [int(np.searchsorted(arms[n], h)) % len(arms[n]) for n, h in zip(c["node"], c["heading"])]
+        first = c.groupby("node")["side"].transform("min")
+        extra = c[c["side"] != first]
+        key = pd.MultiIndex.from_frame(extra[["node", "side"]])
+        code, uniq = pd.factorize(key)
+        u_new, v_new = u_idx.astype(np.float64), v_idx.astype(np.float64)
+        at_u = (extra["end"] == "u").to_numpy()
+        i = extra["_i"].to_numpy()
+        u_new[i[at_u]] = len(self.nodes) + code[at_u]
+        v_new[i[~at_u]] = len(self.nodes) + code[~at_u]
+        return u_new, v_new, len(self.nodes) + len(uniq)
 
     def graph_a_existing_low_stress(
         self, max_lts: int = 2, *, enforce_crossings: bool = False
