@@ -35,6 +35,7 @@ ROOT = load_config().outputs_dir / "packages"
 OUT = ROOT / "opt_dollars"
 MIN_PROJECT_MI = 0.5
 DRAWS = 20
+PATH_PER_MILE = 4.7                  # $M; corrections.py uses 6.0
 TREAT = {1: "speed limit or calming", 2: "posts or curb on existing lane", 3: "narrower travel lanes", 4: "road diet",
          5: "use a parking lane", 6: "path behind curb or rebuild", 7: "cannot tell"}
 
@@ -504,7 +505,7 @@ def run() -> dict:
 
     #    the bill blocks lanes, not links: let a blocked street be built as a path behind the curb at $4.7M a mile instead
     for k in sb:
-        p = np.where(sb[k], np.maximum(cost, 4.7 * u["miles"].to_numpy()), cost)
+        p = np.where(sb[k], np.maximum(cost, PATH_PER_MILE * u["miles"].to_numpy()), cost)
         r = _saved(f"swap_{k}", lambda p=p: {x: y for x, y in solve(prob, can, p).items() if x != "pool"})
         for b in BUDGETS:
             x = strict(r["order"], p, b)
