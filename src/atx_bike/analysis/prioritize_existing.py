@@ -23,7 +23,7 @@ from scipy.sparse.csgraph import dijkstra
 
 from atx_bike.config import StudyConfig
 from atx_bike.network.builder import normalize_coa_facility_tier
-from atx_bike.network.graphs import NetworkBundle, load_network_bundle
+from atx_bike.network.graphs import NetworkBundle, calm_edges, load_network_bundle
 from atx_bike.network.lts import score_dataframe_lts
 from atx_bike.spatial import load_austin_boundary, match_lines_locally
 
@@ -278,9 +278,9 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
     # Sync bundle.edges with updated LTS columns for exact stage graph construction
     bundle.edges = master.copy()
 
-    mat_a, _ = bundle.build_csr_matrix(master["lts_built_today"] <= 2)
-    mat_aplus, _ = bundle.build_csr_matrix(master["lts_funded_pipeline"] <= 2)
-    mat_b, _ = bundle.build_csr_matrix(master["lts_full_plan"] <= 2)
+    mat_a, _ = bundle.build_csr_matrix(calm_edges(master, "lts_built_today"))
+    mat_aplus, _ = bundle.build_csr_matrix(calm_edges(master, "lts_funded_pipeline"))
+    mat_b, _ = bundle.build_csr_matrix(calm_edges(master, "lts_full_plan"))
     mat_c, pair_to_eid_c = bundle.build_csr_matrix(master["is_traversable_ideal"])
 
     # --- 2. Four-Stage Island & Commute Detour Benchmarks ---
@@ -316,7 +316,7 @@ def run_existing_network_prioritization(cfg: StudyConfig) -> dict[str, Path]:
         ("3b. After Full Plan Buildout (Graph B — Strict)", "lts_full_plan", True),
         ("4. Ideal Direct Street Network (Graph C)", "is_traversable_ideal", False),
     ]:
-        mask = master[col] if col == "is_traversable_ideal" else (master[col] <= 2)
+        mask = master[col] if col == "is_traversable_ideal" else calm_edges(master, col)
         g = bundle.build_igraph(mask, enforce_signalized_arterial_crossings=strict, crossing_lts_col=col if col != "is_traversable_ideal" else "lts_built_today")
         comps = g.connected_components()
         mem = np.asarray(comps.membership)

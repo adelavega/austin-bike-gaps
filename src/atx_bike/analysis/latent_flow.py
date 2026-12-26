@@ -21,7 +21,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 from atx_bike.config import StudyConfig
-from atx_bike.network.graphs import NetworkBundle
+from atx_bike.network.graphs import NetworkBundle, calm_edges
 from atx_bike.spatial import load_austin_boundary
 
 
@@ -182,7 +182,7 @@ def run_latent_flow_analysis(
         shapely.prepare(austin_geom)
 
         mat_c, pair_to_eid_c = bundle.build_csr_matrix(bundle.edges["is_traversable_ideal"])
-        mat_b, _ = bundle.build_csr_matrix(bundle.edges["lts_planned"] <= 2)
+        mat_b, _ = bundle.build_csr_matrix(calm_edges(bundle.edges, "lts_planned"))
         n_master_edges = len(bundle.edges)
 
         # --- 1. LODES8 2024 Short Commutes ---

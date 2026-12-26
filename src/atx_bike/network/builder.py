@@ -22,6 +22,9 @@ import geopandas as gpd
 import numpy as np
 import osmium
 import pandas as pd
+import shapely
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 from shapely.geometry import LineString, Point
 
 from atx_bike.config import StudyConfig
@@ -57,6 +60,8 @@ ROUTABLE_HIGHWAYS = {
     "track",
     "bridleway",
 }
+
+CORNER_GAP_M = 15.0  # two mapped corners this close together are treated as one
 
 KEEP_WAY_TAGS = (
     "highway",
@@ -214,6 +219,30 @@ def infer_osm_facility_tier(df: pd.DataFrame) -> pd.Series:
     out[cw_combined.str.contains("lane|shoulder", regex=True)] = "bike_lane"
     out[cw_combined.str.contains("track", regex=True) | sep.str.contains("curb|bollard|barrier|planter|flex_post", regex=True)] = "separated"
     out[hw.isin({"cycleway", "path", "footway", "pedestrian", "track", "bridleway"})] = "separated"
+    return out
+
+
+def corner_gaps(edges_m: gpd.GeoDataFrame) -> pd.Series:
+    """Very short pieces of street between two corners that are really one crossing.
+
+    The two sides of a cross street are often mapped a few meters apart (W 6th at Blanco). Without this, a rider would have
+    to travel along the busy street for those few meters, so the model said nobody could cross. Freeways and ramps are left out.
+    """
+    first = shapely.get_point(edges_m.geometry.to_numpy(), 0)
+    last = shapely.get_point(edges_m.geometry.to_numpy(), -1)
+    short = (shapely.distance(first, last) <= CORNER_GAP_M) & (edges_m["length_m"].to_numpy() <= 2 * CORNER_GAP_M)
+    big = edges_m["highway"].isin({"motorway", "motorway_link", "trunk", "trunk_link"}).to_numpy()
+    out = pd.Series(short & ~big, index=edges_m.index)
+
+    # Several short pieces in a row can add up to a stretch of busy street. Those are not one corner.
+    busy = edges_m[out & (edges_m["lts_existing"] >= 3)]
+    ends, code = np.unique(busy[["u", "v"]].to_numpy(), return_inverse=True)
+    code = code.reshape(-1, 2)
+    links = csr_matrix((np.ones(len(busy)), (code[:, 0], code[:, 1])), shape=(len(ends), len(ends)))
+    chain = connected_components(links, directed=False)[1][code[:, 0]]
+    box = busy.geometry.bounds.groupby(chain).agg({"minx": "min", "miny": "min", "maxx": "max", "maxy": "max"})
+    too_long = np.hypot(box["maxx"] - box["minx"], box["maxy"] - box["miny"]) > 2 * CORNER_GAP_M
+    out.loc[busy.index[too_long.to_numpy()[chain]]] = False
     return out
 
 
@@ -437,6 +466,7 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     edges_m["lts_existing"] = score_dataframe_lts(edges_m, facility_col="facility_existing")
     edges_m["lts_planned"] = score_dataframe_lts(edges_m, facility_col="facility_planned")
     edges_m["is_traversable_ideal"] = ~edges_m["highway"].isin({"motorway", "motorway_link"})
+    edges_m["is_corner_gap"] = corner_gaps(edges_m)
 
     out_edges.parent.mkdir(parents=True, exist_ok=True)
     edges_m.to_parquet(out_edges, index=False)

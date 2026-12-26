@@ -38,6 +38,7 @@ from shapely.ops import linemerge
 
 from atx_bike.analysis.segment_project_rollup import is_umbrella_project
 from atx_bike.config import StudyConfig
+from atx_bike.network.graphs import calm_edges
 
 
 _ABBREV_RULES = [
@@ -189,7 +190,7 @@ def _build_low_stress_islands(
     Uses the whole study-area network rather than only Austin Full Purpose edges, so that a calm street
     passing through an enclave (Sunset Valley, Rollingwood, West Lake Hills) is not cut into separate islands.
     """
-    ls = all_edges[all_edges["lts_built_today"] <= 2]
+    ls = all_edges[calm_edges(all_edges, "lts_built_today")]
     u_raw = ls["u"].to_numpy(dtype=np.int64)
     v_raw = ls["v"].to_numpy(dtype=np.int64)
     ls_nodes = np.unique(np.concatenate([u_raw, v_raw]))
@@ -425,7 +426,7 @@ def _compute_paired_closure_detours(
     u = e["u"].to_numpy(dtype=np.int64)
     v = e["v"].to_numpy(dtype=np.int64)
     length = e["length_m"].to_numpy(dtype=np.float64).clip(min=1.0)
-    is_ls = (e["lts_built_today"] <= 2).to_numpy()
+    is_ls = calm_edges(e, "lts_built_today").to_numpy()
     is_street = (~e["highway"].isin(_NOT_A_STREET)).to_numpy()
 
     # Canonical street key for every street edge (including LTS <= 2 blocks of the same named street)

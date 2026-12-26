@@ -17,6 +17,11 @@ from scipy.spatial import cKDTree
 from atx_bike.config import StudyConfig
 
 
+def calm_edges(edges: pd.DataFrame, lts_col: str, max_lts: int = 2) -> pd.Series:
+    """Edges a calm route may use: low-stress ones, plus the few meters between the two halves of an offset corner."""
+    return (edges[lts_col] <= max_lts) | edges["is_corner_gap"]
+
+
 @dataclass
 class NetworkBundle:
     """Container holding Austin nodes, edges, and fast spatial/graph lookup structures."""
@@ -83,7 +88,7 @@ class NetworkBundle:
     ) -> ig.Graph:
         """Graph A: Today's low-stress bike network (LTS <= max_lts)."""
         return self.build_igraph(
-            self.edges["lts_existing"] <= max_lts,
+            calm_edges(self.edges, "lts_existing", max_lts),
             enforce_signalized_arterial_crossings=enforce_crossings,
             crossing_lts_col="lts_existing",
         )
@@ -93,7 +98,7 @@ class NetworkBundle:
     ) -> ig.Graph:
         """Graph B: Planned Austin low-stress network (Existing + Planned AAA + Urban Trails)."""
         return self.build_igraph(
-            self.edges["lts_planned"] <= max_lts,
+            calm_edges(self.edges, "lts_planned", max_lts),
             enforce_signalized_arterial_crossings=enforce_crossings,
             crossing_lts_col="lts_planned",
         )

@@ -37,7 +37,7 @@ from scipy.spatial import cKDTree
 from atx_bike.analysis.latent_flow import _accumulate_shortest_path_flows, build_everyday_gravity_pairs
 from atx_bike.analysis.segment_grid_scorer import SIGNAL_HOP_MAX_M, SIGNAL_HOP_PENALTY_M
 from atx_bike.config import StudyConfig
-from atx_bike.network.graphs import NetworkBundle, load_network_bundle
+from atx_bike.network.graphs import NetworkBundle, calm_edges, load_network_bundle
 from atx_bike.spatial import load_austin_boundary
 from atx_bike.viz.build_interactive_map import _geom_to_lines
 
@@ -70,7 +70,7 @@ def _pct_rank_pos(series: pd.Series) -> pd.Series:
 def _calm_edge_masks(bundle: NetworkBundle) -> tuple[pd.Series, pd.Series]:
     """Return ``(is_ls, is_sig_hop)`` over ``bundle.edges``, matching ``segment_grid_scorer``'s calm graph."""
     edges = bundle.edges
-    is_ls = edges["lts_built_today"] <= 2
+    is_ls = calm_edges(edges, "lts_built_today")
     sig_ids = set(bundle.nodes.loc[bundle.nodes["is_signalized"].fillna(False), "node_id"].astype(int).tolist())
     touches_sig = edges["u"].isin(sig_ids) | edges["v"].isin(sig_ids)
     not_fwy = ~edges["highway"].isin({"motorway", "motorway_link"})
