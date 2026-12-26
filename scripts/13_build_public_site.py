@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Refresh and validate the public GitHub Pages site under docs/.
 
-The five HTML pages under ``docs/`` are tracked directly in git as the canonical templates:
+The six HTML pages under ``docs/`` are tracked directly in git as the canonical templates:
   - docs/index.html       — Editorial overview & scoring methodology
+  - docs/front-door.html  — What is a calm ride from your home, and which link is missing (built by script 17)
   - docs/evaluation.html  — Empirical Bike Plan & AAA Network evaluation
   - docs/map.html         — Interactive street-level gap & bypass map
   - docs/ride-roles.html  — Long rides vs. local connectivity analysis
@@ -14,7 +15,7 @@ Running this script is idempotent and portable (no external artifact directories
   2. Refreshes all embedded JSON payloads (``MAP_DATA``, ``SEG_DATA``, ``SCATTER_DATA``, ``ROLE_DATA``)
      from the latest outputs via ``14_refresh_site_data``.
   3. Copies all available curated CSV and GeoJSON exports from ``data/outputs/`` into ``docs/data/``.
-  4. Validates inline JavaScript syntax (``node --check``) across all five ``docs/*.html`` pages.
+  4. Validates inline JavaScript syntax (``node --check``) across all six ``docs/*.html`` pages.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ DOCS_DATA = DOCS / "data"
 
 SITE_PAGES = [
     "index.html",
+    "front-door.html",
     "evaluation.html",
     "map.html",
     "ride-roles.html",
