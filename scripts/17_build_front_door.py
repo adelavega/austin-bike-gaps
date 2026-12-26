@@ -14,6 +14,9 @@ What this script does:
 The first package is read from data/outputs/packages/final_package.json ({"units": [...], "label": "...",
 "miles": N}). Until that file exists, the first 50 miles of the site ranking stand in for it.
 
+The network is the published one plus the corrections in ``atx_bike.packages.corrections`` (City speed limits, funded
+work the project matching missed, tiny map links). ``--published`` leaves them out.
+
 ``--expect N`` also routes N random homes in Python on the full, unmerged network and writes what the page should
 answer to data/outputs/packages/front_door/expected_reach.json, for the browser parity check.
 """
@@ -47,6 +50,7 @@ from shapely.ops import linemerge
 import atx_bike.packages.problem as pp
 from atx_bike.analysis.segment_grid_scorer import _canonical_corridor_key, _short_street
 from atx_bike.config import load_config
+from atx_bike.packages.corrections import for_page
 from atx_bike.packages.problem import load_problem
 from atx_bike.packages.referee import eligible, take
 from atx_bike.spatial import load_austin_boundary
@@ -2145,9 +2149,12 @@ def expect(cfg, prob, built, count: int, seed: int = 20261225):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--expect", type=int, default=0, metavar="N", help="also route N random homes in Python for the parity check")
+    ap.add_argument("--published", action="store_true", help="use the published network, without the corrections in packages/corrections.py")
     args = ap.parse_args()
     cfg = load_config()
     prob = load_problem(cfg)
+    if not args.published:
+        prob = for_page(prob)
     built = build(cfg, prob)
     if args.expect:
         expect(cfg, prob, built, args.expect)

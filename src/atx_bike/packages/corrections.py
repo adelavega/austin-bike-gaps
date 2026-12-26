@@ -205,6 +205,29 @@ def corrected(prob: Problem, c: pd.DataFrame, *, speeds: bool = True, funded: bo
     return p, c
 
 
+def for_page(prob: Problem) -> Problem:
+    """The corrections in the form the resident page needs: every link is either all funded or not funded.
+
+    Streets the City posts higher than the model assumed stay as published here: they have no link to name, and the
+    page can only show links.
+    """
+    fix = edge_corrections(prob)
+    p, u = copy.copy(prob), prob.units.copy()
+    p.cache = {}
+    has = prob.edge_unit >= 0
+    p.edge_calm = prob.edge_calm | fix["calm_at_city_limit"].to_numpy() | np.isin(prob.edge_unit, np.r_[short_links(prob)[0], CALM_BY_LANES])
+    left = has & ~p.edge_calm
+    n = len(u)
+    all_mi = np.bincount(prob.edge_unit[left], prob.edge_miles[left], n)
+    paid = left & fix["missed_funded"].to_numpy()
+    share = np.bincount(prob.edge_unit[paid], prob.edge_miles[paid], n) / np.maximum(all_mi, 1e-12)
+    u["pipeline"] = u["pipeline"].to_numpy(bool) | (share >= 0.5)
+    p.edge_pipeline = (prob.edge_pipeline | (has & u["pipeline"].to_numpy()[np.maximum(prob.edge_unit, 0)])) & ~p.edge_calm
+    p.edge_plan = prob.edge_plan | p.edge_calm | p.edge_pipeline
+    p.units = u
+    return p
+
+
 def load() -> tuple[Problem, pd.DataFrame]:
     """Drop-in replacement for ``opt_dollars.load``."""
     from atx_bike.packages import opt_dollars as od
