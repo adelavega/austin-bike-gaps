@@ -54,7 +54,7 @@ MERGE_M = 30.0           # corners this close are one project
 MAX_SPAN_M = 75.0
 STREETS = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential"}
 SIGNAL_ON = {"TURNED_ON", "PENDING_TAKEOVER"}
-SIGNAL_COMING = {"DESIGN", "READY FOR CONSTRUCTION", "CONSTRUCTION"}
+SIGNAL_COMING = {"CONSTRUCTION"}      # one in design, or waiting to start, does not count as there
 
 
 @dataclass(frozen=True)
@@ -282,7 +282,7 @@ def edge_barrier(t: pd.DataFrame, rule: Rule, prob: Problem) -> np.ndarray:
 # --- signals and stops --------------------------------------------------------------------------------------
 
 def control_points(cfg: StudyConfig) -> dict[str, gpd.GeoDataFrame]:
-    """Operating signals and PHBs, signals in design or construction, and all-way stops, in metres."""
+    """Operating signals and PHBs, signals under construction, and all-way stops, in metres."""
     sig = gpd.read_parquet(cfg.raw_dir / "coa" / "signals.parquet").to_crs(cfg.metric_crs)
     on = sig[sig["SIGNAL_STATUS"].isin(SIGNAL_ON)]
     # a signal taken down for a street that is being rebuilt right now (I-35 at Woodland) will come back with it

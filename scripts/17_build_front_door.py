@@ -14,8 +14,8 @@ What this script does:
 The first package is read from data/outputs/packages/final_package.json ({"units": [...], "label": "...",
 "miles": N}). Until that file exists, the first 50 miles of the site ranking stand in for it.
 
-The network is the published one plus the corrections in ``atx_bike.packages.corrections`` (City speed limits, funded
-work the project matching missed, tiny map links). ``--published`` leaves them out.
+The network counts a project once it is finished or under construction (``atx_bike.packages.baseline``), not when the City
+only lists it as active, and opens the tiny map links in ``atx_bike.packages.corrections``. ``--published`` leaves those out.
 
 ``--expect N`` also routes N random homes in Python on the full, unmerged network and writes what the page should
 answer to data/outputs/packages/front_door/expected_reach.json, for the browser parity check.
@@ -396,8 +396,8 @@ def snap_destinations(prob, a, b, keep, places, parks, jobs):
 
 
 # --- unit names and status -----------------------------------------------------------------------------------------
-# Status codes, spelled out in STAT on the page: 0 priority network, unfunded; 1 Bike Plan, unfunded; 2 not in the plan;
-# 3 funded or in design; 4 under construction; 5 inside a funded project's limits, yet still high-stress in the data
+# Status codes, spelled out in STAT on the page: 0 City priority network; 1 Bike Plan; 2 not in the plan; 3 the City lists a
+# project here, but construction has not started; 4 under construction; 5 inside a construction project, yet still high-stress
 
 
 def describe_units(prob, e, a, b, keep, used):
@@ -447,10 +447,12 @@ def describe_units(prob, e, a, b, keep, used):
                 street = "Short gap" if r["miles"] <= TINY_MI else "Unnamed connector"
                 span = f"at {lo} near {hi}" if lo and hi and lo != hi else (f"at {lo}" if lo else "")
         ps = r["plan_status"]
-        if ps in ("Under Construction", "Active / In Design") and not r["pipeline"]:
+        if r["pipeline"]:
+            st = 4
+        elif ps == "Under Construction":
             st = 5
-        elif r["pipeline"]:
-            st = 4 if ps == "Under Construction" else 3
+        elif isinstance(r["active_project"], str):
+            st = 3
         elif ps == "Unfunded AAA Priority":
             st = 0
         elif r["plan_share"] >= 0.5:
@@ -461,7 +463,7 @@ def describe_units(prob, e, a, b, keep, used):
         inside = r["austin_share"] >= 0.5
         out[k] = [street, span, round(float(r["miles"]), 3), int(cd) if pd.notna(cd) and inside else 0, st,
                   int(r["txdot_share"] >= 0.5), int(r["kind"] == "unnamed" and r["miles"] <= TINY_MI),
-                  int(st in (0, 1) and r["plan_share"] < 0.5)]
+                  int(st in (0, 1, 3) and r["plan_share"] < 0.5)]
     return out
 
 
@@ -995,7 +997,7 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
         <li><strong>Likely too generous:</strong> the model lets you cross a busy street at any corner, and treats driveways and parking lots as calm. Hills, heat, pavement, one-way streets and how safe a crossing feels are not included, so real reach is often smaller. A separate path beside a highway, such as the finished parts along I-35, also counts as calm.</li>
         <li><strong>Can be too harsh:</strong> if your building has a back way out that the map does not know, the page may say you are cut off when you are not. Drag the pin to the street you would really use.</li>
         <li><strong>Jobs</strong> are 2024 Census counts by block. <strong>Groceries</strong> are supermarkets and grocers, not convenience stores. <strong>Parks</strong> are City of Austin parks. <strong>Frequent bus stops</strong> have one route coming about every 15 minutes on weekdays. Clinics, groceries and libraries come from OpenStreetMap and will miss some places.</li>
-        <li>"Not funded" and "funded" follow the City's project tracker as of November 2026 and can change. This is an independent analysis, not a City of Austin page.</li>
+        <li>A project counts here once it is finished or under construction, by the City's tracker in November 2026. Projects the City only lists as active do not count. This is an independent analysis, not a City of Austin page.</li>
       </ul>
       <p class="small"><a href="index.html">Read the full method</a> or <a href="map.html">see every ranked street</a>.</p>
     </details>
@@ -1066,7 +1068,7 @@ const AP = new Int32Array(N + 1), AN = new Int32Array(2 * E), AE = new Int32Arra
   const at = AP.slice(0, N);
   for (let e = 0; e < E; e++) if (EA[e] !== EB[e]) { let k = at[EA[e]]++; AN[k] = EB[e]; AE[k] = e; k = at[EB[e]]++; AN[k] = EA[e]; AE[k] = e; }
 }
-// links ("units"): name, span, thousandths of a mile, district, status, flags 1 state road, 2 tiny, 4 funded,
+// links ("units"): name, span, thousandths of a mile, district, status, flags 1 state road, 2 tiny, 4 under construction,
 // 8 first package, 16 the planned bikeway would not make it calm
 const NU = M.units.length;
 const U = M.units.map(a => ({ street: M.str[a[0]], span: M.str[a[1]], mi: a[2] / 1000, d: a[3], st: a[4], tx: !!(a[5] & 1), tiny: !!(a[5] & 2), pipe: !!(a[5] & 4), pkg: !!(a[5] & 8), weak: !!(a[5] & 16) }));
@@ -1107,8 +1109,8 @@ const DIST = [];
 for (let k = cu.u(); k > 0; k--) DIST.push({ d: cu.u(), rings: shapes() });
 const PARKS = shapes(), LAKES = shapes(), CREEKS = shapes(), FREEWAYS = shapes(), RAILS = shapes();
 
-// networks a calm rider may use: today, after funded work, plus the first package, full plan
-const NETS = ["today", "funded", "package", "plan"];
+// networks a calm rider may use: today, with construction finished, plus the first package, full plan
+const NETS = ["today", "underway", "package", "plan"];
 const OPEN = NETS.map(() => new Uint8Array(E));
 for (let e = 0; e < E; e++) {
   const k = EU[e];
@@ -1775,12 +1777,12 @@ const short = n => n >= 1000 ? (n >= 9950 ? Math.round(n / 1000) : Math.round(n 
 const P0 = v => v > 0 && v < 1 ? "<1" : v > 99 && v < 100 ? "99" : String(Math.round(v));
 const miles = m => m < 0.095 ? Math.max(20, Math.round(m * 5280 / 10) * 10) + " ft" : (m < 1 ? m.toFixed(1) : m.toFixed(1)) + " mi";
 const placeName = g => M.places[g] || ({ grocery: "a grocery store", school: "a school", park: "a park", library: "a library", clinic: "a clinic", bus: "a bus stop" })[M.cats[GC[g]]];
-const STAT = ["In the City's priority bike network, not funded", "In the Bike Plan, not funded", "Not in the Bike Plan", "Funded or in design now", "Under construction now", "Part of a funded project, but this piece still counts as fast in our data"];
+const STAT = ["In the City's priority bike network", "In the Bike Plan", "Not in the Bike Plan", "The City lists a project here, but construction has not started", "Under construction now", "Part of a construction project, but this piece still counts as fast in our data"];
 const linkName = k => U[k].street + (U[k].span ? (/^at |^near /.test(U[k].span) ? " " : ", ") + U[k].span : "");
 const said = t => esc(t).replace(/H-E-B/g, '<span class="nb">H-E-B</span>'), stop = t => /[!?]$/.test(t) ? t : t + ".";
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 function adds(v) { return ORDER.filter(c => v[c] > 0).map(c => `${fmt(v[c])} ${CAT[M.cats[c]][v[c] === 1 ? 1 : 2]}`); }
-const NETWORDS = ["today", "once funded projects are done", "with the first package built", "with the full plan built"];
+const NETWORDS = ["today", "once work under construction is done", "with the first package built", "with the full plan built"];
 
 // ---------------------------------------------------------------- results
 let TOP = { key: "", list: [], pair: null };
@@ -1855,7 +1857,7 @@ function paintLinks() {
     h += `<p class="note">These two only pay off together: alone they add ${pts(pair.solo[0])} and ${pts(pair.solo[1])} points, together ${pts(pair.val)}.</p>` + card(pair);
   } else if (L.length && best >= 1) h += `<p class="small muted">We also tried ${R.tried.toLocaleString("en-US")} neighboring pairs. No pair does much more than its links do one by one.</p>`;
   if (R.done && s < 3 && full - now > 3 && Math.max(best, pair ? pair.val : 0) < 0.4 * (full - now)) h += `<p class="note">From here it takes a connected set, not one street: the full Bike Plan would take you from ${P0(now)}% to ${P0(full)}% of ${name}.</p>`;
-  if (L.some(t => U[t.units[0]].pipe) && s === 0) h += `<p class="small muted">Some of these are already on the way. Choose "Funded work done" above to see what is still missing after that.</p>`;
+  if (L.some(t => U[t.units[0]].pipe) && s === 0) h += `<p class="small muted">Some of these are being built now. Choose "Construction done" above to see what is still missing after that.</p>`;
   box.innerHTML = h;
   for (const b of box.querySelectorAll(".card")) b.onclick = () => choose(tops().find(t => t.tag === b.dataset.tag));
   redraw(true);
@@ -1901,11 +1903,11 @@ function legend() {
 }
 const NOTES = [
   "Streets, trails and bike lanes open as of November 2026.",
-  "Assumes every project that is funded, in design or under construction gets finished.",
-  `${M.pkg.label}${/\bmiles?\b/i.test(M.pkg.label) ? "" : `, ${M.pkg.miles} miles`}. Built after the funded work.`,
+  "Assumes every project now under construction gets finished.",
+  `${M.pkg.label}${/\bmiles?\b/i.test(M.pkg.label) ? "" : `, ${M.pkg.miles} miles`}. Built after the work now under construction.`,
   "Assumes everything in the adopted Bike Plan is built.",
 ];
-const SHORT = ["Today", "Funded work done", "Plus first package", "Full Bike Plan"];
+const SHORT = ["Today", "Construction done", "Plus first package", "Full Bike Plan"];
 function paint() {
   const s = S.net, c = counts[s], w = S.want;
   $("nets").innerHTML = NETS.map((k, i) => `<button type="button" data-i="${i}" aria-pressed="${i === s}"><span class="pct num">${P0(pct(counts[i], w))}%</span><span class="lbl">${SHORT[i]}</span></button>`).join("");

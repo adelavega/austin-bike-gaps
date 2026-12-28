@@ -21,6 +21,7 @@ from numba import njit
 from atx_bike.config import load_config
 from atx_bike.packages import corrections as cr
 from atx_bike.packages import crossings as cx
+from atx_bike.packages.baseline import underway_edges
 
 QUIET, PATH, LANE, BUSY, LINK = range(5)
 KINDS = ["quiet street", "path", "finished lane", "big street", "new link"]
@@ -104,22 +105,22 @@ def _private(e, cfg) -> np.ndarray:
 
 
 def _coming_trails(cfg, node_xy, near=45.0):
-    """City trail segments in design or under construction that the street map does not have yet, tied to the nearest corners."""
+    """City trail segments under construction that the street map does not have yet, tied to the nearest corners."""
     from scipy.spatial import cKDTree
     u = gpd.read_parquet(cfg.raw_dir / "greenways" / "urban_trails_public.parquet")
-    u = u[u["BUILD_STATUS"].isin(["DESIGN", "CONSTRUCTION"])].explode(index_parts=False).reset_index(drop=True)
+    u = u[u["BUILD_STATUS"] == "CONSTRUCTION"].explode(index_parts=False).reset_index(drop=True)
     ends = np.array([[*g.coords[0][:2], *g.coords[-1][:2]] for g in u.geometry])
     tree = cKDTree(node_xy)
     (da, a), (db, b) = tree.query(ends[:, :2]), tree.query(ends[:, 2:])
     ok = (da < near) & (db < near) & (a != b)
-    return u[ok].geometry.to_numpy(), a[ok], b[ok], u.loc[ok, "SEGMENT_NAME"].fillna("City trail in design").astype(str).to_numpy()
+    return u[ok].geometry.to_numpy(), a[ok], b[ok], u.loc[ok, "SEGMENT_NAME"].fillna("City trail under construction").astype(str).to_numpy()
 
 
 def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off: np.ndarray):
     """Kind of each edge, its rider cost per metre as it is and once built, its price, and its cost with signs and humps but no car blocks."""
     hw = e["highway"].astype(str).to_numpy()
-    calm = (e["lts_funded_pipeline"] <= 2).to_numpy()
-    fac = e["facility_funded_pipeline"].astype(str).to_numpy()
+    calm = (e["lts_underway"] <= 2).to_numpy()
+    fac = e["facility_underway"].astype(str).to_numpy()
     lanes, speed = e["effective_lanes"].fillna(2).to_numpy(), e["effective_speed_mph"].fillna(25).to_numpy()
     level = e["asmp_street_level"].fillna(1).to_numpy()
     closed = e["access"].astype(str).isin(["private", "no"]).to_numpy() & ~e["bicycle"].astype(str).isin(["yes", "designated", "permissive"]).to_numpy()
@@ -144,7 +145,7 @@ def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off:
     dirt = e["surface"].astype(str).isin(["unpaved", "dirt", "ground", "gravel", "fine_gravel", "earth", "grass", "sand", "mud"]).to_numpy() | (hw == "track")
     now[k == PATH] = then[k == PATH] = np.where(dirt, 1.5, PATH_F)[k == PATH]
     now[alley & (k == QUIET)], then[alley & (k == QUIET)] = 1.25, 1.1
-    done = (k == QUIET) & (e["facility_built_today"].astype(str) == "neighborhood_bikeway").to_numpy()      # a City project with no date does not count
+    done = (k == QUIET) & (fac == "neighborhood_bikeway")
     now[done] = TREATED
     signs = then.copy()
     if quiet is not None:     # daily cars: over about 1,500 a street stops feeling quiet; over about 3,000 it does not work as a greenway
@@ -278,7 +279,7 @@ def build(*, links: str | None = "data/outputs/greenways/links.parquet", quiet: 
         return pickle.loads(f.read_bytes())
     P, c = cr.load()          # leaves out freeways; also has the price of a lane on each big street, from the last bet's costing
     e = gpd.read_parquet(cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet").drop_duplicates("edge_id")
-    e = e.set_index("edge_id").loc[P.edge_id].reset_index()
+    e = e.set_index("edge_id").loc[P.edge_id].join(underway_edges(cfg)).reset_index()      # what counts as there already
     nodes = gpd.read_parquet(cfg.processed_dir / "austin_network_nodes.parquet")
     xy = np.column_stack([nodes.geometry.x, nodes.geometry.y])
     idx = pd.Series(np.arange(len(nodes)), index=nodes["node_id"])

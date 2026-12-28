@@ -1,114 +1,145 @@
-first_in_order,street,from,to,miles,cost_musd,treatment,council_district,sb441,txdot_share,cost_is_placeholder,units,ask_the_city,running_cost_musd
-1,E Braker Ln,Shropshire Blvd,Worn Sole Dr,0.725,0.1,posts or curb on existing lane,1,unclear,0.0,False,2831 2832,"Were buffered lanes finished in May 2025 (project 3195)? If so, drop it",0.1
-2,Ohlen Rd,Contour Dr,Payton Gin Rd,0.283,0.05,posts or curb on existing lane,4,unclear,0.0,False,701,,0.15
-3,Barton Springs Rd,W Riverside Dr,S Congress Ave,0.138,0.083,road diet,9,blocked,0.0,False,1591,,0.233
-4,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.049,0.05,posts or curb on existing lane,1,not blocked,0.0,False,175,Does the I-35 North project rebuild this approach?,0.283
-5,W 6th St,W Cesar Chavez St,Rio Grande St,1.159,0.875,posts or curb on existing lane + use a parking lane + road diet,9,blocked,0.0,False,596 2132 1465 1464,,1.158
-6,River Pl Blvd,Ranch Rd 2222,Big View Dr,1.511,0.337,posts or curb on existing lane + narrower travel lanes,10,blocked,0.0,False,39 1080 2732 2733,,1.494
-7,W Dean Keeton St,University Ave,Whitis Ave,0.068,0.05,posts or curb on existing lane,9,unclear,0.0,False,1835,Is the Dean Keeton redesign funded through construction?,1.544
-8,W 24th St,Windsor Rd,Longview St,0.28,0.168,road diet,9,blocked,0.0,False,1788,,1.713
-9,S 1st St,W Live Oak St,Barton Springs Rd,1.028,0.617,road diet,3/9,blocked,0.0,False,2561 4783 4784 4785,,2.33
-10,W 5th St,Lavaca St,Congress Ave,0.152,0.182,road diet,9,blocked,0.0,False,1853,,2.512
-11,Spicewood Springs Rd,W Anderson Ln,Hart Ln,0.398,0.05,posts or curb on existing lane,10,unclear,0.0,False,653,,2.562
-12,W Anderson Ln,Spicewood Springs Rd,Shoal Creek Blvd,0.348,0.209,road diet,7,blocked,0.0,False,1342,,2.771
-13,Westbank Dr,S Capital of Texas Hwy,S Capital of Texas Hwy,0.094,0.056,road diet,8,blocked,0.0,False,4955,,2.827
-14,Ohlen Rd,Burnet Rd,Bowling Green Dr,0.063,0.05,road diet,4,blocked,0.0,False,5610,,2.877
-15,Thompkins Dr,E Yager Ln,Shropshire Blvd,0.448,0.269,cannot tell,1,unclear,0.0,True,4294 4295,,3.145
-16,Park Bend Dr,Waters Park Rd,end,0.702,0.421,use a parking lane,7,unclear,0.0,False,808 809,,3.567
-17,W 5th St,Baylor St,W Ave,0.277,0.332,road diet,9,blocked,0.0,False,1463,,3.899
-18,W 38th St,W Ave,Ave B,0.412,0.222,road diet + posts or curb on existing lane,9,blocked,0.0,False,1866 5029,,4.121
-19,N Lake Creek Pkwy,School House Ln,Research Blvd,0.285,0.171,road diet,6,blocked,0.0,False,1206 1207,,4.292
-20,Red River St,E 45th St,E Dean Keeton St,1.367,0.674,road diet + posts or curb on existing lane,9,blocked,0.0,False,1843 3520 3888 2142,,4.966
-21,Jollyville Rd,Taylor Draper Ln,Great Hills Trl,1.191,0.715,road diet,10,blocked,0.0,False,307 4299 2585,,5.681
-22,W Braker Ln,Jollyville Rd,Seton Center Pkwy,0.526,0.315,road diet,7/10,blocked,0.0,False,474 3490,Project 2888 is adding plain lanes. Can they be protected now?,5.996
-23,E 7th St,Congress Ave,Red River St,0.279,0.335,road diet,9,blocked,0.0,False,709,,6.331
-24,N Lamar Blvd,Morrow St,Banyon St,0.126,0.076,road diet,7,blocked,0.0,False,2086,,6.407
-25,Menchaca Rd,W Ben White Blvd,Larchmont Dr,0.656,0.394,road diet,5,blocked,0.0,False,1471 1472 1473,"Tracker says active, but we found only a finished study. Is it funded?",6.801
-26,Pond Springs Rd,Research Blvd,Eddystone St,1.547,0.928,narrower travel lanes,6,blocked,0.0,False,1251 1252 1253 1323 1324,,7.729
-27,W Gate Blvd,Cornish Cir,Manassas Dr,1.026,0.616,road diet,5,blocked,0.0,False,3361 3363 4268,,8.345
-28,Ladera Norte,Backtrail Dr,Far W Blvd,0.051,0.05,cannot tell,10,unclear,0.0,True,538,,8.395
-29,Arboretum Blvd,end,Great Hills Trl,0.444,0.266,use a parking lane,10,blocked,0.0,False,1799,,8.661
-30,La Crosse Ave,end,Rhett Butler Dr,0.681,0.409,speed limit or calming,8,not blocked,0.0,False,1333 1441,,9.069
-31,Thaxton Rd,Panadero Dr,Bramble Bush Dr,0.295,0.177,use a parking lane,2,unclear,0.0,False,1861,,9.246
-32,Fairfield Dr,Research Blvd,Research Blvd,0.024,0.05,narrower travel lanes,4,blocked,0.0,False,5611,,9.296
-33,Beckett Rd,W William Cannon Dr,Reynolds Rd,0.077,0.05,road diet,8,blocked,0.0,False,1129,,9.346
-34,W Rundberg Ln,Collinfield Dr,Northgate Blvd,0.892,0.535,road diet,4,blocked,0.0,False,3397 4263 4308,Does transit project 3550 include a bikeway here?,9.882
-35,Pearce Ln,Ross Rd,Alomar Cove,0.206,0.081,posts or curb on existing lane,2,unclear,0.0,False,4525,,9.963
-36,Wheless Ln,Wheless Cove,Manor Rd,0.18,0.108,cannot tell,4,unclear,0.0,True,359,,10.071
-37,N Hampton Dr,Wheless Ln,Northeast Dr,0.302,0.181,use a parking lane,4,unclear,0.0,False,2389,,10.252
-38,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.725,0.287,posts or curb on existing lane,7,unclear,0.0,False,3388 3390 3389,,10.539
-39,Barrington Way,Parliament Pl,Research Blvd,0.22,0.132,use a parking lane,6,blocked,0.0,False,934,,10.671
-40,Enfield Rd,Exposition Blvd,Winsted Ln,0.482,0.289,road diet,10,blocked,0.0,False,1226 1227,,10.96
-41,Windsor Rd,Hartford Rd,W 24th St,0.221,0.132,road diet,10,blocked,0.0,False,1225,,11.093
-42,Convict Hill Rd,W US Hwy 290,Shadowridge Run,0.328,0.197,speed limit or calming,8,not blocked,0.0,False,5194,,11.29
-43,E Stassney Ln,S Interstate 35,S I-35 Svrd Nb,0.254,0.152,road diet,2,blocked,0.0,False,375,,11.442
-44,E Stassney Ln,Dove Springs Dr,Teri Rd,1.605,0.963,road diet,2,blocked,0.0,False,2578 2580 2579 3529 2581,,12.405
-45,W Gate Blvd,Cohoba Dr,Davis Ln,0.339,0.05,posts or curb on existing lane,5,unclear,0.0,False,3016,,12.455
-46,Davis Ln,Brodie Ln,Brodie Ln,0.103,0.05,posts or curb on existing lane,5,not blocked,0.0,False,3160,,12.505
-47,Brodie Ln,W US 290 Frntg Rd,W US 290 Frntg Rd,0.193,0.116,narrower travel lanes,0,unclear,0.0,False,676,,12.621
-48,Scotland Well Dr,Lockleven Loop,Spicewood Springs Rd,0.144,0.086,speed limit or calming,6,not blocked,0.0,False,308,Two lanes or three? With two it is calm already,12.707
-49,Rockwood Ln,Foster Ln,Boxdale Dr,0.222,0.133,cannot tell,7,unclear,0.0,True,821,,12.84
-50,Brodie Ln,Convict Hill Rd,Davis Ln,1.278,0.642,narrower travel lanes + posts or curb on existing lane,5/8,blocked,0.0,False,2920 2921 3605 2922,,13.482
-51,Avery Ranch Blvd,O'Connor Dr,Indina Hills Dr,0.619,0.371,road diet,6,blocked,0.0,False,3905 5488,,13.853
-52,W 24th St,Rio Grande St,Guadalupe St,0.229,0.137,road diet,9,blocked,0.0,False,1786,,13.99
-53,W Courtyard Dr,Bridge Point Pkwy,N Capital of Texas Hwy,0.174,0.104,road diet,10,blocked,0.0,False,148,Does the Loop 360 interchange project include it?,14.095
-54,Spicewood Springs Rd,Spicewood Springs Cove,Old Lampasas Trl,0.881,0.528,road diet,6,blocked,0.0,False,658 659,,14.623
-55,S 1st St,Elderberry Dr,Eberhart Ln,0.987,0.592,road diet,2,blocked,0.0,False,3522 3525 3523,,15.216
-56,W 12th St,Colorado St,N Lamar Blvd,0.566,0.34,road diet,9,blocked,0.0,False,663 1451,,15.556
-57,Jollyville Rd,Secrest Dr,Doubloon Cove,0.665,0.399,road diet,10,blocked,0.0,False,4743 4744,,15.955
-58,Rutherford Ln,Connor Ln,N Interstate 35,0.643,0.386,narrower travel lanes + road diet,4,blocked,0.0,False,825 1838,,16.34
-59,Blue Meadow Dr,Bluff Springs Rd,Meadow Lake Blvd,0.761,0.457,cannot tell,2,unclear,0.0,True,721 6005 722,,16.797
-60,Quicksilver Blvd,Poinsetta Ln,Meadow Lake Blvd,0.297,0.178,use a parking lane,2,unclear,0.0,False,207,"Going in with 2026 resurfacing, or on hold (project 3290)?",16.975
-61,Meadow Lake Blvd,Glade Line Dr,E William Cannon Dr,0.325,0.195,use a parking lane,2,not blocked,0.0,False,237,,17.17
-62,Harrisglenn Dr,E Parmer Ln,Latchwood Ln,0.356,0.213,cannot tell,7,unclear,0.0,True,316,,17.384
-63,E Howard Ln,Dessau Rd,Lazyridge Dr,0.273,0.108,posts or curb on existing lane,1,unclear,0.0,False,597,,17.492
-64,Northgate Blvd,Research Blvd,W Rundberg Ln,0.311,0.187,cannot tell,4,unclear,0.0,True,209,,17.679
-65,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.258,0.155,cannot tell,7,unclear,0.0,True,2513,Project 2888 is adding plain lanes. Can they be protected now?,17.833
-66,Balcones Dr,N Hills Dr,Parkcrest Dr,0.971,0.582,road diet + narrower travel lanes + speed limit or calming,10,unclear,0.347,False,1240 1241 1482,,18.416
-67,Old Lockhart Hwy,Bluff Springs Rd,Ruby Hills Rd,1.192,0.715,speed limit or calming,2,not blocked,0.0,False,631 632 633,,19.131
-68,N Lake Creek Pkwy,end,Lakeline Mall Dr,0.319,0.191,road diet,6,blocked,0.0,False,4291,,19.322
-69,Staked Plains Dr,Lakeline Blvd,Abervil Trl,0.371,0.223,road diet,6,blocked,0.0,False,5786,,19.545
-70,Lyndhurst St,Bloomfield Groves St,Lakeline Blvd,0.045,0.273,path behind curb or rebuild,6,unclear,0.0,False,1277,Does the Lakeline widening cover it?,19.818
-71,Lakeline Blvd,Research Blvd,N Lake Creek Pkwy,0.623,0.374,road diet,6,blocked,0.0,False,1195 1196,,20.192
-72,S 1st St,W Slaughter Ln,W Dittmar Rd,0.858,0.515,road diet,2,blocked,0.0,False,210 3436 3437,,20.707
-73,Great Hills Trl,Stonelake Blvd,Arboretum Blvd,0.699,0.419,road diet,7/10,blocked,0.0,False,1597 1598,,21.126
-74,Hymeadow Dr,Mellow Meadow Dr,Research Blvd,0.386,0.232,cannot tell,6,unclear,0.0,True,978,,21.358
-75,E Cesar Chavez St,Robert T Martinez Junior St,Comal St,0.598,0.359,narrower travel lanes,3,blocked,0.0,False,2601 3620,,21.716
-76,Guadalupe St,W 38th St,W Guadalupe St,0.635,0.381,road diet,9,blocked,0.0,False,1236 4767 1863,,22.097
-77,Rutherford Ln,Centre Creek Dr,Headway Cir,0.311,0.187,road diet,1,blocked,0.0,False,1840,,22.284
-78,Esperanza Crossing,N Mopac Service Rd,Rock Rose Ave,0.114,0.069,cannot tell,7,not blocked,0.0,True,1486,,22.352
-79,Convict Hill Rd,Lochinvar St,Brodie Ln,0.139,0.084,speed limit or calming,8,not blocked,0.0,False,128,,22.436
-80,City Park Rd,Glenlake Dr,Westminster Glen Ave,0.381,0.228,speed limit or calming,10,unclear,0.0,False,4903,What is the posted limit? At 25 mph it is calm already,22.664
-81,Stonleigh Pl,Quicksilver Blvd,Blue Meadow Dr,0.32,0.192,cannot tell,2,unclear,0.0,True,5188,,22.856
-82,Vargas Rd,Porter St,E Riverside Dr,0.457,0.274,use a parking lane,3,blocked,0.0,False,2609 4232,,23.131
-83,E 11th St,Sabine St,N Interstate 35,0.041,0.05,road diet,9,blocked,0.0,False,1898,,23.181
-84,W 7th St,Guadalupe St,Congress Ave,0.218,0.131,cannot tell,9,unclear,0.0,True,2518,,23.311
-85,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,blocked,0.0,False,1344,,23.412
-86,E Dean Keeton St,Oldham St,Speedway,0.595,0.357,posts or curb on existing lane,9,unclear,0.0,False,1780 1832,"Is the Dean Keeton redesign funded, with protected lanes? Parking has to move first",23.769
-87,Old San Antonio Rd,E FM 1626,Brezza Ln,0.372,0.223,speed limit or calming,5,unclear,0.0,False,5292,,23.992
-88,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.392,0.235,narrower travel lanes,5,blocked,0.0,False,290,,24.228
-89,Amherst Dr,Duval Rd,Scribe Dr,0.264,0.158,speed limit or calming,7,not blocked,0.0,False,4053,One record says buffered lanes are in. Are they?,24.386
-90,La Crosse Ave,Spruce Canyon Dr,Sky Rock Dr,0.493,0.296,speed limit or calming,8,not blocked,0.0,False,3291,"Is speed management 22B on hold, or set for 2026?",24.682
-91,W Howard Ln,Metric Blvd,N Interstate 35,0.232,1.394,path behind curb or rebuild,7,not blocked,0.0,False,592,,26.075
-92,Waters Park Rd,N Mopac Service Rd,Park Bend Dr,0.032,0.05,cannot tell,7,not blocked,1.0,True,5450,,26.125
-93,Freidrich Ln,E Saint Elmo Rd,Teri Rd,0.606,0.364,road diet,2,blocked,0.0,False,3916 3917,,26.489
-94,Quicksilver Blvd,Bluff Springs Rd,Jenibeth Ln,0.27,0.162,use a parking lane,2,unclear,0.0,False,205,"Going in with 2026 resurfacing, or on hold (project 3290)?",26.651
-95,E 51st St,Airport Blvd,Clarkson Ave,0.018,0.111,path behind curb or rebuild,9,not blocked,0.0,False,6157,Does the Red Line Trail close this gap?,26.762
-96,W Gate Blvd,W Stassney Ln,Ektom Dr,0.373,0.224,cannot tell,5,unclear,0.0,True,3174,,26.986
-97,Convict Hill Rd,Woodcreek Rd,Flaming Oak Pl,0.503,0.302,speed limit or calming,8,not blocked,0.0,False,4266,,27.288
-98,Hobby Horse Ct,Gault Ln,Gracy Farms Ln,0.137,0.082,speed limit or calming,7,not blocked,0.0,False,428,,27.37
-99,Metric Blvd,end,Northern Walnut Creek Trl,0.209,1.251,path behind curb or rebuild,7,blocked,0.0,False,3602,,28.621
-100,W 26th St,Leon St,Seton Ave,0.326,0.196,cannot tell,9,unclear,0.0,True,1834,City limit is 25 mph. Is it calm already?,28.817
-101,Ridgeline Blvd,Rockstop Blvd,Rockstop Blvd,0.386,0.231,cannot tell,6,unclear,0.0,True,957,,29.048
-102,Pleasant Valley Rd,E Cesar Chavez St,E 7th St,0.513,0.308,road diet,3,blocked,0.0,False,2608 3350,MetroRapid is under construction here. Does it include a bikeway?,29.355
-103,Balcones Woods Dr,Floral Park Dr,Balcones Woods Cir,0.311,0.187,road diet,10,blocked,0.0,False,1303,183 North lists plain lanes. Can posts be added?,29.542
-104,W 35th St,Mount Bonnell Rd,Woodstone Square,0.396,0.238,road diet,10,blocked,0.0,False,1923,,29.78
-105,Harris Branch Pkwy,Farmhaven Rd,E Parmer Ln,1.095,0.657,narrower travel lanes,1,blocked,0.0,False,462 463 3217,,30.437
-106,W Braker Ln,W Balcones Center Dr,Acequia Pass,0.723,2.313,road diet + path behind curb or rebuild,7,blocked,0.0,False,472 473,Project 2888 is adding plain lanes. Can they be protected now?,32.75
-107,Domain Dr,Austin Ln,W Braker Ln,0.116,0.07,cannot tell,7,not blocked,0.0,True,1605,,32.82
-108,E 7th St,Chicon St,Prospect Ave,0.305,1.83,path behind curb or rebuild,3,not blocked,0.0,False,1946,"Tracker says active, but no money found. Is it funded?",34.65
-109,Anderson Mill Rd,Centennial Trl,Taterwood Dr,0.338,0.203,narrower travel lanes,6,unclear,0.0,False,3580,,34.853
-110,E Cesar Chavez St,Congress Ave,Trinity St,0.319,1.912,path behind curb or rebuild,9,unclear,0.0,False,174,,36.765
-111,Oak Knoll Dr,Danwood Dr,Three Oaks Cir,0.239,0.143,use a parking lane,10,blocked,0.0,False,2427,,36.908
-112,S Mopac Service Rd,Capital Pkwy,Capital Pkwy,0.207,1.245,path behind curb or rebuild,8,not blocked,1.0,False,897,Does TxDOT have plans here?,38.153
-113,Woodward St,E Saint Elmo Rd,Freidrich Ln,0.241,0.144,road diet,2,blocked,0.0,False,756,,38.297
+first_in_order,street,from,to,miles,cost_musd,treatment,council_district,txdot_share,cost_is_placeholder,units,ask_the_city,active_city_project,running_cost_musd
+1,E Braker Ln,Shropshire Blvd,Dawes Pl,0.941,0.15,posts or curb on existing lane,1,0.0,False,2614 2615 2616,The City says buffered lanes were finished in May 2025 (project 3195). Are posts still needed?,Braker from Worn Sole to Harris Branch,0.15
+2,Ohlen Rd,Contour Dr,Payton Gin Rd,0.265,0.05,posts or curb on existing lane,4,0.0,False,639,,,0.2
+3,Banister Ln,Marcy St,W Ben White Blvd,0.109,0.065,road diet,5,0.0,False,1874,,Banister Ln. from Morgan Ln. to Casey St.,0.265
+4,E Oltorf St,S Pleasant Valley Rd,Alvin Devane Blvd,1.181,0.709,road diet,3,0.0,False,1740 1741 1742 1745,,Oltorf St. from Willow Creek Dr. to Montopolis Dr.,0.974
+5,Red River St,E Dean Keeton St,Keith Ln,0.375,0.225,road diet,9,0.0,False,3223,,,1.199
+6,Westbank Dr,S Capital of Texas Hwy,S Capital of Texas Hwy,0.094,0.056,road diet,8,0.0,False,4527,,,1.255
+7,River Pl Blvd,Big View Dr,Bonaventure Dr,1.193,0.15,posts or curb on existing lane,10,0.0,False,994 2523 2524,,,1.405
+8,S 1st St,W Monroe St,W Riverside Dr,0.83,0.498,road diet,9,0.0,False,1018 4366 4367,,South 1st Street Bridge (Between Barton Springs and Cesar Chavez),1.903
+9,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.049,0.05,posts or curb on existing lane,1,0.0,False,161,Does the I-35 North project rebuild this approach?,,1.953
+10,Spicewood Springs Rd,W Anderson Ln,Hart Ln,0.387,0.05,posts or curb on existing lane,10,0.0,False,596,,,2.003
+11,W Dean Keeton St,University Ave,Whitis Ave,0.062,0.05,posts or curb on existing lane,9,0.0,False,1697,Is the Dean Keeton redesign funded through construction?,,2.053
+12,W 5th St,Lavaca St,Congress Ave,0.152,0.182,road diet,9,0.0,False,1716,,,2.235
+13,W Anderson Ln,Spicewood Springs Rd,Shoal Creek Blvd,0.337,0.202,road diet,7,0.0,False,1235,,,2.438
+14,W 5th St,Baylor St,W Ave,0.26,0.313,road diet,9,0.0,False,1348,,,2.75
+15,W 24th St,Rio Grande St,Guadalupe St,0.225,0.135,road diet,9,0.0,False,1652,,,2.885
+16,W 24th St,Windsor Rd,Longview St,0.268,0.161,road diet,9,0.0,False,1654,,,3.046
+17,Barton Springs Rd,W Riverside Dr,S Congress Ave,0.135,0.081,road diet,9,0.0,False,1477,,,3.127
+18,Northcrest Blvd,E Anderson Ln,W Anderson Ln,0.12,0.072,narrower travel lanes,4,0.0,False,1149,,Northcrest Blvd. from St. Johns to US 183,3.199
+19,Ladera Norte,Far W Blvd,Backtrail Dr,0.141,0.085,cannot tell,10,0.0,True,485,,,3.284
+20,Anderson Mill Rd,Tilghman Trl,end,0.927,0.367,posts or curb on existing lane,6,0.0,False,3222 3319 3318,,Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.,3.651
+21,E William Cannon Dr,Meadow Lake Blvd,S Pleasant Valley Rd,0.215,0.129,road diet,2,0.0,False,3244,,William Cannon Dr from IH-35 to Pleasant Valley,3.78
+22,La Crosse Ave,end,Rhett Butler Dr,0.681,0.409,speed limit or calming,8,0.0,False,1229 1328,"Is speed management 22B on hold, or set for 2026?",,4.188
+23,Kramer Ln,Domain Dr,Alterra Pkwy,0.274,0.164,speed limit or calming,7,0.0,False,1486,,,4.353
+24,Victory Dr,W Ben White Blvd,Prather Ln,0.334,0.2,speed limit or calming,5,0.0,False,675,,Victory Dr. / Pack Saddle Pass from Panther Tr. To Redd St.,4.553
+25,Menchaca Rd,Valley View Rd,S Lamar Blvd,0.609,0.365,road diet,5,0.0,False,259 1355,,,4.918
+26,S Pleasant Valley Rd,end,E Riverside Dr,0.203,0.122,narrower travel lanes,3,0.0,False,1014,,Pleasant Valley Rd. from Lakeshore Blvd. to Oltorf St.,5.04
+27,E William Cannon Dr,W William Cannon Dr,S Interstate 35,0.685,0.411,road diet,2,0.0,False,1047 1058,,William Cannon Dr from IH-35 to Pleasant Valley,5.45
+28,Montopolis Dr,Club Ter,Kasper St,0.571,0.343,road diet,3,0.0,False,2413 2414,,Montopolis Dr - US183 to Riverside Drive,5.793
+29,Pond Springs Rd,San Felipe Blvd,Research Blvd,0.291,0.174,narrower travel lanes,6,0.0,False,1159,,,5.968
+30,Pond Springs Rd,Hunters Chase Dr,Cahill Dr,0.31,0.186,narrower travel lanes,6,0.0,False,1160,,,6.153
+31,W Gate Blvd,Cohoba Dr,Davis Ln,0.339,0.05,posts or curb on existing lane,5,0.0,False,2764,,,6.203
+32,W Gate Blvd,Cornish Cir,Manassas Dr,1.022,0.613,road diet,5,0.0,False,3071 3073 3901,,,6.817
+33,Stonehollow Dr,Metric Blvd,end,0.921,0.553,speed limit or calming + cannot tell,7,0.0,True,1498 1499,,,7.369
+34,Balcones Woods Dr,Santa Cruz Dr,Jollyville Rd,0.425,0.255,road diet + narrower travel lanes,7/10,0.0,False,1205 1206,183 North lists plain lanes. Can posts be added?,,7.624
+35,Jollyville Rd,Morado Cir,Taylor Draper Ln,0.711,0.426,road diet,10,0.0,False,2398 3942,,,8.05
+36,Jollyville Rd,Arboretum Blvd,Morado Cir,0.451,0.271,road diet,10,0.0,False,277,,,8.321
+37,Arboretum Blvd,end,Great Hills Trl,0.428,0.257,use a parking lane,10,0.0,False,1665,,,8.578
+38,Ohlen Rd,Burnet Rd,Bowling Green Dr,0.054,0.05,road diet,4,0.0,False,5026,,,8.628
+39,Thompkins Dr,Trotwood Dr,E Yager Ln,0.189,0.113,cannot tell,1,0.0,True,3924,,,8.741
+40,E 7th St,Congress Ave,Red River St,0.279,0.335,road diet,9,0.0,False,645,,,9.076
+41,Fairfield Dr,Research Blvd,Research Blvd,0.024,0.05,narrower travel lanes,4,0.0,False,5027,,,9.126
+42,W Rundberg Ln,Hunters Trace,W Loop,0.617,0.37,road diet,4,0.0,False,1315 3899,Does transit project 3550 include a bikeway here?,,9.496
+43,Windsor Rd,Hartford Rd,W 24th St,0.221,0.132,road diet,10,0.0,False,1140,,,9.629
+44,Park Bend Dr,end,end,0.343,0.206,use a parking lane,7,0.0,False,737,,,9.835
+45,Lamplight Village Ave,Lamplight Village Cir,Scofield Ln,0.324,0.195,use a parking lane,7,0.0,False,3580,,Lamplight Village from 500' S of Parmer to Scofield Ridge,10.029
+46,Mearns Meadow Blvd,Quail Blvd,Neans Dr,0.313,0.188,use a parking lane,4,0.0,False,1768,,Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.,10.217
+47,Red River St,E 45th St,Keith Ln,0.957,0.432,road diet + posts or curb on existing lane,9,0.0,False,1707 3555 1986,,,10.649
+48,W 38th St,W Ave,Ave B,0.404,0.219,road diet + posts or curb on existing lane,9,0.0,False,1728 4588,,,10.868
+49,N Hampton Dr,Wheless Ln,Northeast Dr,0.285,0.171,use a parking lane,4,0.0,False,2221,,,11.039
+50,Elm Creek Dr,Blue Meadow Dr,E William Cannon Dr,0.401,0.241,cannot tell,2,0.0,True,4793,,,11.28
+51,Wheless Ln,Wheless Cove,Manor Rd,0.18,0.108,cannot tell,4,0.0,True,322,,,11.388
+52,Pearce Ln,Ross Rd,Alomar Cove,0.206,0.081,posts or curb on existing lane,2,0.0,False,4140,,,11.469
+53,Cooper Ln,Buckingham Pl,Armadillo Rd,0.158,0.095,cannot tell,2,0.0,True,331,,,11.564
+54,Menchaca Rd,Redd St,Valley View Rd,0.573,0.344,road diet,5,0.0,False,1356 1357,,,11.908
+55,W 6th St,Campbell St,Rio Grande St,0.949,0.815,use a parking lane + road diet + posts or curb on existing lane,9,0.0,False,1349 1350 1975,,,12.723
+56,E Stassney Ln,Mira Dr,S Congress Ave,0.398,0.239,road diet,3,0.0,False,1013,,Stassney Ln. from  Congress Ave. to IH-35,12.962
+57,San Felipe Blvd,Los Indios Trl,Los Indios Trl,0.089,0.054,use a parking lane,6,0.0,False,977,,,13.016
+58,Barrington Way,Parliament Pl,Research Blvd,0.22,0.132,use a parking lane,6,0.0,False,851,,,13.148
+59,E Stassney Ln,S Interstate 35,S I-35 Svrd Nb,0.322,0.193,road diet,2,0.0,False,339,,Stassney Ln. from  Congress Ave. to IH-35,13.341
+60,E Slaughter Ln,Goodnight Ranch Blvd,Comanche Moon Trl,0.428,0.17,posts or curb on existing lane,2,0.0,False,2884 4162,,Slaughter Ln. from FM 1826 to Vertex Rd.,13.51
+61,Thaxton Rd,Panadero Dr,Bramble Bush Dr,0.295,0.177,use a parking lane,2,0.0,False,1723,,,13.687
+62,Brodie Ln,Convict Hill Rd,Davis Ln,1.268,0.636,narrower travel lanes + posts or curb on existing lane,5/8,0.0,False,2677 2678 3601 2679,,,14.324
+63,W Braker Ln,Jollyville Rd,Seton Center Pkwy,0.514,0.308,road diet,7/10,0.0,False,426 3198,Project 2888 is adding plain lanes. Can they be protected now?,,14.632
+64,Duval Rd,N Mopac Service Rd,Burnet Rd,0.131,0.789,path behind curb or rebuild,7,1.0,False,1508,,Duval Rd. from Jollyville Rd. to Mopac Expy.,15.421
+65,N Lake Creek Pkwy,School House Ln,Research Blvd,0.285,0.171,road diet,6,0.0,False,1120 1121,,,15.592
+66,Cross Park Dr,Future Dr,Cameron Rd,0.387,0.232,cannot tell,1,0.0,True,3932,,,15.824
+67,S 1st St,Elderberry Dr,Eberhart Ln,0.979,0.588,road diet,2,0.0,False,3225 3228 3226,,,16.412
+68,Scotland Well Dr,Lockleven Loop,Spicewood Springs Rd,0.144,0.086,speed limit or calming,6,0.0,False,278,Two lanes or three? With two it is calm already,,16.498
+69,Spicewood Springs Rd,Old Lampasas Trl,Bintliff Dr,0.512,0.307,road diet,6,0.0,False,601,,,16.805
+70,Pleasant Valley Rd,Prado St,Halcyon Dr,0.26,0.05,posts or curb on existing lane,3,0.0,False,2858,MetroRapid is under construction here. Does it include a bikeway?,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,16.855
+71,Balcones Dr,N Hills Dr,Parkcrest Dr,0.946,0.567,narrower travel lanes + road diet + speed limit or calming,10,0.356,False,1150 1151 1367,,,17.423
+72,S 1st St,Southpark Meadows Dr,Wayne Riddell Loop,1.336,0.529,posts or curb on existing lane,5,0.0,False,2292 2293 3119 3118,,1st St. S. from Slaughter Ln. to FM 1626,17.952
+73,Convict Hill Rd,Breezy Pass,Shadowridge Run,0.328,0.197,speed limit or calming,8,0.0,False,4724,,,18.149
+74,Staked Plains Dr,Lakeline Blvd,Abervil Trl,0.37,0.222,road diet,6,0.0,False,5187,,,18.371
+75,Lakeline Blvd,Staked Plains Dr,Staked Plains Dr,0.275,0.165,road diet,6,0.0,False,3922,,Lakeline Boulevard CAMPO Roadway Expansion,18.536
+76,Lakeline Blvd,Research Blvd,end,0.724,0.435,road diet,6,0.0,False,1109 1110,,Lakeline Boulevard CAMPO Roadway Expansion,18.971
+77,N Lake Creek Pkwy,end,Lakeline Mall Dr,0.312,0.187,road diet,6,0.0,False,3921,,,19.158
+78,W Rundberg Ln,Grouse Meadow Ln,Collinfield Dr,0.233,0.14,road diet,4,0.0,False,3106,Does transit project 3550 include a bikeway here?,,19.298
+79,W 6th St,W Cesar Chavez St,Campbell St,0.185,0.05,posts or curb on existing lane,9,0.0,False,542,,,19.348
+80,Beckett Rd,W William Cannon Dr,Reynolds Rd,0.077,0.05,road diet,8,0.0,False,1046,,,19.398
+81,Meadow Lake Blvd,Blue Meadow Dr,E William Cannon Dr,0.366,0.219,use a parking lane,2,0.0,False,224,,,19.617
+82,Quicksilver Blvd,Poinsetta Ln,Meadow Lake Blvd,0.292,0.175,use a parking lane,2,0.0,False,194,"Going in with 2026 resurfacing, or on hold (project 3290)?",,19.793
+83,Rutherford Ln,Brettonwoods Ln,Connor Ln,0.323,0.194,narrower travel lanes,4,0.0,False,1701,,,19.986
+84,Amherst Dr,Duval Rd,Cassady Dr,0.58,0.348,speed limit or calming,7,0.0,False,3711 3712,One record says buffered lanes are in. Are they?,,20.335
+85,Red River St,E 4th St,E 7th St,0.199,0.119,road diet,9,0.0,False,2416,,,20.454
+86,Red River St,E 10th St,E 12th St,0.138,0.083,road diet,9,0.0,False,1346,,,20.537
+87,Davis Ln,Coastal Dr,Brodie Ln,0.458,0.181,posts or curb on existing lane,8,0.0,False,2887,,,20.718
+88,Thompkins Dr,Larkins Ln,Gatehouse Dr,0.253,0.152,cannot tell,1,0.0,True,3923,,,20.87
+89,Mearns Meadow Blvd,Robinwood Cir,Boyer Blvd,0.259,0.155,use a parking lane,4,0.0,False,3898,,Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.,21.026
+90,Convict Hill Rd,Lochinvar St,Brodie Ln,0.132,0.079,speed limit or calming,8,0.0,False,118,,,21.105
+91,Pond Springs Rd,Cahill Dr,Research Blvd,1.24,0.744,narrower travel lanes + speed limit or calming,6,0.0,False,1161 1219 1220 3927,,,21.849
+92,S 1st St,W Slaughter Ln,W Dittmar Rd,0.839,0.504,road diet,2,0.0,False,197 3146 3147,,1st St. S. from Slaughter Ln. to FM 1626,22.353
+93,Masterson Pass,N Lamar Blvd,Georgian Dr,0.333,0.2,cannot tell,4,0.0,True,456,,,22.553
+94,Jollyville Rd,Secrest Dr,Argonne Forest Trl,0.963,0.578,road diet,10,0.0,False,3943 4332 4331,,,23.131
+95,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,cannot tell,6,0.0,True,893 894,,,23.389
+96,W 12th St,Colorado St,N Lamar Blvd,0.56,0.336,road diet,9,0.0,False,605 1338,,,23.725
+97,Lakeline Mall Dr,Pecan Park Blvd,end,0.98,0.588,narrower travel lanes + speed limit or calming,6,0.0,False,1113 3537 1114,,,24.313
+98,Ridgeline Blvd,Rockstop Blvd,Rockstop Blvd,0.386,0.231,cannot tell,6,0.0,True,874,,,24.544
+99,Avery Ranch Blvd,Double Eagle Pass,O'Connor Dr,0.84,0.504,road diet,6,0.0,False,954 4965 3572,,,25.048
+100,E 51st St,Mueller Blvd,Aldrich St,0.252,0.151,narrower travel lanes,9,0.0,False,3285,,51st St. from Cameron Rd. to Berkman Dr.,25.199
+101,Old Koenig Ln,W Koenig Ln,Sunshine Dr,0.059,0.05,road diet,7,1.0,False,4714,,,25.249
+102,City Park Rd,Glenlake Dr,Westminster Glen Ave,0.367,0.22,speed limit or calming,10,0.0,False,4477,What is the posted limit? At 25 mph it is calm already,,25.469
+103,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.721,0.285,posts or curb on existing lane,7,0.0,False,3097 3099 3098,,,25.755
+104,Esperanza Crossing,Domain Dr,Burnet Rd,0.352,0.211,cannot tell,7,0.0,True,1370,,,25.966
+105,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.889,0.533,road diet,2,0.0,False,2393 3232 2395,,,26.499
+106,Great Hills Trl,Stonelake Blvd,Arboretum Blvd,0.687,0.412,road diet,7/10,0.0,False,1483 1484,,,26.911
+107,Stonelake Blvd,Research Blvd,W Braker Ln,1.13,0.678,cannot tell,7,0.0,True,256 1495 257,,Stonelake from 183 to Braker,27.589
+108,Latta Dr,Muskdeer Dr,Alta Loma Dr,0.267,0.16,speed limit or calming,8,0.0,False,4755,One record says buffered lanes went in during 2020. Did they?,Latta Dr from Nairn to Davis,27.749
+109,W Braker Ln,W Balcones Center Dr,N Mopac Service Rd,0.366,0.219,road diet,7,0.0,False,424,Project 2888 is adding plain lanes. Can they be protected now?,,27.969
+110,Riata Vista Cir,Diehl Trl,W Parmer Ln,0.246,0.148,road diet,6,0.0,False,3490,,,28.117
+111,W Parmer Ln,Delcour Dr,Riata Vista Cir,0.244,1.465,path behind curb or rebuild,6,1.0,False,3165,,,29.582
+112,E US Hwy 290,Enterprise Ct,Northeast Dr,0.326,0.195,narrower travel lanes,4,1.0,False,3348,,US 290 from Airport to US 183,29.777
+113,Rockwood Ln,W Anderson Ln,Firwood Dr,0.328,0.197,cannot tell,7,0.0,True,2402,,,29.974
+114,E Cesar Chavez St,Chicon St,Robert T Martinez Junior St,0.27,0.162,narrower travel lanes,3,0.0,False,2410,,,30.136
+115,Los Cielos Blvd,Universe Cir,Ross Rd,0.038,0.05,speed limit or calming,2,0.0,False,361,,,30.186
+116,Coronado Hills Dr,Berkman Dr,Brookhollow Dr,0.272,0.163,cannot tell,1,0.0,True,1703,,,30.349
+117,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.333,0.2,cannot tell,7,0.0,True,2330,,,30.549
+118,E 51st St,Airport Blvd,Clarkson Ave,0.018,0.111,path behind curb or rebuild,9,0.0,False,5512,Does the Red Line Trail close this gap?,,30.66
+119,Bilbrook Pl,Messinger Way,W Slaughter Ln,0.304,0.183,speed limit or calming,5,0.0,False,5025,,,30.842
+120,Pleasant Valley Rd,E 7th St,Prado St,0.307,0.184,road diet,3,0.0,False,2415,MetroRapid is under construction here. Does it include a bikeway?,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,31.027
+121,E Cesar Chavez St,Comal St,Chalmers Ave,0.28,0.168,narrower travel lanes,3,0.0,False,3316,,,31.195
+122,N Lamar Blvd,end,end,0.296,0.178,narrower travel lanes,7,1.0,False,3780,,Lamar Blvd. from US 183 to IH 35,31.373
+123,Quicksilver Blvd,Bluff Springs Rd,Jenibeth Ln,0.263,0.158,use a parking lane,2,0.0,False,192,"Going in with 2026 resurfacing, or on hold (project 3290)?",,31.53
+124,E Dean Keeton St,Oldham St,Speedway,0.581,0.349,posts or curb on existing lane,9,0.0,False,1646 1694,"Is the Dean Keeton redesign funded, with protected lanes? Parking has to move first",,31.879
+125,Rutherford Ln,Centre Creek Dr,Headway Cir,0.293,0.176,road diet,1,0.0,False,1704,,,32.055
+126,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.129,0.772,path behind curb or rebuild,9,0.0,False,325,,,32.827
+127,Latta Dr,Islander Dr,Violet Crown Trl,0.175,0.105,speed limit or calming,8,0.0,False,811,,Latta Dr/Brush Country from Nairn to William Cannon,32.932
+128,Convict Hill Rd,Woodcreek Rd,Flaming Oak Pl,0.503,0.302,speed limit or calming,8,0.0,False,3900,,,33.234
+129,W 7th St,Guadalupe St,Congress Ave,0.218,0.131,cannot tell,9,0.0,True,2337,,,33.365
+130,W William Cannon Dr,Escarpment Blvd,Ridge Oak Rd,0.333,0.2,narrower travel lanes,8,0.0,False,2438,,,33.565
+131,S 1st St,W Live Oak St,W Annie St,0.273,0.164,road diet,3,0.0,False,4368,,,33.729
+132,Hobby Horse Ct,Gault Ln,Gracy Farms Ln,0.137,0.082,speed limit or calming,7,0.0,False,388,,,33.811
+133,Metric Blvd,end,Northern Walnut Creek Trl,0.206,1.234,path behind curb or rebuild,7,0.0,False,3301,,,35.045
+134,E Koenig Ln,Airport Blvd,Clayton Ln,0.296,0.178,road diet,4,1.0,False,747,,US 290 from Airport to US 183,35.223
+135,W Slaughter Ln,Vinemont Dr,Barstow Ave,0.374,0.224,road diet,8,0.0,False,4694,,Slaughter Ln. from FM 1826 to Vertex Rd.,35.447
+136,Guadalupe St,W 41st St,W Guadalupe St,0.415,0.249,road diet,9,0.0,False,1148,,,35.696
+137,Enfield Rd,Kent Ln,Forest Trl,0.133,0.08,road diet,10,0.0,False,1141,,,35.776
+138,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.372,0.223,narrower travel lanes,5,0.0,False,264,,,36.0
+139,Vargas Rd,Porter St,E Riverside Dr,0.439,0.264,use a parking lane,3,0.0,False,3870 3871,,,36.263
+140,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.395,0.237,road diet,8,0.0,False,1236,,Walsh Tarlton from HW360 to Bee Caves Rd.,36.5
+141,Jollyville Rd,Argonne Forest Trl,Barrington Way,0.375,0.225,road diet,10,0.0,False,3974,,,36.725
+142,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.604,1.759,use a parking lane + path behind curb or rebuild,10,0.0,False,1166 2258,,,38.484
+143,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,0.0,False,1237,,,38.585
+144,Northgate Blvd,Research Blvd,W Rundberg Ln,0.399,0.239,cannot tell,4,0.0,True,196,,,38.824

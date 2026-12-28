@@ -23,6 +23,7 @@ import pandas as pd
 
 import atx_bike.packages.problem as pp
 from atx_bike.config import load_config
+from atx_bike.packages.baseline import underway_edges
 from atx_bike.packages.opt_search import (
     Engine, RoutePool, _bootstrap, _improve, _nested_order, greedy_units, prefix, reverse_delete, shrink, upper_bound,
 )
@@ -52,10 +53,9 @@ def _saved(name: str, fn):
     return x
 
 
-def load() -> tuple[Problem, pd.DataFrame]:
-    """The shared problem with corrected everyday trips, and one row per unit of cost, control and SB 441 fields ($M)."""
+def load_raw() -> tuple[Problem, pd.DataFrame]:
+    """The shared problem, and one row per unit of cost, control and SB 441 fields ($M)."""
     prob = load_problem()
-    prob.trips["everyday"] = pickle.loads((ROOT / "everyday_fixed.pkl").read_bytes())
     c = pd.read_csv(ROOT / "buildability" / "unit_costs_by_unit.csv", index_col="unit").reindex(range(len(prob.units)))
     c["cost"] = c["cost_central_filled"] / 1e6
     # streets with no known section have no low/high price: give them the average spread of the priced ones
@@ -64,6 +64,9 @@ def load() -> tuple[Problem, pd.DataFrame]:
         r = c.loc[ok, f"cost_{k}"].sum() / c.loc[ok, "cost_central"].sum()
         c[k] = (c[f"cost_{k}"] / 1e6).where(c[f"cost_{k}"] > 0, c["cost"] * r)
     return prob, c
+
+
+load = load_raw
 
 
 # ---------------------------------------------------------------- scoring
@@ -170,11 +173,11 @@ class Streets:
         pr = pr[pr["u_x"] != pr["u_y"]][["u_x", "u_y"]].drop_duplicates()
         self.touch = {a: b.to_numpy() for a, b in pr.groupby("u_x")["u_y"]}
         e = pd.read_parquet(cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet",
-                             columns=["edge_id", "name", "facility_built_today", "facility_funded_pipeline"]).set_index("edge_id").loc[prob.edge_id]
+                             columns=["edge_id", "name", "facility_built_today"]).set_index("edge_id").loc[prob.edge_id]
         self.name = e["name"].fillna("").astype(str).to_numpy()
         self.op = prob.open_edges(None)
         # calm bike facility at a node, not just a quiet street
-        fac = e["facility_funded_pipeline"].fillna("").astype(str).str.lower()
+        fac = underway_edges(cfg)["facility_underway"].reindex(prob.edge_id).fillna("").astype(str).str.lower().reset_index(drop=True)
         bikeway = self.op & ~fac.isin(["", "none", "nan", "no facility"]).to_numpy()
         self.fac_values = fac[self.op].value_counts().head(12)
         self.calm_node = np.bincount(tail, self.op[prob.arc_edge], n) > 0

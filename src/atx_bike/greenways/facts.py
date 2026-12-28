@@ -21,7 +21,7 @@ class Facts:
         self.m, self.J = m, judge
         p = m.n.piece
         q = pd.read_parquet(OUT / "quiet_edges.parquet").drop_duplicates("edge_id").set_index("edge_id")
-        cols = ["edge_id", "facility_full_plan", "facility_funded_pipeline", "facility_built_today", "is_planned_aaa", "moped_project_name", "moped_phase"]
+        cols = ["edge_id", "facility_full_plan", "facility_built_today", "is_planned_aaa", "moped_project_name", "moped_phase"]
         e = pd.read_parquet("data/outputs/prioritization/austin_master_edges_with_moped.parquet", columns=cols).drop_duplicates("edge_id").set_index("edge_id")
         self.q, self.e = q.reindex(p["edge_id"]).reset_index(), e.reindex(p["edge_id"]).reset_index()
         d = gpd.read_parquet("data/raw/coa/asmp_bike_plan_2023.parquet").to_crs(p.crs)
@@ -30,7 +30,7 @@ class Facts:
         raw = Path("data/raw")
         b = pd.concat([gpd.read_parquet(raw / "coa" / f"{f}.parquet").to_crs(p.crs) for f in ("moped_built_lines", "aaa_moped_lines")])
         b = b[b["component_name_full"].fillna("").str.contains("Bike|Bikeway|Shared Street", regex=True)]
-        self.done, self.going = (b[b["current_phase_name_simple"].isin(v)] for v in (["Complete"], ["Active", "Design", "Construction"]))
+        self.done, self.going = (b[b["current_phase_name_simple"].isin(v)] for v in (["Complete"], ["Construction"]))
         c = [gpd.read_parquet(raw / "greenways" / f"{f}.parquet").to_crs(p.crs) for f in ("counts_txdot_2015_saturation", "counts_city_2010_saturation")]
         self.counts = [(2015, c[0], pd.to_numeric(c[0]["F2015_TRAF"], errors="coerce"))]
         self.counts.append((2010, c[1], pd.to_numeric(c[1]["SATURATION_TRAFFIC_COUNTS"], errors="coerce")))
@@ -61,7 +61,7 @@ class Facts:
         return out
 
     def status(self, pc) -> dict:
-        """What is there already: share of the route with a bikeway today, in a City project under way, in the City plan; and real traffic counts on it."""
+        """What is there already: share of the route with a bikeway today, under construction, in the City plan; and real traffic counts on it."""
         p = self.m.n.piece
         g, L, kind = p.geometry.to_numpy()[pc], p["len"].to_numpy()[pc], self.m.kind[pc]
         mid = shapely.line_interpolate_point(g, 0.5, normalized=True)

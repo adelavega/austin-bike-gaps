@@ -18,16 +18,17 @@ from atx_bike.packages import corrections as cr
 from atx_bike.packages import opt_dollars as od
 from atx_bike.packages.referee import objective, score
 
-STRIKE = {4014: "driveways off W 24th St", 2053: "leftover of a funded William Cannon project", 3438: "Slaughter corridor work listed as completed",
-          2019: "link inside a junction", 5697: "link inside a junction", 84: "frontage road ramp"}
-ONLY = {"La Crosse Ave": {3291}, "E 7th St": {1946}}   # the question applies to these units, not every stretch of the street
+STRIKE = {  # street pieces that are not projects, found by checking the list street by street
+    (94974, 122606, 123447): "driveways off W 24th St", (79998, 79999, 83229): "Slaughter corridor work listed as completed",
+    (54293, 54294, 67832, 67833): "link inside a junction", (161312, 161314): "link inside a junction", (1262, 1265, 51008): "frontage road ramp",
+    (27226, 27227): "ramp between Crestwood and Airport", (58561, 58562, 58563, 58565, 111113, 111114, 111115, 111117, 126252, 126253, 126254, 126255, 126256, 126258): "Escarpment south of SH 45: buffered lanes finished January 2026 (project 3670)"}
+ONLY = {"E 51st St": {5512}, "Latta Dr": {4755}, "W Braker Ln": {426, 3198, 424}}   # the question applies to these units, not every stretch of the street
 ASK = {  # street: what to ask the City
-    "E Braker Ln": "Were buffered lanes finished in May 2025 (project 3195)? If so, drop it",
+    "E Braker Ln": "The City says buffered lanes were finished in May 2025 (project 3195). Are posts still needed?",
     "Tech Ridge Blvd": "Does the I-35 North project rebuild this approach?",
     "W Dean Keeton St": "Is the Dean Keeton redesign funded through construction?",
     "E Dean Keeton St": "Is the Dean Keeton redesign funded, with protected lanes? Parking has to move first",
     "W Braker Ln": "Project 2888 is adding plain lanes. Can they be protected now?",
-    "Menchaca Rd": "Tracker says active, but we found only a finished study. Is it funded?",
     "W Rundberg Ln": "Does transit project 3550 include a bikeway here?",
     "Scotland Well Dr": "Two lanes or three? With two it is calm already",
     "W Courtyard Dr": "Does the Loop 360 interchange project include it?",
@@ -40,7 +41,7 @@ ASK = {  # street: what to ask the City
     "W 26th St": "City limit is 25 mph. Is it calm already?",
     "Pleasant Valley Rd": "MetroRapid is under construction here. Does it include a bikeway?",
     "Balcones Woods Dr": "183 North lists plain lanes. Can posts be added?",
-    "E 7th St": "Tracker says active, but no money found. Is it funded?",
+    "Latta Dr": "One record says buffered lanes went in during 2020. Did they?",
     "S Mopac Service Rd": "Does TxDOT have plans here?",
 }
 
@@ -48,20 +49,23 @@ ASK = {  # street: what to ask the City
 def main() -> None:
     cfg = load_config()
     out = cfg.outputs_dir / "packages"
-    od._load_published = od.load
     P, c = cr.load()
-    pk = json.loads((out / "opt_final" / "packages.json").read_text())
+    pk = json.loads((out / "opt_final" / "main.json").read_text())
     cost, mi, k = c["cost"].to_numpy(), P.units["miles"].to_numpy(), c["treatment_class"].to_numpy()
-    order = np.array([i for i in pk["order"] if i not in STRIKE])
-    full = np.array([i for i in pk["plan"]["40"] if i not in STRIKE])
+    strike = np.unique(P.edge_unit[np.isin(P.edge_id, [e for g in STRIKE for e in g])])
+    order = np.array([i for i in pk["order"] if i not in strike])
+    full = np.array([i for i in pk["40"] if i not in strike])
     order = order[np.isin(order, full)]
     st = od.Streets(P)
     t = od.project_table(P, c, st, full, order, pd.Series(1.0, index=full)).drop(columns=["chosen_in_draws", "meets_calm_street_both_ends"])
     t["ask_the_city"] = t["street"].map(ASK).fillna("")
     other = [s in ONLY and not ONLY[s] & {int(i) for i in str(x).split()} for s, x in zip(t["street"], t["units"])]
     t.loc[other, "ask_the_city"] = ""
+    act = P.units["active_project"]
+    t["active_city_project"] = [next((act[int(i)] for i in str(x).split() if isinstance(act[int(i)], str)), "") for x in t["units"]]
     t.loc[(t["street"] == "S Congress Ave") & (t["txdot_share"] > 0.5), "ask_the_city"] = "State road: would TxDOT agree?"
     t["running_cost_musd"] = t["cost_musd"].cumsum()
+    t = t.drop(columns="sb441")
     t.round(3).to_csv("research/first_40M_list.csv", index=False)
 
     f = lambda x: score(P, np.asarray(x, np.int64), trips=["commute", "everyday", "commute_2022"])
@@ -71,9 +75,7 @@ def main() -> None:
         s = f(x)
         rows.append({"budget": b, "spent": cost[x].sum(), "miles": mi[x].sum(), "J": objective(s, fold=1), "commute": s["commute_pct"], "everyday": s["everyday_pct"],
                      "commute_2022": s["commute_2022_pct"], "commuters": s["commute_pct"] / 100 * P.trips["commute"].total,
-                     "J_without_road_diets": objective(f(x[k[x] != 4]), fold=1), "diet_miles": mi[x[k[x] == 4]].sum(),
-                     "sb441_blocked_miles": mi[x[c["sb441_blocked_low"].to_numpy(bool)[x]]].sum(),
-                     "sb441_blocked_or_unclear_miles": mi[x[(c["sb441_blocked_low"] | c["sb441_blocked_high"]).to_numpy(bool)[x]]].sum()})
+                     "J_without_road_diets": objective(f(x[k[x] != 4]), fold=1), "diet_miles": mi[x[k[x] == 4]].sum()})
     r = pd.DataFrame(rows)
     r.to_csv(out / "opt_final" / "final_curve.csv", index=False)
     print(r.round(2).to_string())

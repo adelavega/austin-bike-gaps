@@ -41,6 +41,8 @@ from numba import njit
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
+from atx_bike.packages.baseline import underway_edges
+
 ROOT = Path(__file__).resolve().parents[3]
 RAW = ROOT / "data/raw/greenways"
 COA = ROOT / "data/raw/coa"
@@ -66,8 +68,8 @@ def quiet_edges(edges: pd.DataFrame, closed: pd.DataFrame | None = None) -> np.n
 
     * local streets (residential, unclassified, living street) and collectors (tertiary): 30 mph or less, 3 lanes or fewer.
       Traffic volume is not tested: about 20 km of local streets and 25 km of collectors that pass carry enough cars to need
-      calming first (``lts_funded_pipeline`` above 2)
-    * any street with a finished or funded protected bikeway (freeway mainlanes excepted)
+      calming first (``lts_underway`` above 2)
+    * any street with a protected bikeway finished or under construction (freeway mainlanes excepted)
     * paths, unless they are dirt, loose gravel or have no known surface; the City's existing urban trails always count
     * alleys; no other service road (driveways, parking lots, apartment drives)
 
@@ -76,10 +78,10 @@ def quiet_edges(edges: pd.DataFrame, closed: pd.DataFrame | None = None) -> np.n
     """
     e = edges
     hw, spd, lanes = e["highway"], e["effective_speed_mph"], e["effective_lanes"]
-    calm = e["lts_funded_pipeline"] <= 2
+    calm = e["lts_underway"] <= 2
     slow = (spd <= 30) & (lanes <= 3)
     street = hw.isin([*LOCAL, "tertiary", "tertiary_link"]) & slow
-    protected = calm & (e["facility_funded_pipeline"] == "separated") & ~hw.isin(["motorway", "motorway_link", "service", *PATHS])
+    protected = calm & (e["facility_underway"] == "separated") & ~hw.isin(["motorway", "motorway_link", "service", *PATHS])
     surface = e["surface"].fillna("")
     city_trail = e["trail_build_status"].eq("EXISTING")
     paved = ~surface.isin(DIRT) & ~(hw.isin(["path", "track", "bridleway"]) & surface.eq(""))
@@ -104,9 +106,9 @@ def busy_edges(edges: pd.DataFrame, quiet: np.ndarray) -> np.ndarray:
 def _load_edges() -> gpd.GeoDataFrame:
     cols = ["edge_id", "osm_id", "u", "v", "highway", "name", "bicycle", "foot", "access", "service", "surface", "bridge", "tunnel",
             "geometry", "length_m", "ctn_maintenance_agency", "ctn_slope", "trail_build_status", "effective_speed_mph", "effective_lanes",
-            "aadt", "is_corner_gap", "is_traversable_ideal", "in_austin_fp", "facility_funded_pipeline", "lts_funded_pipeline", "lts_built_today",
+            "aadt", "is_corner_gap", "is_traversable_ideal", "in_austin_fp", "lts_built_today",
             "council_district", "asmp_street_level"]
-    return gpd.read_parquet(EDGES, columns=cols)
+    return gpd.read_parquet(EDGES, columns=cols).join(underway_edges()[["facility_underway", "lts_underway"]], on="edge_id")
 
 
 def find_closed_streets(edges: gpd.GeoDataFrame) -> pd.DataFrame:
@@ -657,7 +659,7 @@ def map_joins(edges: gpd.GeoDataFrame, quiet: np.ndarray) -> pd.DataFrame:
     """
     level = (edges["bridge"].isna() & edges["tunnel"].isna()).to_numpy()
     is_path = edges["highway"].isin(PATHS).to_numpy()
-    prot = (edges["facility_funded_pipeline"] == "separated").to_numpy()
+    prot = (edges["facility_underway"] == "separated").to_numpy()
     geom, L = edges.geometry.to_numpy(), edges["length_m"].to_numpy(float)
     p = np.flatnonzero(quiet & is_path & level)
     k = np.maximum(np.ceil(L[p] / 40).astype(int), 1) + 1
@@ -1330,7 +1332,7 @@ def plan_match(t: gpd.GeoDataFrame) -> pd.Series:
                                + ut["BUILD_STATUS"].str.lower().str.replace("_", " ") + pr.map(lambda v: f", {v}" if v else "")), "geometry": ut.geometry, "rank": 1})
     mo = g(COA / "aaa_moped_lines.parquet")
     b = pd.DataFrame({"what": "City project: " + mo["project_name"].fillna("unnamed").str.strip() + " (" + mo["current_phase_name_simple"].fillna("").str.lower() + ")", "geometry": mo.geometry,
-                      "rank": mo["current_phase_name_simple"].map({"Complete": 0, "Construction": 0, "Active": 0}).fillna(2)})
+                      "rank": mo["current_phase_name_simple"].map({"Complete": 0, "Construction": 0}).fillna(2)})
     bp = g(COA / "asmp_bike_plan_2023.parquet")
     c = pd.DataFrame({"what": "2023 bicycle plan: " + bp["ProjectNameLimitsOnly"].fillna("unnamed").str.strip() + " (" + bp["PhaseSimple"].fillna("").str.lower() + ")", "geometry": bp.geometry, "rank": 3})
     pp = g(RAW / "pard_proposed_trails.parquet")

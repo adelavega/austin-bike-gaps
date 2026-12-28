@@ -23,7 +23,8 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 
 from atx_bike.config import StudyConfig, load_config
-from atx_bike.network.graphs import load_network_bundle
+from atx_bike.network.graphs import calm_edges, load_network_bundle
+from atx_bike.packages.baseline import underway_edges
 from atx_bike.packages.routing import trip_distances
 from atx_bike.spatial import load_austin_boundary
 
@@ -59,7 +60,7 @@ class Problem:
     edge_len: np.ndarray
     edge_miles: np.ndarray
     edge_calm: np.ndarray       # calm today
-    edge_pipeline: np.ndarray   # not calm today, calm once funded / in-construction work is done
+    edge_pipeline: np.ndarray   # not calm today, calm once construction now under way is finished (see ``baseline``)
     edge_plan: np.ndarray       # calm at full plan build-out
     edge_unit: np.ndarray       # unit index, -1 when calm today
     units: pd.DataFrame
@@ -69,7 +70,7 @@ class Problem:
     cache: dict = field(default_factory=dict)
 
     def open_edges(self, built: np.ndarray | None, *, start: str = "pipeline") -> np.ndarray:
-        """Edges a calm rider may use. ``start``: 'today' or 'pipeline' (funded work assumed finished)."""
+        """Edges a calm rider may use. ``start``: 'today' or 'pipeline' (construction now under way assumed finished)."""
         op = self.edge_calm.copy()
         if start == "pipeline":
             op |= self.edge_pipeline
@@ -166,16 +167,16 @@ def build_problem(cfg: StudyConfig) -> Problem:
     bundle = load_network_bundle(cfg)
     edges = gpd.read_parquet(cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet")
     edges = edges.to_crs(cfg.metric_crs).reset_index(drop=True)
-    edges = edges[edges["is_traversable_ideal"]].reset_index(drop=True)
+    edges = edges[edges["is_traversable_ideal"]].reset_index(drop=True).join(underway_edges(cfg), on="edge_id")
     u = edges["u"].map(bundle.node_id_to_idx).to_numpy(np.int64)
     v = edges["v"].map(bundle.node_id_to_idx).to_numpy(np.int64)
     ok = u != v
     edges, u, v = edges[ok].reset_index(drop=True), u[ok], v[ok]
     m, n = len(edges), len(bundle.nodes)
 
-    calm = (edges["lts_built_today"] <= 2).to_numpy()
-    pipe = (~calm) & (edges["lts_funded_pipeline"] <= 2).to_numpy()
-    plan = (edges["lts_full_plan"] <= 2).to_numpy()
+    calm = calm_edges(edges, "lts_built_today").to_numpy()
+    pipe = (~calm) & calm_edges(edges, "lts_underway").to_numpy()
+    plan = calm_edges(edges, "lts_full_plan").to_numpy()
 
     # --- units ---
     from atx_bike.analysis.segment_grid_scorer import _canonical_corridor_key, _short_street
@@ -223,7 +224,7 @@ def build_problem(cfg: StudyConfig) -> Problem:
         "lanes": g["effective_lanes"].median(), "aadt": g["aadt"].median(),
         "obs_mph": g["obs_allspeed"].median() if "obs_allspeed" in hs else np.nan,
         "facility_today": g["facility_built_today"].agg(_mode), "facility_plan": g["facility_full_plan"].agg(_mode),
-        "project_name": g["moped_project_name"].agg(_mode), "x": g["mx"].mean(), "y": g["my"].mean(),
+        "project_name": g["moped_project_name"].agg(_mode), "active_project": g["active_project"].agg(_mode), "x": g["mx"].mean(), "y": g["my"].mean(),
     }).reset_index(drop=True)
     seg = pd.read_parquet(seg_dir / "austin_street_segments_scored.parquet").drop(columns="geometry").set_index("segment_id")
     for col in ("segment_label", "council_district", "plan_status", "bike_first_prop_rank", "bike_first_main_rank",

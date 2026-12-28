@@ -1,9 +1,10 @@
-"""Score the $40M list on the site's own network, after the December 2026 fixes to the pipeline.
+"""Score the $40M list a second way, with different code, on the site's own network files.
 
     PYTHONPATH=src python -m atx_bike.packages.recheck
 
-The list was chosen on the older network plus the overlay in ``corrections``. This asks whether it still works on the
-rebuilt one: how much of it is still stressful and unfunded, and how many short commutes it opens. Takes about a minute.
+``opt_final`` chose the list with its own fast trip counter. This routes the same short commutes with SciPy on the network
+bundle the site uses, so a mistake in one should not repeat in the other. Only finished work and work under construction
+counts as done (``baseline``). The tiny map links that ``corrections`` opens stay shut here. Takes about a minute.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from scipy.sparse.csgraph import dijkstra
 from atx_bike.config import load_config
 from atx_bike.network.graphs import calm_edges, load_network_bundle
 from atx_bike.packages import corrections as cr
+from atx_bike.packages.baseline import underway_edges
 from atx_bike.spatial import load_austin_boundary
 
 BUDGETS = (5, 10, 15, 25, 40)
@@ -28,11 +30,11 @@ def main() -> None:
     e = net.edges
     master = pd.read_parquet(cfg.outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet")
     master = master.drop_duplicates("edge_id").set_index("edge_id").loc[e["edge_id"]]
-    stages = {"Today": "lts_built_today", "Funded work finished": "lts_funded_pipeline", "Whole Bike Plan": "lts_full_plan"}
-    for col in stages.values():
-        e[col] = master[col].to_numpy()
+    e["lts_built_today"] = master["lts_built_today"].to_numpy()
+    e["lts_underway"] = underway_edges(cfg)["lts_underway"].loc[e["edge_id"]].to_numpy()
+    stages = {"Today": "lts_built_today", "Construction finished": "lts_underway"}
     calm = {name: calm_edges(e, col).to_numpy() for name, col in stages.items()}
-    funded = calm["Funded work finished"]
+    start = calm["Construction finished"]
 
     # which list stretch, if any, each street piece belongs to
     P, _ = cr.load()
@@ -41,8 +43,6 @@ def main() -> None:
     unit = pd.Series(P.edge_unit, index=P.edge_id)
     unit = e["edge_id"].map(unit[~unit.index.duplicated()])
     row = unit.map(stretch).fillna(-1).to_numpy(int)
-    miles = master["corridor_miles"].to_numpy()
-    print(f"{miles[(row >= 0) & ~funded].sum() / miles[row >= 0].sum():.0%} of the list's miles are still stressful and unfunded")
 
     od = pd.read_parquet(cfg.processed_dir / "lodes_short_od_austin.parquet")
     od = od[od["euclid_m"] <= 4828.03]
@@ -67,8 +67,8 @@ def main() -> None:
 
     spent = todo["cost_musd"].cumsum().to_numpy()
     nets = {"direct": e["is_traversable_ideal"].to_numpy(bool), **calm}
-    nets |= {f"First ${b}M": funded | ((row >= 0) & (spent[row] <= b + 1e-6)) for b in BUDGETS}
-    dist = dict(zip(nets, Parallel(n_jobs=4)(delayed(lengths)(m) for m in nets.values())))
+    nets |= {f"First ${b}M": start | ((row >= 0) & (spent[row] <= b + 1e-6)) for b in BUDGETS}
+    dist = dict(zip(nets, Parallel(n_jobs=2)(delayed(lengths)(m) for m in nets.values())))
     direct = dist.pop("direct")
     ok = (direct > 0) & (direct <= 10000)
     print(f"{jobs[ok].sum():,.0f} short commutes. With a calm route less than 30% longer than the direct one:")
