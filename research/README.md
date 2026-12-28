@@ -17,6 +17,8 @@ December 28, 2026. This is the current answer. Where another file here gives a d
 
 The **score** averages two shares: commutes under 3 miles, and nearby places residents could ride to, that have a calm route less than 30% longer than the direct one. The list was chosen on half of the trips and scored on the other half. The whole unbuilt plan reaches 90.8, for about $1.5 billion.
 
+**To compare these stretches with quiet-street routes, use [`one_list.md`](one_list.md).** It ranks both by how easy trips feel, not by whether a calm route exists, so its order differs from this one.
+
 ## What counts as built
 
 **Only finished bikeways and ones under construction.** The City's tracker also calls projects "active", from a first study to a finished design. Just 1% of active bikeway projects show a finish date. So an active project is treated like any other gap. The same goes for trails still in design.
@@ -93,6 +95,7 @@ One small error is left: the bus feed calls the Red Line light rail, and `ingest
 | File | What it covers | Status |
 |---|---|---|
 | [`greenways/README.md`](greenways/README.md) | A separate question: the best bikeways on quiet streets, and how they compare with this list | Current |
+| [`one_list.md`](one_list.md), `one_list.csv`, `one_list_added.csv` | This list and the quiet-street routes ranked together by benefit per dollar, plus five bigger ideas | Current |
 | `first_40M_list.csv` | The list, with costs, treatment and questions for the City | Current |
 | `front_door.md` | The resident page and what 500 residents would see | Current |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent checks of the model, the streets and the facts | Current |

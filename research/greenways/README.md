@@ -10,6 +10,8 @@ December 28, 2026. This is the current answer on greenways. Everything is modele
 
 **They add to protected lanes on big streets. They do not replace them.** The same money spent on the first [$40M lane list](../README.md) gives 1.8 times the total benefit.
 
+**Where they rank against lanes.** [`one_list.md`](../one_list.md) puts these routes and the lanes in one list. East 5th, South 5th, and Bluebonnet and Clawson make the first $15M.
+
 **What counts as built.** Only finished bikeways and ones under construction. The City's tracker also calls projects "active", from a first study to a finished design. Those count as unbuilt here, and no route leans on one.
 
 | | Route | From and to | Miles (to build) | Car blocks | Cost | More easy commuters | Benefit | Bikeway today |
