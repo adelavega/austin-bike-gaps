@@ -41,11 +41,7 @@ Share of the $40M gain that is left, after choosing the list again under each ru
 | Only projects of half a mile or more | 76% |
 | Every price at the high end (this list would then cost $88M) | 74% |
 | No road diets, paths built instead | 67% |
-| SB 441 passes, clear cases only, paths built instead | 66% |
-| SB 441 passes, unclear cases too, paths built instead | 48% |
-| SB 441 passes, unclear cases too, no paths | 34% |
 
-- SB 441 was filed November 19, 2026, with no action since. By our reading it clearly blocks 28.4 of the 50.6 miles, and 43.5 if every unclear case goes against the City. Not legal advice. The list's `sb441` column marks a whole stretch as blocked if any part is, so its miles add up to more.
 - 23 stretches (8.2 miles, $9.6M) carry a question only the City can answer. Without them the score is 69.2.
 - 17 stretches have placeholder prices, $3.0M in all.
 - Spending is uneven: about $1.4M in District 1 and $1.5M in District 4, against $6.9M in District 7 and $6.5M in District 9.
@@ -99,7 +95,7 @@ The list itself was chosen with an overlay on the older network (`src/atx_bike/p
 | `first_40M_list.csv` | The list, with costs, treatment and questions for the City | Current |
 | `front_door.md` | The resident page and what 500 residents would see | Current |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent checks of the model, the streets and the facts | Current |
-| `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Prices, bond timeline, SB 441 | Current |
+| `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Prices, bond timeline, background on SB 441 | Current |
 | `val_metrobike.md`, `val_city.md` | Tests against real riding and crashes | Current; the evidence is weak |
 | `opt_search.md`, `opt_dollars.md`, `opt_mincut.md`, `buildability.md`, `crossings.md` | How the list was found | Methods hold; numbers are from before the corrections |
 

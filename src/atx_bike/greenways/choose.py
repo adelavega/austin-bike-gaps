@@ -119,6 +119,8 @@ def main(step, *arg):
         print(f"published routes: ${(m.price[P].sum() + m.cprice[C].sum() + extra) / 1e6:.1f}M")
         for nm, p, c in (("today", None, None), ("published routes", P, C), ("$40M lane list", F, None), ("both", np.union1d(P, F), C)):
             show(nm, m.score(p, c))
+        m.then = m.n.piece["signs"].to_numpy(float)                        # the same routes with signs and humps, but no car blocks
+        show("routes, no car blocks", m.score(P, C))
     else:
         raise SystemExit(__doc__)
 

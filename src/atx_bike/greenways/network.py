@@ -34,7 +34,11 @@ TREATED, PATH_F, LANE_F, NEW_LANE_F = 0.85, 0.80, 1.05, 1.0         # a protecte
 BUSY_NOW, GAP_NOW, CROSS_BIG_M, CROSS_SMALL_M = 7.0, 2.5, 600.0, 130.0
 # Prices, dollars. research/unit_costs.csv and research/costs_and_bond.md; a beacon is the City's 2026 figure.
 MILE = 1609.344
-GREENWAY_PER_M = 600_000 / MILE
+SLOW_PER_M = 600_000 / MILE                      # signs, humps, small circles
+# A greenway here also blocks through cars, as Vancouver does (1.7 places a mile). Clinton Street in Portland lost 34% to 75% of its cars that way.
+# Signs and humps alone barely change how many cars come. The price of a block is a guess: $15,000 to $215,000.
+BLOCKS_PER_MILE, BLOCK, CARS_LEFT = 2.0, 60_000.0, 0.5
+GREENWAY_PER_M = SLOW_PER_M + BLOCKS_PER_MILE * BLOCK / MILE
 LANE_PER_M = 1_000_000 / MILE
 BEACON, SMALL_CROSSING = 575_000.0, 150_000.0
 PATH_PER_M = 1_000 / 0.3048                      # a paved side path
@@ -112,7 +116,7 @@ def _coming_trails(cfg, node_xy, near=45.0):
 
 
 def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off: np.ndarray):
-    """Kind of each edge, and its rider cost per metre as it is and once built."""
+    """Kind of each edge, its rider cost per metre as it is and once built, its price, and its cost with signs and humps but no car blocks."""
     hw = e["highway"].astype(str).to_numpy()
     calm = (e["lts_funded_pipeline"] <= 2).to_numpy()
     fac = e["facility_funded_pipeline"].astype(str).to_numpy()
@@ -140,9 +144,10 @@ def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off:
     dirt = e["surface"].astype(str).isin(["unpaved", "dirt", "ground", "gravel", "fine_gravel", "earth", "grass", "sand", "mud"]).to_numpy() | (hw == "track")
     now[k == PATH] = then[k == PATH] = np.where(dirt, 1.5, PATH_F)[k == PATH]
     now[alley & (k == QUIET)], then[alley & (k == QUIET)] = 1.25, 1.1
-    done = (k == QUIET) & (fac == "neighborhood_bikeway")
+    done = (k == QUIET) & (e["facility_built_today"].astype(str) == "neighborhood_bikeway").to_numpy()      # a City project with no date does not count
     now[done] = TREATED
-    if quiet is not None:     # daily cars: over about 1,500 a street stops feeling quiet; over about 3,000 signs and humps cannot fix it
+    signs = then.copy()
+    if quiet is not None:     # daily cars: over about 1,500 a street stops feeling quiet; over about 3,000 it does not work as a greenway
         adt = quiet["adt_est"].reindex(e["edge_id"]).fillna(600).to_numpy()
         f = np.interp(adt, [500, 1500, 3000, 6000, 12000], [1.0, 1.1, 1.45, 2.2, 3.0])
         q = (k == QUIET) & ~alley
@@ -150,19 +155,22 @@ def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off:
         painted = laned & (fac != "separated")
         now[painted] = LANE_F * np.interp(adt[painted], [3000, 6000, 12000], [1.0, 1.15, 1.4])
         then[painted] = np.where(adt[painted] > 3000, now[painted], TREATED * np.interp(adt[painted], [500, 1500, 3000], [1.0, 1.05, 1.25]))    # slowing the cars would still help
-        then[q] = np.where(adt[q] > 3000, now[q], TREATED * np.interp(adt[q], [500, 1500, 3000], [1.0, 1.05, 1.25]))
+        for out, cars in ((signs, adt), (then, adt * CARS_LEFT)):
+            out[q] = np.where(cars[q] > 3000, now[q], TREATED * np.interp(cars[q], [500, 1500, 3000], [1.0, 1.05, 1.25]))
         shut = quiet["gated_private"].reindex(e["edge_id"]).fillna(False).to_numpy(bool)
         k[shut] = -1
     k[(k == QUIET) & (off == 1)] = -1                                     # nobody can promise a bike route on a private drive
-    then[(k == QUIET) & (off == 2)] = now[(k == QUIET) & (off == 2)]       # campus streets: ride them, but the City cannot rebuild them
+    asis = (k == QUIET) & ((off == 2) | done)                              # campus streets: ride them, but the City cannot rebuild them
+    then[asis] = signs[asis] = now[asis]
+    signs = np.where(k == QUIET, signs, then)
     price = np.zeros(len(e))
     L = e["length_m"].to_numpy()
     price[(k == QUIET) & ~done] = (GREENWAY_PER_M * L)[(k == QUIET) & ~done]
     price[(k == QUIET) & (then >= now)] = 0.0
     up = laned & (k == LANE) & (then < now)
-    price[up] = (GREENWAY_PER_M * L)[up]
+    price[up] = (SLOW_PER_M * L)[up]
     price[k == BUSY] = (LANE_PER_M * L)[k == BUSY]
-    return k, now, then, price
+    return k, now, then, price, signs
 
 
 def elevation(xy, crs, path) -> np.ndarray:
@@ -277,7 +285,7 @@ def build(*, links: str | None = "data/outputs/greenways/links.parquet", quiet: 
     t = gpd.read_parquet(out / "street_table.parquet").set_index("edge_id").loc[e["edge_id"]].reset_index()
     q = pd.read_parquet(quiet).drop_duplicates("edge_id").set_index("edge_id") if quiet and Path(quiet).exists() else None
     own = _private(e, cfg)
-    kind, now, then, price = _classify(e, t, q, own)
+    kind, now, then, price, signs = _classify(e, t, q, own)
 
     per_m = (c["cost"].to_numpy() * 1e6 / np.maximum(P.units["length_m"].to_numpy(), 1))
     unit = P.edge_unit
@@ -311,7 +319,7 @@ def build(*, links: str | None = "data/outputs/greenways/links.parquet", quiet: 
 
     use = np.flatnonzero(kind >= 0)
     G = gpd.GeoDataFrame({"edge_id": e["edge_id"].to_numpy()[use], "kind": kind[use], "a": u[use], "b": v[use], "len": e["length_m"].to_numpy()[use],
-                          "now": (now * e["length_m"].to_numpy())[use], "then": (then * e["length_m"].to_numpy())[use], "price": price[use],
+                          "now": (now * e["length_m"].to_numpy())[use], "then": (then * e["length_m"].to_numpy())[use], "signs": (signs * e["length_m"].to_numpy())[use], "price": price[use],
                           "name": t["street"].to_numpy()[use], "big": big[use], "highway": e["highway"].to_numpy()[use], "own": own[use], "leg_big": np.isin(use, leg.loc[leg["big"], "edge"]), "link_id": "", "cls": "", "barrier": "",
                           "austin": e["in_austin_fp"].to_numpy()[use]}, geometry=geom[use], crs=e.crs)
     if links and Path(links).exists():
@@ -345,7 +353,9 @@ def build(*, links: str | None = "data/outputs/greenways/links.parquet", quiet: 
     z = elevation(xy, e.crs, zf) if zf.exists() else np.full(len(xy), np.nan)
     G["rise"] = np.nan_to_num(z[G["b"]] - z[G["a"]])
     G["hill"] = hill_factor(G["rise"] / np.maximum(G["len"], 60.0))
-    G["now"], G["then"] = G["now"] * G["hill"], G["then"] * G["hill"]
+    G["signs"] = G["signs"].fillna(G["then"])
+    for c in ("now", "then", "signs"):
+        G[c] = G[c] * G["hill"]
 
     # ends: big streets get one end per side, so a rider who joins on one side has to cross to leave on the other
     m = len(G)
