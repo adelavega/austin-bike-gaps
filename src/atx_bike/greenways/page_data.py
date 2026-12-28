@@ -37,8 +37,9 @@ def svg(gs, x0, y1, tol=3.0, unit=1.0) -> str:
     return "".join(out)
 
 
-def route_row(net, r, at) -> dict:
-    """One route: q quiet street to treat, n new links, e already there, x crossings to build, o middle and size."""
+def route_row(net, r, at, mark=0.5) -> dict:
+    """One route: q quiet street to treat, n new links, e already there, x crossings to build, o middle and size.
+    ``mark``: how far along the route its number sits."""
     p, x0, y1 = net.piece, *at
     g, kind = p.geometry.to_numpy(), p["kind"].to_numpy()
     pc = np.unique(r["pieces"])
@@ -48,7 +49,7 @@ def route_row(net, r, at) -> dict:
     mid = shapely.get_coordinates(shapely.line_interpolate_point(g[pc[kind[pc] == gn.LINK]], 0.5, normalized=True))
     unit = lambda x, y: [round(float(x - x0) / 10, 1), round(float(y1 - y) / 10, 1)]
     L = p["len"].to_numpy()[r["pieces"]]
-    half = np.asarray(r["pieces"])[min(np.searchsorted(np.cumsum(L), L.sum() / 2), len(L) - 1)]
+    half = np.asarray(r["pieces"])[min(np.searchsorted(np.cumsum(L), L.sum() * mark), len(L) - 1)]
     m = shapely.get_coordinates(shapely.line_interpolate_point(g[half], 0.5, normalized=True))[0]
     return {"q": svg(g[pc[(kind[pc] == gn.QUIET) & todo]], x0, y1), "n": svg(g[pc[kind[pc] == gn.LINK]], x0, y1, 1.0),
             "e": svg(g[pc[np.isin(kind[pc], [gn.PATH, gn.LANE]) | ((kind[pc] == gn.QUIET) & ~todo)]], x0, y1), "j": svg(g[pc[kind[pc] == gn.BUSY]], x0, y1),

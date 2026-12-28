@@ -95,6 +95,7 @@ The list itself was chosen with an overlay on the older network (`src/atx_bike/p
 
 | File | What it covers | Status |
 |---|---|---|
+| [`greenways/README.md`](greenways/README.md) | A separate question: the best bikeways on quiet streets, and how they compare with this list | Current |
 | `first_40M_list.csv` | The list, with costs, treatment and questions for the City | Current |
 | `front_door.md` | The resident page and what 500 residents would see | Current |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent checks of the model, the streets and the facts | Current |

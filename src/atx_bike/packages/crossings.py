@@ -273,7 +273,10 @@ def edge_barrier(t: pd.DataFrame, rule: Rule, prob: Problem) -> np.ndarray:
     lanes = t["x_lanes"].fillna(2).to_numpy() + rule.lane_shift
     if rule.two_stage:
         lanes = np.where(ref & t["twin"].to_numpy(), t["x_own_lanes"].fillna(2).to_numpy() + rule.lane_shift, lanes)
-    return st & (crossing_lts(t["x_speed"].fillna(25).to_numpy() + rule.speed_shift, lanes, ref) >= 3)
+    hard = crossing_lts(t["x_speed"].fillna(25).to_numpy() + rule.speed_shift, lanes, ref) >= 3
+    if "x_busy" in t:           # the greenway study also counts slow streets with heavy traffic
+        hard |= t["x_busy"].to_numpy(bool)
+    return st & hard
 
 
 # --- signals and stops --------------------------------------------------------------------------------------

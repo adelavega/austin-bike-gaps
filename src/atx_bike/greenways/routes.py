@@ -7,6 +7,7 @@ as a whole.
 
 from __future__ import annotations
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
@@ -71,6 +72,8 @@ class Finder:
         else:
             pc[m.kind == gn.BUSY] = np.inf
         pc[(m.kind == gn.LANE) & m.n.piece["big"].to_numpy()] *= 1.25        # a greenway should be on quiet streets where it can
+        # nobody can promise a campus street, and links over a railway, a house lot or a cliff are left out of the main case
+        pc[((m.n.piece["own"] == 2) & (m.kind == gn.QUIET)).to_numpy() | (m.n.piece["cls"] == "D").to_numpy()] = np.inf
         self.pc = pc
         self.sc = np.repeat(pc[m.cp], 2)
         self.add = self.n.arc_turn + np.append(gamma * m.cprice, 0.0)[self.n.arc_cross]
@@ -82,6 +85,32 @@ class Finder:
             s, x = st[ptr[i]:ptr[i + 1]][::-1], cr[ptr[i]:ptr[i + 1]][::-1]
             out.append(None if not len(s) else {"cost": c[i], "states": s, "crosses": x[x >= 0]})
         return out
+
+
+def side_lane(m) -> np.ndarray:
+    """Pieces of small street that already have a bike lane."""
+    if "side_lane" not in m.n.cache:
+        p = m.n.piece
+        m.n.cache["side_lane"] = (m.kind == gn.LANE) & ~p["big"].to_numpy(bool) & ~np.isin(p["highway"], ["secondary", "secondary_link", "primary", "primary_link", "trunk", "trunk_link"])
+    return m.n.cache["side_lane"]
+
+
+def both_ways(f: Finder, r: dict) -> dict:
+    """Add the crossings the ride back needs. Lanes on a big street run with traffic, so the way back can need another one."""
+    m, full = f.m, f.sc
+    on = np.zeros(len(m.price), bool)
+    on[r["pieces"]] = True
+    f.sc = np.where(np.repeat(on[m.cp], 2), full, np.inf)
+    a, b = m_ends(f, r["states"])
+    back = f.paths(b, [a], lim=1e9)[0]
+    f.sc = full
+    out = r | {"back": back is not None}
+    if back is not None:
+        more = np.setdiff1d(back["crosses"], r["crosses"])
+        out["crosses"] = np.union1d(r["crosses"], more).astype(int)
+        usd = m.cprice[more].sum() / 1e6
+        out |= {"musd": r["musd"] + usd, "cross_musd": r["cross_musd"] + usd, "crossings": len(out["crosses"])}
+    return out
 
 
 def big_streets(m, min_m=1600.0):
@@ -133,7 +162,9 @@ def describe(f: Finder, r: dict) -> dict:
     L, kind = p["len"].to_numpy()[pc], m.kind[pc]
     heads = np.array([_edge_dir(n, m, x) for x in s])
     turn = np.abs((heads[1:, 0] - heads[:-1, 1] + np.pi) % (2 * np.pi) - np.pi) if len(s) > 1 else np.zeros(0)
-    build = np.unique(pc[(m.price[pc] > 0) & (kind != gn.BUSY)])
+    own = side_lane(m)[pc]
+    upgrade = m.then[pc] + f.gamma * m.price[pc] < m.now[pc]        # a street with lanes is rebuilt only where that is worth its price
+    build = np.unique(pc[(m.price[pc] > 0) & (kind != gn.BUSY) & (~own | upgrade)])
     jog = L[kind == gn.BUSY].sum()
     x = np.unique(r["crosses"])
     rise = p["rise"].to_numpy()[pc] * np.where(s % 2 == 0, 1, -1)
@@ -144,9 +175,9 @@ def describe(f: Finder, r: dict) -> dict:
         else:
             run.append([nm, l])
     return {"mi": L.sum() / gn.MILE, "musd": (m.price[build].sum() + m.cprice[x].sum() + 4.7e6 / gn.MILE * jog) / 1e6,
-            "street_musd": m.price[build][m.kind[build] == gn.QUIET].sum() / 1e6, "link_musd": m.price[build][m.kind[build] == gn.LINK].sum() / 1e6,
+            "street_musd": m.price[build][np.isin(m.kind[build], [gn.QUIET, gn.LANE])].sum() / 1e6, "link_musd": m.price[build][m.kind[build] == gn.LINK].sum() / 1e6,
             "cross_musd": m.cprice[x].sum() / 1e6, "links": int((kind == gn.LINK).sum()), "crossings": len(x), "turns": int((turn > 0.87).sum()),
-            "states": s, "path_share": float(L[kind == gn.PATH].sum() / L.sum()), "quiet_share": float(L[np.isin(kind, [gn.QUIET, gn.LINK])].sum() / L.sum()), "lane_share": float(L[kind == gn.LANE].sum() / L.sum()), "jog_m": float(jog),
+            "states": s, "path_share": float(L[kind == gn.PATH].sum() / L.sum()), "quiet_share": float(L[np.isin(kind, [gn.QUIET, gn.LINK])].sum() / L.sum()), "lane_share": float(L[(kind == gn.LANE) & ~own].sum() / L.sum()), "striped_share": float(L[own].sum() / L.sum()), "jog_m": float(jog),
             "climb_m": float(rise[rise > 0].sum()), "steep_share": float(L[p["hill"].to_numpy()[pc] >= 1.9].sum() / L.sum()),
             "streets": [(a, round(b)) for a, b in run if a and b > 120], "pieces": pc, "build": build, "crosses": x}
 
@@ -330,13 +361,14 @@ def lane_instead(m, J: Judge, pieces) -> dict:
     return g | {"musd": (m.price[pieces].sum() + m.cprice[use].sum()) / 1e6, "crossings": len(use), "crosses": use}
 
 
-def sections(f: Finder, r: dict, gap_m=500.0) -> list[dict]:
+def sections(f: Finder, r: dict, gap_m=800.0) -> list[dict]:
     """The parts of a route to build: cut wherever it rides ``gap_m`` or more on lanes and paths that already exist."""
     m = f.m
     s = r["states"]
     pc = m.cp[s >> 1]
     L = m.n.piece["len"].to_numpy()[pc]
     new = np.isin(m.kind[pc], [gn.QUIET, gn.LINK]) & (m.price[pc] > 0)
+    L = np.where(side_lane(m)[pc], 0.3 * L, L)               # a small street with lanes can stay part of the route for longer
     out, start, last, old = [], None, None, 0.0
     for k in range(len(s) + 1):
         if k < len(s) and new[k]:
@@ -394,9 +426,44 @@ def candidates(m, *, gammas=(3e-4, 9e-4), n_hubs=90, hi=7.0, keep=260, log=print
         w = L[r["build"]].sum() + 1
         if any(L[list(s & o)].sum() > 0.8 * max(w, ow) for o, ow in sets if s & o):
             continue
+        r = both_ways(f, r)
+        if not r["back"]:
+            continue
         out.append(r); sets.append((s, w))
         if len(out) == keep:
             break
+    return out
+
+
+def from_lines(m, lines: gpd.GeoSeries, gamma=3e-4, width=18.0) -> list[dict | None]:
+    """Routes that follow lines drawn by someone else, such as the corridors of an earlier plan. None where the map has no way along the line."""
+    f, g = Finder(m, gamma), m.n.piece.geometry.to_numpy()
+    full, pts = f.sc, [shapely.line_interpolate_point(g, x, normalized=True) for x in (0.15, 0.5, 0.85)]
+    tree = shapely.STRtree(pts[1])
+    a, b = m.n.piece["a"].to_numpy(), m.n.piece["b"].to_numpy()
+    out = []
+    for line in lines:
+        z = line.buffer(width)
+        i = tree.query(z, predicate="contains")
+        i = i[shapely.contains(z, pts[0][i]) & shapely.contains(z, pts[2][i])]
+        nd = np.unique(np.concatenate([a[i], b[i]]))
+        out.append(None)
+        if not len(i):
+            continue
+        on = np.zeros(len(m.price), bool)
+        on[i] = True
+        f.sc = np.where(np.repeat(on[m.cp], 2), full, np.inf)
+        c = np.asarray(line.coords)[[0, -1], :2]
+        A, B = (nd[np.argsort(np.hypot(*(m.n.node_xy[nd] - e).T))[:3]] for e in c)
+        best = [r for x in A for r in f.paths(x, B, lim=1e9) if r is not None and len(r["states"]) > 1]
+        f.sc = full
+        if best:
+            d = describe(f, max(best, key=lambda r: m.n.piece["len"].to_numpy()[m.cp[r["states"] >> 1]].sum()))
+            q = m_ends(f, d["states"])
+            d["direct_mi"] = float(np.hypot(*(m.n.node_xy[q[0]] - m.n.node_xy[q[1]]))) / gn.MILE
+            d = both_ways(f, d | {"ratio": d["mi"] / max(d["direct_mi"], 0.1), "a": q[0], "b": q[1], "kind": "drawn", "gamma": gamma})
+            if d["back"] and d["mi"] > 0.6 * line.length / gn.MILE:
+                out[-1] = d
     return out
 
 
@@ -408,7 +475,7 @@ def screen(m, pool, keep=90, lam=0.25) -> list[dict]:
     return sorted(pool, key=lambda r: -r["first"])[:keep]
 
 
-def select(m, pool, lam=0.25, picks=15, start=None, log=print, min_new_mi=1.0):
+def select(m, pool, lam=0.25, picks=15, start=None, log=print, min_new_mi=0.4):
     """Best next route, again and again: benefit (km of easier riding) minus ``lam`` km per $1,000, given what is already chosen."""
     import heapq
 
