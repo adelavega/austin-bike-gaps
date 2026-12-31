@@ -104,7 +104,7 @@ def halve(s):
     return gpd.GeoDataFrame(rows, crs=s.crs).reset_index(drop=True)
 
 
-def controls(s, pts):
+def controls(s, pts, folder=S5):
     """Signals, all-way stops and side-street stops, from City signal and sign records."""
     nodes = gpd.GeoDataFrame({"n": list(pts)}, geometry=gpd.points_from_xy(*zip(*pts.values())), crs=FT)
     deg = pd.concat([s.a, s.b]).value_counts()
@@ -116,7 +116,7 @@ def controls(s, pts):
     for p in sig.geometry:
         near = j[j.distance(p) < 95]
         signal |= set(near.n)
-    sg = gpd.read_parquet(S5 / "Sign_Assets_Maint_Public_View_0.parquet").to_crs(FT)
+    sg = gpd.read_parquet(folder / "Sign_Assets_Maint_Public_View_0.parquet").to_crs(FT)
     stop = sg[sg.MUTCD_CODE.fillna("").str.startswith("R1-1")]
     allw = sg[sg.MUTCD_CODE.fillna("").isin(["R1-3P", "R1-3", "R1-4"])]
     allway = set()
@@ -140,15 +140,15 @@ def controls(s, pts):
     return signal, allway - signal, stops, inc
 
 
-def turns(s, pts):
+def turns(s, pts, folder=S5):
     """Directed states 2i (a to b) and 2i+1 (b to a), and the delay for every allowed turn."""
-    signal, allway, stops, inc = controls(s, pts)
+    signal, allway, stops, inc = controls(s, pts, folder)
     n = len(s)
     ok = np.ones(2 * n, bool)
     ok[1::2] = s.ow.values != 1
     ok[0::2] = s.ow.values != -1
     v = s.cls.map(SPEED).values.astype(float)
-    cush = gpd.read_parquet(S5 / "Traffic_Calming_Devices_0.parquet").to_crs(FT)
+    cush = gpd.read_parquet(folder / "Traffic_Calming_Devices_0.parquet").to_crs(FT)
     cush = cush[(cush.STATUS.fillna("") != "FUTURE") & (cush.BUILT_STATUS.fillna("") != "PROPOSED") & cush.DEVICE_TYPE.fillna("").str.contains("CUSHION|HUMP|TABLE")]
     ncush = np.array([int((cush.distance(g) < 25).sum()) for g in s.geometry])
     t = s.m.values / v + 2.5 * ncush
@@ -194,7 +194,7 @@ def turns(s, pts):
     return dict(ok=ok, t=np.repeat(t, 2), E=np.array(E), F=np.array(F), C=np.array(C), K=np.array(K), sigturn=np.array(S), signal=signal, allway=allway, stops=stops, inc=inc, ncush=ncush)
 
 
-def trip_ends(s, core):
+def trip_ends(s, core, folder=S5):
     """Daily car trips that start or end on each block: homes (2020 census) and shops and jobs (2022)."""
     b = gpd.read_parquet(RAW / "census/census_blocks_2020_austin.parquet").to_crs(FT)
     b = b[b.intersects(core)].copy()
@@ -206,7 +206,7 @@ def trip_ends(s, core):
     pt = gpd.GeoDataFrame(lu[["LAND_USE", "sqft"]], geometry=lu.pt, crs=FT)
     pt["g"] = gpd.sjoin(pt, b[["g", "geometry"]], predicate="within", how="left").groupby(level=0).g.first()
     # front street of each parcel: the street in its address, else the nearest street
-    ad = gpd.read_parquet(S5 / "LOCATION_address_points_0.parquet").to_crs(FT)
+    ad = gpd.read_parquet(folder / "LOCATION_address_points_0.parquet").to_crs(FT)
     ad["street"] = (ad.PREFIX_DIRECTION.fillna("").str.strip() + " " + ad.STREET_NAME.fillna("") + " " + ad.STREET_TYPE.fillna("")).str.strip()
     j = gpd.sjoin(ad[["street", "geometry"]], lu[["geometry"]], predicate="within")
     front = j.groupby("index_right").street.agg(lambda x: x.value_counts().index[0])

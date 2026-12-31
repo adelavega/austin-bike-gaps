@@ -29,9 +29,9 @@ TILE = 800
 class Frame:
     """Turns State Plane feet into page feet: x to the right, y down the page (roughly south)."""
 
-    def __init__(self, P):
-        self.o = np.array(P.m.pts[P.node("5", "West Mary Street")[0]])
-        c, s = np.cos(np.radians(TURN)), np.sin(np.radians(TURN))
+    def __init__(self, P, o=None, turn=TURN):
+        self.o = np.array(P.m.pts[P.node("5", "West Mary Street")[0]] if o is None else o)
+        c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
         self.R = np.array([[c, -s], [-s, -c]])
         a, b, d, e = self.R.ravel()
         self.M = [a, b, d, e, -(self.R @ self.o)[0], -(self.R @ self.o)[1]]
@@ -64,9 +64,10 @@ def window(P, F):
     return box(-1500, r[1] - 250, 2300, r[3] + 250)
 
 
-def ground(P, F):
-    w = window(P, F)
-    g = gpd.read_parquet(S5 / "PLANNINGCADASTRE_impervious_cover_2025_0.parquet")[["FEATURE", "geometry"]].to_crs(FT)
+def ground(P, F, w=None, folder=S5, out_dir=OUT):
+    """Buildings, pavement, trees and house numbers inside the window w, cut into tiles."""
+    w = window(P, F) if w is None else w
+    g = gpd.read_parquet(folder / "PLANNINGCADASTRE_impervious_cover_2025_0.parquet")[["FEATURE", "geometry"]].to_crs(FT)
     kind = {"Paved Road": "r", "Bridge": "r", "Structure": "b", "Sidewalk": "s", "Trail": "s", "Paved Driveway": "d", "Unpaved Driveway": "d", "Pavement": "p", "Paved Parking": "p", "Unpaved Parking": "p", "Paved Alley": "p", "Unpaved Alley": "p", "Recreation Court/Ball Field": "p", "Median > 10 Feet": "m", "In Ground Pool": "w", "Above Ground Pool": "w"}
     g["k"] = g.FEATURE.map(kind)
     g = g[g.k.notna()].copy()
@@ -76,10 +77,10 @@ def ground(P, F):
     small = g.k.isin(["b", "s", "d", "m", "w"]) & (g.area < 40)
     g = g[~small]
     g["geometry"] = g.geometry.simplify(0.6)
-    old = gpd.read_parquet(S5 / "tree_canopy_2022_0.parquet")[["geometry"]].to_crs(FT)
+    old = gpd.read_parquet(folder / "tree_canopy_2022_0.parquet")[["geometry"]].to_crs(FT)
     old = gpd.GeoSeries([F.geom(x) for x in shapely.make_valid(old.geometry.values)]).clip(w).explode(index_parts=False)
     old = old[(old.geom_type == "Polygon") & (old.area > 150)].simplify(3)
-    ad = gpd.read_parquet(S5 / "LOCATION_address_points_0.parquet").to_crs(FT)
+    ad = gpd.read_parquet(folder / "LOCATION_address_points_0.parquet").to_crs(FT)
     ad["geometry"] = [F.geom(x) for x in ad.geometry]
     ad = ad[ad.within(w)]
     num = next(c for c in ("ADDRESS", "ADDRESS_NUMBER", "HOUSE_NUMBER", "ADDRESS_NUM") if c in ad.columns)
@@ -109,14 +110,14 @@ def ground(P, F):
                 rec["t"] = [ints(p.exterior.coords) for p in t]
             if len(rec) > 2:
                 tiles.append(rec)
-    rows(OUT / "ground.json", tiles)
+    rows(out_dir / "ground.json", tiles)
     return g
 
 
-def curbs(P, F, roads, blocks, step=15):
+def curbs(P, F, roads, blocks, step=15, w=None, most=40):
     """Left and right curb along blocks, seen looking down the page, from the City's pavement outline."""
     s = P.m.s
-    road = shapely.union_all(roads[roads.intersects(window(P, F))].values)
+    road = shapely.union_all(roads[roads.intersects(window(P, F) if w is None else w)].values)
     shapely.prepare(road)
     edge = road.boundary
     out = {}
@@ -139,7 +140,7 @@ def curbs(P, F, roads, blocks, step=15):
                 ds = [np.hypot(*(np.array(c) - p)) for x in shapely.get_parts(ray) for c in x.coords]
                 hit.append(side * min(ds) if ds else np.nan)
             wide = hit[1] - hit[0]
-            ok = np.isfinite(wide) and 16 < wide < 40
+            ok = np.isfinite(wide) and 16 < wide < most
             rec.append((d, *p, *n, *(hit if ok else (np.nan, np.nan))))
         r = pd.DataFrame(rec, columns=["d", "x", "y", "nx", "ny", "l", "r"])
         ends = r.l.notna()
