@@ -72,7 +72,7 @@ def report(case, draws=10, names=None, seed=5, slow_after=1.0, **par):
         m.par.update(par)
     P = Plans(m)
     s = m.s
-    od = np.load(S5 / f"od10_{case}.npy").astype(float)
+    od = np.load(S5 / f"od_page_{case}.npy")
     loc, far = near_mask(P)
     col = far
     L = s.m.values
