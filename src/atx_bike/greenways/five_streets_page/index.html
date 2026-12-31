@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five quiet streets</title>
+<meta name="claude:search" content="Block-by-block plans for five Austin quiet-street bikeways: Grover, Clawson down to Stassney, Wilson, Woodhue and Lunar. Compares speed cushions, protected lanes, quieter parallel streets, half closures and full filters on each, against NACTO limits for sharing a street. Zoomable curb-level map, cars a day along each route, streets that gain traffic, drive times and cost.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Speed cushions could do most of the work on five quiet streets</h1>
+<p class="lead">National guidance says bikes and cars can share a street that carries up to 2,000 cars a day, if cars keep to 20 mph. Our picks reach that on nearly every shared block of these five routes with speed cushions, short protected lanes on two of them, and half closures at six corners. No street is closed to cars.</p>
+</header>
+
+<figure class="fig" id="five">
+<div class="ftop"><h2>Miles too busy to share</h2><div class="seg years" role="group" aria-label="Traffic numbers"><button type="button" data-year="2015" aria-pressed="true">2015 counts</button><button type="button" data-year="recent" aria-pressed="false">2023 estimates</button></div></div>
+<div id="rows"></div>
+<figcaption>Miles of each route where bikes would share with more than 2,000 cars a day. Tap a street to see its plan. The 2015 numbers start from City counts and the 2023 ones from State estimates. Our traffic model fills in the blocks between.</figcaption>
+</figure>
+
+<section id="plan">
+<div class="tabs" id="tabs" role="group" aria-label="Street"></div>
+<h2 id="name"></h2>
+<div id="intro"></div>
+<div class="bar1" id="opts" role="group" aria-label="Option"></div>
+<p id="desc" aria-live="polite"></p>
+<div id="stats"></div>
+
+<figure class="fig" id="along">
+<div class="ftop"><h3>Cars a day along the route</h3><div class="seg years" role="group" aria-label="Traffic numbers"><button type="button" data-year="2015" aria-pressed="true">2015</button><button type="button" data-year="recent" aria-pressed="false">2023</button></div></div>
+<div class="plot"></div>
+<p class="key" id="key"></p>
+<p class="read" id="read" aria-live="polite"></p>
+</figure>
+
+<div class="stage">
+<div class="left">
+<div class="mapbox"><canvas id="map" tabindex="0" role="img" aria-label="Map of the route with cars a day on every street. Drag to move, use plus and minus to zoom."></canvas>
+<div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zall" aria-label="Whole route"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div></div>
+<div class="bar2"><div role="group" aria-label="Map colors"><button type="button" data-change="0" aria-pressed="true">Cars a day</button><button type="button" data-change="1" aria-pressed="false">Change</button></div></div>
+<div id="legend"></div>
+<p id="status" role="status">Loading the map</p>
+</div>
+<div id="panel"></div>
+</div>
+
+<div class="below">
+<div><h3>Every option we tested here</h3><ul id="compare"></ul></div>
+<div><h3>Know before you build</h3><ul class="why" id="know"></ul></div>
+</div>
+<p><button type="button" class="btn" id="next"></button></p>
+</section>
+
+<section class="tools">
+<h2>What each piece does</h2>
+<div class="pieces">
+<div><svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg><h3>Speed cushions</h3><p>Low pads about every 300 feet. Cars slow down. Fire trucks and bikes fit through the gaps. Some drivers pick another street.</p></div>
+<div><svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#2f9d72"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg><h3>Protected lane</h3><p>Bikes get their own space behind a curb, so the number of cars matters less. It usually costs parking on one side or both.</p></div>
+<div><svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#2f9d72"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg><h3>Half closure</h3><p>Cars can’t drive in from one side. They can still drive out, bikes go both ways, and every home can be reached from the other end.</p></div>
+<div><svg viewBox="0 0 120 64" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#2f9d72"/><rect x="44" y="55" width="32" height="9" fill="#2f9d72"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg><h3>Full filter</h3><p>Bikes and people walking pass. Cars turn back. It calms a street the most and pushes the most traffic elsewhere. None of our picks needs one.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Count the cars, then build in steps</h2>
+<p>The two sets of traffic numbers disagree a lot. By 2015 counts, <b id="t15"></b> of these five routes are too busy to share. By the 2023 estimates, it’s <b id="t23"></b>. On Grover, Wilson and Lunar, cushions alone would be enough if the newer numbers are right.</p>
+<ol>
+<li>Count cars for a week on each street.</li>
+<li>Add the cushions and 20 mph signs, plus the lanes and crossings.</li>
+<li>Count again. Add the half closures only where a street is still over 2,000.</li>
+</ol>
+</section>
+
+<section>
+<h2>What could be wrong</h2>
+<ul class="why">
+<li><b>Traffic is modeled.</b> We matched each neighborhood’s model to the counts, then re-routed drivers for each option. Clawson and Woodhue are the close calls. When we changed how drivers choose their routes, parts of both picks went back over 2,000.</li>
+<li><b>Cushions are an assumption.</b> We set them to cut traffic by about a fifth on average, which is what published before-and-after studies report for speed humps. Streets with an easy way around lose more, and others less.</li>
+<li><b>Rush hour stays busy.</b> NACTO, whose limits we use, also asks for fewer than 50 cars an hour in the busier direction. That works out to about 830 a day. Many shared blocks miss that, even with our picks.</li>
+<li><b>Costs are rough.</b> Cushions and signs are priced at $0.21 million a mile, what Austin spent on the North University, Heritage and Rosedale bikeway. Our earlier report used the City’s planning price, about three times that. Lanes, paths and beacons use City prices too.</li>
+<li><b>Not checked:</b> fire access, drainage, sight lines, or what neighbors think.</li>
+</ul>
+</section>
+
+<footer>
+<p>Limits come from <a href="https://www.littlerock.gov/media/3502/nacto_designing-for-all-ages-abilities.pdf">NACTO’s 2017 guide for all ages and abilities</a>. NACTO is the national association of city transportation departments. These streets come from our report on <a href="https://claude.ai/artifact/XdHizFyj1XF6o8mjuqoK8Z">Austin’s best quiet-street bikeways</a>, and the method follows our <a href="https://claude.ai/artifact/PTHby54FCGCsXaVzyo7UtJ">South 5th plan</a>. Streets are from OpenStreetMap. Curbs, buildings, trees and signs are from the City of Austin.</p>
+</footer>
+</main>
+<script src="routes.js"></script>
+<script src="map.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

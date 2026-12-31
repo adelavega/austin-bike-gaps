@@ -184,11 +184,13 @@ def uses(pred, order, cnt, arr, od, mark, n):
 
 
 class Model:
-    def __init__(self, draws=24, seed=5, home_rate=7.0, local=1.3, collector=1.22, art=0.93, sig=0.7):
+    def __init__(self, draws=24, seed=5, home_rate=7.0, local=1.3, collector=1.22, art=0.93, sig=0.7, net=None):
+        """net: another area's streets, outline, corners, turns, trip ends and parcels. Without it, South 5th."""
         self.par = dict(local=local, collector=collector, art=art, sig=sig)
-        self.s, self.core, self.pts = segments()
-        self.T = turns(self.s, self.pts)
-        self.z, self.parcels = trip_ends(self.s, self.core)
+        if net is None:
+            s, core, pts = segments()
+            net = (s, core, pts, turns(s, pts), *trip_ends(s, core))
+        self.s, self.core, self.pts, self.T, self.z, self.parcels = net
         s = self.s
         self.n = 2 * len(s)
         self.rank = s.cls.map(RANK).values

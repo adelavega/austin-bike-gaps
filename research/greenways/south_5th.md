@@ -26,7 +26,7 @@ A half closure stops cars from driving in from one direction. They can still dri
 | Homes with a drive over a minute longer | | 0 | 35 |
 | Our rough cost | | $0.1M | $0.3M |
 
-This route ranked first of thirteen in our quiet-street report (`README.md` in this folder, added by pull request #7). That report assumed car blocks would cut its traffic in half. Tested block by block, three half closures cut South 5th by 67% and seven by 76%.
+This route ranked first of eleven in our quiet-street report (`README.md` in this folder, added by pull request #7). That report assumed car blocks would cut its traffic in half. Tested block by block, three half closures cut South 5th by 67% and seven by 76%.
 
 ## Why South 5th
 

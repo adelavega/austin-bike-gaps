@@ -26,8 +26,8 @@ class OneList(unittest.TestCase):
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 
-    def test_all_thirteen_quiet_routes_are_there(self):
-        self.assertEqual(sorted(int(r["place_in_own_list"]) for r in self.rows if r["kind"] == "quiet street"), list(range(1, 14)))
+    def test_all_eleven_quiet_routes_are_there(self):
+        self.assertEqual(sorted(int(r["place_in_own_list"]) for r in self.rows if r["kind"] == "quiet street"), list(range(1, 12)))
 
     def test_ranks_and_running_cost(self):
         self.assertEqual([int(r["rank"]) for r in self.rows], list(range(1, len(self.rows) + 1)))
