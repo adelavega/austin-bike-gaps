@@ -5,6 +5,9 @@ The page is written by hand in src/atx_bike/greenways/south_5th_page/. This scri
 site's header and light/dark button, and copies the newest data files from data/outputs/ when they
 exist (otherwise it keeps the ones already in docs/). Then it checks the JavaScript with node.
 
+The page links to a private copy of the quiet-street report. The public page points to the report in
+this repository instead, or names it without a link while the report isn't in the repository yet.
+
 The aerial photo tiles (about 9 MB) come from the Capital Area Council of Governments' January 2022
 imagery, which the State of Texas shares under CC0: https://api.tnris.org/api/v1/collections/a15f67db-9535-464e-9058-f447325b6251
 """
@@ -20,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "src/atx_bike/greenways/south_5th_page"
 DATA = ROOT / "data/outputs/greenways/south_5th"
 OUT = ROOT / "docs/south-5th"
+REPORT = "research/greenways/README.md"
+REPORT_URL = f"https://github.com/adelavega/austin-bike-gaps/blob/main/{REPORT}"
 FILES = ["streets.json", "plans.json", "ground.json", "model.json", "trips-2015.json", "trips-2023.json", "photo.json"]
 
 MENU = [
@@ -97,6 +102,12 @@ def main() -> None:
     html = (PAGE / "index.html").read_text(encoding="utf-8")
     html = once(html, '<meta name="claude:search"', '<meta name="description"')
     html = once(html, "<title>South 5th bikeway plan</title>", "<title>Austin Bike Gaps: South 5th bikeway plan</title>")
+    link = re.search(r'<a href="https://claude\.ai/artifact/[^"]+">([^<]+)</a>', html)
+    if not link:
+        raise SystemExit("Expected a link to the quiet-street report in the page")
+    html = once(html, link.group(0), f'<a href="{REPORT_URL}">{link.group(1)}</a>' if (ROOT / REPORT).exists() else link.group(1))
+    if "claude.ai" in html:
+        raise SystemExit("The page still links to a private page")
     icon = re.search(r'<link rel="icon"[^>]*>', (ROOT / "docs/index.html").read_text(encoding="utf-8")).group(0)
     html = once(html, "</head>", icon + "\n" + HEAD + "</head>")
     html = once(html, "<body>\n", "<body>\n" + header())

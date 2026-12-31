@@ -37,6 +37,7 @@ section { margin-top: 52px; }
 .read { min-height: 52px; margin: 6px 0 4px; }
 .fig details { margin-top: 6px; } summary { cursor: pointer; min-height: 32px; padding: 6px 0; color: var(--green); font-weight: 500; }
 table { border-collapse: collapse; font-size: 15px; } th, td { text-align: right; padding: 5px 0 5px 18px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
+.wide { overflow-x: auto; margin: 4px 0 16px; } .cmp { font-size: 16px; width: 100%; max-width: 640px; } .cmp th, .cmp td { padding: 8px 0 8px 12px; vertical-align: bottom; } .cmp td:nth-child(3) { font-weight: 700; } .cmp th:first-child, .cmp td:first-child { padding-left: 0; line-height: 1.3; }
 .wayhead { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); margin: 18px 0 2px; }
 #ways { list-style: none; margin: 0 0 18px; padding: 0; }
 #ways li { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 7px 0 8px; }
@@ -57,7 +58,7 @@ a { color: var(--green); text-underline-offset: 3px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.bar1 { display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; max-width: 640px; margin-bottom: 10px; }
+.bar1 { display: grid; grid-template-columns: 0.68fr 1.1fr 1.14fr 0.78fr 0.86fr; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; max-width: 760px; margin-bottom: 10px; }
 .bar1 button { min-height: 48px; padding: 6px 4px; border: 0; border-right: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 16px; line-height: 1.15; }
 .bar1 button:last-child { border-right: 0; }
 .bar1 button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -151,4 +152,4 @@ footer h2 { font-size: 20px; color: var(--ink); }
   #panel { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
   #under { grid-column: 1; grid-row: 2; }
 }
-@media (max-width: 420px) { .bar1 button { font-size: 15px; } #compare { grid-template-columns: 1fr; } .bar2 button { padding: 6px 11px; } }
+@media (max-width: 420px) { .bar1 button { font-size: 14px; padding: 6px 2px; } #compare { grid-template-columns: 1fr; } .bar2 button { padding: 6px 11px; } }

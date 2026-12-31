@@ -6,21 +6,23 @@
   const few = (v) => (v < 50 ? "under 50" : num(round(v)));
   const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
 
-  const PLACES = { 107: "South 5th, Columbus to James", 301: "Bouldin, Columbus to James", 273: "South 3rd, Columbus to James", 479: "South 5th, Brodie to Live Oak", 310: "Bouldin, Johanna to Live Oak", 264: "South 3rd, Johanna to Live Oak", 10: "South 2nd, Johanna to Live Oak", 484: "South 5th, Oltorf to Juanita", 166: "South 6th, Fieldcrest to Juanita" };
-  // half closures, in the order diverter_options.py lists them: street, corner, and the way cars can't go in
-  const HALVES = [["At Christopher", [["South 5th", "south"], ["Bouldin", "south"]], [0, 1]], ["At Live Oak", [["South 5th", "north"], ["Bouldin", "north"], ["South 5th", "south"]], [2, 3, 4]], ["At Juanita", [["South 5th", "north"]], [5]], ["At Mary", [["South 5th", "north"]], [6]]];
-  const LINES = [["North line", [107, 301, 273]], ["Live Oak line", [479, 310, 264, 10]], ["Oltorf line", [484, 166]]];
+  const PLACES = { 107: "South 5th, Columbus to James", 301: "Bouldin, Columbus to James", 273: "South 3rd, Columbus to James", 479: "South 5th, Brodie to Live Oak", 310: "Bouldin, Johanna to Live Oak", 264: "South 3rd, Johanna to Live Oak", 10: "South 2nd, Johanna to Live Oak", 484: "South 5th, Oltorf to Juanita", 690: "South 5th, Annie to Mary", 480: "South 5th, just south of Live Oak", 166: "South 6th, Fieldcrest to Juanita" };
+  // the corner each half closure sits at, by block number
+  const HALVES = [["At Christopher", [106, 303]], ["At Mary", [690]], ["At Live Oak", [479, 480, 310]], ["At Juanita", [484]], ["At South Center", [826]]];
+  const LINES = [["North line", [107, 301, 273]], ["Live Oak line", [479, 310, 264, 10]], ["Mary and Live Oak", [690, 480]], ["Oltorf line", [484, 166]]];
   const RUNS = [["Barton Springs to Christopher", "north", -4250], ["Christopher to Annie", "south", -1750], ["Annie to Mary", "north", -330], ["Mary to Live Oak", "south", 620], ["Live Oak to Oltorf", "north", 1620], ["Oltorf to Herndon", "south", 2450], ["Herndon to Cumberland", "north", 3080]];
   const PLANS = {
-    today: { n: "Today", d: "Cars can drive South 5th from Barton Springs Road to Cumberland Road without leaving it." },
-    half: { n: "Six half closures", c: "$0.2M to $0.3M", v: "Meets NACTO’s limit on every block and closes no street.", d: "Cars can’t drive in where you see orange. They can still drive out that way, in the direction of the arrow. Bikes go both ways, and every block can be reached from a side street." },
-    half_mary: { n: "Six, plus a seventh at Mary", c: "$0.3M", v: "Brings all but one block under 1,500. Mary gains more traffic.", d: "The six half closures, and no driving north into South 5th from Mary." },
-    filters: { n: "Nine filters", c: "$0.5M", v: "The calmest streets for the money, but nobody can drive straight through.", d: "At nine spots, bikes and people walking pass straight through and cars turn back. The spots form three lines, so there is no next street over to jump to. Posts at the end of Juanita close a way around through a church parking lot." },
-    comox: { n: "One-way, Comox style", c: "$0.7M to $1.1M", v: "Nearly as calm as the filters, with no barrier on South 5th. Costs more.", d: "Vancouver’s Comox Street idea. Cars drive South 5th one way, and the direction flips at six corners so it never works as a shortcut. Riders going against the cars get a lane behind a curb. Five filters protect Bouldin, South 3rd and South 2nd." },
+    today: { n: "Today", d: "The route follows South 5th from Barton Springs Road to Cumberland Road, then Ray Wood and Garden Villa to Banister Lane. Nothing on it stops through traffic." },
+    three: { n: "Three, all on South 5th", c: "$0.1M", v: "The easiest to accept. Three blocks of the route stay a little over the limit.", d: "Three half closures at two corners, and nothing on any other street. Cars can’t drive in where you see orange. They can still drive out that way, and bikes go both ways." },
+    two: { n: "Two, at Live Oak only", c: "$0.1M", v: "South of Oltorf stays at about 3,000.", d: "The two half closures on South 5th at Live Oak, and nothing else." },
+    half: { n: "Seven half closures", c: "$0.3M", v: "Meets NACTO’s daily limit on every block and closes no street.", d: "Cars can’t drive in where you see orange. They can still drive out that way, in the direction of the arrow. Bikes go both ways, and every block can be reached from its other end or a side street." },
+    half_mary: { n: "Seven, plus an eighth at Mary", c: "$0.3M to $0.4M", v: "Brings all but one block under 1,500. Mary gains more traffic.", d: "The seven half closures, and no driving north into South 5th from Mary." },
+    filters: { n: "Nine filters", c: "$0.5M", v: "The calmest streets for the money, but nobody can drive straight through.", d: "At nine spots, bikes and people walking pass straight through and cars turn back. The spots form three lines, so there is no next street over to jump to. Posts at the end of Juanita close a way around through a church parking lot. A half closure at South Center covers the last block." },
+    comox: { n: "One-way, Comox style", c: "$0.7M to $1.1M", v: "Nearly as calm as the filters, with no barrier on South 5th. Costs more.", d: "Vancouver’s Comox Street idea. Cars drive South 5th one way, and the direction flips at six corners so it never works as a shortcut. Riders going against the cars get a lane behind a curb. Five filters protect Bouldin, South 3rd and South 2nd, and a half closure at South Center covers the last block." },
     filters_block: { n: "Nine filters, one one-way block", c: "$0.6M", v: "Also calms Annie to Mary. Mary gains more traffic.", d: "The nine filters, with cars northbound only from Annie to Mary and a protected lane for southbound riders." },
     first: { n: "First seven filters", c: "$0.4M", v: "South of Oltorf stays busy.", d: "The North and Live Oak lines only." },
-    alone: { n: "Filters on South 5th only", c: "$0.2M", v: "Moves the problem: Bouldin Avenue takes the cars.", d: "Three filters on South 5th and none on the streets beside it." },
-    comox_alone: { n: "One-way South 5th only", c: "$0.4M to $0.8M", v: "Same trouble: Bouldin Avenue takes the cars.", d: "The flipping one-way pattern without filters on the streets beside it." },
+    alone: { n: "Three full filters on South 5th only", c: "$0.2M", v: "Cuts more than three half closures, but nobody can drive past them. Mary gains 1,500 a day.", d: "Filters at three spots from Mary south, and none on the streets beside it." },
+    comox_alone: { n: "One-way South 5th only", c: "$0.4M to $0.8M", v: "Moves the problem: Bouldin Avenue takes the cars.", d: "The flipping one-way pattern without filters on the streets beside it." },
     straight: { n: "One-way north, end to end", c: "$0.4M to $0.5M", v: "Still far too many cars.", d: "Cars northbound from Cumberland to Barton Springs, with a protected southbound bike lane. It stays a handy shortcut in one direction." },
     light: { n: "Turn bans at both ends", c: "$0.1M to $0.2M", v: "Too weak, and Gibson Street takes the detour.", d: "No driving into South 5th or Bouldin at Barton Springs, or into South 5th at Oltorf. Bikes exempt." },
     own: { n: "Your own", d: "Tap a street on the map, then add a half closure or a filter, or make the block one-way. The traffic model runs again each time." },
@@ -46,9 +48,9 @@
   const vNow = () => (st.plan === "own" ? (ownRes[st.year] && ownRes[st.year].v) || vol[st.year + "today"] : vol[key()]);
   const aNow = () => (st.plan === "own" ? (ownRes[st.year] && ownRes[st.year].add) || homes.map(() => 0) : add[key()]);
   const mean = (v, f) => { let a = 0, b = 0; S.forEach((s, i) => { if (f(s)) { a += v[i] * s.m; b += s.m; } }); return a / b; };
-  const isRoute = (s) => s.o === 1, isBouldin = (s) => s.o === 2, isFirst = (s) => s.n === "South 1st Street" && !s.g && !s.ow && s.box[1] > -4950 && s.box[3] < 3600;
+  const isFifth = (s) => s.o === 1, isRoute = (s) => !!s.r, isBouldin = (s) => s.o === 2, isFirst = (s) => s.n === "South 1st Street" && !s.g && !s.ow && s.box[1] > -4950 && s.box[3] < 3600;
   const sum = (v, f) => S.reduce((a, s, i) => a + (f(s) ? v[i] * s.m : 0), 0);
-  const count = (a, lim) => homes.reduce((n, h, i) => n + (a[i] > lim ? S[h].u : 0), 0), allHomes = homes.reduce((n, h) => n + S[h].u, 0);
+  const count = (a, lim) => homes.reduce((n, h, i) => n + (a[i] >= lim ? S[h].u : 0), 0), allHomes = homes.reduce((n, h) => n + S[h].u, 0);
   const tidy = (n) => (n < 100 ? Math.round(n / 5) * 5 : Math.round(n / 10) * 10);
   const pct = (a, b) => { const d = Math.round((b / a - 1) * 100); return d > 0 ? `+${d}%` : d < 0 ? `−${-d}%` : "no change"; };
 
@@ -56,7 +58,7 @@
     const v = vNow(), v0 = vol[st.year + "today"], a = aNow(), t = st.plan === "today", top = Math.max(...S.filter(isRoute).map((s) => v[S.indexOf(s)]));
     const worst = Math.max(0, ...homes.map((h, i) => (S[h].u ? a[i] : 0)));
     $("stats").innerHTML = [
-      [t ? num(round(mean(v0, isRoute))) : `${num(round(mean(v0, isRoute)))} <i>to</i> ${num(round(mean(v, isRoute)))}`, `cars a day on South 5th, on average. Busiest block: ${num(round(top))}, ${top > 2000 ? "over" : "within"} NACTO’s limit of 2,000.`],
+      [t ? num(round(mean(v0, isFifth))) : `${num(round(mean(v0, isFifth)))} <i>to</i> ${num(round(mean(v, isFifth)))}`, `cars a day on South 5th, on average. Busiest block of the route: ${num(round(top))}, ${top > 2000 ? "over" : "within"} NACTO’s limit of 2,000.`],
       [t ? num(round(mean(v0, isBouldin))) : `${num(round(mean(v0, isBouldin)))} <i>to</i> ${num(round(mean(v, isBouldin)))}`, "cars a day on Bouldin Avenue, the next street over."],
       [t ? "0" : pct(sum(v0, (s) => s.k === 1), sum(v, (s) => s.k === 1)), t ? "change in driving on nearby local streets." : "driving on nearby local streets, all added together."],
       [t ? "0" : num(tidy(count(a, 60))), t ? "homes with a longer drive." : `of ${num(Math.round(allHomes / 100) * 100)} homes would add over a minute to an average drive. Longest: ${worst < 90 ? Math.round(worst) + " seconds" : (worst / 60).toFixed(1) + " minutes"}.`],
@@ -92,10 +94,10 @@
     if (st.sel < 0) {
       const o = sites[st.plan];
       let h = `<h3>${esc(p.n)}</h3><p>${esc(p.d)}</p>`;
-      if (st.plan === "own") h += `<div class="row"><button type="button" class="btn" data-start="half">Start from half closures</button><button type="button" class="btn" data-start="filters">Start from nine filters</button><button type="button" class="btn" data-start="comox">Start from one-way</button><button type="button" class="btn" data-start="today">Clear all</button></div>`;
+      if (st.plan === "own") h += `<div class="row"><button type="button" class="btn" data-start="three">Start from three</button><button type="button" class="btn" data-start="half">Start from seven</button><button type="button" class="btn" data-start="filters">Start from nine filters</button><button type="button" class="btn" data-start="comox">Start from one-way</button><button type="button" class="btn" data-start="today">Clear all</button></div>`;
       const cuts = new Set(o.cut);
       if (cuts.size && st.plan !== "own") h += LINES.map(([n, l]) => [n, l.filter((b) => cuts.has(b))]).filter((l) => l[1].length).map(([n, l]) => `<h4>${n}</h4><ul class="spots">${l.map((b) => `<li><button type="button" data-spot="${b}">${esc(PLACES[b])}</button></li>`).join("")}${n === "Oltorf line" && o.posts ? `<li><button type="button" data-xy="838,2414">Posts at the end of Juanita</button></li>` : ""}</ul>`).join("");
-      if (o.enter && o.enter.length && st.plan !== "own") h += HALVES.filter((g) => g[2][0] < o.enter.length).map(([n, l, at]) => `<h4>${n}</h4><ul class="spots">${l.map(([s, d], j) => `<li><button type="button" data-half="${o.enter[at[j]]}">${s}: no driving in heading ${d}</button></li>`).join("")}</ul>`).join("");
+      if (o.enter && o.enter.length && st.plan !== "own") h += HALVES.map(([n, l]) => [n, l.flatMap((b) => o.enter.filter((e) => S[e >> 1].b === b))]).filter((g) => g[1].length).map(([n, l]) => `<h4>${n}</h4><ul class="spots">${l.map((e) => `<li><button type="button" data-half="${e}">${esc(short(S[e >> 1].n))}: no driving in heading ${headOf(e)}</button></li>`).join("")}</ul>`).join("");
       if (st.plan === "comox" || st.plan === "comox_alone") h += `<h4>Which way cars drive</h4><ul class="spots">${RUNS.map(([n, d, y]) => `<li><button type="button" data-y="${y}">${esc(n)}: ${d}</button></li>`).join("")}</ul>`;
       el.innerHTML = h + `<p class="hint">Tap any street for its traffic and drive times. Zoom in to see the design on the real curbs.</p>`; return;
     }
@@ -123,7 +125,7 @@
   /* ---------- comparison and who gets more cars ---------- */
   const compare = () => {
     const peak = (v) => Math.max(...S.map((s, i) => (isRoute(s) ? v[i] : 0))), max = peak(vol[st.year + "today"]) * 1.02, bar = (v) => `<span class="bar"><i style="width:${Math.min(100, (v / max) * 100)}%;background:${map.heat(v)}"></i><u style="left:${(2000 / max) * 100}%"></u></span>`;
-    $("compare").innerHTML = ["today", "half", "half_mary", "filters", "comox", "filters_block", "first", "alone", "comox_alone", "straight", "light"].map((k) => { const v = vol[st.year + k], a = mean(v, isRoute), b = peak(v), p = PLANS[k], n = tidy(count(add[st.year + k], 60));
+    $("compare").innerHTML = ["today", "three", "half", "half_mary", "two", "filters", "comox", "filters_block", "first", "alone", "comox_alone", "straight", "light"].map((k) => { const v = vol[st.year + k], a = mean(v, isFifth), b = peak(v), p = PLANS[k], n = tidy(count(add[st.year + k], 60));
       return `<li><button type="button" data-plan="${k}" aria-pressed="${st.plan === k}"><span class="nm"><b>${esc(p.n)}</b>${p.c ? `<em>${p.c}</em>` : ""}</span><span class="ln2"><span>Average</span>${bar(a)}<b>${num(round(a))}</b></span><span class="ln2"><span>Busiest</span>${bar(b)}<b>${num(round(b))}</b></span>${p.v ? `<span class="vd">${esc(p.v)} ${n ? `${num(n)} homes drive over a minute longer.` : "No home drives over a minute longer."}</span>` : ""}</button></li>`; }).join("");
   };
   const payers = () => {
@@ -143,7 +145,7 @@
     document.querySelectorAll("#plans button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.plan === st.plan));
     document.querySelectorAll("#year button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.year === st.year));
     $("change").setAttribute("aria-pressed", st.change); $("photo").setAttribute("aria-pressed", st.photo); $("change").disabled = st.plan === "today"; document.querySelector(".stage").classList.toggle("picked", st.sel >= 0 || st.plan === "own");
-    const extra = !["today", "half", "filters", "comox", "own"].includes(st.plan); $("ownbtn").setAttribute("aria-pressed", st.plan === "own"); $("other").hidden = !extra; $("other").textContent = extra ? `On the map: ${PLANS[st.plan].n}` : "";
+    const extra = !["today", "three", "half", "filters", "comox", "own"].includes(st.plan); $("ownbtn").setAttribute("aria-pressed", st.plan === "own"); $("other").hidden = !extra; $("other").textContent = extra ? `On the map: ${PLANS[st.plan].n}` : "";
     $("legend").innerHTML = st.change && st.plan !== "today" ? `<b>Change in cars a day</b>${[["#14708f", "down 500+"], ["#5fa9bf", "down"], ["#9aa09b", "about the same"], ["#e2964a", "up"], ["#c0392f", "up 500+"]].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}` : `<b>Cars a day</b>${map.HEAT.map(([h, c], i) => `<span><i style="background:${c}"></i>${i === 4 ? "over 2,000" : (i ? map.HEAT[i - 1][0].toLocaleString("en-US") + "–" : "under ") + h.toLocaleString("en-US")}</span>`).join("")}<span><i style="background:#737c7e"></i>main street</span>`;
     if (st.plan !== "today" && o.cut.length) $("legend").innerHTML += `<span><i class="f"></i>filter</span>`;
     if (st.plan !== "today" && o.enter && o.enter.length) $("legend").innerHTML += `<span><svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true"><path d="M15 4h13v9H15z" fill="#e2551f"/><path d="M8 15L3.5 5h9z" fill="#fff" stroke="#13251f" stroke-width="1.6"/></svg>half closure</span>`;
@@ -192,6 +194,6 @@
   $("payers").onclick = (e) => { const b = e.target.closest("[data-seg]"); if (b) { st.sel = +b.dataset.seg; paths = null; const q = map.along(S[st.sel].pts, 0.5); map.go(q[0], q[1], 2); show(); toMap(); } };
   document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const k = b.dataset.go, id = +b.dataset.spot, hf = b.dataset.half; st.sel = -1; if (st.plan !== k) setPlan(k); st.photo = b.dataset.photo === "1"; show(); if (hf) { const [x, y] = map.atHalf(sites[k].enter[+hf]); map.go(hf === "2" ? x + 4 : x, hf === "2" ? y + 34 : y, 0.3); } else if (id) { const [x, y] = map.at(id); map.go(x, y, st.photo ? 0.36 : 0.26); } else map.go(+b.dataset.x, +b.dataset.y, +b.dataset.k); toMap(); }));
   $("status").textContent = "Loading buildings and trees…"; show();
-  window.CarProfile($("profile"), { S, vol, heat: map.heat, after: "half", corner: (p, own) => { const c = [...(corner.get(p.join()) || [])].filter((n) => n !== own && !(own === "South 5th Street" && n === "Dawson Road")); return c.length ? short(c[0]).replace(/^West |^East /, "") : ""; } }); window.Ways($("ways"), S);
+  window.CarProfile($("profile"), { S, vol, heat: map.heat, corner: (p, own) => { const c = [...(corner.get(p.join()) || [])].filter((n) => n !== own && !(own === "South 5th Street" && n === "Dawson Road")); return c.length ? short(c[0]).replace(/^West |^East /, "") : ""; } }); window.Ways($("ways"), S);
   window.S5 = { st, map, setPlan, show, own, sites, S, ownRes: () => ownRes, vol };
 })();

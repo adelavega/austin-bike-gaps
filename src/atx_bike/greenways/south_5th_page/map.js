@@ -148,12 +148,12 @@
       // street names, then cars a day on each block where there is room
       const halo = (t, x, y) => { ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = view.photo ? "#101614cc" : C.halo; ctx.strokeText(t, x, y); ctx.fillStyle = view.photo ? "#fff" : C.ink; ctx.fillText(t, x, y); };
       for (const L of lab) {
-        if (V.k > (L.k === 4 ? 40 : L.k === 0 ? 40 : L.len > 1500 ? 12 : L.len > 700 ? 7 : 4)) continue;
+        const main = L.k === 0 && L.on > 1700; if (V.k > (L.k === 4 || main ? 40 : L.len > 1500 ? 12 : L.len > 700 ? 7 : 4)) continue;
         ctx.font = `${L.k === 0 || L.k === 4 ? 700 : 500} ${L.k === 0 ? 15 : 13}px Overpass, sans-serif`; const w = ctx.measureText(L.n).width + 8;
-        let best = null; for (const i of L.i) { const s = S[i], q = along(s.pts, 0.5); if (q[0] < a || q[0] > c || q[1] < b || q[1] > d) continue; const m = Math.hypot(q[0] - V.x, q[1] - V.y) + (s.h ? 0 : 0) - s.m * 2; if (!best || m < best[0]) best = [m, q, s]; }
-        if (!best) continue; const q = best[1], p = toS(q[0], q[1]), t = toS(q[0] + q[2], q[1] + q[3]); let g = Math.atan2(t[1] - p[1], t[0] - p[0]); if (g > Math.PI / 2 + 0.01) g -= Math.PI; if (g <= -Math.PI / 2 + 0.01) g += Math.PI;
+        const spots = []; for (const i of L.i) { const s = S[i], q = along(s.pts, 0.5); if (main && s.k !== 0) continue; if (q[0] < a || q[0] > c || q[1] < b || q[1] > d) continue; const m = Math.hypot(q[0] - V.x, q[1] - V.y) - s.m * (main ? 20 : 2); spots.push([m, q]); }
+        spots.sort((m, n) => m[0] - n[0]); for (const [, q] of spots.slice(0, main ? 60 : 1)) { const p = toS(q[0], q[1]), t = toS(q[0] + q[2], q[1] + q[3]); let g = Math.atan2(t[1] - p[1], t[0] - p[0]); if (g > Math.PI / 2 + 0.01) g -= Math.PI; if (g <= -Math.PI / 2 + 0.01) g += Math.PI;
         const off = near ? 24 / V.k + 10 : 15, x = p[0] + Math.sin(g) * off * 1, y = p[1] - Math.cos(g) * off, cw = Math.abs(w * Math.cos(g)) + Math.abs(18 * Math.sin(g)), ch = Math.abs(w * Math.sin(g)) + Math.abs(18 * Math.cos(g));
-        if (!fits(x, y, cw, ch)) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(g); halo(L.n, 0, 0); ctx.restore();
+        if (!fits(x, y, cw, ch)) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(g); halo(L.n, 0, 0); ctx.restore(); break; }
       }
       if (v && V.k < 6.5) {
         ctx.font = "700 13px Overpass, sans-serif";
@@ -180,7 +180,7 @@
     const size = () => {
       const r = canvas.getBoundingClientRect(); if (!r.width) return; const was = home && Math.abs(V.k - home.k) < home.k * 0.02;
       W = r.width; H = r.height; dpr = Math.min(3, devicePixelRatio || 1); wide = W > H * 1.15; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      const len = 8750, across = 2150; home = { x: 330, y: -780, k: wide ? Math.max(len / W, across / H) : Math.max(across / W, len / H) }; if (!baked || was) Object.assign(V, home); inside(V); bake(); moved();
+      const len = 13250, across = 2150; home = { x: 330, y: 1560, k: wide ? Math.max(len / W, across / H) : Math.max(across / W, len / H) }; if (!baked || was) Object.assign(V, home); inside(V); bake(); moved();
     };
     const block = (i) => (i < 0 ? [] : S.map((s, j) => j).filter((j) => S[j].b === S[i].b));
     const mid = (b) => { const s = S.find((q) => q.b === b && q.h === 1); if (!s) return null; const q = along(s.pts, 0.999), n = [-q[3] * 14, q[2] * 14]; return [q[0] - n[0], q[1] - n[1], q[0] + n[0], q[1] + n[1]]; };
@@ -209,7 +209,7 @@
       heat, HEAT,
       streets(list) {
         S = list; const names = new Map();
-        S.forEach((s, i) => { s.pts = decode(s.p); s.path = new Path2D(); s.pts.forEach((q, j) => (j ? s.path.lineTo(...q) : s.path.moveTo(...q))); const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]); s.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; s.far = (s.box[0] + s.box[2]) / 2 > 1780 || (s.box[0] + s.box[2]) / 2 < -1000; s.up = s.pts[s.pts.length - 1][1] < s.pts[0][1]; if (s.n && !s.g) { const L = names.get(s.n) || { n: s.n.replace(/^South /, "S ").replace(/^West /, "W ").replace(/^East /, "E ").replace(/ (Street|Avenue)$/, ""), i: [], len: 0, k: 9 }; L.i.push(i); L.len += s.m * 3.28; L.k = Math.min(L.k, s.k); names.set(s.n, L); } });
+        S.forEach((s, i) => { s.pts = decode(s.p); s.path = new Path2D(); s.pts.forEach((q, j) => (j ? s.path.lineTo(...q) : s.path.moveTo(...q))); const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]); s.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; s.far = (s.box[0] + s.box[2]) / 2 > 1780 || (s.box[0] + s.box[2]) / 2 < -1000; s.up = s.pts[s.pts.length - 1][1] < s.pts[0][1]; if (s.n && !s.g) { const L = names.get(s.n) || { n: s.n.replace(/^South (?!5th)/, "S ").replace(/^West /, "W ").replace(/^East /, "E ").replace(/ (Street|Avenue)$/, ""), i: [], len: 0, on: 0, k: 9 }; L.i.push(i); L.len += s.m * 3.28; if (s.k === 0) L.on += s.m * 3.28; L.k = Math.min(L.k, s.k); names.set(s.n, L); } });
         band = new Path2D(); S.forEach((s) => { if (s.k === 0) band.addPath(s.path); });
         lab = [...names.values()].sort((a, b) => (a.k === 0 ? 0 : a.k === 4 ? 1 : 2) - (b.k === 0 ? 0 : b.k === 4 ? 1 : 2) || b.len - a.len); size();
       },

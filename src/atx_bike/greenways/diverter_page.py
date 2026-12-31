@@ -167,12 +167,16 @@ def streets(P, F, roads):
     y = s.geometry.interpolate(0.5, normalized=True).y.values
     north_of = {i for i in P.route if y[i] > P.y("5", "Cumberland Road") and s.name[i] in ("South 5th Street", "Dawson Road")}
     boul = {i for i in np.flatnonzero(s.name == "Bouldin Avenue") if y[i] > P.y("B", "West Annie Street")}
+    line = shapely.line_merge(P.line)
+    line = line if line.coords[0][1] > line.coords[-1][1] else line.reverse()  # from Barton Springs to Banister
     out = []
     for i, r in enumerate(s.itertuples()):
         g = F.geom(r.geometry).simplify(1.5)
         k = 4 if m.rank[i] >= 4 else (0 if i in set(P.route) else (1 if near[i] else (2 if loc[i] else 3)))
         north = i in north_of
-        rec = {"n": r.name, "b": int(r.block), "h": int(r.half), "k": k, "g": int(r.gate != ""), "ow": int(r.ow), "u": int(units[i]), "m": round(r.m, 1), "o": 1 if north else (2 if i in boul else 0), "p": ints(g.coords)}
+        rec = {"n": r.name, "b": int(r.block), "h": int(r.half), "k": k, "g": int(r.gate != ""), "ow": int(r.ow), "u": int(units[i]), "m": round(r.m, 1), "o": 1 if north else (2 if i in boul else (3 if k == 0 else 0)), "p": ints(g.coords)}
+        if k == 0:  # how far along the route it starts and ends, in feet
+            rec["r"] = sorted(int(line.project(shapely.Point(c))) for c in (r.geometry.coords[0], r.geometry.coords[-1]))
         if int(r.block) in cb and r.half != 2:
             rec["c"] = cb[int(r.block)]
         out.append(rec)
@@ -187,7 +191,7 @@ def plans(P, F):
     for c in ("2015", "recent"):
         o = json.loads((S5 / f"options_{c}.json").read_text())
         for k, a in o.items():
-            stat = {q: a[q] for q in ("north_mean", "north_max", "under1000", "under1500", "bouldin", "first", "local0", "local_miles", "over", "sec_p50", "sec_p90", "sec_max", "homes_60s", "homes_120s", "homes")}
+            stat = {q: a[q] for q in ("north_mean", "north_max", "south_mean", "south_max", "route_mean", "all1500", "under1000", "under1500", "bouldin", "first", "local0", "local_miles", "over", "sec_p50", "sec_p90", "sec_max", "homes_60s", "homes_120s", "homes")}
             stat = {q: (np.round(v, 3).tolist() if isinstance(v, list) else round(float(v), 3)) for q, v in stat.items()}
             stat["sections"] = [[v[0], v[1], v[2], v[3]] for v in a["sections"].values()]
             stat["up"] = a["local_up"]
