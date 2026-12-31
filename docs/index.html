@@ -127,12 +127,13 @@
       <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
         <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
-      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2.5 sm:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-end gap-1.5 sm:gap-4 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
         <a href="index.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px">Overview</a>
-        <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="sm:hidden">Evaluation</span><span class="hidden sm:inline">Plan evaluation</span></a>
-        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="sm:hidden">Map</span><span class="hidden sm:inline">Street map</span></a>
+        <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Plan</span><span class="hidden lg:inline">Plan evaluation</span></a>
+        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Map</span><span class="hidden lg:inline">Street map</span></a>
         <a href="ride-roles.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Long vs. local</a>
-        <a href="dashboard.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="sm:hidden">Tables</span><span class="hidden sm:inline">Data tables</span></a>
+        <a href="dashboard.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Tables</span><span class="hidden lg:inline">Data tables</span></a>
+        <a href="south-5th/" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">South 5th</a>
       </nav>
     </div>
   </header>
@@ -163,6 +164,9 @@
             Explore the interactive street map &rarr;
           </a>
         </div>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">
+          New: <a href="south-5th/" class="text-[var(--link)] underline underline-offset-4 hover:opacity-80 font-medium">how to make South 5th a street that bikes can share</a>, with a map you can test closures on.
+        </p>
       </div>
 
       <!-- Marginal Architectural Key-Figure Ledger (No Rounded KPI Cards) -->
@@ -543,11 +547,12 @@
 
     <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
       <span>Austin Bike Gaps (Nov 2026 public open-data snapshot)</span>
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
         <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Plan evaluation</a>
         <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street map</a>
         <a href="ride-roles.html" class="hover:text-[var(--foreground)] nav-tr">Long vs. local</a>
         <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data tables</a>
+        <a href="south-5th/" class="hover:text-[var(--foreground)] nav-tr">South 5th</a>
       </div>
     </footer>
 
