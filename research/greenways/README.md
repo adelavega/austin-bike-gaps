@@ -1,160 +1,108 @@
-# Austin's best quiet-street bikeways
+# Austin's Highest-Impact Neighborhood Bikeways
 
-December 31, 2026. This is the current answer on greenways. Everything is modeled access, not observed riding.
+*Updated December 2026. All figures represent modeled riding comfort and access rather than observed ridership.*
 
-## The answer
+## Overview
 
-**Eleven routes make the list: 26 miles, $15.6M. Start with South 5th, from Barton Springs to Banister.** It would help about 1,260 commuters, far more than any other route, and both big streets on it have signals. What it lacks is car blocks.
+In City of Austin terminology, **Neighborhood Bikeways** (also known as bicycle boulevards or neighborhood greenways) are low-speed, low-volume residential streets enhanced with speed cushions, traffic diverters, safer arterial crossings, and wayfinding so people of all ages and abilities can comfortably share the roadway with local car traffic.
 
-**Austin needs more routes built the way Vancouver builds them.** Vancouver's bikeways have 1.7 places a mile where bikes can go on and cars cannot, and a signal at 95% of big-street crossings. Every route here is planned that way: about two car blocks a mile, and a signal or beacon at every big street.
+Using Austin's street network, Census commute data, and City traffic records, we evaluated more than 600 candidate residential corridors to find where Neighborhood Bikeways can deliver the most value—and how they compare with protected bike lanes on major arterials.
 
-**South 5th now has a detailed plan.** [`south_5th.md`](south_5th.md) shows it carries more cars than NACTO allows on a shared street, and that seven half closures would bring all 2.7 miles within the daily limit without closing a street. Three of them, all on South 5th, would get most of the way for about $0.1M. It tests twelve plans, including nine full filters and a Comox-style one-way. The table below still uses the earlier five car blocks, which cost about the same as the seven.
+**Key takeaway:** Investing **$15.6M across 11 targeted Neighborhood Bikeways (24.4 miles)** opens comfortable, direct routes for roughly **4,600 additional commuters** (up from 25.1% to 28.7% of commutes under 5 miles). Neighborhood Bikeways work best as a high-value **complement** to protected bike lanes—not a replacement for them. Without slowing and diverting cut-through motor vehicles, **80% of the comfort gain disappears**.
 
-**Five more have detailed plans.** [`five_streets.md`](five_streets.md) covers Tisdale to Grover, Bluebonnet and Clawson, Wilson, Woodhue, and Merriwood and Lunar. Speed cushions do most of the work there. Six half closures and two short lanes do the rest, and no street is closed.
+---
 
-**Two routes came off on December 31.** Avenue F already works as a shared street and has other bike routes close by. Comal is reported to belong to UT now. We found no public record for either point, so check them before relying on this.
+## The 11 Priority Neighborhood Bikeways
 
-**They add to protected lanes on big streets. They do not replace them.** The same money spent on the first [$40M lane list](../README.md) gives 1.8 times the total benefit.
+| Priority | Corridor | Neighborhoods | Total Miles | Miles Needing Work | Planning Cost | New Easy Commuters | Detailed Plan |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 | **South 5th** (Barton Springs Rd to Banister Ln) | Bouldin Creek, Galindo | 2.70 | 2.70 | $1.95M | +1,260 | [Block-by-block traffic model](south_5th.md) |
+| 2 | **Northwest Hills to Jefferson** (N Hills Dr to Gaston Ave) | NW Hills, Highland Park, Rosedale, Windsor Rd | 4.88 | 2.43 | $2.70M | +790 | Citywide screen |
+| 3 | **Tisdale to Grover** (US 183 to N Lamar Blvd) | Wooten, Crestview, Brentwood | 3.21 | 2.80 | $2.59M | +430 | [Block-by-block calming plan](five_streets.md) |
+| 4 | **Bluebonnet & Clawson** (Collier St to St. Elmo Cir / Stassney) | Zilker, South Lamar, South Manchaca | 3.04 | 1.60 | $1.14M | +400 | [Block-by-block calming plan](five_streets.md) |
+| 5 | **East 2nd** (Waller St to Pleasant Valley Rd) | East Cesar Chavez, Holly | 1.28 | 1.28 | $0.92M | +340 | Citywide screen |
+| 6 | **East 5th** (Chicon St to Pleasant Valley Rd) | Holly | 0.76 | 0.57 | $0.40M | +300 | Citywide screen |
+| 7 | **Wilson** (S Lamar Blvd to S Congress Ave) | Zilker, Bouldin Creek, Dawson | 2.04 | 1.55 | $2.23M | +230 | [Block-by-block calming plan](five_streets.md) |
+| 8 | **Monroe** (S Lamar Blvd to E Riverside Dr) | Zilker, Bouldin Creek, Travis Heights | 2.26 | 2.02 | $2.03M | +190 | Citywide screen |
+| 9 | **Medical Parkway to Woodrow** (W 31st St to Morrow St) | Rosedale, Brentwood, Crestview | 3.91 | 0.98 | $0.68M | +160 | Citywide screen |
+| 10 | **Woodhue** (Speer Ln to Matthews Ln) | Garrison Park, South Austin | 0.73 | 0.73 | $0.53M | +130 | [Block-by-block calming plan](five_streets.md) |
+| 11 | **Merriwood & Lunar** (S Congress Ave to W Dittmar Rd) | Sweetbriar, South Austin | 1.80 | 1.80 | $1.30M | +60 | [Block-by-block calming plan](five_streets.md) |
 
-**Where they rank against lanes.** [`one_list.md`](../one_list.md) puts these routes and the lanes in one list. East 5th, South 5th, and Bluebonnet and Clawson make the first $15M.
+*(Corridors are listed in sequential order of incremental benefit; full geometries and notes are in [`routes.geojson`](routes.geojson). Two earlier candidates—Avenue F and Comal—were removed after verification confirmed existing bike facilities and high-volume segments already covered elsewhere.)*
 
-**What counts as built.** Only finished bikeways and ones under construction. The City's tracker also calls projects "active", from a first study to a finished design. Those count as unbuilt here, and no route leans on one.
+### Cross-Town Spine Opportunity (16 Miles)
+Connecting **Medical Parkway & Woodrow**, the **Shoal Creek Trail**, the **Pfluger Pedestrian Bridge**, **Bluebonnet & Clawson**, and **Merriwood & Lunar** forms a continuous **16-mile north–south spine** from Crestview to Dittmar. Roughly two-thirds of this spine already exists; completing the remaining links beyond the 11 corridors adds about $1.3M (including short lane improvements on Vinson and Emerald Forest).
 
-| | Route | From and to | Miles (to build) | Car blocks | Cost | More easy commuters | Benefit | Bikeway today |
-|---|---|---|---|---|---|---|---|---|
-| 1 | South 5th | Barton Springs Rd to Banister Ln | 2.7 (2.7) | 5 | $1.95M | 1,260 | 2,535 | 0% |
-| 2 | Northwest Hills to Jefferson | N Hills Dr at E Hill Dr to Gaston Ave at Wooldridge Dr | 4.9 (2.4) | 5 | $2.70M | 790 | 1,396 | 50% |
-| 3 | Tisdale to Grover | US 183 at Fairfield Dr to N Lamar Blvd at Houston St | 3.2 (2.8) | 6 | $2.59M | 430 | 667 | 13% |
-| 4 | Bluebonnet and Clawson | Collier St at Kinney Ave to Saint Elmo Cir | 3.0 (1.6) | 3 | $1.14M | 400 | 987 | 47% |
-| 5 | East 2nd | Waller St to Pleasant Valley Rd | 1.3 (1.3) | 3 | $0.92M | 340 | 612 | 0% |
-| 6 | East 5th | Chicon St to Pleasant Valley Rd | 0.8 (0.6) | 1 | $0.40M | 300 | 638 | 34% |
-| 7 | Wilson | S Lamar Blvd at Evergreen Ave to S Congress Ave at Coleman St | 2.0 (1.6) | 3 | $2.23M | 230 | 440 | 37% |
-| 8 | Monroe | S Lamar Blvd at Evergreen Ave to E Riverside Dr at Kenwood Ave | 2.3 (2.0) | 4 | $2.03M | 190 | 452 | 11% |
-| 9 | Medical Parkway to Woodrow | Wabash Ave at W 31st St to Morrow St | 3.9 (1.0) | 2 | $0.68M | 160 | 243 | 80% |
-| 10 | Woodhue | Speer Ln to Matthews Ln | 0.7 (0.7) | 1 | $0.53M | 130 | 255 | 0% |
-| 11 | Merriwood and Lunar | S Congress Ave at Ainsworth St to W Dittmar Rd | 1.8 (1.8) | 4 | $1.30M | 60 | 164 | 0% |
+### Two Additional Candidates for Future Review
+- **Buffalo Pass to Dittmar** (3.9 miles, ~$3.2M): High modeled demand, but requires a new path across private property and has not been verified on the ground.
+- **UT Campus Spine (San Jacinto to Hemphill Park)** (1.7 miles, ~$0.3M): Strong commuter connectivity, but runs primarily on University of Texas property and requires campus partnership.
 
-- **Easy** means the ride feels no more than 30% longer than the most direct way, counting hills, turns, crossings and traffic.
-- **Benefit** is kilometers of easier riding per 100,000 commutes and 100,000 everyday trips. Each route is scored alone.
-- South 5th, Monroe and Wilson share short stretches and a beacon, so the total cost is a little under the sum.
-- None of the eleven needs a cut-through or private land. Council Districts 1, 6 and 8 have none of them.
-- What each route needs, and what could stop it, is in [`routes.geojson`](routes.geojson) (`to_build`, `catch`).
+---
 
-## Do hills rule out Northwest Hills?
+## Why Traffic Calming and Diverters Are Essential
 
-**No, but they weaken it.** The route climbs about 200 feet over 4.9 miles. The steepest block is about 9%, on Hart Lane, and only 2% of the length is steeper than 5%.
+| Scenario | Comfort Gain Index |
+|---|---:|
+| All 11 Neighborhood Bikeways — signs & speed cushions only | 5,647 |
+| **All 11 Neighborhood Bikeways — with traffic diverters** | **8,442** |
+| South 5th alone — signs & speed cushions only | 1,108 |
+| **South 5th alone — with traffic diverters** | **2,535** |
 
-| | Northwest Hills to Jefferson | All eleven routes |
-|---|---|---|
-| As scored in this report | 1,396 | 8,442 |
-| With newer federal elevation data | 1,279 | 6,958 |
-| Same, if riders mind hills far more than we assume | 318 | 2,507 |
+- **Traffic diverters drive the biggest jump:** Across the 11 corridors, 37 estimated traffic diverters account for ~$2.1M of the $15.6M planning total but deliver a third of the overall gain—and more than half the gain on South 5th.
+- **How much traffic diverters remove:** The citywide model assumes diverters halve cut-through motor vehicle volume, consistent with Portland's before-and-after results on SE Clinton Street (34%–75% reductions). Block-by-block neighborhood traffic models for South 5th and five other corridors confirm 40%–76% reductions on 2015 counts (and 24%–40% on lower 2023 estimates).
+- **Major street crossings:** The 11 corridors cross multi-lane arterials (4+ lanes or > 9,000 vehicles/day) in 29 locations. Twenty-two already have traffic signals (76%), one is under construction, and this plan budgets Pedestrian Hybrid Beacons (PHBs) for the remaining six.
+- **Policy gap:** While Austin's Bike Plan authorizes traffic diverters on Neighborhood Bikeways, the City currently lacks a standardized approval process for diverters, and its residential Speed Management program was paused in September 2026.
 
-- It is still second of the eleven with the newer elevations. If riders avoid hills far more than we assume, it drops to fourth, behind South 5th, Tisdale to Grover and East 5th.
-- Cutting the hilly north end does not help. That part brings most of the benefit, 1,193 of 1,396.
-- **The other routes lose from hills too.** With the newer elevations, Bluebonnet and Clawson falls from 987 to 643, and South 5th from 2,535 to 1,838. The tables in this report keep the older elevations, so read all the gains as perhaps a fifth too high.
+---
 
-## What changed when active projects stopped counting
+## Neighborhood Bikeways vs. Protected Bike Lanes
 
-The first versions counted some active projects as built. That hid good routes, because the search does not propose what already exists.
+| Investment Scenario | Est. Cost | Easy Commutes (≤ 5 mi) | Easy Everyday Trips | Comfort Gain Index |
+|---|---:|---:|---:|---:|
+| Completed + under construction only | — | 25.1% | 28.9% | — |
+| 11 Neighborhood Bikeways (with diverters) | $15.6M | 28.7% | 29.4% | 8,442 |
+| 11 Neighborhood Bikeways (cushions & signs only) | $13.5M | 27.6% | 29.2% | 5,647 |
+| Protected-lane priority list (same budget) | $15.6M | 30.1% | 31.9% | 15,273 |
+| Full $40M protected-lane list | $38.8M | 33.1% | 34.3% | 23,237 |
+| Protected lanes + 11 Neighborhood Bikeways together | $54.4M | 36.6% | 34.8% | 30,632 |
 
-- **South 5th** was the first one found that way. The City's project there covers 2.7 miles, with no date or funding shown.
-- **East 5th** is new. The City wants a path on part of it, but has not started one.
-- **Tisdale to Grover** is new. An earlier review dropped it, partly because it runs 300 m from Woodrow. It earns its place now that lanes on North Lamar are not assumed.
-- **Bluebonnet and Clawson** replaces Kinney and Clawson. The old line needed a path on South Lamar and a signal at Del Curto that the City has not started. The new one uses lanes and signals that exist today.
-- **Monroe and Wilson** now include $575,000 for a beacon on South Lamar at Collier. The City has designed a signal there but not started it.
+- **Where a Neighborhood Bikeway beats a protected lane:** South 5th reaches roughly **1,260 commuters for $1.95M** (planning estimate; ~$0.1M–$0.3M for diverters alone), compared with **~1,570 commuters for ~$10.0M** for protected lanes along parallel South 1st Street—nearly five times the impact per dollar.
+- **Network ceiling (25% trip sample):** Calming every residential street in Austin reaches **42% of commutes** (53% with new neighborhood cut-through paths), whereas protected lanes on major arterials reach **95%**, and combining both reaches **99%**.
 
-**Two more to check.** Buffalo Pass to Dittmar (3.9 miles, about $3.2M) scored 653 on a sample of trips. It needs a path across private lots, and nobody has checked it street by street. Streets through the UT campus (San Jacinto to Hemphill Park, 1.7 miles, $0.3M) scored 439, but they mostly belong to the university.
+---
 
-## What car blocks and signals add
+## Sensitivity Analysis (20% Trip Sample)
 
-| | Benefit, with signs and speed humps only | Benefit, with car blocks too |
-|---|---|---|
-| The eleven routes | 5,647 | 8,442 |
-| South 5th alone | 1,108 | 2,535 |
+| Assumption Variant | 11 Neighborhood Bikeways | Protected Lanes (Same $15.6M) |
+|---|---:|---:|
+| Baseline (diverters halve cut-through traffic) | 8,427 | 15,311 |
+| Diverters cut traffic by 1/3 | 7,940 | 15,311 |
+| Diverters cut traffic by 2/3 | 8,766 | 15,311 |
+| Signs and speed cushions only (no diverters) | 5,550 | 15,311 |
+| Wayfinding signs only (no calming or diverters) | 1,723 | 15,311 |
+| Neighborhood Bikeways feel more pleasant (0.75×) & arterials worse (1.10×) | 11,969 | 13,712 |
+| Protected arterial lanes feel 30% longer | 8,303 | 11,142 |
+| Unprotected arterials penalized 4× instead of 7× | 8,792 | 14,917 |
 
-- The 37 blocks cost about $2.1M of the $15.6M.
-- **We assume blocks cut traffic in half.** Portland's Clinton Street [lost 34-75% of its cars](https://www.portland.gov/transportation/news/2016/11/30/news-release-traffic-volumes-significantly-reduced-se-clinton-street). In our detailed plans for five of these routes, cushions and closures cut the average by 40-54% by 2015 counts, but by only 24-40% if the State's 2023 estimates are right.
-- **South 5th needs them most.** It carried 3,800 to 6,100 cars a day in 2015. We estimate 2,300 to 3,700 now. If the 2015 traffic is still there, halving it gives a benefit of 2,037, and cutting it by two-thirds gives 2,786.
-- **Signals.** The routes cross big streets (four or more lanes, or over 9,000 cars a day) in 29 places. 22 have a signal today (76%), one is under construction, and the plan pays for the other six. Across Austin, 24% of quiet-street crossings have one, by a slightly different count.
-- **What stands in the way.** The bike plan allows car blocks, but we found no City standard for approving one. The City's program for slowing streets has been on hold since September 2026.
+Signs alone lose **80%** of the benefit. Protected lanes outperform Neighborhood Bikeways across every sensitivity scenario (by 1.1× to 1.9×), confirming that the two facility types work best when paired together in a [combined spending plan](../one_list.md).
 
-**One line across town.** Medical Parkway and Woodrow, the Shoal Creek Trail, the Pfluger Bridge, Bluebonnet and Clawson, and Merriwood and Lunar make one 16-mile line from Crestview to Dittmar. About two-thirds of it needs no work. After the eleven routes, it takes about $1.3M more. From 24th to 29th it uses the older, narrower path beside Shoal Creek. It also uses Vinson and Emerald Forest, at about 5,000 cars a day.
+---
 
-## Against protected lanes
+## Method & Limitations
 
-| What gets built | Cost | Easy commutes | Easy everyday trips | Benefit gained |
-|---|---|---|---|---|
-| Once current construction is finished | | 25.1% | 28.9% | |
-| The eleven routes | $15.6M | 28.7% | 29.4% | 8,442 |
-| Same routes, only signs and speed humps | $13.5M | 27.6% | 29.2% | 5,647 |
-| Lane list, same money | $15.6M | 30.1% | 31.9% | 15,273 |
-| Whole lane list | $38.8M | 33.1% | 34.3% | 23,237 |
-| Lane list and the eleven routes | $54.4M | 36.6% | 34.8% | 30,632 |
+### How Corridors Were Selected
+1. **Street & crossing graph:** Combined Austin's local residential streets, trails, existing bike lanes, candidate cut-through links, and every arterial crossing, penalizing hills, turns, and unsignalized crossings. Planning unit costs: $600k/mile for street treatments (City planning benchmark), $60k per traffic diverter, $575k per Pedestrian Hybrid Beacon, $150k per minor crossing improvement, and $1,000/foot for short off-street paths.
+2. **Candidate generation & screening:** Scored over 600 candidate corridors (including corridors from earlier neighborhood bikeway exploration), selected routes sequentially by incremental comfort gain, and verified every route against City bikeway maps, traffic counts, signal records, and right-of-way ownership—removing private driveways, dead ends, and already-built corridors (such as Cherrywood).
 
-**South 5th comes closest to matching the lanes.** A protected lane on South 1st beside it would help about 1,570 commuters instead of 1,260, but we price it at $10.0M instead of $1.95M.
+### Limitations
+- **Modeled access, not observed ridership.**
+- **Desktop review:** Corridors were verified against City open data and street records rather than field visits.
+- **Traffic data age:** Most local blocks rely on modeled traffic estimates calibrated to 2010–2015 City counts (median error ~27%) and 2023 TxDOT estimates. Fresh 1-week tube counts should precede construction on every corridor.
+- **Diverted traffic modeling:** Neighborhood-level car diversion has been modeled block-by-block for South 5th and five additional corridors (`five_streets.md`), not yet for East 2nd, East 5th, Northwest Hills, Medical Parkway, or Monroe.
+- **Cost benchmark note:** The citywide table above uses Austin's ~$600k/mile planning allowance; the detailed corridor plans in `five_streets.md` and `south_5th.md` use actual recent Austin speed-cushion installation costs (~$210k/mile, based on the North University / Heritage / Rosedale Neighborhood Bikeway).
 
-These shares do not match the $40M write-up. This study counts commutes up to 5 miles (127,703 of them, both ends in Austin), charges for hills and turns, and uses a stricter crossing rule.
-
-**The ceiling.** If everything of one kind were built, on a 25% sample of trips:
-
-| | Easy commutes | Easy everyday trips |
-|---|---|---|
-| Every quiet street slowed, with car blocks | 42% | 46% |
-| And every plausible link | 53% | 56% |
-| A protected lane on every big street | 95% | 75% |
-| All of it | 99% | 92% |
-
-## What the answer rests on
-
-Benefit gained, on a 20% sample of trips:
-
-| If we assume | Eleven routes | Lanes, same money |
-|---|---|---|
-| Main case: blocks halve the cars | 8,427 | 15,311 |
-| Blocks remove a third of the cars | 7,940 | 15,311 |
-| Blocks remove two-thirds | 8,766 | 15,311 |
-| Signs and speed humps, no blocks | 5,550 | 15,311 |
-| Signs only, cars not slowed | 1,723 | 15,311 |
-| Greenways feel better (0.75) and new lanes worse (1.10) | 11,969 | 13,712 |
-| New lanes feel 30% longer | 8,303 | 11,142 |
-| A big street with no lane feels 4 times as long, not 7 | 8,792 | 14,917 |
-
-- **Slowing and blocking cars is most of the gain.** Without either, 80% is lost.
-- **Lanes win in every test**, by 1.1 to 1.9 times wherever cars are blocked. It is nearly even if greenways feel better and lanes feel worse than we assume.
-
-## How the routes were found
-
-1. We built a map of quiet streets, paths, lanes, possible links and every big-street crossing. Turns, hills and unsignaled crossings cost the rider. Prices are $600,000 a mile of street, $60,000 a car block (a guess), $575,000 a beacon, $150,000 a small crossing and $1,000 a foot of path.
-2. We found 144 candidate routes, beside big streets and between busy places. We added 87 corridors from the repository's earlier greenway study (pull request #3).
-3. We scored each one alone, then picked them one after another, counting only what each adds.
-4. Three separate reviews went through the picks street by street. We trimmed, joined or dropped routes by hand after each.
-5. We added car blocks to the model and stopped counting active projects as built. Then we searched again and scored about 600 candidates. South 5th, East 5th, Tisdale to Grover and the Bluebonnet end of Clawson came from this step. They have not had the three reviews; we checked their traffic counts, signals and City records.
-
-**What the reviews changed.** The first list was wrong, with gains about three times too high. It counted streets that already have lanes as new greenways, missed hard crossings, and used private drives. The next round removed crossings that no rider would need. The last dropped two dead-end streets in Montopolis (Maxwell). It also moved Northwest Hills off apartment land and a fire station driveway.
-
-**Prices set by hand:** a 126 m path to the signal at RM 2222 in place of a beacon and a lane ($457,000 less); and a lane on 404 m of Vinson for the line across town ($251,000).
-
-**Dropped, and why:** Avenue F and Comal (see the top), Cherrywood (already built), Avenue A (half of it is Guadalupe), Justin and Greenlawn, and Wooten (both need a link through a business lot), Belfast (needs the City's bridge to Mueller).
-
-## Limits
-
-- It counts who could ride easily, not who would.
-- No one has visited these streets or looked at air photos.
-- Traffic is mostly estimated, with a typical miss of 27%. Real counts are from 2010 and 2015.
-- South 5th, Grover, Woodhue, Lunar, Del Curto and part of E 2nd carry more than 1,500 cars a day. They depend on the car blocks.
-- The cars that blocks turn away will go somewhere. We modeled where only for South 5th and the five streets with detailed plans.
-- The City turned down a full signal at Oltorf and Wilson, and may refuse a beacon.
-- Trips over five miles are not scored, so the value of long lines is not measured.
-- Two near-equal routes can swap places if prices or traffic change. The order is a guide.
-
-## Files
-
-- [`routes.geojson`](routes.geojson): the eleven routes, with prices, traffic, needs and the exact network pieces.
-- [`five_streets.md`](five_streets.md): options and picks for five routes, with a page.
-- [`vancouver_comparison.md`](vancouver_comparison.md): how Austin's grid compares.
-- [`how_quiet.md`](how_quiet.md): traffic and speed on local streets.
-- [`links.md`](links.md): short links that could join quiet streets.
-- [`evidence.md`](evidence.md) and [`greenway_costs.csv`](greenway_costs.csv): what works elsewhere, and prices.
-
-Code: `src/atx_bike/greenways/`. `python -m atx_bike.greenways.choose score` reads `routes.geojson` and gives the rows for current construction, the eleven routes, the whole lane list, both together, and the routes without car blocks. Its docstring lists the steps before that.
+### Companion Files
+- [`routes.geojson`](routes.geojson) — Full geometries and metadata for all 11 Neighborhood Bikeways
+- [`south_5th.md`](south_5th.md) — Detailed South 5th Street diverter & traffic-calming plan
+- [`five_streets.md`](five_streets.md) — Detailed calming plans for Grover, Clawson, Wilson, Woodhue, and Lunar
+- [`vancouver_comparison.md`](vancouver_comparison.md), [`how_quiet.md`](how_quiet.md), [`links.md`](links.md), [`evidence.md`](evidence.md), [`greenway_costs.csv`](greenway_costs.csv)

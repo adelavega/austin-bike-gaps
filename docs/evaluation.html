@@ -123,16 +123,26 @@
       <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
         <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
-      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-1.5 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
         <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
-        <a href="front-door.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Your door</span><span class="hidden lg:inline">From your door</span></a>
-        <a href="evaluation.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="lg:hidden">Plan</span><span class="hidden lg:inline">Plan evaluation</span></a>
-        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Map</span><span class="hidden lg:inline">Street map</span></a>
-        <a href="ride-roles.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Long vs. local</a>
-        <a href="dashboard.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Tables</span><span class="hidden lg:inline">Data tables</span></a>
+        <a href="evaluation.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
+        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
+        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
+        <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
       </nav>
     </div>
   </header>
+
+  <!-- Section Sub-Navigation -->
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex items-center gap-5 overflow-x-auto overflow-y-hidden whitespace-nowrap text-xs sm:text-[13px]">
+      <a href="evaluation.html" aria-current="page" class="py-2.5 font-semibold text-[var(--foreground)] border-b-2 border-[var(--primary)] -mb-px">Report &amp; Methodology</a>
+      <a href="map.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Interactive Street Map</a>
+      <a href="front-door.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">From Your Door</a>
+      <a href="ride-roles.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Long vs. Local Rides</a>
+      <a href="dashboard.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Data Tables</a>
+    </div>
+  </div>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
 
@@ -316,8 +326,8 @@
       </div>
     </section>
 
-    <!-- Bottom Summary Band -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-md p-6 sm:p-8 space-y-4">
+    <!-- Bottom Summary Band + Next Step Bridge -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-md p-6 sm:p-8 space-y-5">
       <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Summary: what the data supports</h2>
       <div class="text-base text-[var(--muted-foreground)] space-y-3 leading-relaxed max-w-[65ch]">
         <p>
@@ -327,16 +337,64 @@
           Four priorities stand out: ensuring high-scoring <em>Active / in design</em> corridors actually reach construction with protected AAA facilities; sequencing the 804-mile unfunded backlog around irreplaceable, high-demand pinch points; elevating the 12% of Top-100 gaps already in the Bike Plan onto the AAA Priority Network (including W Anderson Ln, S Lamar at Ben White, Oak Knoll Dr, and N Ranch Rd 620); and patching the small handful of omitted streets like N Lamar at US 183 and downtown, Anderson Square, and E 8th St.
         </p>
       </div>
+      <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
+        <div class="text-sm text-[var(--muted-foreground)] max-w-[54ch]">
+          <strong class="text-[var(--foreground)]">From gaps to a budget:</strong> The gap scores above rank individual street segments by need without price tags. To see which mix of protected bike lanes and Neighborhood Bikeways connects the most Austinites per dollar, explore the Top-Priority Spending Plan.
+        </div>
+        <a href="spending-plan.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr shrink-0">
+          See the Top-Priority Spending Plan &rarr;
+        </a>
+      </div>
+    </section>
+
+    <!-- Preserved Scoring Methodology Reference -->
+    <section id="methodology" class="pt-12 border-t border-[var(--border)] space-y-6">
+      <div class="space-y-2 max-w-[65ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">How street importance scores work</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+          We split Austin's high-stress city streets (excluding highway frontage roads) into <strong class="text-[var(--foreground)]">1,219 uniform ~3-block segments</strong> and compute a 0&ndash;100 Importance Score across six weighted factors, then optionally scale by surrounding 1.5-mile cycling potential (0.35&times; to 1.35&times;).
+        </p>
+      </div>
+
+      <div class="h-8 rounded-[3px] overflow-hidden flex text-xs sm:text-sm font-semibold tabular-nums">
+        <div style="width:20%;background:var(--chart-4);color:#ffffff" class="flex items-center justify-center px-1.5 whitespace-nowrap overflow-hidden" title="No bypass around this segment: 20%">20% Local bypass</div>
+        <div style="width:15%;background:var(--chart-4);color:#ffffff;border-left:1px solid rgba(255,255,255,0.65)" class="flex items-center justify-center px-1.5 whitespace-nowrap overflow-hidden" title="No bypass on a longer ~1-mile ride: 15%">15% 1-mi bypass</div>
+        <div style="width:35%;background:var(--chart-2);color:#ffffff" class="flex items-center justify-center px-1.5 whitespace-nowrap overflow-hidden" title="Trip-to-trip demand: 35%">35% Demand</div>
+        <div style="width:20%;background:var(--chart-1);color:#ffffff" class="flex items-center justify-center px-1.5 whitespace-nowrap overflow-hidden" title="Network island connectivity: 20%">20% Links</div>
+        <div style="width:5%;background:var(--chart-3);color:#11161b" class="flex items-center justify-center px-1" title="Bike and pedestrian safety: 5%">5%</div>
+        <div style="width:5%;background:var(--chart-5);color:#ffffff" class="flex items-center justify-center px-1" title="Zero-car equity: 5%">5%</div>
+      </div>
+
+      <div class="border-y border-[var(--border)] divide-y divide-[var(--border)] text-sm">
+        <details class="py-3.5">
+          <summary class="font-semibold text-[var(--foreground)] cursor-pointer hover:text-[var(--primary)]">High-stress street definition (Level of Traffic Stress 3 &amp; 4)</summary>
+          <p class="mt-2.5 text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
+            Every street is graded LTS 1 to LTS 4 from built-today speeds, lane counts, traffic volumes, and bike facilities. Low-stress streets (LTS 1&ndash;2) include off-street trails, protected bike lanes, quiet 2-lane residential streets (&le; 25 mph, or &le; 30 mph with &le; 3,000 cars/day), and buffered lanes on &le; 35 mph streets. High-stress streets (LTS 3&ndash;4, 1,219 segments) include unprotected painted lanes on 35+ mph / 4-lane roads and multi-lane or 40+ mph streets without physical protection.
+          </p>
+        </details>
+        <details class="py-3.5">
+          <summary class="font-semibold text-[var(--foreground)] cursor-pointer hover:text-[var(--primary)]">Paired parallel-bypass test &amp; trip-to-trip demand (no survivorship bias)</summary>
+          <p class="mt-2.5 text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
+            Rather than using today's cyclist counts (which undercount intimidating streets), trip-to-trip demand routes all <strong class="text-[var(--foreground)]">76,913 real Austin commutes under 3 miles</strong> (2024 Census LODES8) plus gravity-modeled trips to <strong class="text-[var(--foreground)]">7,469 schools, parks, transit stops, and errands</strong>. The paired bypass test measures how much extra distance a rider must detour on calm streets when each ~3-block segment—or a ~1-mile stretch around it—is closed.
+          </p>
+        </details>
+        <details class="py-3.5">
+          <summary class="font-semibold text-[var(--foreground)] cursor-pointer hover:text-[var(--primary)]">Open data sources</summary>
+          <p class="mt-2.5 text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
+            City of Austin Open Data / ArcGIS (AAA buildout tracker, CTN Level of Comfort, posted speed limits, ASMP Bike Plan, Urban Trails, Vision Zero crashes 2021&ndash;2026, Parks, Creeks, Council Districts), TxDOT Roadway Inventory &amp; AADT, U.S. Census Bureau (2024 LODES8, 2020 Blocks, 2024 ACS 5-Year), OpenStreetMap, and CapMetro GTFS.
+          </p>
+        </details>
+      </div>
     </section>
 
     <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
       <span>Austin Bike Gaps &middot; Empirical evaluation based on Dec 2026 public open data</span>
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center gap-5">
         <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
-        <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From your door</a>
-        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street map</a>
-        <a href="ride-roles.html" class="hover:text-[var(--foreground)] nav-tr">Long vs. local</a>
-        <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data tables</a>
+        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
+        <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From Your Door</a>
+        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
+        <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
       </div>
     </footer>
   </main>

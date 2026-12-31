@@ -30,11 +30,14 @@ DOCS_DATA = DOCS / "data"
 
 SITE_PAGES = [
     "index.html",
-    "front-door.html",
     "evaluation.html",
     "map.html",
+    "front-door.html",
     "ride-roles.html",
     "dashboard.html",
+    "spending-plan.html",
+    "neighborhood-bikeways.html",
+    "south-5th/index.html",
 ]
 
 

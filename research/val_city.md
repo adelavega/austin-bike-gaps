@@ -1,6 +1,6 @@
 # Does calm-network connectivity predict riding in Austin? Citywide tests
 
-Task `val_city`, 2026-12-25. MetroBike kiosk data was not used (another task has it).
+*Updated December 2026. MetroBike kiosk ridership is analyzed separately in [`val_metrobike.md`](val_metrobike.md).*
 
 ## Short answer
 

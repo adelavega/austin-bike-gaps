@@ -111,8 +111,7 @@ Diets that look right: S 1st, Jollyville, E Stassney, W Gate, Menchaca, Red Rive
 
 - City layers, under `https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/`: `All_Ages_and_Abilities_Bicycle_Network_Moped` (the tracker), `Moped_Project_Components_Complete_and_Construction_Public_view`, `InfrastructureProjectsBond`, `CDS_Action_Plan_Projects_VIEW_layer_PUBLIC_Read_Only` (corridors), `MAP_2025_Projects`, `MAP_2026_Projects`, `Comprehensive_Transportation_Network_Maint_Speed_Limitview`, `Bike_Level_of_Comfort_CTN`, `Markings_Specialty_Line_Read_Only`, `LightRailRoute_Buffer`, and the pavement plans. TxDOT's project layer for state work.
 - City pages: [Project Connect status](https://www.austintexas.gov/transportation-public-works/mobility-matters/whats-status-project-connect), [downtown plan slides, March 2026](https://services.austintexas.gov/edims/document.cfm?id=469050).
-- Method: points every 10 m along each stretch, matched to lines within 20 to 30 m and 25 degrees of the local direction. A block counts as affected if half its points match. Scoring uses `referee` trips with `everyday_fixed.pkl`; it reproduces 52.94, 69.66, 67.04 and 64.05 for the start and the three lists before any change.
-- Scripts are in `/tmp/claude-0/s/513774818725/scratchpad/red_built/` (`dl.py`, `cov.py`, `spd2.py`, `verdict.py`, `rescore.py`, `city.py`). That folder is temporary; copy it if the check needs to be rerun.
+- Method: points every 10 m along each stretch, matched to lines within 20 to 30 m and 25 degrees of the local direction. A block counts as affected if half its points match. Scoring uses `referee` trips; it reproduces 52.94, 69.66, 67.04 and 64.05 for the start and the three lists before any change.
 
 ## Second pass: the corrected list
 

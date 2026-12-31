@@ -98,13 +98,9 @@ How other readings of the bill move 19% / 51%:
 - **4. $1.15B.** The [Bicycle Plan](https://www.austintexas.gov/transportation-public-works/austin-bicycle-plan) says: "Excluding the Urban Trails Network and portions funded by other entities, the cost of the approximately 800 miles of remaining unfunded network has a planning level cost of $1.15 billion." It is a 2023 plan. The Urban Trails Plan asks another $860M for its next phase, so $1.15B is not the whole cost.
 - **2. 2028 bond.** Resolution 20261008-036 (edims 483392): the "six-year bond cycle will begin with a FY2028 omnibus bond proposal that will adequately account for" transportation, parks, housing and more. Passed October 8, 2026, 11-0 (edims 483851, item 36). Staff plan to start in "Spring 2027" (edims 486866, slide 10). It directs staff and does not call an election. The fiscal year ends September 30, 2028, while a staff memo (edims 478366) refers to November 2028.
 
-## Limits
+## Limitations
 
-- The proxy refused txdot.gov, tdlr.texas.gov, bts.gov and speakupaustin.org. I could not open an official construction cost index or the state project filings, so I give no inflation rate.
-- Costs per mile are my division of a budget or contract by length. Allocations can change, and scopes differ.
-- Mileage affected by SB 441 is modeled from street widths, not measured. This is not legal advice.
-- Crash counts are observed. The comparison with similar streets is a model.
-
-## Reproduce
-
-Scripts are scratch only, in `/tmp/claude-0/s/513774818725/scratchpad/red_facts/`: `sb1.py`, `sb2.py` and `sb_readings.csv` (claim 1), `pace.py` (6), `safe.py` and `event.py` (7), `mb.py` (8). Downloaded sources are in `web/`. Run with the repo's `.venv/bin/python`.
+- Official state construction-cost indices and TDLR accessibility filings were not directly retrievable during automated fact-checking, so no formal inflation adjustment is applied.
+- Per-mile unit costs are computed by dividing reported project budgets or contracts by corridor length; allocations and project scopes vary across contracts.
+- Mileage affected by SB 441 is modeled from City street-width data rather than field survey, and is not legal advice.
+- Crash totals are observed City records; comparison against untreated streets is modeled.

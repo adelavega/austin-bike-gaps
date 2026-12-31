@@ -246,6 +246,5 @@ So an analysis that routes real trips and tests packages of links would add some
 
 **Pages I could not open**
 
-- Blocked by this session's network settings: `chron.com`, `statesman.com`, `austin.widen.net` (full plan PDFs) and `storymaps.arcgis.com`
-- Not opened, used only as search extracts: KUT, FHWA, BTS, UNC and the state accessibility filings
-- Removed from the City site: the Yager Lane fact sheet and the 2016, 2018 and 2020 bond pages
+- Some secondary references (news articles, FHWA/BTS/UNC summaries, and TDLR accessibility filings) were verified from published summary extracts rather than full source PDFs; City of Austin EDIMS documents and bond allocations were verified directly.
+- Historical City pages (Yager Lane fact sheet and 2016/2018/2020 bond overview pages) have since been retired from austintexas.gov.

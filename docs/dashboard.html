@@ -122,16 +122,26 @@
       <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
         <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
-      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-1.5 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
         <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
-        <a href="front-door.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Your door</span><span class="hidden lg:inline">From your door</span></a>
-        <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Plan</span><span class="hidden lg:inline">Plan evaluation</span></a>
-        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="lg:hidden">Map</span><span class="hidden lg:inline">Street map</span></a>
-        <a href="ride-roles.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Long vs. local</a>
-        <a href="dashboard.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="lg:hidden">Tables</span><span class="hidden lg:inline">Data tables</span></a>
+        <a href="evaluation.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
+        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
+        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
+        <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
       </nav>
     </div>
   </header>
+
+  <!-- Section Sub-Navigation -->
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 flex items-center gap-5 overflow-x-auto overflow-y-hidden whitespace-nowrap text-xs sm:text-[13px]">
+      <a href="evaluation.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Report &amp; Methodology</a>
+      <a href="map.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Interactive Street Map</a>
+      <a href="front-door.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">From Your Door</a>
+      <a href="ride-roles.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Long vs. Local Rides</a>
+      <a href="dashboard.html" aria-current="page" class="py-2.5 font-semibold text-[var(--foreground)] border-b-2 border-[var(--primary)] -mb-px">Data Tables</a>
+    </div>
+  </div>
 
   <main class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8 min-w-0">
 

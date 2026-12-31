@@ -10,23 +10,15 @@ Built for public exploration, civic research, and transparent comparison against
 
 Once GitHub Pages is enabled for the `/docs` folder on `main`:
 
-- **Overview & Methodology Explainer:** `docs/index.html`
-- **Empirical Plan & AAA Evaluation:** `docs/evaluation.html`
-- **Interactive Street-Level Multi-Lens Map:** `docs/map.html`
-  - **1,219 plan-blind ~3-4 block (~0.3 mi) high-stress city street segments** across Austin Full Purpose (excluding TxDOT highway frontage roads), automatically named by intersecting cross-streets (e.g., `N Lamar Blvd (W 45th St to W 46th St)`).
-  - **Live Priority Switcher & Custom Weight Sliders:**
-    - **No-Alt Gaps (Bike-First):** 20% Built-Today low-stress bypass detour around the segment, 15% paired bypass detour on a longer ride (about a mile of the same street closed), 35% short-trip demand, 20% island connectivity, 5% Bike/Ped-only crashes, 5% zero-car equity.
-    - **Custom Live Sliders:** adjust every pillar weight live, plus toggle or scale the **1.5-mile Area Cycling Propensity** multiplier (0% = unweighted, 100% = standard 0.35x to 1.35x, up to 200%).
-  - **Top / Bottom switch** on the percentile slider: inspect either the highest-ranked X% of matching segments or the lowest-ranked X%.
-  - **1-click switcher to City AAA Projects** (Unfunded `Potential`, `Active` / In Design, and `Construction`) + full 5-tier City of Austin ASMP street basemap (including 15,500+ local residential street blocks when zoomed in).
-- **Long Rides vs. Local Connectivity (supplementary):** `docs/ride-roles.html`
-  - Splits the same 1,219 segments by the job they would do: a **long-ride score** (3-5 mile commutes that want the street x no calm way around for about a mile of it) and a **local-connectivity score** (commutes <= 1.5 mi and everyday trips x no calm way around these blocks / joins separate low-stress islands). Uses colorblind-safe Okabe-Ito hues paired with distinct marker shapes (circle, triangle, diamond) and line patterns (solid, dashed, bold).
-  - Asks the mirror question of **298 completed city projects**: how many long and local trips have a calm route today that rides on each one, and how many residents + jobs would be cut off from their low-stress network (allowing short signalized crossings) without it.
-- **5-Tab Data Tables:** `docs/dashboard.html`
-  - Built Today vs. Funded Pipeline vs. Full Plan 4-stage connectivity & commute benchmarks, ranked ~3-block street segments, **204 corridor-specific city projects** summarized by their segments (corridor-mile-weighted average segment score, excluding citywide administrative umbrella buckets and `< 0.10 mi` overlap stubs) next to Austin's May 2026 Scenario 3 scores, deduplicated plain-English plan-bias audit, Area Demand Variant risers/droppers, and Austin 10-1 Council District scorecard.
-- **Downloadable Open Outputs:** `docs/data/` (CSVs & GeoJSONs).
-- **South 5th bikeway plan:** `docs/south-5th/`
-  - Shows that South 5th carries more cars than NACTO allows on a shared street, and tests twelve ways to fix the route from Barton Springs Road to Banister Lane, from two half closures to nine full filters. The local traffic model runs in the browser. Method and results: `research/greenways/south_5th.md`. Rebuild with `scripts/18_build_south_5th_page.py`.
+- **Central Hub & Overview:** `docs/index.html` — Landing page connecting the Bike Plan & Gaps analysis, Top-Priority Spending Plan, and Neighborhood Bikeways exploration.
+- **Bike Plan & Gaps Report:** `docs/evaluation.html` — Empirical evaluation of Austin's 2023 Bike Plan and AAA pipeline, scoring methodology, plan-bias audit, and 10-1 Council District scorecard.
+- **Interactive Street Map:** `docs/map.html` — **1,219 high-stress ~3-block city street segments** across Austin with live priority sliders, parallel-bypass detour testing, City AAA project layers, and full City of Austin street basemap.
+- **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 3 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
+- **Top-Priority Spending Plan:** `docs/spending-plan.html` — Interactive budget explorer ranking **144 protected-lane gaps and 11 Neighborhood Bikeways** together by impact per dollar ($5M–$67.8M), explaining how it builds on the Bike Plan & Gaps evaluation and featuring five broader strategies.
+- **Neighborhood Bikeways Hub:** `docs/neighborhood-bikeways.html` — Interactive map and complete index of all **11 Neighborhood Bikeways** explored, plus an interactive comparison of speed cushions, short protected lanes, half closures, and full traffic diverters tested across five corridors (Tisdale–Grover, Bluebonnet–Clawson, Wilson, Woodhue, Merriwood–Lunar).
+- **South 5th Street Diverter Plan:** `docs/south-5th/` — Block-by-block interactive curb-level map and browser traffic model testing twelve traffic-calming designs along South 5th Street (Barton Springs Rd to Banister Ln), including a build-your-own diverter tester.
+- **Long Rides vs. Local Connectivity:** `docs/ride-roles.html` — Splits the 1,219 street segments and 298 completed city projects by long-ride vs. local-connectivity roles.
+- **Searchable Data Tables & Open Downloads:** `docs/dashboard.html` and `docs/data/` (CSVs & GeoJSONs).
 
 ---
 

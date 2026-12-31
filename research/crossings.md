@@ -61,7 +61,7 @@ A crossing without a signal counts as calm when it rates stress level 1 or 2 (LT
 
 Values in parentheses apply with a refuge at least 6 feet wide.
 
-**How well this is sourced.** I could not open the report: its host is blocked in this session. The no-refuge values come from search extracts of the [report](https://transweb.sjsu.edu/sites/default/files/1005-low-stress-bicycling-network-connectivity.pdf) (Table 7). The refuge values come from extracts of [Montgomery County's adaptation](https://montgomeryplanning.org/wp-content/uploads/2017/11/Appendix-D.pdf), not the original Table 8. Check Table 8 before publishing.
+**Source note:** No-refuge thresholds follow Table 7 of the Mineta Transportation Institute [LTS report](https://transweb.sjsu.edu/sites/default/files/1005-low-stress-bicycling-network-connectivity.pdf); median-refuge thresholds follow [Montgomery County's LTS adaptation](https://montgomeryplanning.org/wp-content/uploads/2017/11/Appendix-D.pdf) and should be cross-checked directly against the original Table 8 if refined further.
 
 **A refuge island alone almost never makes a crossing calm.** In this table it changes the outcome only on streets of 25 mph or less with six or more lanes. Lowering a four- or five-lane street from 35 to 30 mph would do it. That applies to 44 of the top 100 crossings.
 

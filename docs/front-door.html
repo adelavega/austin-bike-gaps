@@ -159,21 +159,20 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
   <a class="brand" href="index.html">Austin Bike Gaps</a>
   <nav class="wide" aria-label="Site sections">
     <a href="index.html">Overview</a>
-    <a href="front-door.html" aria-current="page">From your door</a>
-    <a href="evaluation.html">Plan evaluation</a>
-    <a href="map.html">Street map</a>
-    <a href="ride-roles.html">Long vs. local</a>
-    <a href="dashboard.html">Data tables</a>
+    <a href="evaluation.html">Bike Plan &amp; Gaps</a>
+    <a href="map.html">Street Map</a>
+    <a href="spending-plan.html">Spending Plan</a>
+    <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
   </nav>
   <details class="menu">
     <summary>Pages</summary>
     <nav aria-label="Site sections, phone">
       <a href="index.html">Overview</a>
-      <a href="front-door.html" aria-current="page">From your door</a>
-      <a href="evaluation.html">Plan evaluation</a>
-      <a href="map.html">Street map</a>
-      <a href="ride-roles.html">Long vs. local</a>
-      <a href="dashboard.html">Data tables</a>
+      <a href="evaluation.html">Bike Plan &amp; Gaps</a>
+      <a href="map.html">Street Map</a>
+      <a href="front-door.html" aria-current="page">From Your Door</a>
+      <a href="spending-plan.html">Spending Plan</a>
+      <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
     </nav>
   </details>
   <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch to dark mode">
@@ -246,7 +245,7 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
         <li><strong>Jobs</strong> are 2024 Census counts by block. <strong>Groceries</strong> are supermarkets and grocers, not convenience stores. <strong>Parks</strong> are City of Austin parks. <strong>Frequent bus stops</strong> have one route coming about every 15 minutes on weekdays. Clinics, groceries and libraries come from OpenStreetMap and will miss some places.</li>
         <li>A project counts here once it is finished or under construction, by the City's tracker in November 2026. Projects the City only lists as active do not count. This is an independent analysis, not a City of Austin page.</li>
       </ul>
-      <p class="small"><a href="index.html">Read the full method</a> or <a href="map.html">see every ranked street</a>.</p>
+      <p class="small"><a href="evaluation.html#methodology">Read the full methodology</a>, <a href="spending-plan.html">explore the Spending Plan</a>, or <a href="map.html">see every ranked street</a>.</p>
     </details>
   </div>
 </main>
@@ -1029,7 +1028,7 @@ const linkName = k => U[k].street + (U[k].span ? (/^at |^near /.test(U[k].span) 
 const said = t => esc(t).replace(/H-E-B/g, '<span class="nb">H-E-B</span>'), stop = t => /[!?]$/.test(t) ? t : t + ".";
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 function adds(v) { return ORDER.filter(c => v[c] > 0).map(c => `${fmt(v[c])} ${CAT[M.cats[c]][v[c] === 1 ? 1 : 2]}`); }
-const NETWORDS = ["today", "once work under construction is done", "with the first package built", "with the full plan built"];
+const NETWORDS = ["today", "once work under construction is done", "with the $40M Priority Plan built", "with the full plan built"];
 
 // ---------------------------------------------------------------- results
 let TOP = { key: "", list: [], pair: null };
@@ -1154,7 +1153,7 @@ const NOTES = [
   `${M.pkg.label}${/\bmiles?\b/i.test(M.pkg.label) ? "" : `, ${M.pkg.miles} miles`}. Built after the work now under construction.`,
   "Assumes everything in the adopted Bike Plan is built.",
 ];
-const SHORT = ["Today", "Construction done", "Plus first package", "Full Bike Plan"];
+const SHORT = ["Today", "Construction done", "Plus $40M Plan", "Full Bike Plan"];
 function paint() {
   const s = S.net, c = counts[s], w = S.want;
   $("nets").innerHTML = NETS.map((k, i) => `<button type="button" data-i="${i}" aria-pressed="${i === s}"><span class="pct num">${P0(pct(counts[i], w))}%</span><span class="lbl">${SHORT[i]}</span></button>`).join("");

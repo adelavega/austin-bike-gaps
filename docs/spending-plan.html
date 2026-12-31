@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Top-priority spending plan for Austin's bike network: 144 protected bike lane gaps and 11 Neighborhood Bikeways ranked together by commuters reached per dollar." />
+  <title>Austin Bike Gaps: Top-Priority Spending Plan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
+        <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
+        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
+        <a href="spending-plan.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
+        <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
+
+    <!-- Opening Lead -->
+    <header class="space-y-6">
+      <div class="space-y-3 max-w-[68ch]">
+        <div class="text-sm font-semibold" style="color:var(--chart-2)">Investment Roadmap &middot; Protected Lanes + Neighborhood Bikeways</div>
+        <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
+          Where Austin's next bike dollars go furthest
+        </h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+          Funding the first <strong class="text-[var(--foreground)]">$15M</strong> of a combined priority list—<strong class="text-[var(--foreground)]">46 protected bike lane gap closures and 3 Neighborhood Bikeways</strong>—gives roughly <strong class="text-[var(--foreground)]">13,000 additional Austin commuters</strong> a comfortable, direct bike route. That outperforms spending <strong class="text-[var(--foreground)]">$38.8M on protected lanes alone</strong> (~10,200 commuters on the same measure).
+        </p>
+      </div>
+
+      <!-- How This Relates to the Bike Plan & Gaps Analysis -->
+      <section aria-label="How this relates to the Bike Plan evaluation" class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 sm:p-6 space-y-3">
+        <div class="text-sm font-semibold text-[var(--foreground)]">How this spending plan builds on the Bike Plan &amp; Gaps analysis</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-[var(--muted-foreground)] leading-relaxed">
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">1. Adds construction costs &amp; linked pairs</div>
+            The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan &amp; Gaps</a> report scores all 1,219 high-stress segments by need without price tags. Here, we price each stretch and rank projects by <strong class="text-[var(--foreground)]">comfort gained per dollar</strong>—keeping connected stretches together when two links unlock a route as a pair.
+          </div>
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">2. Uses a construction-only baseline</div>
+            Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors can compete on equal footing.
+          </div>
+          <div>
+            <div class="font-semibold text-[var(--foreground)] mb-1">3. Pairs protected lanes with Neighborhood Bikeways</div>
+            Protected lanes close irreplaceable arterial bottlenecks (bridges, short commercial gaps), while <a href="neighborhood-bikeways.html" class="text-[var(--link)] hover:underline">Neighborhood Bikeways</a> open long parallel residential corridors at a fraction of arterial cost. Ranking both together lets each tool work where it fits best.
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- Interactive Budget Explorer -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5 max-w-[60ch]">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Explore impact by budget tier</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters are unlocked from the construction-only baseline (25.1% of commutes &le; 5 mi).
+          </p>
+        </div>
+        <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
+          <button type="button" data-tier="5" class="tier-btn px-3 py-1.5 font-medium nav-tr">$5M</button>
+          <button type="button" data-tier="10" class="tier-btn px-3 py-1.5 font-medium nav-tr">$10M</button>
+          <button type="button" data-tier="15" class="tier-btn px-3 py-1.5 font-medium nav-tr">$15M</button>
+          <button type="button" data-tier="25" class="tier-btn px-3 py-1.5 font-medium nav-tr">$25M</button>
+          <button type="button" data-tier="40" class="tier-btn px-3 py-1.5 font-medium nav-tr">$40M</button>
+          <button type="button" data-tier="68" class="tier-btn px-3 py-1.5 font-medium nav-tr">All $67.8M</button>
+        </div>
+      </div>
+
+      <!-- Live Milestone Strip -->
+      <div id="tierSummary" class="grid grid-cols-2 lg:grid-cols-4 border-y border-[var(--border)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)]"></div>
+      <div id="tierBikeways" class="text-sm text-[var(--muted-foreground)]"></div>
+
+      <!-- Strategy Comparison Chart -->
+      <div class="pt-4 space-y-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-base font-semibold text-[var(--foreground)]">How the combined plan compares against single-mode approaches</h3>
+          <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs" role="group" aria-label="Comparison budget">
+            <button type="button" data-cb="15" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $15M</button>
+            <button type="button" data-cb="40" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $40M</button>
+          </div>
+        </div>
+        <div id="compareBars" class="space-y-3"></div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed max-w-[75ch]">
+          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list (used in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>) scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.4%, +11,338 commuters). All figures reflect modeled access rather than observed ridership.
+        </p>
+      </div>
+    </section>
+
+    <!-- Where Neighborhood Bikeways Land -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="space-y-1.5 max-w-[65ch]">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where Neighborhood Bikeways land in the combined plan</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Three Neighborhood Bikeways—<strong class="text-[var(--foreground)]">East 5th</strong> (#19), <strong class="text-[var(--foreground)]">South 5th</strong> (#25), and <strong class="text-[var(--foreground)]">Bluebonnet &amp; Clawson</strong> (#26)—earn spots in the first $10M alongside Austin's highest-return arterial gap closures.
+          </p>
+        </div>
+        <a href="neighborhood-bikeways.html" class="text-sm font-semibold text-[var(--link)] hover:underline shrink-0">Explore all 11 Neighborhood Bikeways &rarr;</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2.5 pr-3 font-medium">Rank</th>
+              <th class="py-2.5 px-3 font-medium">Neighborhood Bikeway</th>
+              <th class="py-2.5 px-3 text-right font-medium">Length</th>
+              <th class="py-2.5 px-3 text-right font-medium">Est. cost</th>
+              <th class="py-2.5 px-3 text-right font-medium">Cumulative spend</th>
+              <th class="py-2.5 px-3 text-right font-medium">New commuters</th>
+              <th class="py-2.5 px-3 text-right font-medium">In top $20M (6 tests)</th>
+              <th class="py-2.5 pl-3 text-right font-medium">Deep dive</th>
+            </tr>
+          </thead>
+          <tbody id="nbLandBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+        </table>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        South 5th appears in the first $20M in 5 of 6 sensitivity tests; it drops to ~$22M only in the scenario that removes traffic diverters. Across all 155 projects, 44 projects totaling $10.1M appear in the first $20M under every sensitivity test (rank correlation 0.91&ndash;0.97).
+      </p>
+    </section>
+
+    <!-- Full Searchable Project List -->
+    <section id="project-list" class="pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5 max-w-[62ch]">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Full ranked project list</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Filter by budget cap, facility type, or Council District. Switch tabs to inspect the protected-lanes-only $40M package featured in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>.
+          </p>
+        </div>
+        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="List mode">
+          <button type="button" data-list="one" class="list-btn px-3 py-1.5 font-medium nav-tr">Combined plan (155)</button>
+          <button type="button" data-list="lane40" class="list-btn px-3 py-1.5 font-medium nav-tr">Protected lanes $40M (144)</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center gap-2.5 bg-[var(--card)] border border-[var(--border)] rounded-md p-3 text-sm">
+        <input id="searchInput" type="search" placeholder="Search street, cross-street, or City project..." aria-label="Search projects" class="flex-1 min-w-[200px] bg-[var(--background)] border border-[var(--border)] rounded-md px-3 py-1.5 text-sm text-[var(--foreground)]" />
+        <select id="capFilter" aria-label="Filter by budget cap" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
+          <option value="5">First $5M</option>
+          <option value="10">First $10M</option>
+          <option value="15">First $15M (Phase 1)</option>
+          <option value="25">First $25M</option>
+          <option value="40" selected>First $40M</option>
+          <option value="999">All projects</option>
+        </select>
+        <select id="typeFilter" aria-label="Filter by facility type" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
+          <option value="all">All types</option>
+          <option value="lane">Protected lanes</option>
+          <option value="nb">Neighborhood Bikeways</option>
+        </select>
+        <select id="distFilter" aria-label="Filter by council district" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
+          <option value="all">All districts</option>
+          <option value="1">District 1</option>
+          <option value="2">District 2</option>
+          <option value="3">District 3</option>
+          <option value="4">District 4</option>
+          <option value="5">District 5</option>
+          <option value="6">District 6</option>
+          <option value="7">District 7</option>
+          <option value="8">District 8</option>
+          <option value="9">District 9</option>
+          <option value="10">District 10</option>
+        </select>
+        <span id="filterCount" class="text-xs text-[var(--muted-foreground)] tabular-nums ml-auto"></span>
+      </div>
+
+      <div class="overflow-x-auto border-y border-[var(--border)]">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] bg-[var(--card)]">
+              <th class="py-2.5 pl-2 pr-2 font-medium">#</th>
+              <th class="py-2.5 px-2 font-medium">Street / Corridor</th>
+              <th class="py-2.5 px-2 font-medium">Type</th>
+              <th class="py-2.5 px-2 text-right font-medium">Miles</th>
+              <th class="py-2.5 px-2 text-right font-medium">Est. cost</th>
+              <th class="py-2.5 px-2 text-right font-medium">Running total</th>
+              <th id="thComm" class="py-2.5 px-2 text-right font-medium">+Commuters</th>
+              <th class="py-2.5 px-2 font-medium">Dist.</th>
+              <th class="py-2.5 pl-2 pr-2 font-medium">Treatment &amp; notes</th>
+            </tr>
+          </thead>
+          <tbody id="projBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <button type="button" id="showAllBtn" class="hidden px-3.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-medium nav-tr">Show all matching rows</button>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)] ml-auto">
+          <a href="data/one_list.csv" class="text-[var(--link)] hover:underline font-semibold">Download combined list (CSV) &darr;</a>
+          <a href="data/first_40M_list.csv" class="text-[var(--link)] hover:underline font-semibold">Download $40M lane list (CSV) &darr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Five Complementary Strategies -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-8">
+      <div class="space-y-2 max-w-[65ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies worth pairing with the list</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+          Beyond funding projects strictly in citywide rank order, the same network model highlights five practical policy levers—from finishing a complete central neighborhood network to piggybacking on scheduled street repaving.
+        </p>
+      </div>
+
+      <!-- Strategy 1: Finish One Concentrated Area -->
+      <div class="space-y-3">
+        <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, complete one concentrated neighborhood network</h3>
+        <p class="text-sm text-[var(--muted-foreground)] max-w-[68ch] leading-relaxed">
+          Each row compares spending ~$10M&ndash;$17M to finish a connected network inside one 1.5-mile-radius zone versus spending the same money continuing down the citywide list. In central areas like Downtown &amp; UT or Central East, finishing a complete neighborhood grid reaches two to three times as many commuters.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Focus area (1.5-mi radius)</th>
+                <th class="py-2 px-3 text-right font-medium">Additional spend</th>
+                <th class="py-2 px-3 text-right font-medium">Easy trips inside area</th>
+                <th class="py-2 px-3 text-right font-medium">+Commuters (area plan)</th>
+                <th class="py-2 pl-3 text-right font-medium">Same $ down citywide list</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] tabular-nums">
+              <tr><td class="py-2 pr-3 font-medium">Downtown &amp; UT</td><td class="py-2 px-3 text-right">$9.8M</td><td class="py-2 px-3 text-right">33% &rarr; <strong>69%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+7,800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,600</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Central East</td><td class="py-2 px-3 text-right">$12.8M</td><td class="py-2 px-3 text-right">43% &rarr; <strong>80%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+6,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Inner South</td><td class="py-2 px-3 text-right">$12.3M</td><td class="py-2 px-3 text-right">33% &rarr; <strong>59%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+4,600</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Hyde Park to Mueller</td><td class="py-2 px-3 text-right">$10.2M</td><td class="py-2 px-3 text-right">43% &rarr; <strong>64%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+3,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,700</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Crestview</td><td class="py-2 px-3 text-right">$11.1M</td><td class="py-2 px-3 text-right">51% &rarr; <strong>82%</strong></td><td class="py-2 px-3 text-right">+2,000</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,800</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Riverside &amp; Montopolis</td><td class="py-2 px-3 text-right">$17.4M</td><td class="py-2 px-3 text-right">28% &rarr; <strong>75%</strong></td><td class="py-2 px-3 text-right">+1,400</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,800</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">South Austin</td><td class="py-2 px-3 text-right">$12.1M</td><td class="py-2 px-3 text-right">15% &rarr; <strong>51%</strong></td><td class="py-2 px-3 text-right">+1,300</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,300</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Rundberg / Govalle / Northwest</td><td class="py-2 px-3 text-right">$12&ndash;$14M</td><td class="py-2 px-3 text-right">27&ndash;63% &rarr; <strong>72&ndash;87%</strong></td><td class="py-2 px-3 text-right">+700&ndash;800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400&ndash;3,600</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Strategies 2-5 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-2)">
+          <h3 class="text-base font-semibold text-[var(--foreground)]">2. Pilot traffic diverters on South 5th first</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Targeted half closures on South 5th (~$0.1M&ndash;$0.3M) unlock roughly 40% of the entire corridor's benefit (~590 commuters) at quick-build cost before any curb reconstruction.
+          </p>
+          <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
+        </div>
+        <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
+          <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets—including listed sections of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, Ridgeline, and Tisdale to Grover. Coordinating striping with resurfacing dramatically cuts standalone installation costs.
+          </p>
+        </div>
+        <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-3)">
+          <h3 class="text-base font-semibold text-[var(--foreground)]">4. Safe Routes to public elementary schools</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            About 612,000 Austinites live within 1.5 miles of 99 open AISD elementary schools (38% have an easy route today). A dedicated $15.7M school-access program lifts that to <strong class="text-[var(--foreground)]">55%</strong> (and raises schools where a majority of neighbors have a calm route from 34 to 53).
+          </p>
+        </div>
+        <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-5)">
+          <h3 class="text-base font-semibold text-[var(--foreground)]">5. Partner with UT Austin on two campus bikeways</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Two campus-adjacent Neighborhood Bikeways—San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor (3.6 miles, ~$0.8M)—would open easy routes for ~555 commuters today (~290 after the first $15M), pending university partnership.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Caveats & Sensitivity -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-4">
+      <h2 class="text-[1.25rem] font-bold tracking-[-0.02em]">Limitations &amp; sensitivity checks</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong class="text-[var(--foreground)]">Planning-level costs:</strong> Budgets use typical Austin per-mile unit costs rather than block-level engineering bids. Re-running the $40M list with high-end costs across every project still retains <strong>75%</strong> of the access gain; banning all road diets (building off-street paths instead) retains <strong>64%</strong>.</li>
+          <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all 24 newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
+        </ul>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted so near-term bike dollars are not torn up.</li>
+          <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Top-Priority Spending Plan (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
+        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan &amp; Gaps</a>
+        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
+        <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From Your Door</a>
+        <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":"W Riverside Dr","to":"S Congress Ave","mi":0.14,"cost":0.081,"cum":0.08,"ben":1267.1,"comm":701,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":2,"nb":false,"name":"Northcrest Blvd","from":"E Anderson Ln","to":"W Anderson Ln","mi":0.12,"cost":0.072,"cum":0.15,"ben":594.5,"comm":326,"t20":6,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"Northcrest Blvd. from St. Johns to US 183","tx":0.0,"src":"$40M lane list"},{"rk":3,"nb":false,"name":"W Anderson Ln","from":"Spicewood Springs Rd","to":"Shoal Creek Blvd","mi":0.34,"cost":0.202,"cum":0.35,"ben":139.6,"comm":1,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":4,"nb":false,"name":"Spicewood Springs Rd","from":"W Anderson Ln","to":"Hart Ln","mi":0.39,"cost":0.05,"cum":0.41,"ben":942.2,"comm":557,"t20":6,"work":"Add vertical protection to existing lane","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":5,"nb":false,"name":"Ohlen Rd","from":"Contour Dr","to":"Payton Gin Rd","mi":0.26,"cost":0.05,"cum":0.46,"ben":253.0,"comm":177,"t20":6,"work":"Add vertical protection to existing lane","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":6,"nb":false,"name":"E Braker Ln","from":"Shropshire Blvd","to":"Dawes Pl","mi":0.94,"cost":0.15,"cum":0.6,"ben":722.5,"comm":233,"t20":6,"work":"Add vertical protection to existing lane","dist":"1","note":"The City says buffered lanes were finished in May 2025 (project 3195). Are posts still needed?","proj":"Braker from Worn Sole to Harris Branch","tx":0.0,"src":"$40M lane list"},{"rk":7,"nb":false,"name":"E Cesar Chavez St","from":"Shady Ln","to":"Levander Loop","mi":0.2,"cost":0.122,"cum":0.73,"ben":406.5,"comm":137,"t20":6,"work":"Needs field width check","dist":"3","note":"","proj":"Longhorn Dam Phase 2 / North Shore Trail between Pleasant Valley and 183","tx":0.0,"src":"New gap"},{"rk":8,"nb":false,"name":"S 1st St","from":"W Riverside Dr","to":"W Live Oak St","mi":1.1,"cost":0.662,"cum":1.39,"ben":2201.9,"comm":774,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"3/9","note":"","proj":"South 1st Street Bridge (Between Barton Springs and Cesar Chavez)","tx":0.0,"src":"$40M lane list"},{"rk":9,"nb":false,"name":"W 6th St","from":"Campbell St","to":"Congress Ave","mi":1.36,"cost":1.311,"cum":2.7,"ben":3075.8,"comm":1572,"t20":4,"work":"use a parking lane + road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":10,"nb":false,"name":"W 6th St","from":"W Cesar Chavez St","to":"Campbell St","mi":0.18,"cost":0.05,"cum":2.75,"ben":418.9,"comm":400,"t20":6,"work":"Add vertical protection to existing lane","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":11,"nb":false,"name":"E 11th St","from":"Brazos St","to":"Trinity St","mi":0.18,"cost":0.107,"cum":2.86,"ben":353.2,"comm":197,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":12,"nb":false,"name":"E 5th St","from":"Congress Ave","to":"Neches St","mi":0.32,"cost":0.386,"cum":3.24,"ben":992.2,"comm":797,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":13,"nb":false,"name":"W 11th St","from":"Lavaca St","to":"Colorado St","mi":0.1,"cost":0.061,"cum":3.3,"ben":144.0,"comm":152,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":14,"nb":false,"name":"Lancaster Dr","from":"Barbara Jordan Blvd","to":"E 51st St","mi":0.12,"cost":0.069,"cum":3.37,"ben":184.9,"comm":147,"t20":6,"work":"Narrow travel lanes for protected bikeway","dist":"9","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":15,"nb":false,"name":"E Dean Keeton St","from":"Oldham St","to":"Speedway","mi":0.58,"cost":0.349,"cum":3.72,"ben":807.3,"comm":821,"t20":6,"work":"Add vertical protection to existing lane","dist":"9","note":"Is the Dean Keeton redesign funded, with protected lanes? Parking has to move first","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":16,"nb":false,"name":"Freidrich Ln","from":"Sponberg Dr","to":"Teri Rd","mi":0.61,"cost":0.364,"cum":4.09,"ben":809.1,"comm":431,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":17,"nb":false,"name":"E 51st St","from":"Mueller Blvd","to":"Aldrich St","mi":0.25,"cost":0.151,"cum":4.24,"ben":303.6,"comm":160,"t20":6,"work":"Narrow travel lanes for protected bikeway","dist":"9","note":"","proj":"51st St. from Cameron Rd. to Berkman Dr.","tx":0.0,"src":"$40M lane list"},{"rk":18,"nb":false,"name":"W Gate Blvd","from":"Cohoba Dr","to":"Davis Ln","mi":0.34,"cost":0.05,"cum":4.29,"ben":84.8,"comm":21,"t20":6,"work":"Add vertical protection to existing lane","dist":"5","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":19,"nb":true,"name":"East 5th","from":"Chicon St","to":"Pleasant Valley Rd","mi":0.76,"cost":0.401,"cum":4.69,"ben":704.1,"comm":336,"t20":6,"work":"Slow half a mile of street. No new crossings.","dist":"","note":"It runs beside the Red Line tracks. The City wants a path along part of it, but has not started building one. A path would do the job too.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":20,"nb":false,"name":"S Pleasant Valley Rd","from":"end","to":"E Riverside Dr","mi":0.2,"cost":0.122,"cum":4.81,"ben":184.9,"comm":83,"t20":6,"work":"Narrow travel lanes for protected bikeway","dist":"3","note":"","proj":"Pleasant Valley Rd. from Lakeshore Blvd. to Oltorf St.","tx":0.0,"src":"$40M lane list"},{"rk":21,"nb":false,"name":"Ladera Norte","from":"Far W Blvd","to":"Backtrail Dr","mi":0.14,"cost":0.085,"cum":4.9,"ben":178.6,"comm":12,"t20":6,"work":"Needs field width check","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":22,"nb":false,"name":"Beckett Rd","from":"W William Cannon Dr","to":"Reynolds Rd","mi":0.08,"cost":0.05,"cum":4.95,"ben":73.8,"comm":47,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":23,"nb":false,"name":"Red River St","from":"E 10th St","to":"E 12th St","mi":0.14,"cost":0.083,"cum":5.03,"ben":117.0,"comm":64,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":24,"nb":false,"name":"Westbank Dr","from":"S Capital of Texas Hwy","to":"S Capital of Texas Hwy","mi":0.09,"cost":0.056,"cum":5.08,"ben":67.4,"comm":3,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":25,"nb":true,"name":"South 5th","from":"Barton Springs Rd","to":"Banister Ln","mi":2.7,"cost":1.946,"cum":7.03,"ben":1954.3,"comm":1133,"t20":5,"work":"Slow 2.7 miles of Dawson, South 5th, Cumberland, Ray Wood and Garden Villa, and add traffic diverters in about five places. No new crossings.","dist":"","note":"South 5th carried 3,800 to 6,100 cars a day in 2015. With signs and speed cushions alone, the route would help half as many commuters. Adding traffic diverters there will be a fight, and some of them may move to South 1st.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":26,"nb":true,"name":"Bluebonnet and Clawson","from":"Collier St at Kinney Ave","to":"Saint Elmo Cir","mi":3.04,"cost":1.145,"cum":8.17,"ben":1576.0,"comm":811,"t20":6,"work":"Slow 1.5 miles of Collier, Del Curto, Lightsey, Clawson and Casey. Swap the middle lane for bike lanes on 640 feet of Banister, by Ben White. The detailed plan uses two half closures and carries the route on to Stassney.","dist":"","note":"Banister carried 10,000 cars a day near Ben White in 2015, so riders there depend on the lanes. Del Curto carries about 2,500, which is a lot for a Neighborhood Bikeway. Some blocks are steep.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":27,"nb":false,"name":"Convict Hill Rd","from":"Breezy Pass","to":"Shadowridge Run","mi":0.33,"cost":0.197,"cum":8.37,"ben":208.5,"comm":47,"t20":6,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":28,"nb":false,"name":"City Park Rd","from":"Glenlake Dr","to":"Westminster Glen Ave","mi":0.37,"cost":0.22,"cum":8.59,"ben":187.6,"comm":12,"t20":6,"work":"Speed management / traffic calming","dist":"10","note":"What is the posted limit? At 25 mph it is calm already","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":29,"nb":false,"name":"River Pl Blvd","from":"Big View Dr","to":"Bonaventure Dr","mi":1.19,"cost":0.15,"cum":8.74,"ben":166.5,"comm":11,"t20":6,"work":"Add vertical protection to existing lane","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":30,"nb":false,"name":"Pleasant Valley Rd","from":"Prado St","to":"Halcyon Dr","mi":0.26,"cost":0.05,"cum":8.79,"ben":53.4,"comm":43,"t20":6,"work":"Add vertical protection to existing lane","dist":"3","note":"MetroRapid is under construction here. Does it include a Neighborhood Bikeway?","proj":"Pleasant Valley Rd. N. from 7th St. to Webberville Rd.","tx":0.0,"src":"$40M lane list"},{"rk":31,"nb":false,"name":"E Stassney Ln","from":"S Interstate 35","to":"S I-35 Svrd Nb","mi":0.32,"cost":0.193,"cum":8.98,"ben":221.0,"comm":101,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"Stassney Ln. from  Congress Ave. to IH-35","tx":0.0,"src":"$40M lane list"},{"rk":32,"nb":false,"name":"W Slaughter Ln","from":"S Congress Ave","to":"S Interstate 35","mi":0.11,"cost":0.679,"cum":9.66,"ben":558.4,"comm":161,"t20":6,"work":"Shared-use path behind curb","dist":"5","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":33,"nb":false,"name":"Duval Rd","from":"N Mopac Service Rd","to":"Burnet Rd","mi":0.13,"cost":0.789,"cum":10.45,"ben":729.9,"comm":352,"t20":6,"work":"Shared-use path behind curb","dist":"7","note":"","proj":"Duval Rd. from Jollyville Rd. to Mopac Expy.","tx":1.0,"src":"$40M lane list"},{"rk":34,"nb":false,"name":"Victory Dr","from":"W Ben White Blvd","to":"Prather Ln","mi":0.33,"cost":0.2,"cum":10.65,"ben":208.9,"comm":68,"t20":6,"work":"Speed management / traffic calming","dist":"5","note":"","proj":"Victory Dr. / Pack Saddle Pass from Panther Tr. To Redd St.","tx":0.0,"src":"$40M lane list"},{"rk":35,"nb":false,"name":"E Stassney Ln","from":"Mira Dr","to":"S Congress Ave","mi":0.4,"cost":0.239,"cum":10.89,"ben":179.2,"comm":46,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Stassney Ln. from  Congress Ave. to IH-35","tx":0.0,"src":"$40M lane list"},{"rk":36,"nb":false,"name":"E William Cannon Dr","from":"Meadow Lake Blvd","to":"S Pleasant Valley Rd","mi":0.22,"cost":0.129,"cum":11.02,"ben":124.5,"comm":50,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"William Cannon Dr from IH-35 to Pleasant Valley","tx":0.0,"src":"$40M lane list"},{"rk":37,"nb":false,"name":"N Hampton Dr","from":"Wheless Ln","to":"Northeast Dr","mi":0.28,"cost":0.171,"cum":11.19,"ben":141.3,"comm":66,"t20":6,"work":"use a parking lane","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":38,"nb":false,"name":"Guadalupe St","from":"W 41st St","to":"W Guadalupe St","mi":0.42,"cost":0.249,"cum":11.44,"ben":241.8,"comm":298,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":39,"nb":false,"name":"W 24th St","from":"Windsor Rd","to":"Guadalupe St","mi":0.82,"cost":0.492,"cum":11.93,"ben":240.4,"comm":238,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":40,"nb":false,"name":"Windsor Rd","from":"Hartford Rd","to":"W 24th St","mi":0.22,"cost":0.132,"cum":12.06,"ben":286.7,"comm":241,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":41,"nb":false,"name":"Cooper Ln","from":"Buckingham Pl","to":"Armadillo Rd","mi":0.16,"cost":0.095,"cum":12.16,"ben":91.1,"comm":37,"t20":4,"work":"Needs field width check","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":42,"nb":false,"name":"Montopolis Dr","from":"Kasper St","to":"Bastrop Hwy","mi":1.24,"cost":0.744,"cum":12.9,"ben":694.3,"comm":359,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Montopolis Dr - US183 to Riverside Drive","tx":0.0,"src":"$40M lane list"},{"rk":43,"nb":false,"name":"Red River St","from":"E Dean Keeton St","to":"E 45th St","mi":1.33,"cost":0.657,"cum":13.56,"ben":663.2,"comm":430,"t20":5,"work":"road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":44,"nb":false,"name":"Riata Vista Cir","from":"Diehl Trl","to":"W Parmer Ln","mi":0.25,"cost":0.148,"cum":13.71,"ben":127.8,"comm":8,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":45,"nb":false,"name":"La Crosse Ave","from":"end","to":"Rhett Butler Dr","mi":0.68,"cost":0.409,"cum":14.12,"ben":362.5,"comm":22,"t20":6,"work":"Speed management / traffic calming","dist":"8","note":"Is speed management 22B on hold, or set for 2026?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":46,"nb":false,"name":"W 7th St","from":"Guadalupe St","to":"Congress Ave","mi":0.22,"cost":0.131,"cum":14.25,"ben":106.6,"comm":68,"t20":6,"work":"Needs field width check","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":47,"nb":false,"name":"Park Bend Dr","from":"Waters Park Rd","to":"past Renfert Way","mi":0.7,"cost":0.421,"cum":14.67,"ben":335.6,"comm":141,"t20":5,"work":"use a parking lane","dist":"7","note":"","proj":"","tx":0.05,"src":"$40M lane list"},{"rk":48,"nb":false,"name":"Ohlen Rd","from":"Burnet Rd","to":"Bowling Green Dr","mi":0.05,"cost":0.05,"cum":14.72,"ben":39.4,"comm":30,"t20":6,"work":"Road diet (reallocate motor lane)","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":49,"nb":false,"name":"Mearns Meadow Blvd","from":"Quail Blvd","to":"Neans Dr","mi":0.31,"cost":0.188,"cum":14.91,"ben":145.5,"comm":88,"t20":6,"work":"use a parking lane","dist":"4","note":"","proj":"Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.","tx":0.0,"src":"$40M lane list"},{"rk":50,"nb":false,"name":"Quicksilver Blvd","from":"Bluff Springs Rd","to":"Jenibeth Ln","mi":0.26,"cost":0.158,"cum":15.07,"ben":115.6,"comm":41,"t20":6,"work":"use a parking lane","dist":"2","note":"Going in with 2026 resurfacing, or on hold (project 3290)?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":51,"nb":false,"name":"E William Cannon Dr","from":"W William Cannon Dr","to":"S Interstate 35","mi":0.68,"cost":0.411,"cum":15.48,"ben":323.5,"comm":135,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"William Cannon Dr from IH-35 to Pleasant Valley","tx":0.0,"src":"$40M lane list"},{"rk":52,"nb":false,"name":"San Felipe Blvd","from":"Los Indios Trl","to":"Los Indios Trl","mi":0.09,"cost":0.054,"cum":15.53,"ben":35.7,"comm":6,"t20":6,"work":"use a parking lane","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":53,"nb":false,"name":"Rutherford Ln","from":"Brettonwoods Ln","to":"Centre Creek Dr","mi":0.93,"cost":0.556,"cum":16.09,"ben":501.6,"comm":233,"t20":5,"work":"narrower travel lanes + road diet","dist":"1/4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":54,"nb":false,"name":"E 51st St","from":"Airport Blvd","to":"Clarkson Ave","mi":0.02,"cost":0.111,"cum":16.2,"ben":77.3,"comm":57,"t20":5,"work":"Shared-use path behind curb","dist":"9","note":"Does the Red Line Trail close this gap?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":55,"nb":false,"name":"W 5th St","from":"Baylor St","to":"Congress Ave","mi":0.67,"cost":0.808,"cum":17.01,"ben":531.2,"comm":376,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":56,"nb":false,"name":"S Congress Ave","from":"E Mockingbird Ln","to":"Ramble Ln","mi":0.24,"cost":1.435,"cum":18.44,"ben":878.7,"comm":556,"t20":5,"work":"Shared-use path behind curb","dist":"3","note":"","proj":"Congress Ave. from Mockingbird Ln. to Wasson Rd.","tx":1.0,"src":"New gap"},{"rk":57,"nb":false,"name":"Balcones Woods Dr","from":"Santa Cruz Dr","to":"Jollyville Rd","mi":0.42,"cost":0.255,"cum":18.7,"ben":147.8,"comm":41,"t20":6,"work":"road diet + narrower travel lanes","dist":"7/10","note":"183 North lists plain lanes. Can posts be added?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":58,"nb":false,"name":"Lamplight Village Ave","from":"Lamplight Village Cir","to":"Scofield Ln","mi":0.32,"cost":0.195,"cum":18.89,"ben":116.8,"comm":10,"t20":5,"work":"use a parking lane","dist":"7","note":"","proj":"Lamplight Village from 500' S of Parmer to Scofield Ridge","tx":0.0,"src":"$40M lane list"},{"rk":59,"nb":false,"name":"Thompkins Dr","from":"Larkins Ln","to":"Gatehouse Dr","mi":0.25,"cost":0.152,"cum":19.04,"ben":51.7,"comm":23,"t20":3,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":60,"nb":false,"name":"Thompkins Dr","from":"Trotwood Dr","to":"E Yager Ln","mi":0.19,"cost":0.113,"cum":19.16,"ben":122.4,"comm":15,"t20":5,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":61,"nb":false,"name":"Barrington Way","from":"Parliament Pl","to":"Research Blvd","mi":0.22,"cost":0.132,"cum":19.29,"ben":83.1,"comm":16,"t20":5,"work":"use a parking lane","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":62,"nb":false,"name":"W Dean Keeton St","from":"University Ave","to":"Whitis Ave","mi":0.06,"cost":0.05,"cum":19.34,"ben":26.8,"comm":19,"t20":2,"work":"Add vertical protection to existing lane","dist":"9","note":"Is the Dean Keeton redesign funded through construction?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":63,"nb":false,"name":"Old Koenig Ln","from":"W Koenig Ln","to":"Sunshine Dr","mi":0.06,"cost":0.05,"cum":19.39,"ben":32.8,"comm":9,"t20":5,"work":"Road diet (reallocate motor lane)","dist":"7","note":"","proj":"","tx":1.0,"src":"$40M lane list"},{"rk":64,"nb":false,"name":"Convict Hill Rd","from":"Woodcreek Rd","to":"Flaming Oak Pl","mi":0.5,"cost":0.302,"cum":19.69,"ben":160.8,"comm":50,"t20":4,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":65,"nb":false,"name":"Tech Ridge Blvd","from":"W Yager Ln","to":"N Interstate 35","mi":0.05,"cost":0.05,"cum":19.74,"ben":80.4,"comm":35,"t20":2,"work":"Add vertical protection to existing lane","dist":"1","note":"Does the I-35 North project rebuild this approach?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":66,"nb":false,"name":"S Lamar Blvd","from":"Menchaca Rd","to":"Bluebonnet Ln","mi":0.27,"cost":1.627,"cum":21.37,"ben":829.6,"comm":569,"t20":1,"work":"Shared-use path behind curb","dist":"5","note":"","proj":"South Lamar Blvd. from South of Barton Springs Rd. to US 290]","tx":1.0,"src":"New gap"},{"rk":67,"nb":false,"name":"Los Cielos Blvd","from":"Universe Cir","to":"Ross Rd","mi":0.04,"cost":0.05,"cum":21.42,"ben":24.6,"comm":0,"t20":2,"work":"Speed management / traffic calming","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":68,"nb":false,"name":"E 6th St","from":"Congress Ave","to":"Red River St","mi":0.32,"cost":0.383,"cum":21.8,"ben":198.5,"comm":178,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":69,"nb":true,"name":"East 2nd","from":"Waller St","to":"Pleasant Valley Rd","mi":1.28,"cost":0.919,"cum":22.72,"ben":463.9,"comm":243,"t20":3,"work":"Slow 1.3 miles of street. No new crossings.","dist":"","note":"East 2nd carried 2,900 cars a day in 2010. With traffic diverters, it would do about twice as much as a protected lane on Cesar Chavez beside it.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":70,"nb":false,"name":"N Lake Creek Pkwy","from":"School House Ln","to":"Research Blvd","mi":0.28,"cost":0.171,"cum":22.89,"ben":83.7,"comm":27,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":71,"nb":false,"name":"Spicewood Springs Rd","from":"Old Lampasas Trl","to":"Bintliff Dr","mi":0.51,"cost":0.307,"cum":23.2,"ben":96.0,"comm":2,"t20":2,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":72,"nb":false,"name":"Scotland Well Dr","from":"Lockleven Loop","to":"Spicewood Springs Rd","mi":0.14,"cost":0.086,"cum":23.28,"ben":59.6,"comm":8,"t20":2,"work":"Speed management / traffic calming","dist":"6","note":"Two lanes or three? With two it is calm already","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":73,"nb":false,"name":"E Oltorf St","from":"S Pleasant Valley Rd","to":"Alvin Devane Blvd","mi":1.18,"cost":0.709,"cum":23.99,"ben":311.6,"comm":84,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Oltorf St. from Willow Creek Dr. to Montopolis Dr.","tx":0.0,"src":"$40M lane list"},{"rk":74,"nb":true,"name":"Woodhue","from":"Speer Ln","to":"Matthews Ln","mi":0.73,"cost":0.527,"cum":24.52,"ben":249.4,"comm":135,"t20":3,"work":"Slow 0.7 miles of street. No new crossings. The detailed plan uses speed cushions and one half closure, or a protected lane instead.","dist":"","note":"It carried up to 3,800 cars a day in 2010, too many to share unless cars are slowed and some turned away, or bikes get a lane.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":75,"nb":false,"name":"La Crosse Ave","from":"Spruce Canyon Dr","to":"Sky Rock Dr","mi":0.49,"cost":0.296,"cum":24.81,"ben":168.1,"comm":41,"t20":1,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":76,"nb":false,"name":"Stonehollow Dr","from":"Metric Blvd","to":"end","mi":0.92,"cost":0.553,"cum":25.37,"ben":261.5,"comm":109,"t20":1,"work":"speed limit or calming + cannot tell","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":77,"nb":false,"name":"Metric Blvd","from":"end","to":"Northern Walnut Creek Trl","mi":0.21,"cost":1.234,"cum":26.6,"ben":555.8,"comm":336,"t20":1,"work":"Shared-use path behind curb","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":78,"nb":false,"name":"W Gate Blvd","from":"W Slaughter Ln","to":"Nesbit Dr","mi":0.37,"cost":0.223,"cum":26.82,"ben":121.8,"comm":19,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"5","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":79,"nb":false,"name":"Republic of Texas Blvd","from":"Southwest Pkwy","to":"Travis Country Cir","mi":0.14,"cost":0.086,"cum":26.91,"ben":39.6,"comm":4,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"8","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":80,"nb":false,"name":"Coronado Hills Dr","from":"Berkman Dr","to":"Brookhollow Dr","mi":0.27,"cost":0.163,"cum":27.07,"ben":65.3,"comm":22,"t20":0,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":81,"nb":false,"name":"Enfield Rd","from":"Kent Ln","to":"Forest Trl","mi":0.13,"cost":0.08,"cum":27.15,"ben":51.6,"comm":32,"t20":1,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":82,"nb":false,"name":"W Braker Ln","from":"Jollyville Rd","to":"Seton Center Pkwy","mi":0.51,"cost":0.308,"cum":27.46,"ben":0.0,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"7/10","note":"Project 2888 is adding plain lanes. Can they be protected now?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":83,"nb":false,"name":"W Braker Ln","from":"W Balcones Center Dr","to":"N Mopac Service Rd","mi":0.37,"cost":0.219,"cum":27.68,"ben":18.5,"comm":1,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"7","note":"Project 2888 is adding plain lanes. Can they be protected now?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":84,"nb":false,"name":"Jollyville Rd","from":"Arboretum Blvd","to":"Taylor Draper Ln","mi":1.16,"cost":0.697,"cum":28.38,"ben":485.5,"comm":110,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":85,"nb":false,"name":"S Mopac Service Rd","from":"","to":"","mi":0.31,"cost":1.871,"cum":30.25,"ben":719.7,"comm":80,"t20":0,"work":"Shared-use path behind curb","dist":"8","note":"","proj":"","tx":1.0,"src":"New gap"},{"rk":86,"nb":false,"name":"Latta Dr","from":"Islander Dr","to":"Violet Crown Trl","mi":0.18,"cost":0.105,"cum":30.35,"ben":39.8,"comm":11,"t20":0,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"Latta Dr/Brush Country from Nairn to William Cannon","tx":0.0,"src":"$40M lane list"},{"rk":87,"nb":false,"name":"Thaxton Rd","from":"Panadero Dr","to":"Bramble Bush Dr","mi":0.3,"cost":0.177,"cum":30.53,"ben":74.7,"comm":15,"t20":0,"work":"use a parking lane","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":88,"nb":false,"name":"Meadow Lake Blvd","from":"Blue Meadow Dr","to":"E William Cannon Dr","mi":0.37,"cost":0.219,"cum":30.75,"ben":65.9,"comm":18,"t20":1,"work":"use a parking lane","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":89,"nb":false,"name":"Quicksilver Blvd","from":"Poinsetta Ln","to":"Meadow Lake Blvd","mi":0.29,"cost":0.175,"cum":30.92,"ben":103.0,"comm":7,"t20":0,"work":"use a parking lane","dist":"2","note":"Going in with 2026 resurfacing, or on hold (project 3290)?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":90,"nb":true,"name":"Northwest Hills to Jefferson","from":"N Hills Dr at E Hill Dr","to":"Gaston Ave at Wooldridge Dr","mi":4.88,"cost":2.702,"cum":33.63,"ben":1074.2,"comm":641,"t20":1,"work":"Slow 2.4 miles of street, build a 410-foot path along RM 2222 to the signal, and add a beacon on Balcones at Parkcrest.","dist":"","note":"RM 2222 is a state road, so the state must agree. The City recommends a signal on Balcones but has no money for it. Bull Creek and Hancock carry about 8,000 cars a day, so those parts rely on their lanes. It climbs about 200 feet, so riders who avoid hills gain little from it.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":91,"nb":false,"name":"Cross Park Dr","from":"Future Dr","to":"Cameron Rd","mi":0.39,"cost":0.232,"cum":33.86,"ben":91.9,"comm":31,"t20":0,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":92,"nb":true,"name":"Medical Parkway to Woodrow","from":"Wabash Ave at W 31st St","to":"Morrow St","mi":3.91,"cost":0.683,"cum":34.54,"ben":253.0,"comm":207,"t20":2,"work":"Slow 1 mile of Wabash, W 44th, Ramsey and W 49th. No new crossings.","dist":"","note":"Medical Parkway and southern Woodrow have painted lanes only, beside 4,000 to 8,000 cars a day. Riders wary of traffic may want more there.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":93,"nb":false,"name":"S 1st St","from":"W Dittmar Rd","to":"FM 1626","mi":2.85,"cost":1.299,"cum":35.84,"ben":700.4,"comm":113,"t20":0,"work":"posts or curb on existing lane + road diet","dist":"2/5","note":"","proj":"1st St. S. from Slaughter Ln. to FM 1626","tx":0.0,"src":"$40M lane list"},{"rk":94,"nb":false,"name":"W Gate Blvd","from":"Cornish Cir","to":"Manassas Dr","mi":1.02,"cost":0.613,"cum":36.45,"ben":285.8,"comm":70,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":95,"nb":true,"name":"Wilson","from":"S Lamar Blvd at Evergreen Ave","to":"S Congress Ave at Coleman St","mi":2.04,"cost":2.233,"cum":38.69,"ben":654.7,"comm":548,"t20":0,"work":"Slow 1.5 miles of street and add beacons on W Oltorf at Wilson and on South Lamar at Collier. The detailed plan uses speed cushions and two half closures.","dist":"","note":"The City has turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more. The route also zigzags: six turns. The City has designed a signal at South Lamar but not started it, so we count the cost of one.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":96,"nb":false,"name":"E US Hwy 290","from":"Enterprise Ct","to":"Northeast Dr","mi":0.33,"cost":0.195,"cum":38.88,"ben":42.7,"comm":15,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"US 290 from Airport to US 183","tx":1.0,"src":"$40M lane list"},{"rk":97,"nb":false,"name":"Menchaca Rd","from":"Redd St","to":"S Lamar Blvd","mi":1.18,"cost":0.709,"cum":39.59,"ben":215.2,"comm":97,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":98,"nb":false,"name":"Amherst Dr","from":"Duval Rd","to":"Cassady Dr","mi":0.58,"cost":0.348,"cum":39.94,"ben":93.7,"comm":35,"t20":0,"work":"Speed management / traffic calming","dist":"7","note":"One record says buffered lanes are in. Are they?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":99,"nb":false,"name":"Pond Springs Rd","from":"Research Blvd, south end","to":"Research Blvd, north end","mi":1.84,"cost":1.104,"cum":41.04,"ben":177.7,"comm":51,"t20":0,"work":"narrower travel lanes + speed limit or calming","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":100,"nb":false,"name":"Anderson Mill Rd","from":"Tilghman Trl","to":"end","mi":0.93,"cost":0.367,"cum":41.41,"ben":245.4,"comm":42,"t20":0,"work":"Add vertical protection to existing lane","dist":"6","note":"","proj":"Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.","tx":0.0,"src":"$40M lane list"},{"rk":101,"nb":false,"name":"E Koenig Ln","from":"Airport Blvd","to":"Clayton Ln","mi":0.3,"cost":0.178,"cum":41.59,"ben":59.0,"comm":54,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"4","note":"","proj":"US 290 from Airport to US 183","tx":1.0,"src":"$40M lane list"},{"rk":102,"nb":false,"name":"W Braker Ln","from":"N Mopac Service Rd","to":"Burnet Rd","mi":0.66,"cost":3.943,"cum":45.53,"ben":1188.2,"comm":457,"t20":0,"work":"Shared-use path behind curb","dist":"7","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":103,"nb":false,"name":"Arboretum Blvd","from":"end","to":"Great Hills Trl","mi":0.43,"cost":0.257,"cum":45.79,"ben":93.1,"comm":49,"t20":0,"work":"use a parking lane","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":104,"nb":false,"name":"Rockwood Ln","from":"W Anderson Ln","to":"Crosscreek Dr","mi":0.71,"cost":0.425,"cum":46.21,"ben":133.4,"comm":100,"t20":0,"work":"Needs field width check","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":105,"nb":false,"name":"W 12th St","from":"Colorado St","to":"N Lamar Blvd","mi":0.56,"cost":0.336,"cum":46.55,"ben":101.1,"comm":77,"t20":1,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":106,"nb":false,"name":"E Stassney Ln","from":"S Pleasant Valley Rd","to":"Teri Rd","mi":0.89,"cost":0.533,"cum":47.08,"ben":142.8,"comm":43,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":107,"nb":false,"name":"Stonelake Blvd","from":"Research Blvd","to":"W Braker Ln","mi":1.13,"cost":0.678,"cum":47.76,"ben":207.7,"comm":57,"t20":0,"work":"Needs field width check","dist":"7","note":"","proj":"Stonelake from 183 to Braker","tx":0.0,"src":"$40M lane list"},{"rk":108,"nb":true,"name":"Tisdale to Grover","from":"US 183 at Fairfield Dr","to":"N Lamar Blvd at Houston St","mi":3.21,"cost":2.59,"cum":50.35,"ben":613.6,"comm":382,"t20":0,"work":"Slow 2.8 miles of Kromer, Tisdale, Grover and Houston, and add a beacon on W Anderson at Tisdale. The detailed plan needs no traffic diverters: speed cushions north of Romeria, then a protected lane on Grover to North Loop.","dist":"","note":"Grover carried about 3,700 cars a day in 2015, too many to share south of Romeria without its own lane. It runs only 1,000 feet from the bike lanes on Woodrow. We checked City records for it, but it has not had the reviews the others had.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":109,"nb":false,"name":"Fairfield Dr","from":"Research Blvd","to":"Research Blvd","mi":0.02,"cost":0.05,"cum":50.4,"ben":25.0,"comm":25,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":110,"nb":false,"name":"Wayne Riddell Loop","from":"Clubhouse Turn","to":"Lord Derby Dr","mi":0.13,"cost":0.079,"cum":50.48,"ben":28.8,"comm":5,"t20":0,"work":"Speed management / traffic calming","dist":"5","note":"","proj":"","tx":0.0,"src":"New gap"},{"rk":111,"nb":false,"name":"Brodie Ln","from":"Convict Hill Rd","to":"Davis Ln","mi":1.27,"cost":0.636,"cum":51.12,"ben":154.5,"comm":36,"t20":0,"work":"narrower travel lanes + posts or curb on existing lane","dist":"5/8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":112,"nb":false,"name":"Convict Hill Rd","from":"Lochinvar St","to":"Brodie Ln","mi":0.13,"cost":0.079,"cum":51.19,"ben":22.8,"comm":2,"t20":0,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":113,"nb":false,"name":"Red River St","from":"E 4th St","to":"E 7th St","mi":0.2,"cost":0.119,"cum":51.31,"ben":26.4,"comm":31,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":114,"nb":false,"name":"W Rundberg Ln","from":"Hunters Trace","to":"W Loop","mi":0.62,"cost":0.37,"cum":51.68,"ben":55.7,"comm":14,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"4","note":"Does transit project 3550 include a Neighborhood Bikeway here?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":115,"nb":false,"name":"Bilbrook Pl","from":"Messinger Way","to":"W Slaughter Ln","mi":0.3,"cost":0.183,"cum":51.87,"ben":38.5,"comm":8,"t20":0,"work":"Speed management / traffic calming","dist":"5","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":116,"nb":true,"name":"Merriwood and Lunar","from":"S Congress Ave at Ainsworth St","to":"W Dittmar Rd","mi":1.8,"cost":1.298,"cum":53.16,"ben":246.7,"comm":165,"t20":0,"work":"Slow 1.8 miles of Ainsworth, Merriwood, Sunstrip and Lunar. No new crossings. The detailed plan starts with speed cushions, then adds one half closure if they are not enough.","dist":"","note":"It helps few people until the big streets around it get lanes. Lunar carried 3,400 cars a day in 2015, so Lunar Drive needs cushions and perhaps one half closure.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":117,"nb":false,"name":"Wheless Ln","from":"Wheless Cove","to":"Manor Rd","mi":0.18,"cost":0.108,"cum":53.27,"ben":91.2,"comm":60,"t20":1,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":118,"nb":true,"name":"Monroe","from":"S Lamar Blvd at Evergreen Ave","to":"E Riverside Dr at Kenwood Ave","mi":2.26,"cost":1.181,"cum":54.45,"ben":224.2,"comm":144,"t20":0,"work":"Slow 2 miles of street and add a beacon on South Lamar at Collier.","dist":"","note":"It shares the South Lamar beacon and its first third of a mile with the Wilson route, and a quarter mile with South 5th. The signal at East Riverside is still under construction. It has hills.","proj":"","tx":0.0,"src":"Neighborhood Bikeway"},{"rk":119,"nb":false,"name":"Mearns Meadow Blvd","from":"Robinwood Cir","to":"Boyer Blvd","mi":0.26,"cost":0.155,"cum":54.61,"ben":28.4,"comm":27,"t20":0,"work":"use a parking lane","dist":"4","note":"","proj":"Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.","tx":0.0,"src":"$40M lane list"},{"rk":120,"nb":false,"name":"E 7th St","from":"Congress Ave","to":"Red River St","mi":0.28,"cost":0.335,"cum":54.94,"ben":56.9,"comm":45,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":121,"nb":false,"name":"W Slaughter Ln","from":"Vinemont Dr","to":"Barstow Ave","mi":0.37,"cost":0.224,"cum":55.17,"ben":37.4,"comm":14,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"Slaughter Ln. from FM 1826 to Vertex Rd.","tx":0.0,"src":"$40M lane list"},{"rk":122,"nb":false,"name":"S 1st St","from":"Elderberry Dr","to":"Eberhart Ln","mi":0.98,"cost":0.588,"cum":55.76,"ben":92.7,"comm":39,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":123,"nb":false,"name":"Jollyville Rd","from":"Secrest Dr","to":"Barrington Way","mi":1.34,"cost":0.803,"cum":56.56,"ben":105.6,"comm":37,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":124,"nb":false,"name":"W 38th St","from":"W Ave","to":"Ave B","mi":0.4,"cost":0.219,"cum":56.78,"ben":32.8,"comm":15,"t20":0,"work":"road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":125,"nb":false,"name":"Northgate Blvd","from":"Research Blvd","to":"W Rundberg Ln","mi":0.4,"cost":0.239,"cum":57.02,"ben":16.3,"comm":5,"t20":0,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":126,"nb":false,"name":"Vargas Rd","from":"Porter St","to":"E Riverside Dr","mi":0.44,"cost":0.264,"cum":57.28,"ben":34.3,"comm":7,"t20":0,"work":"use a parking lane","dist":"3","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":127,"nb":false,"name":"Avery Ranch Blvd","from":"Double Eagle Pass","to":"O'Connor Dr","mi":0.84,"cost":0.504,"cum":57.78,"ben":44.6,"comm":1,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":128,"nb":false,"name":"W Rundberg Ln","from":"Grouse Meadow Ln","to":"Collinfield Dr","mi":0.23,"cost":0.14,"cum":57.92,"ben":15.4,"comm":9,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"4","note":"Does transit project 3550 include a Neighborhood Bikeway here?","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":129,"nb":false,"name":"Masterson Pass","from":"N Lamar Blvd","to":"Georgian Dr","mi":0.33,"cost":0.2,"cum":58.12,"ben":17.3,"comm":2,"t20":0,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":130,"nb":false,"name":"Great Hills Trl","from":"Stonelake Blvd","to":"Arboretum Blvd","mi":0.69,"cost":0.412,"cum":58.54,"ben":28.7,"comm":1,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"7/10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":131,"nb":false,"name":"Hymeadow Dr","from":"Hidden Meadow Dr","to":"Meadowheath Dr","mi":0.43,"cost":0.258,"cum":58.79,"ben":29.1,"comm":7,"t20":0,"work":"Needs field width check","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":132,"nb":false,"name":"Pearce Ln","from":"Ross Rd","to":"Alomar Cove","mi":0.21,"cost":0.081,"cum":58.88,"ben":3.2,"comm":0,"t20":0,"work":"Add vertical protection to existing lane","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":133,"nb":false,"name":"Elm Creek Dr","from":"Blue Meadow Dr","to":"E William Cannon Dr","mi":0.4,"cost":0.241,"cum":59.12,"ben":30.5,"comm":1,"t20":0,"work":"Needs field width check","dist":"2","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":134,"nb":false,"name":"Wells Branch Pkwy","from":"end","to":"S Heatherwilde Blvd","mi":0.72,"cost":0.285,"cum":59.4,"ben":7.6,"comm":1,"t20":0,"work":"Add vertical protection to existing lane","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":135,"nb":false,"name":"Davis Ln","from":"Coastal Dr","to":"Brodie Ln","mi":0.46,"cost":0.181,"cum":59.58,"ben":13.4,"comm":3,"t20":0,"work":"Add vertical protection to existing lane","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":136,"nb":false,"name":"W Braker Ln","from":"Ptarmigan Dr","to":"Bittern Hollow","mi":0.33,"cost":0.2,"cum":59.78,"ben":9.8,"comm":9,"t20":0,"work":"Needs field width check","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":137,"nb":false,"name":"Latta Dr","from":"Muskdeer Dr","to":"Alta Loma Dr","mi":0.27,"cost":0.16,"cum":59.94,"ben":9.7,"comm":0,"t20":0,"work":"Speed management / traffic calming","dist":"8","note":"One record says buffered lanes went in during 2020. Did they?","proj":"Latta Dr from Nairn to Davis","tx":0.0,"src":"$40M lane list"},{"rk":138,"nb":false,"name":"W William Cannon Dr","from":"Escarpment Blvd","to":"Ridge Oak Rd","mi":0.33,"cost":0.2,"cum":60.14,"ben":3.4,"comm":2,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":139,"nb":false,"name":"Oak Knoll Dr","from":"Fireoak Dr","to":"Research Park Loop","mi":0.6,"cost":1.759,"cum":61.9,"ben":24.8,"comm":6,"t20":0,"work":"use a parking lane + path behind curb or rebuild","dist":"10","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":140,"nb":false,"name":"Lakeline Blvd","from":"Staked Plains Dr","to":"Research Blvd","mi":1.0,"cost":0.6,"cum":62.5,"ben":0.0,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"Lakeline Boulevard CAMPO Roadway Expansion","tx":0.0,"src":"$40M lane list"},{"rk":141,"nb":false,"name":"Staked Plains Dr","from":"Lakeline Blvd","to":"Abervil Trl","mi":0.37,"cost":0.222,"cum":62.72,"ben":7.9,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":142,"nb":false,"name":"W MLK Jr Blvd","from":"University Ave","to":"E MLK Jr Blvd","mi":0.13,"cost":0.772,"cum":63.5,"ben":6.8,"comm":5,"t20":0,"work":"Shared-use path behind curb","dist":"9","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":143,"nb":false,"name":"Walsh Tarlton Ln","from":"Sanderling Trl","to":"Bee Caves Rd","mi":0.4,"cost":0.237,"cum":63.73,"ben":0.3,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"Walsh Tarlton from HW360 to Bee Caves Rd.","tx":0.0,"src":"$40M lane list"},{"rk":144,"nb":false,"name":"Balcones Dr","from":"N Hills Dr","to":"Parkcrest Dr","mi":0.95,"cost":0.567,"cum":64.3,"ben":0.4,"comm":0,"t20":0,"work":"narrower travel lanes + road diet + speed limit or calming","dist":"10","note":"","proj":"","tx":0.36,"src":"$40M lane list"},{"rk":145,"nb":false,"name":"W Parmer Ln","from":"Delcour Dr","to":"Riata Vista Cir","mi":0.24,"cost":1.465,"cum":65.76,"ben":0.9,"comm":0,"t20":0,"work":"Shared-use path behind curb","dist":"6","note":"","proj":"","tx":1.0,"src":"$40M lane list"},{"rk":146,"nb":false,"name":"Banister Ln","from":"Marcy St","to":"W Ben White Blvd","mi":0.11,"cost":-0.0,"cum":65.76,"ben":0.0,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"Banister Ln. from Morgan Ln. to Casey St.","tx":0.0,"src":"$40M lane list"},{"rk":147,"nb":false,"name":"E Slaughter Ln","from":"Goodnight Ranch Blvd","to":"Comanche Moon Trl","mi":0.43,"cost":0.17,"cum":65.93,"ben":0.0,"comm":0,"t20":0,"work":"Add vertical protection to existing lane","dist":"2","note":"","proj":"Slaughter Ln. from FM 1826 to Vertex Rd.","tx":0.0,"src":"$40M lane list"},{"rk":148,"nb":false,"name":"N Lake Creek Pkwy","from":"end","to":"Lakeline Mall Dr","mi":0.31,"cost":0.187,"cum":66.12,"ben":0.0,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":149,"nb":false,"name":"Lakeline Mall Dr","from":"Pecan Park Blvd","to":"end","mi":0.98,"cost":0.588,"cum":66.71,"ben":0.0,"comm":0,"t20":0,"work":"narrower travel lanes + speed limit or calming","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":150,"nb":false,"name":"Ridgeline Blvd","from":"Rockstop Blvd","to":"Rockstop Blvd","mi":0.39,"cost":0.231,"cum":66.94,"ben":0.0,"comm":0,"t20":0,"work":"Needs field width check","dist":"6","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":151,"nb":false,"name":"E Cesar Chavez St","from":"Comal St","to":"Robert T Martinez Jr St","mi":0.55,"cost":0.33,"cum":67.27,"ben":0.0,"comm":0,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"3","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":152,"nb":false,"name":"Pleasant Valley Rd","from":"E 7th St","to":"Prado St","mi":0.31,"cost":0.184,"cum":67.45,"ben":0.0,"comm":0,"t20":0,"work":"Road diet (reallocate motor lane)","dist":"3","note":"MetroRapid is under construction here. Does it include a Neighborhood Bikeway?","proj":"Pleasant Valley Rd. N. from 7th St. to Webberville Rd.","tx":0.0,"src":"$40M lane list"},{"rk":153,"nb":false,"name":"N Lamar Blvd","from":"end","to":"end","mi":0.3,"cost":0.178,"cum":67.63,"ben":0.0,"comm":0,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"7","note":"","proj":"Lamar Blvd. from US 183 to IH 35","tx":1.0,"src":"$40M lane list"},{"rk":154,"nb":false,"name":"Hobby Horse Ct","from":"Gault Ln","to":"Gracy Farms Ln","mi":0.14,"cost":0.082,"cum":67.71,"ben":0.0,"comm":0,"t20":0,"work":"Speed management / traffic calming","dist":"7","note":"","proj":"","tx":0.0,"src":"$40M lane list"},{"rk":155,"nb":false,"name":"Lost Creek Blvd","from":"Wilson Heights Dr","to":"S Capital of Texas Hwy","mi":0.17,"cost":0.101,"cum":67.81,"ben":0.0,"comm":0,"t20":0,"work":"Narrow travel lanes for protected bikeway","dist":"8","note":"","proj":"","tx":0.0,"src":"$40M lane list"}],"lane40":[{"rk":1,"name":"E Braker Ln","from":"Shropshire Blvd","to":"Dawes Pl","mi":0.94,"cost":0.15,"cum":0.15,"work":"Add vertical protection to existing lane","dist":"1","note":"The City says buffered lanes were finished in May 2025 (project 3195). Are posts still needed?","proj":"Braker from Worn Sole to Harris Branch","tx":0.0,"ph":false},{"rk":2,"name":"Ohlen Rd","from":"Contour Dr","to":"Payton Gin Rd","mi":0.27,"cost":0.05,"cum":0.2,"work":"Add vertical protection to existing lane","dist":"4","note":"","proj":"","tx":0.0,"ph":false},{"rk":3,"name":"Banister Ln","from":"Marcy St","to":"W Ben White Blvd","mi":0.11,"cost":0.065,"cum":0.27,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"Banister Ln. from Morgan Ln. to Casey St.","tx":0.0,"ph":false},{"rk":4,"name":"E Oltorf St","from":"S Pleasant Valley Rd","to":"Alvin Devane Blvd","mi":1.18,"cost":0.709,"cum":0.97,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Oltorf St. from Willow Creek Dr. to Montopolis Dr.","tx":0.0,"ph":false},{"rk":5,"name":"Red River St","from":"E Dean Keeton St","to":"Keith Ln","mi":0.38,"cost":0.225,"cum":1.2,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":6,"name":"Westbank Dr","from":"S Capital of Texas Hwy","to":"S Capital of Texas Hwy","mi":0.09,"cost":0.056,"cum":1.25,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":7,"name":"River Pl Blvd","from":"Big View Dr","to":"Bonaventure Dr","mi":1.19,"cost":0.15,"cum":1.41,"work":"Add vertical protection to existing lane","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":8,"name":"S 1st St","from":"W Monroe St","to":"W Riverside Dr","mi":0.83,"cost":0.498,"cum":1.9,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"South 1st Street Bridge (Between Barton Springs and Cesar Chavez)","tx":0.0,"ph":false},{"rk":9,"name":"Tech Ridge Blvd","from":"W Yager Ln","to":"N Interstate 35","mi":0.05,"cost":0.05,"cum":1.95,"work":"Add vertical protection to existing lane","dist":"1","note":"Does the I-35 North project rebuild this approach?","proj":"","tx":0.0,"ph":false},{"rk":10,"name":"Spicewood Springs Rd","from":"W Anderson Ln","to":"Hart Ln","mi":0.39,"cost":0.05,"cum":2.0,"work":"Add vertical protection to existing lane","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":11,"name":"W Dean Keeton St","from":"University Ave","to":"Whitis Ave","mi":0.06,"cost":0.05,"cum":2.05,"work":"Add vertical protection to existing lane","dist":"9","note":"Is the Dean Keeton redesign funded through construction?","proj":"","tx":0.0,"ph":false},{"rk":12,"name":"W 5th St","from":"Lavaca St","to":"Congress Ave","mi":0.15,"cost":0.182,"cum":2.23,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":13,"name":"W Anderson Ln","from":"Spicewood Springs Rd","to":"Shoal Creek Blvd","mi":0.34,"cost":0.202,"cum":2.44,"work":"Road diet (reallocate motor lane)","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":14,"name":"W 5th St","from":"Baylor St","to":"W Ave","mi":0.26,"cost":0.313,"cum":2.75,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":15,"name":"W 24th St","from":"Rio Grande St","to":"Guadalupe St","mi":0.23,"cost":0.135,"cum":2.88,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":16,"name":"W 24th St","from":"Windsor Rd","to":"Longview St","mi":0.27,"cost":0.161,"cum":3.05,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":17,"name":"Barton Springs Rd","from":"W Riverside Dr","to":"S Congress Ave","mi":0.14,"cost":0.081,"cum":3.13,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":18,"name":"Northcrest Blvd","from":"E Anderson Ln","to":"W Anderson Ln","mi":0.12,"cost":0.072,"cum":3.2,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"Northcrest Blvd. from St. Johns to US 183","tx":0.0,"ph":false},{"rk":19,"name":"Ladera Norte","from":"Far W Blvd","to":"Backtrail Dr","mi":0.14,"cost":0.085,"cum":3.28,"work":"Needs field width check","dist":"10","note":"","proj":"","tx":0.0,"ph":true},{"rk":20,"name":"Anderson Mill Rd","from":"Tilghman Trl","to":"end","mi":0.93,"cost":0.367,"cum":3.65,"work":"Add vertical protection to existing lane","dist":"6","note":"","proj":"Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.","tx":0.0,"ph":false},{"rk":21,"name":"E William Cannon Dr","from":"Meadow Lake Blvd","to":"S Pleasant Valley Rd","mi":0.21,"cost":0.129,"cum":3.78,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"William Cannon Dr from IH-35 to Pleasant Valley","tx":0.0,"ph":false},{"rk":22,"name":"La Crosse Ave","from":"end","to":"Rhett Butler Dr","mi":0.68,"cost":0.409,"cum":4.19,"work":"Speed management / traffic calming","dist":"8","note":"Is speed management 22B on hold, or set for 2026?","proj":"","tx":0.0,"ph":false},{"rk":23,"name":"Kramer Ln","from":"Domain Dr","to":"Alterra Pkwy","mi":0.27,"cost":0.164,"cum":4.35,"work":"Speed management / traffic calming","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":24,"name":"Victory Dr","from":"W Ben White Blvd","to":"Prather Ln","mi":0.33,"cost":0.2,"cum":4.55,"work":"Speed management / traffic calming","dist":"5","note":"","proj":"Victory Dr. / Pack Saddle Pass from Panther Tr. To Redd St.","tx":0.0,"ph":false},{"rk":25,"name":"Menchaca Rd","from":"Valley View Rd","to":"S Lamar Blvd","mi":0.61,"cost":0.365,"cum":4.92,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":26,"name":"S Pleasant Valley Rd","from":"end","to":"E Riverside Dr","mi":0.2,"cost":0.122,"cum":5.04,"work":"Narrow travel lanes for protected bikeway","dist":"3","note":"","proj":"Pleasant Valley Rd. from Lakeshore Blvd. to Oltorf St.","tx":0.0,"ph":false},{"rk":27,"name":"E William Cannon Dr","from":"W William Cannon Dr","to":"S Interstate 35","mi":0.69,"cost":0.411,"cum":5.45,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"William Cannon Dr from IH-35 to Pleasant Valley","tx":0.0,"ph":false},{"rk":28,"name":"Montopolis Dr","from":"Club Ter","to":"Kasper St","mi":0.57,"cost":0.343,"cum":5.79,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Montopolis Dr - US183 to Riverside Drive","tx":0.0,"ph":false},{"rk":29,"name":"Pond Springs Rd","from":"San Felipe Blvd","to":"Research Blvd","mi":0.29,"cost":0.174,"cum":5.97,"work":"Narrow travel lanes for protected bikeway","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":30,"name":"Pond Springs Rd","from":"Hunters Chase Dr","to":"Cahill Dr","mi":0.31,"cost":0.186,"cum":6.15,"work":"Narrow travel lanes for protected bikeway","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":31,"name":"W Gate Blvd","from":"Cohoba Dr","to":"Davis Ln","mi":0.34,"cost":0.05,"cum":6.2,"work":"Add vertical protection to existing lane","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":32,"name":"W Gate Blvd","from":"Cornish Cir","to":"Manassas Dr","mi":1.02,"cost":0.613,"cum":6.82,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":33,"name":"Stonehollow Dr","from":"Metric Blvd","to":"end","mi":0.92,"cost":0.553,"cum":7.37,"work":"speed limit or calming + cannot tell","dist":"7","note":"","proj":"","tx":0.0,"ph":true},{"rk":34,"name":"Balcones Woods Dr","from":"Santa Cruz Dr","to":"Jollyville Rd","mi":0.42,"cost":0.255,"cum":7.62,"work":"road diet + narrower travel lanes","dist":"7/10","note":"183 North lists plain lanes. Can posts be added?","proj":"","tx":0.0,"ph":false},{"rk":35,"name":"Jollyville Rd","from":"Morado Cir","to":"Taylor Draper Ln","mi":0.71,"cost":0.426,"cum":8.05,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":36,"name":"Jollyville Rd","from":"Arboretum Blvd","to":"Morado Cir","mi":0.45,"cost":0.271,"cum":8.32,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":37,"name":"Arboretum Blvd","from":"end","to":"Great Hills Trl","mi":0.43,"cost":0.257,"cum":8.58,"work":"use a parking lane","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":38,"name":"Ohlen Rd","from":"Burnet Rd","to":"Bowling Green Dr","mi":0.05,"cost":0.05,"cum":8.63,"work":"Road diet (reallocate motor lane)","dist":"4","note":"","proj":"","tx":0.0,"ph":false},{"rk":39,"name":"Thompkins Dr","from":"Trotwood Dr","to":"E Yager Ln","mi":0.19,"cost":0.113,"cum":8.74,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"ph":true},{"rk":40,"name":"E 7th St","from":"Congress Ave","to":"Red River St","mi":0.28,"cost":0.335,"cum":9.08,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":41,"name":"Fairfield Dr","from":"Research Blvd","to":"Research Blvd","mi":0.02,"cost":0.05,"cum":9.13,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"","tx":0.0,"ph":false},{"rk":42,"name":"W Rundberg Ln","from":"Hunters Trace","to":"W Loop","mi":0.62,"cost":0.37,"cum":9.5,"work":"Road diet (reallocate motor lane)","dist":"4","note":"Does transit project 3550 include a Neighborhood Bikeway here?","proj":"","tx":0.0,"ph":false},{"rk":43,"name":"Windsor Rd","from":"Hartford Rd","to":"W 24th St","mi":0.22,"cost":0.132,"cum":9.63,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":44,"name":"Park Bend Dr","from":"end","to":"end","mi":0.34,"cost":0.206,"cum":9.84,"work":"use a parking lane","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":45,"name":"Lamplight Village Ave","from":"Lamplight Village Cir","to":"Scofield Ln","mi":0.32,"cost":0.195,"cum":10.03,"work":"use a parking lane","dist":"7","note":"","proj":"Lamplight Village from 500' S of Parmer to Scofield Ridge","tx":0.0,"ph":false},{"rk":46,"name":"Mearns Meadow Blvd","from":"Quail Blvd","to":"Neans Dr","mi":0.31,"cost":0.188,"cum":10.22,"work":"use a parking lane","dist":"4","note":"","proj":"Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.","tx":0.0,"ph":false},{"rk":47,"name":"Red River St","from":"E 45th St","to":"Keith Ln","mi":0.96,"cost":0.432,"cum":10.65,"work":"road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":48,"name":"W 38th St","from":"W Ave","to":"Ave B","mi":0.4,"cost":0.219,"cum":10.87,"work":"road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":49,"name":"N Hampton Dr","from":"Wheless Ln","to":"Northeast Dr","mi":0.28,"cost":0.171,"cum":11.04,"work":"use a parking lane","dist":"4","note":"","proj":"","tx":0.0,"ph":false},{"rk":50,"name":"Elm Creek Dr","from":"Blue Meadow Dr","to":"E William Cannon Dr","mi":0.4,"cost":0.241,"cum":11.28,"work":"Needs field width check","dist":"2","note":"","proj":"","tx":0.0,"ph":true},{"rk":51,"name":"Wheless Ln","from":"Wheless Cove","to":"Manor Rd","mi":0.18,"cost":0.108,"cum":11.39,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"ph":true},{"rk":52,"name":"Pearce Ln","from":"Ross Rd","to":"Alomar Cove","mi":0.21,"cost":0.081,"cum":11.47,"work":"Add vertical protection to existing lane","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":53,"name":"Cooper Ln","from":"Buckingham Pl","to":"Armadillo Rd","mi":0.16,"cost":0.095,"cum":11.56,"work":"Needs field width check","dist":"2","note":"","proj":"","tx":0.0,"ph":true},{"rk":54,"name":"Menchaca Rd","from":"Redd St","to":"Valley View Rd","mi":0.57,"cost":0.344,"cum":11.91,"work":"Road diet (reallocate motor lane)","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":55,"name":"W 6th St","from":"Campbell St","to":"Rio Grande St","mi":0.95,"cost":0.815,"cum":12.72,"work":"use a parking lane + road diet + posts or curb on existing lane","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":56,"name":"E Stassney Ln","from":"Mira Dr","to":"S Congress Ave","mi":0.4,"cost":0.239,"cum":12.96,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"Stassney Ln. from  Congress Ave. to IH-35","tx":0.0,"ph":false},{"rk":57,"name":"San Felipe Blvd","from":"Los Indios Trl","to":"Los Indios Trl","mi":0.09,"cost":0.054,"cum":13.02,"work":"use a parking lane","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":58,"name":"Barrington Way","from":"Parliament Pl","to":"Research Blvd","mi":0.22,"cost":0.132,"cum":13.15,"work":"use a parking lane","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":59,"name":"E Stassney Ln","from":"S Interstate 35","to":"S I-35 Svrd Nb","mi":0.32,"cost":0.193,"cum":13.34,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"Stassney Ln. from  Congress Ave. to IH-35","tx":0.0,"ph":false},{"rk":60,"name":"E Slaughter Ln","from":"Goodnight Ranch Blvd","to":"Comanche Moon Trl","mi":0.43,"cost":0.17,"cum":13.51,"work":"Add vertical protection to existing lane","dist":"2","note":"","proj":"Slaughter Ln. from FM 1826 to Vertex Rd.","tx":0.0,"ph":false},{"rk":61,"name":"Thaxton Rd","from":"Panadero Dr","to":"Bramble Bush Dr","mi":0.29,"cost":0.177,"cum":13.69,"work":"use a parking lane","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":62,"name":"Brodie Ln","from":"Convict Hill Rd","to":"Davis Ln","mi":1.27,"cost":0.636,"cum":14.32,"work":"narrower travel lanes + posts or curb on existing lane","dist":"5/8","note":"","proj":"","tx":0.0,"ph":false},{"rk":63,"name":"W Braker Ln","from":"Jollyville Rd","to":"Seton Center Pkwy","mi":0.51,"cost":0.308,"cum":14.63,"work":"Road diet (reallocate motor lane)","dist":"7/10","note":"Project 2888 is adding plain lanes. Can they be protected now?","proj":"","tx":0.0,"ph":false},{"rk":64,"name":"Duval Rd","from":"N Mopac Service Rd","to":"Burnet Rd","mi":0.13,"cost":0.789,"cum":15.42,"work":"Shared-use path behind curb","dist":"7","note":"","proj":"Duval Rd. from Jollyville Rd. to Mopac Expy.","tx":1.0,"ph":false},{"rk":65,"name":"N Lake Creek Pkwy","from":"School House Ln","to":"Research Blvd","mi":0.28,"cost":0.171,"cum":15.59,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":66,"name":"Cross Park Dr","from":"Future Dr","to":"Cameron Rd","mi":0.39,"cost":0.232,"cum":15.82,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"ph":true},{"rk":67,"name":"S 1st St","from":"Elderberry Dr","to":"Eberhart Ln","mi":0.98,"cost":0.588,"cum":16.41,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":68,"name":"Scotland Well Dr","from":"Lockleven Loop","to":"Spicewood Springs Rd","mi":0.14,"cost":0.086,"cum":16.5,"work":"Speed management / traffic calming","dist":"6","note":"Two lanes or three? With two it is calm already","proj":"","tx":0.0,"ph":false},{"rk":69,"name":"Spicewood Springs Rd","from":"Old Lampasas Trl","to":"Bintliff Dr","mi":0.51,"cost":0.307,"cum":16.8,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":70,"name":"Pleasant Valley Rd","from":"Prado St","to":"Halcyon Dr","mi":0.26,"cost":0.05,"cum":16.86,"work":"Add vertical protection to existing lane","dist":"3","note":"MetroRapid is under construction here. Does it include a Neighborhood Bikeway?","proj":"Pleasant Valley Rd. N. from 7th St. to Webberville Rd.","tx":0.0,"ph":false},{"rk":71,"name":"Balcones Dr","from":"N Hills Dr","to":"Parkcrest Dr","mi":0.95,"cost":0.567,"cum":17.42,"work":"narrower travel lanes + road diet + speed limit or calming","dist":"10","note":"","proj":"","tx":0.36,"ph":false},{"rk":72,"name":"S 1st St","from":"Southpark Meadows Dr","to":"Wayne Riddell Loop","mi":1.34,"cost":0.529,"cum":17.95,"work":"Add vertical protection to existing lane","dist":"5","note":"","proj":"1st St. S. from Slaughter Ln. to FM 1626","tx":0.0,"ph":false},{"rk":73,"name":"Convict Hill Rd","from":"Breezy Pass","to":"Shadowridge Run","mi":0.33,"cost":0.197,"cum":18.15,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":74,"name":"Staked Plains Dr","from":"Lakeline Blvd","to":"Abervil Trl","mi":0.37,"cost":0.222,"cum":18.37,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":75,"name":"Lakeline Blvd","from":"Staked Plains Dr","to":"Staked Plains Dr","mi":0.28,"cost":0.165,"cum":18.54,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"Lakeline Boulevard CAMPO Roadway Expansion","tx":0.0,"ph":false},{"rk":76,"name":"Lakeline Blvd","from":"Research Blvd","to":"end","mi":0.72,"cost":0.435,"cum":18.97,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"Lakeline Boulevard CAMPO Roadway Expansion","tx":0.0,"ph":false},{"rk":77,"name":"N Lake Creek Pkwy","from":"end","to":"Lakeline Mall Dr","mi":0.31,"cost":0.187,"cum":19.16,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":78,"name":"W Rundberg Ln","from":"Grouse Meadow Ln","to":"Collinfield Dr","mi":0.23,"cost":0.14,"cum":19.3,"work":"Road diet (reallocate motor lane)","dist":"4","note":"Does transit project 3550 include a Neighborhood Bikeway here?","proj":"","tx":0.0,"ph":false},{"rk":79,"name":"W 6th St","from":"W Cesar Chavez St","to":"Campbell St","mi":0.18,"cost":0.05,"cum":19.35,"work":"Add vertical protection to existing lane","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":80,"name":"Beckett Rd","from":"W William Cannon Dr","to":"Reynolds Rd","mi":0.08,"cost":0.05,"cum":19.4,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":81,"name":"Meadow Lake Blvd","from":"Blue Meadow Dr","to":"E William Cannon Dr","mi":0.37,"cost":0.219,"cum":19.62,"work":"use a parking lane","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":82,"name":"Quicksilver Blvd","from":"Poinsetta Ln","to":"Meadow Lake Blvd","mi":0.29,"cost":0.175,"cum":19.79,"work":"use a parking lane","dist":"2","note":"Going in with 2026 resurfacing, or on hold (project 3290)?","proj":"","tx":0.0,"ph":false},{"rk":83,"name":"Rutherford Ln","from":"Brettonwoods Ln","to":"Connor Ln","mi":0.32,"cost":0.194,"cum":19.99,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"","tx":0.0,"ph":false},{"rk":84,"name":"Amherst Dr","from":"Duval Rd","to":"Cassady Dr","mi":0.58,"cost":0.348,"cum":20.34,"work":"Speed management / traffic calming","dist":"7","note":"One record says buffered lanes are in. Are they?","proj":"","tx":0.0,"ph":false},{"rk":85,"name":"Red River St","from":"E 4th St","to":"E 7th St","mi":0.2,"cost":0.119,"cum":20.45,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":86,"name":"Red River St","from":"E 10th St","to":"E 12th St","mi":0.14,"cost":0.083,"cum":20.54,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":87,"name":"Davis Ln","from":"Coastal Dr","to":"Brodie Ln","mi":0.46,"cost":0.181,"cum":20.72,"work":"Add vertical protection to existing lane","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":88,"name":"Thompkins Dr","from":"Larkins Ln","to":"Gatehouse Dr","mi":0.25,"cost":0.152,"cum":20.87,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"ph":true},{"rk":89,"name":"Mearns Meadow Blvd","from":"Robinwood Cir","to":"Boyer Blvd","mi":0.26,"cost":0.155,"cum":21.03,"work":"use a parking lane","dist":"4","note":"","proj":"Mearns Meadow Blvd. from Metric Blvd. to Rutland Dr.","tx":0.0,"ph":false},{"rk":90,"name":"Convict Hill Rd","from":"Lochinvar St","to":"Brodie Ln","mi":0.13,"cost":0.079,"cum":21.11,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":91,"name":"Pond Springs Rd","from":"Cahill Dr","to":"Research Blvd","mi":1.24,"cost":0.744,"cum":21.85,"work":"narrower travel lanes + speed limit or calming","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":92,"name":"S 1st St","from":"W Slaughter Ln","to":"W Dittmar Rd","mi":0.84,"cost":0.504,"cum":22.35,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"1st St. S. from Slaughter Ln. to FM 1626","tx":0.0,"ph":false},{"rk":93,"name":"Masterson Pass","from":"N Lamar Blvd","to":"Georgian Dr","mi":0.33,"cost":0.2,"cum":22.55,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"ph":true},{"rk":94,"name":"Jollyville Rd","from":"Secrest Dr","to":"Argonne Forest Trl","mi":0.96,"cost":0.578,"cum":23.13,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":95,"name":"Hymeadow Dr","from":"Hidden Meadow Dr","to":"Meadowheath Dr","mi":0.43,"cost":0.258,"cum":23.39,"work":"Needs field width check","dist":"6","note":"","proj":"","tx":0.0,"ph":true},{"rk":96,"name":"W 12th St","from":"Colorado St","to":"N Lamar Blvd","mi":0.56,"cost":0.336,"cum":23.73,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":97,"name":"Lakeline Mall Dr","from":"Pecan Park Blvd","to":"end","mi":0.98,"cost":0.588,"cum":24.31,"work":"narrower travel lanes + speed limit or calming","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":98,"name":"Ridgeline Blvd","from":"Rockstop Blvd","to":"Rockstop Blvd","mi":0.39,"cost":0.231,"cum":24.54,"work":"Needs field width check","dist":"6","note":"","proj":"","tx":0.0,"ph":true},{"rk":99,"name":"Avery Ranch Blvd","from":"Double Eagle Pass","to":"O'Connor Dr","mi":0.84,"cost":0.504,"cum":25.05,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":100,"name":"E 51st St","from":"Mueller Blvd","to":"Aldrich St","mi":0.25,"cost":0.151,"cum":25.2,"work":"Narrow travel lanes for protected bikeway","dist":"9","note":"","proj":"51st St. from Cameron Rd. to Berkman Dr.","tx":0.0,"ph":false},{"rk":101,"name":"Old Koenig Ln","from":"W Koenig Ln","to":"Sunshine Dr","mi":0.06,"cost":0.05,"cum":25.25,"work":"Road diet (reallocate motor lane)","dist":"7","note":"","proj":"","tx":1.0,"ph":false},{"rk":102,"name":"City Park Rd","from":"Glenlake Dr","to":"Westminster Glen Ave","mi":0.37,"cost":0.22,"cum":25.47,"work":"Speed management / traffic calming","dist":"10","note":"What is the posted limit? At 25 mph it is calm already","proj":"","tx":0.0,"ph":false},{"rk":103,"name":"Wells Branch Pkwy","from":"end","to":"S Heatherwilde Blvd","mi":0.72,"cost":0.285,"cum":25.75,"work":"Add vertical protection to existing lane","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":104,"name":"Esperanza Crossing","from":"Domain Dr","to":"Burnet Rd","mi":0.35,"cost":0.211,"cum":25.97,"work":"Needs field width check","dist":"7","note":"","proj":"","tx":0.0,"ph":true},{"rk":105,"name":"E Stassney Ln","from":"S Pleasant Valley Rd","to":"Teri Rd","mi":0.89,"cost":0.533,"cum":26.5,"work":"Road diet (reallocate motor lane)","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":106,"name":"Great Hills Trl","from":"Stonelake Blvd","to":"Arboretum Blvd","mi":0.69,"cost":0.412,"cum":26.91,"work":"Road diet (reallocate motor lane)","dist":"7/10","note":"","proj":"","tx":0.0,"ph":false},{"rk":107,"name":"Stonelake Blvd","from":"Research Blvd","to":"W Braker Ln","mi":1.13,"cost":0.678,"cum":27.59,"work":"Needs field width check","dist":"7","note":"","proj":"Stonelake from 183 to Braker","tx":0.0,"ph":true},{"rk":108,"name":"Latta Dr","from":"Muskdeer Dr","to":"Alta Loma Dr","mi":0.27,"cost":0.16,"cum":27.75,"work":"Speed management / traffic calming","dist":"8","note":"One record says buffered lanes went in during 2020. Did they?","proj":"Latta Dr from Nairn to Davis","tx":0.0,"ph":false},{"rk":109,"name":"W Braker Ln","from":"W Balcones Center Dr","to":"N Mopac Service Rd","mi":0.37,"cost":0.219,"cum":27.97,"work":"Road diet (reallocate motor lane)","dist":"7","note":"Project 2888 is adding plain lanes. Can they be protected now?","proj":"","tx":0.0,"ph":false},{"rk":110,"name":"Riata Vista Cir","from":"Diehl Trl","to":"W Parmer Ln","mi":0.25,"cost":0.148,"cum":28.12,"work":"Road diet (reallocate motor lane)","dist":"6","note":"","proj":"","tx":0.0,"ph":false},{"rk":111,"name":"W Parmer Ln","from":"Delcour Dr","to":"Riata Vista Cir","mi":0.24,"cost":1.465,"cum":29.58,"work":"Shared-use path behind curb","dist":"6","note":"","proj":"","tx":1.0,"ph":false},{"rk":112,"name":"E US Hwy 290","from":"Enterprise Ct","to":"Northeast Dr","mi":0.33,"cost":0.195,"cum":29.78,"work":"Narrow travel lanes for protected bikeway","dist":"4","note":"","proj":"US 290 from Airport to US 183","tx":1.0,"ph":false},{"rk":113,"name":"Rockwood Ln","from":"W Anderson Ln","to":"Firwood Dr","mi":0.33,"cost":0.197,"cum":29.97,"work":"Needs field width check","dist":"7","note":"","proj":"","tx":0.0,"ph":true},{"rk":114,"name":"E Cesar Chavez St","from":"Chicon St","to":"Robert T Martinez Junior St","mi":0.27,"cost":0.162,"cum":30.14,"work":"Narrow travel lanes for protected bikeway","dist":"3","note":"","proj":"","tx":0.0,"ph":false},{"rk":115,"name":"Los Cielos Blvd","from":"Universe Cir","to":"Ross Rd","mi":0.04,"cost":0.05,"cum":30.19,"work":"Speed management / traffic calming","dist":"2","note":"","proj":"","tx":0.0,"ph":false},{"rk":116,"name":"Coronado Hills Dr","from":"Berkman Dr","to":"Brookhollow Dr","mi":0.27,"cost":0.163,"cum":30.35,"work":"Needs field width check","dist":"1","note":"","proj":"","tx":0.0,"ph":true},{"rk":117,"name":"W Braker Ln","from":"Ptarmigan Dr","to":"Bittern Hollow","mi":0.33,"cost":0.2,"cum":30.55,"work":"Needs field width check","dist":"7","note":"","proj":"","tx":0.0,"ph":true},{"rk":118,"name":"E 51st St","from":"Airport Blvd","to":"Clarkson Ave","mi":0.02,"cost":0.111,"cum":30.66,"work":"Shared-use path behind curb","dist":"9","note":"Does the Red Line Trail close this gap?","proj":"","tx":0.0,"ph":false},{"rk":119,"name":"Bilbrook Pl","from":"Messinger Way","to":"W Slaughter Ln","mi":0.3,"cost":0.183,"cum":30.84,"work":"Speed management / traffic calming","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":120,"name":"Pleasant Valley Rd","from":"E 7th St","to":"Prado St","mi":0.31,"cost":0.184,"cum":31.03,"work":"Road diet (reallocate motor lane)","dist":"3","note":"MetroRapid is under construction here. Does it include a Neighborhood Bikeway?","proj":"Pleasant Valley Rd. N. from 7th St. to Webberville Rd.","tx":0.0,"ph":false},{"rk":121,"name":"E Cesar Chavez St","from":"Comal St","to":"Chalmers Ave","mi":0.28,"cost":0.168,"cum":31.2,"work":"Narrow travel lanes for protected bikeway","dist":"3","note":"","proj":"","tx":0.0,"ph":false},{"rk":122,"name":"N Lamar Blvd","from":"end","to":"end","mi":0.3,"cost":0.178,"cum":31.37,"work":"Narrow travel lanes for protected bikeway","dist":"7","note":"","proj":"Lamar Blvd. from US 183 to IH 35","tx":1.0,"ph":false},{"rk":123,"name":"Quicksilver Blvd","from":"Bluff Springs Rd","to":"Jenibeth Ln","mi":0.26,"cost":0.158,"cum":31.53,"work":"use a parking lane","dist":"2","note":"Going in with 2026 resurfacing, or on hold (project 3290)?","proj":"","tx":0.0,"ph":false},{"rk":124,"name":"E Dean Keeton St","from":"Oldham St","to":"Speedway","mi":0.58,"cost":0.349,"cum":31.88,"work":"Add vertical protection to existing lane","dist":"9","note":"Is the Dean Keeton redesign funded, with protected lanes? Parking has to move first","proj":"","tx":0.0,"ph":false},{"rk":125,"name":"Rutherford Ln","from":"Centre Creek Dr","to":"Headway Cir","mi":0.29,"cost":0.176,"cum":32.05,"work":"Road diet (reallocate motor lane)","dist":"1","note":"","proj":"","tx":0.0,"ph":false},{"rk":126,"name":"W MLK Jr Blvd","from":"University Ave","to":"E MLK Jr Blvd","mi":0.13,"cost":0.772,"cum":32.83,"work":"Shared-use path behind curb","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":127,"name":"Latta Dr","from":"Islander Dr","to":"Violet Crown Trl","mi":0.17,"cost":0.105,"cum":32.93,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"Latta Dr/Brush Country from Nairn to William Cannon","tx":0.0,"ph":false},{"rk":128,"name":"Convict Hill Rd","from":"Woodcreek Rd","to":"Flaming Oak Pl","mi":0.5,"cost":0.302,"cum":33.23,"work":"Speed management / traffic calming","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":129,"name":"W 7th St","from":"Guadalupe St","to":"Congress Ave","mi":0.22,"cost":0.131,"cum":33.37,"work":"Needs field width check","dist":"9","note":"","proj":"","tx":0.0,"ph":true},{"rk":130,"name":"W William Cannon Dr","from":"Escarpment Blvd","to":"Ridge Oak Rd","mi":0.33,"cost":0.2,"cum":33.56,"work":"Narrow travel lanes for protected bikeway","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":131,"name":"S 1st St","from":"W Live Oak St","to":"W Annie St","mi":0.27,"cost":0.164,"cum":33.73,"work":"Road diet (reallocate motor lane)","dist":"3","note":"","proj":"","tx":0.0,"ph":false},{"rk":132,"name":"Hobby Horse Ct","from":"Gault Ln","to":"Gracy Farms Ln","mi":0.14,"cost":0.082,"cum":33.81,"work":"Speed management / traffic calming","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":133,"name":"Metric Blvd","from":"end","to":"Northern Walnut Creek Trl","mi":0.21,"cost":1.234,"cum":35.05,"work":"Shared-use path behind curb","dist":"7","note":"","proj":"","tx":0.0,"ph":false},{"rk":134,"name":"E Koenig Ln","from":"Airport Blvd","to":"Clayton Ln","mi":0.3,"cost":0.178,"cum":35.22,"work":"Road diet (reallocate motor lane)","dist":"4","note":"","proj":"US 290 from Airport to US 183","tx":1.0,"ph":false},{"rk":135,"name":"W Slaughter Ln","from":"Vinemont Dr","to":"Barstow Ave","mi":0.37,"cost":0.224,"cum":35.45,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"Slaughter Ln. from FM 1826 to Vertex Rd.","tx":0.0,"ph":false},{"rk":136,"name":"Guadalupe St","from":"W 41st St","to":"W Guadalupe St","mi":0.41,"cost":0.249,"cum":35.7,"work":"Road diet (reallocate motor lane)","dist":"9","note":"","proj":"","tx":0.0,"ph":false},{"rk":137,"name":"Enfield Rd","from":"Kent Ln","to":"Forest Trl","mi":0.13,"cost":0.08,"cum":35.78,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":138,"name":"W Gate Blvd","from":"W Slaughter Ln","to":"Nesbit Dr","mi":0.37,"cost":0.223,"cum":36.0,"work":"Narrow travel lanes for protected bikeway","dist":"5","note":"","proj":"","tx":0.0,"ph":false},{"rk":139,"name":"Vargas Rd","from":"Porter St","to":"E Riverside Dr","mi":0.44,"cost":0.264,"cum":36.26,"work":"use a parking lane","dist":"3","note":"","proj":"","tx":0.0,"ph":false},{"rk":140,"name":"Walsh Tarlton Ln","from":"Sanderling Trl","to":"Bee Caves Rd","mi":0.4,"cost":0.237,"cum":36.5,"work":"Road diet (reallocate motor lane)","dist":"8","note":"","proj":"Walsh Tarlton from HW360 to Bee Caves Rd.","tx":0.0,"ph":false},{"rk":141,"name":"Jollyville Rd","from":"Argonne Forest Trl","to":"Barrington Way","mi":0.38,"cost":0.225,"cum":36.73,"work":"Road diet (reallocate motor lane)","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":142,"name":"Oak Knoll Dr","from":"Fireoak Dr","to":"Research Park Loop","mi":0.6,"cost":1.759,"cum":38.48,"work":"use a parking lane + path behind curb or rebuild","dist":"10","note":"","proj":"","tx":0.0,"ph":false},{"rk":143,"name":"Lost Creek Blvd","from":"Wilson Heights Dr","to":"S Capital of Texas Hwy","mi":0.17,"cost":0.101,"cum":38.59,"work":"Narrow travel lanes for protected bikeway","dist":"8","note":"","proj":"","tx":0.0,"ph":false},{"rk":144,"name":"Northgate Blvd","from":"Research Blvd","to":"W Rundberg Ln","mi":0.4,"cost":0.239,"cum":38.82,"work":"Needs field width check","dist":"4","note":"","proj":"","tx":0.0,"ph":true}]};
+  </script>
+  <script>
+  (function () {
+    "use strict";
+
+    const TIERS = {
+      5:  { label: "$5M",  projs: 22, lanes: 21, nb: 1, mi: 9,  comm: 8082,  share: "31%", nbNames: ["East 5th (#19)"] },
+      10: { label: "$10M", projs: 32, lanes: 29, nb: 3, mi: 17, comm: 10468, share: "33%", nbNames: ["East 5th (#19)", "South 5th (#25)", "Bluebonnet & Clawson (#26)"] },
+      15: { label: "$15M (Recommended Phase 1)", projs: 49, lanes: 46, nb: 3, mi: 25, comm: 13010, share: "35%", nbNames: ["East 5th (#19)", "South 5th (#25)", "Bluebonnet & Clawson (#26)"] },
+      25: { label: "$25M", projs: 75, lanes: 70, nb: 5, mi: 35, comm: 15919, share: "38%", nbNames: ["East 5th", "South 5th", "Bluebonnet & Clawson", "East 2nd (#69)", "Woodhue (#74)"] },
+      40: { label: "$40M", projs: 98, lanes: 90, nb: 8, mi: 58, comm: 18440, share: "40%", nbNames: ["East 5th", "South 5th", "Bluebonnet & Clawson", "East 2nd", "Woodhue", "NW Hills to Jefferson (#90)", "Medical Pkwy to Woodrow (#92)", "Wilson (#95)"] },
+      68: { label: "All $67.8M", projs: 155, lanes: 144, nb: 11, mi: 93, comm: 20478, share: "41%", nbNames: ["All 11 Neighborhood Bikeways included"] },
+    };
+
+    const COMPARE = {
+      15: [
+        { label: "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", val: 13000, color: "var(--chart-2)", note: "46 protected-lane gaps + 3 Neighborhood Bikeways" },
+        { label: "Both earlier lists simply merged", val: 10800, color: "var(--chart-1)", note: "Without the 24 newly identified short gaps" },
+        { label: "Protected-lane $40M list alone", val: 6000, color: "var(--chart-3)", note: "First $15M in its own order" },
+        { label: "Neighborhood Bikeways alone", val: 4500, color: "var(--chart-5)", note: "Strongest when paired with arterial gap closures" },
+      ],
+      40: [
+        { label: "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", val: 18400, color: "var(--chart-2)", note: "90 protected-lane gaps + 8 Neighborhood Bikeways" },
+        { label: "Both earlier lists simply merged", val: 14400, color: "var(--chart-1)", note: "Without the 24 newly identified short gaps" },
+        { label: "Protected-lane $40M list alone ($38.8M)", val: 10200, color: "var(--chart-3)", note: "Beats random segments by ~18x, but trails the mixed plan" },
+        { label: "All 11 Neighborhood Bikeways ($15.6M max)", val: 4600, color: "var(--chart-5)", note: "All 11 corridors complete at $15.6M" },
+      ],
+    };
+
+    const NB_LINK = {
+      "South 5th": { href: "south-5th/", text: "South 5th model &rarr;" },
+      "Tisdale to Grover": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+      "Bluebonnet and Clawson": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+      "Wilson": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+      "Woodhue": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+      "Merriwood and Lunar": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+    };
+
+    let activeTier = 15;
+    let activeCb = 15;
+    let activeList = "one";
+    let expanded = false;
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtM = (v) => (v < 0.1 ? "$" + Math.round(v * 1000) + "k" : "$" + v.toFixed(2) + "M");
+
+    function styleGroup(sel, active, attr) {
+      document.querySelectorAll(sel).forEach((b) => {
+        const on = String(b.dataset[attr]) === String(active);
+        b.style.background = on ? "var(--primary)" : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function renderTier() {
+      styleGroup(".tier-btn", activeTier, "tier");
+      const t = TIERS[activeTier];
+      document.getElementById("tierSummary").innerHTML = `
+        <div class="py-4 sm:pr-5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Projects funded</div>
+          <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${t.projs}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${t.lanes} protected lanes &middot; ${t.nb} Neighborhood Bikeway${t.nb === 1 ? "" : "s"}</div>
+        </div>
+        <div class="py-4 sm:px-5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">New comfortable miles</div>
+          <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${t.mi} mi</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Added beyond current construction</div>
+        </div>
+        <div class="py-4 sm:px-5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Additional easy commuters</div>
+          <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1" style="color:var(--success)">+${t.comm.toLocaleString()}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Commutes &le; 5 mi (&le; 30% perceived detour)</div>
+        </div>
+        <div class="py-4 sm:pl-5">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Easy commute share</div>
+          <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${t.share}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Up from 25.1% baseline (construction only)</div>
+        </div>`;
+      document.getElementById("tierBikeways").innerHTML =
+        `<strong class="text-[var(--foreground)]">Neighborhood Bikeways unlocked by ${t.label}:</strong> ${t.nbNames.join(", ")}.`;
+    }
+
+    function renderCompare() {
+      styleGroup(".cb-btn", activeCb, "cb");
+      const rows = COMPARE[activeCb];
+      const max = Math.max(...rows.map((r) => r.val));
+      document.getElementById("compareBars").innerHTML = rows.map((r) => `
+        <div class="space-y-1 text-sm">
+          <div class="flex flex-wrap justify-between gap-2">
+            <span class="font-medium text-[var(--foreground)]">${r.label}</span>
+            <span class="tabular-nums font-bold">+${r.val.toLocaleString()} commuters</span>
+          </div>
+          <div class="h-5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div style="width:${((r.val / max) * 100).toFixed(1)}%;background:${r.color}" class="h-full"></div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">${r.note}</div>
+        </div>`).join("");
+    }
+
+    function renderNbLand() {
+      const nbs = SPEND_DATA.one.filter((r) => r.nb);
+      document.getElementById("nbLandBody").innerHTML = nbs.map((r) => {
+        const lk = NB_LINK[r.name] || { href: "neighborhood-bikeways.html", text: "Corridor index &rarr;" };
+        return `
+          <tr class="hover:bg-[var(--card)] nav-tr">
+            <td class="py-2.5 pr-3 font-semibold">#${r.rk}</td>
+            <td class="py-2.5 px-3 font-semibold text-[var(--foreground)]">${esc(r.name)}</td>
+            <td class="py-2.5 px-3 text-right">${r.mi.toFixed(2)} mi</td>
+            <td class="py-2.5 px-3 text-right">${fmtM(r.cost)}</td>
+            <td class="py-2.5 px-3 text-right">${fmtM(r.cum)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold" style="color:var(--success)">+${r.comm.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right">${r.t20} / 6</td>
+            <td class="py-2.5 pl-3 text-right whitespace-nowrap"><a href="${lk.href}" class="text-[var(--link)] hover:underline font-medium">${lk.text}</a></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderTable() {
+      styleGroup(".list-btn", activeList, "list");
+      const isOne = activeList === "one";
+      const typeSel = document.getElementById("typeFilter");
+      typeSel.disabled = !isOne;
+      typeSel.classList.toggle("opacity-50", !isOne);
+      document.getElementById("thComm").textContent = isOne ? "+Commuters" : "Status";
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cap = parseFloat(document.getElementById("capFilter").value);
+      const tf = isOne ? typeSel.value : "all";
+      const df = document.getElementById("distFilter").value;
+
+      const src = isOne ? SPEND_DATA.one : SPEND_DATA.lane40;
+      const filtered = src.filter((r) => {
+        if (r.cum > cap + 0.01) return false;
+        if (tf === "nb" && !r.nb) return false;
+        if (tf === "lane" && r.nb) return false;
+        if (df !== "all") {
+          const parts = String(r.dist || "").split("/");
+          if (!parts.includes(df)) return false;
+        }
+        if (q) {
+          const hay = `${r.name} ${r.from} ${r.to} ${r.work} ${r.note} ${r.proj}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("filterCount").textContent = `${filtered.length} of ${src.length} shown`;
+      const limit = expanded ? filtered.length : 40;
+      const rows = filtered.slice(0, limit);
+      const btn = document.getElementById("showAllBtn");
+      if (filtered.length > limit) {
+        btn.classList.remove("hidden");
+        btn.textContent = `Show all ${filtered.length} matching projects`;
+      } else {
+        btn.classList.add("hidden");
+      }
+
+      if (!rows.length) {
+        document.getElementById("projBody").innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[var(--muted-foreground)]">No projects match those filters. Try raising the budget cap or clearing the search box.</td></tr>`;
+        return;
+      }
+
+      document.getElementById("projBody").innerHTML = rows.map((r) => {
+        const badge = r.nb
+          ? `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap" style="background:var(--accent);color:var(--primary)">Neighborhood Bikeway</span>`
+          : `<span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">Protected lane</span>`;
+        const col7 = isOne
+          ? `<span class="font-semibold" style="color:${r.comm >= 300 ? "var(--success)" : "var(--foreground)"}">+${r.comm.toLocaleString()}</span>`
+          : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
+        const extra = [];
+        if (r.proj) extra.push(`Active City project: ${esc(r.proj)}`);
+        if (r.note) extra.push(esc(r.note));
+        if (r.tx > 0) extra.push(`${Math.round(r.tx * 100)}% TxDOT roadway`);
+        const linkHtml = r.nb && NB_LINK[r.name]
+          ? ` <a href="${NB_LINK[r.name].href}" class="text-[var(--link)] hover:underline font-medium whitespace-nowrap">${NB_LINK[r.name].text}</a>`
+          : "";
+        return `
+          <tr class="hover:bg-[var(--card)] nav-tr align-top">
+            <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${r.rk}</td>
+            <td class="py-2.5 px-2 min-w-[180px]">
+              <div class="font-semibold text-[var(--foreground)]">${esc(r.name)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${esc(r.from)} &rarr; ${esc(r.to)}</div>
+            </td>
+            <td class="py-2.5 px-2">${badge}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${r.mi.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${fmtM(r.cost)}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${fmtM(r.cum)}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${col7}</td>
+            <td class="py-2.5 px-2 tabular-nums whitespace-nowrap text-xs text-[var(--muted-foreground)]">${r.dist ? "D" + esc(r.dist) : "&mdash;"}</td>
+            <td class="py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
+              <div class="text-[var(--foreground)] font-medium">${esc(r.work)}${linkHtml}</div>
+              ${extra.length ? `<div class="mt-0.5 leading-snug">${extra.join(" &middot; ")}</div>` : ""}
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tier-btn").forEach((b) => b.addEventListener("click", () => {
+      activeTier = Number(b.dataset.tier);
+      renderTier();
+      const capEl = document.getElementById("capFilter");
+      capEl.value = activeTier === 68 ? "999" : String(activeTier);
+      expanded = false;
+      renderTable();
+    }));
+    document.querySelectorAll(".cb-btn").forEach((b) => b.addEventListener("click", () => { activeCb = Number(b.dataset.cb); renderCompare(); }));
+    document.querySelectorAll(".list-btn").forEach((b) => b.addEventListener("click", () => { activeList = b.dataset.list; expanded = false; renderTable(); }));
+    ["searchInput", "capFilter", "typeFilter", "distFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => { expanded = false; renderTable(); });
+      document.getElementById(id).addEventListener("change", () => { expanded = false; renderTable(); });
+    });
+    document.getElementById("showAllBtn").addEventListener("click", () => { expanded = true; renderTable(); });
+
+    renderTier();
+    renderCompare();
+    renderNbLand();
+    renderTable();
+  })();
+  </script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>

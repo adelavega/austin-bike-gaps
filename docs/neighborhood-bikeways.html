@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Austin Neighborhood Bikeways exploration: interactive map of all 11 corridors analyzed, traffic-calming comparison across six corridors (speed cushions, half closures, full diverters, short protected lanes), and South 5th Street traffic model." />
+  <title>Austin Bike Gaps: Neighborhood Bikeways</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
+        <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
+        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
+        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
+        <a href="neighborhood-bikeways.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Sub-navigation linking the Hub & South 5th Deep Dive -->
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex items-center gap-5 overflow-x-auto overflow-y-hidden whitespace-nowrap text-xs sm:text-[13px]">
+      <a href="neighborhood-bikeways.html" aria-current="page" class="py-2.5 font-semibold text-[var(--foreground)] border-b-2 border-[var(--primary)] -mb-px">All 11 Corridors &amp; Calming Plans</a>
+      <a href="#corridor-index" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Corridor Index</a>
+      <a href="#calming-explorer" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Traffic-Calming Comparison (6 Streets)</a>
+      <a href="south-5th/" class="py-2.5 font-semibold text-[var(--link)] hover:underline">South 5th Interactive Diverter Map &rarr;</a>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
+
+    <!-- Opening Lead -->
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="text-sm font-semibold" style="color:var(--chart-3)">City of Austin Neighborhood Bikeways &middot; 11 Corridors Explored</div>
+        <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
+          Turning Austin's quiet residential streets into Neighborhood Bikeways
+        </h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">
+          In City of Austin planning, <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> are low-speed, low-traffic residential streets enhanced with speed cushions, traffic diverters, safer arterial crossings, and wayfinding so people of all ages can share the street comfortably. We screened over 600 candidate residential corridors to identify Austin's <strong class="text-[var(--foreground)]">11 highest-impact Neighborhood Bikeways</strong>, then modeled block-by-block traffic calming on six of them.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="south-5th/" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">
+            Launch South 5th interactive diverter map &rarr;
+          </a>
+          <a href="#calming-explorer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm font-semibold hover:border-[var(--primary)] nav-tr">
+            Compare calming ideas on 6 streets
+          </a>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-7 grid grid-cols-2 lg:grid-cols-1 gap-5 lg:divide-y lg:divide-[var(--border)]">
+        <div class="lg:pt-0">
+          <div class="text-[1.6rem] font-bold tabular-nums leading-none">24.4 mi</div>
+          <div class="text-sm font-medium text-[var(--foreground)] mt-1">11 priority Neighborhood Bikeways</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">$15.6M planning estimate &middot; +4,600 easy commuters</div>
+        </div>
+        <div class="lg:pt-4">
+          <div class="text-[1.6rem] font-bold tabular-nums leading-none">&le; 2,000</div>
+          <div class="text-sm font-medium text-[var(--foreground)] mt-1">NACTO daily car limit at 20 mph</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Or &le; 1,500 cars/day at 25 mph for shared streets</div>
+        </div>
+        <div class="lg:pt-4">
+          <div class="text-[1.6rem] font-bold tabular-nums leading-none">80% lost</div>
+          <div class="text-sm font-medium text-[var(--foreground)] mt-1">If Austin installs signs without calming</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Slowing &amp; diverting cut-through cars drives the gain</div>
+        </div>
+      </aside>
+    </header>
+
+    <!-- Interactive Map of All 11 Neighborhood Bikeways -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Interactive map of all 11 corridors explored</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Click any highlighted Neighborhood Bikeway on the map—or pick one from the list—to inspect its route, traffic volumes, crossings, and detailed calming plan. Drag to pan; scroll or use buttons to zoom.
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button type="button" id="nbZin" class="w-8 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-bold" aria-label="Zoom in">+</button>
+          <button type="button" id="nbZout" class="w-8 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-bold" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="nbZfit" class="px-2.5 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-medium">Reset view</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-7 relative rounded-md border border-[var(--border)] overflow-hidden bg-[var(--card)] min-h-[420px] sm:min-h-[480px]">
+          <canvas id="nbMap" class="w-full h-full block cursor-grab active:cursor-grabbing" style="height:480px;touch-action:none" role="img" aria-label="Interactive geographic map of 11 Austin Neighborhood Bikeway corridors"></canvas>
+          <div class="absolute left-3 bottom-3 bg-[var(--background)]/95 border border-[var(--border)] rounded px-3 py-2 text-xs space-y-1 shadow-sm">
+            <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#0072b2"></span><span>Interactive traffic model (South 5th)</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#009e73"></span><span>Block-by-block calming plan (5 streets)</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#e69f00"></span><span>Citywide priority corridor (5 streets)</span></div>
+            <div class="flex items-center gap-2"><span class="w-4 h-0.5 inline-block opacity-60" style="background:#56b4e9"></span><span class="text-[var(--muted-foreground)]">Built AAA bikeways today</span></div>
+          </div>
+        </div>
+        <div id="nbDetail" class="lg:col-span-5 border border-[var(--border)] rounded-md bg-[var(--background)] p-5 flex flex-col justify-between gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Complete Index of All 11 Explored Corridors -->
+    <section id="corridor-index" class="pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-1 max-w-[65ch]">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Complete index of the 11 Neighborhood Bikeways</h2>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            Ordered by incremental citywide comfort gain. Tap any row to highlight it on the map above, or open its detailed calming study where available.
+          </p>
+        </div>
+        <a href="data/neighborhood_bikeways.geojson" class="text-xs font-semibold text-[var(--link)] hover:underline">Download routes GeoJSON &darr;</a>
+      </div>
+
+      <div class="overflow-x-auto border-y border-[var(--border)]">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] bg-[var(--card)]">
+              <th class="py-2.5 pl-2 pr-2 font-medium">#</th>
+              <th class="py-2.5 px-2 font-medium">Corridor &amp; neighborhoods</th>
+              <th class="py-2.5 px-2 text-right font-medium">Miles (to build)</th>
+              <th class="py-2.5 px-2 text-right font-medium">Planning cost</th>
+              <th class="py-2.5 px-2 text-right font-medium">+Commuters</th>
+              <th class="py-2.5 px-2 text-right font-medium">Spending Plan rank</th>
+              <th class="py-2.5 pl-2 pr-2 text-right font-medium">Study depth</th>
+            </tr>
+          </thead>
+          <tbody id="nbIndexBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4 sm:p-5 text-sm text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">16-mile cross-town spine opportunity:</strong> Linking <em>Medical Parkway &amp; Woodrow</em>, the <em>Shoal Creek Trail</em>, the <em>Pfluger Bridge</em>, <em>Bluebonnet &amp; Clawson</em>, and <em>Merriwood &amp; Lunar</em> creates a continuous 16-mile north&ndash;south route from Crestview to Dittmar. Two-thirds already exists; finishing the remaining connectors beyond the 11 corridors adds roughly $1.3M.
+      </div>
+    </section>
+
+    <!-- Interactive Traffic-Calming & Diverter Comparison Explorer -->
+    <section id="calming-explorer" class="pt-10 border-t border-[var(--border)] space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5 max-w-[65ch]">
+          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Interactive report: testing traffic-calming ideas on six corridors</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            For six busy Neighborhood Bikeways—<strong class="text-[var(--foreground)]">South 5th, Tisdale to Grover, Bluebonnet &amp; Clawson, Wilson, Woodhue, and Merriwood &amp; Lunar</strong>—we built neighborhood-scale car traffic models to test speed cushions, short protected lanes, half closures, and full diverters against NACTO's 2,000 cars/day threshold.
+          </p>
+        </div>
+        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="Traffic data year">
+          <button type="button" data-yr="2015" class="yr-btn px-3 py-1.5 font-medium nav-tr">2015 City counts</button>
+          <button type="button" data-yr="2023" class="yr-btn px-3 py-1.5 font-medium nav-tr">2023 TxDOT est.</button>
+        </div>
+      </div>
+
+      <!-- Overview Bar Chart: Miles Over 2,000 Cars/Day Across All 6 Modeled Streets -->
+      <div class="border border-[var(--border)] rounded-md p-5 space-y-3 bg-[var(--background)]">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">Miles exceeding 2,000 cars/day: Today &rarr; Speed Cushions / Starter &rarr; Recommended Plan</h3>
+          <span id="yrCaption" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="overChart" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Corridor Selector Tabs -->
+      <div id="planTabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Select modeled corridor"></div>
+
+      <!-- Active Corridor Deep-Dive Panel -->
+      <div id="planPanel" class="border border-[var(--border)] rounded-md bg-[var(--background)] p-5 sm:p-7 space-y-6"></div>
+    </section>
+
+    <!-- Traffic-Calming Toolkit Visual Guide -->
+    <section class="pt-10 border-t border-[var(--border)] space-y-6">
+      <div class="space-y-1.5 max-w-[65ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Traffic-calming toolkit: what each treatment does</h2>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          None of the recommended plans closes a residential street to local homes or emergency vehicles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
+        <div class="border border-[var(--border)] rounded-md p-4 bg-[var(--card)] space-y-2.5">
+          <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
+          <h3 class="font-semibold text-[var(--foreground)]">Speed cushions</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and wide fire-truck wheelbases pass smoothly through the gaps. Typically cuts cut-through volume ~20%.</p>
+        </div>
+        <div class="border border-[var(--border)] rounded-md p-4 bg-[var(--card)] space-y-2.5">
+          <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
+          <h3 class="font-semibold text-[var(--foreground)]">Half closure (partial diverter)</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">A planted curb island blocks cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles. Every home stays reachable from the other end of the block.</p>
+        </div>
+        <div class="border border-[var(--border)] rounded-md p-4 bg-[var(--card)] space-y-2.5">
+          <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
+          <h3 class="font-semibold text-[var(--foreground)]">Full traffic diverter</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Bicycles and pedestrians pass freely through curb gaps while through cars turn back (with collapsible posts for fire trucks). Strongest calming, held in reserve where half closures are not enough.</p>
+        </div>
+        <div class="border border-[var(--border)] rounded-md p-4 bg-[var(--card)] space-y-2.5">
+          <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
+          <h3 class="font-semibold text-[var(--foreground)]">Short protected lane</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Used on short high-volume links (such as Grover south of Romeria or Del Curto) so riders get physical separation without diverting cars onto side streets; typically trades on-street parking on one side.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practical Rollout, Cost Reconciliation & Limitations -->
+    <section class="pt-10 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+      <div class="space-y-3">
+        <h2 class="text-[1.15rem] font-bold tracking-[-0.02em]">Recommended phased rollout</h2>
+        <ol class="list-decimal pl-5 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+          <li><strong class="text-[var(--foreground)]">Count traffic for one full week first:</strong> 2015 City counts and 2023 TxDOT estimates diverge widely (4.5 miles above threshold in 2015 vs. 0.8 miles in 2023 across the five corridors). Fresh counts tell Austin immediately whether cushions alone suffice.</li>
+          <li><strong class="text-[var(--foreground)]">Install speed cushions, 20 mph signage, short lanes, and crossing beacons:</strong> Low-controversy improvements that deliver immediate safety benefits.</li>
+          <li><strong class="text-[var(--foreground)]">Recount and pilot half closures only where needed:</strong> Add modular planters and signage on blocks still above 2,000 cars/day, monitoring side-street spillover during a 6-month trial.</li>
+        </ol>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-[1.15rem] font-bold tracking-[-0.02em]">Key caveats &amp; cost notes</h2>
+        <ul class="list-disc pl-5 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+          <li><strong class="text-[var(--foreground)]">Why two cost scales appear:</strong> The citywide 11-route table uses Austin's ~$600k/mi planning allowance (matching the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a>). The block-by-block calming plans use Austin's actual recent cushion/signage cost (~$210k/mi on the North University / Heritage / Rosedale Neighborhood Bikeway) plus ~$60k per diverter.</li>
+          <li><strong class="text-[var(--foreground)]">Peak-hour traffic:</strong> Even where daily volumes drop below 2,000/day, rush-hour flows (~80&ndash;100 cars/hr in the peak direction) can remain above NACTO's stricter 50/hr target.</li>
+          <li><strong class="text-[var(--foreground)]">Field engineering required:</strong> Austin Fire Department clearance, CapMetro bus routes (such as Bus 105 on South 5th), drainage, driveway sight lines, and neighbor engagement must precede any pilot.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
+        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan &amp; Gaps</a>
+        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
+        <a href="south-5th/" class="hover:text-[var(--foreground)] nav-tr">South 5th Interactive Plan</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+const NB_DATA = {"backdrop":{"bbox":[559,432,1267,1659],"lakes":[[648,1419,666,1461,654,1461,651,1461,670,1458,695,1477,755,1448,772,1475,796,1483,775,1500,773,1509,792,1497,799,1480,763,1467,758,1446,813,1364,827,1376,821,1381,819,1387,823,1389,827,1389,828,1380,816,1359,829,1343,828,1348,826,1339,834,1333,831,1327,832,1326,838,1323,840,1312,841,1256,839,1238,852,1249,853,1246,849,1239,833,1223,835,1216,837,1214,809,1195,806,1175,793,1150,775,1167,759,1160,762,1171,757,1181,744,1199,767,1180,779,1168,794,1199,801,1204,798,1206,801,1209,809,1209,810,1213,807,1217,816,1224,818,1237,814,1245,820,1254,825,1257,825,1257,821,1263,826,1263,820,1271,821,1277,828,1282,827,1284,819,1298,822,1321,808,1340,800,1366,789,1377,789,1386,788,1388,781,1388,776,1392,784,1395,762,1411,761,1411,756,1412,759,1422,771,1418,746,1438,735,1450,727,1430,729,1431,733,1451,697,1466,651,1405,645,1393,642,1389,638,1384,635,1381,627,1378,603,1338,572,1316,530,1310,507,1316,500,1345,485,1403,488,1390,483,1391,489,1392,486,1404,487,1437,439,1478,368,1436,329,1413,284,1411,287,1401,282,1410,231,1386,182,1336,95,1324,66,1363,65,1379,60,1378,68,1379,141,1462,143,1481,164,1501,165,1523,162,1652,193,1692,175,1668,172,1649,173,1646,167,1638,169,1496,89,1394,77,1352,130,1322,194,1356,197,1365,228,1395,241,1413,346,1432,402,1474,406,1477,414,1494,427,1487,463,1476,501,1415,529,1318,565,1321,570,1324,585,1347,597,1350,602,1366,633,1399,637,1416,648,1419],[1467,988,1488,976,1487,951,1560,941,1557,901,1529,861,1530,858,1507,849,1445,830,1428,815,1405,781,1459,703,1506,684,1592,700,1624,718,1635,727,1645,734,1656,730,1665,773,1666,773,1675,791,1721,791,1724,765,1708,748,1714,743,1718,737,1716,719,1717,681,1765,687,1786,716,1857,708,1871,688,1899,688,1873,684,1861,701,1822,712,1820,714,1788,714,1776,694,1763,681,1715,679,1712,713,1704,746,1710,758,1723,781,1706,797,1663,738,1644,710,1626,708,1650,722,1648,724,1628,716,1592,696,1498,681,1442,712,1403,788,1438,831,1544,886,1557,942,1523,944,1481,954,1472,984,1389,973,1346,935,1336,917,1286,888,1208,887,1201,904,1161,911,1138,915,1176,916,1201,909,1216,887,1227,894,1237,889,1324,911,1339,937,1391,981,1395,975,1396,980,1467,988],[801,1094,987,977,1006,962,1012,934,1081,893,1069,905,1083,893,1099,896,1132,913,1118,916,1124,875,1096,880,1105,890,1095,885,1094,881,1085,883,1019,913,1007,914,1000,933,999,933,969,977,910,1000,906,1002,852,1039,847,1042,778,1131,780,1140,790,1145,779,1150,791,1115,801,1094]],"s5":[[604,823,521,828,435,821],[605,824,529,830,435,821],[604,823,549,740],[570,768,550,739],[570,768,550,739],[605,822,570,768],[604,822,570,768],[585,1152,584,1130],[584,1169,584,1130],[584,1130,604,1091],[584,1130,604,1091],[593,1266,615,1284],[593,1266,615,1284],[593,1266,590,1247,593,1266],[604,1091,618,1069],[604,1091,618,1069],[692,906,680,872,605,824],[712,805,632,810,605,822],[698,897,682,872,605,824],[701,893,683,872,606,823],[709,806,631,811,606,823],[615,1284,648,1305,664,1334],[615,1284,646,1305,664,1334],[618,1069,627,1056],[618,1069,627,1056],[627,1056,636,1024],[627,1056,636,1024],[636,1024,633,995,641,980],[636,1024,641,980],[641,980,663,949],[641,980,663,949],[663,949,679,925],[663,949,679,925],[664,1334,687,1377],[664,1334,687,1377],[679,925,692,906],[679,925,693,908],[687,1377,700,1400],[687,1377,700,1400],[692,906,698,897],[805,993,712,938,693,908],[693,908,699,899],[957,721,788,435,696,142],[805,993,721,942,699,899],[700,1400,710,1419],[700,1400,710,1419],[959,720,789,434,701,153],[701,893,718,862],[702,158,789,436,958,721],[805,992,724,944,702,894],[702,894,718,862],[736,813,709,806],[740,817,709,806],[710,1419,739,1473],[710,1419,739,1473],[734,811,712,805],[734,811,712,805],[718,862,740,817],[718,862,742,818],[755,807,734,811],[746,812,736,813],[739,1473,759,1511,764,1547],[739,1473,759,1514,764,1547],[740,816,746,812],[742,818,759,829,742,818],[742,818,756,808],[746,812,755,807],[756,808,746,812],[957,721,866,779,801,785,755,807],[958,722,865,781,800,786,756,808],[760,1507,768,1511],[764,1547,784,1580],[764,1547,784,1580],[784,1580,809,1605],[784,1580,809,1605],[799,988,805,992],[806,994,846,1023,890,1101],[806,994,814,1001],[886,1089,848,1023,807,993],[819,998,807,993],[807,993,848,1023,886,1089],[809,1605,827,1622],[809,1605,827,1622],[827,1622,852,1641],[827,1622,852,1641],[852,1641,874,1655],[852,1641,874,1655],[874,1655,907,1672],[874,1655,907,1672],[888,1036,907,1014,876,1049],[883,1055,881,1074],[886,1089,914,1142,922,1216],[893,1105,888,1096],[890,1101,913,1147,920,1216],[920,1213,916,1154,893,1105],[921,1213,916,1152,894,1105],[920,1216,927,1273],[928,1276,920,1213],[929,1276,921,1213],[922,1216,932,1359],[927,1273,930,1353],[931,1338,928,1276],[931,1345,929,1276],[930,1353,942,1417],[930,1353,931,1338],[945,1423,932,1389,931,1338],[941,1411,931,1345],[932,1359,931,1345],[932,1359,934,1392,975,1497,1005,1601],[941,1411,936,1399],[954,1443,941,1411],[945,1423,942,1417],[942,1417,952,1442],[951,1439,945,1423],[986,1535,951,1439],[952,1442,985,1534],[974,1494,954,1443],[1030,978,1024,950,1035,877,958,722],[959,720,1150,700,1195,713],[959,722,1035,876,1024,950,1030,978],[960,722,1035,874,1025,955,1054,1055],[960,722,1151,701,1251,735],[998,1580,974,1494],[1002,1633,977,1680],[978,1681,1002,1633],[1013,1627,996,1643,979,1681],[985,1534,1007,1611],[1001,1592,986,1535],[1005,1603,998,1580],[1007,1609,1001,1592],[1002,1633,1007,1611],[1013,1625,1002,1633],[1005,1601,1014,1624],[1013,1624,1005,1603],[1013,1625,1007,1609],[1007,1611,1013,1625],[1013,1627,1026,1667],[1025,1663,1014,1627],[1197,1404,1135,1454,1099,1574,1014,1624],[1149,1805,1056,1752,1014,1626],[1015,1626,1088,1777,1149,1805],[1197,1405,1136,1454,1102,1572,1015,1626],[1030,978,1050,1042],[1030,978,1050,1042],[1050,1042,1054,1055],[1050,1042,1061,1074],[1055,1057,1127,1196],[1055,1057,1156,1253,1166,1309],[1061,1074,1126,1197],[1061,1074,1126,1197],[1069,1087,1127,1196],[1122,1301,1145,1302],[1126,1197,1158,1258,1166,1308],[1127,1196,1159,1257,1167,1309],[1145,1302,1166,1308],[1145,1302,1166,1310],[1166,1310,1173,1358,1197,1404],[1166,1310,1174,1359,1197,1404],[1167,1309,1263,1307,1322,1327],[1167,1310,1173,1354,1198,1403],[1167,1310,1251,1307,1307,1323],[1195,713,1212,719],[1213,719,1195,713],[1197,1405,1202,1415],[1197,1405,1202,1414],[1251,736,1197,716],[1198,1403,1206,1399],[1198,1404,1202,1412],[1198,1404,1205,1400],[1202,1412,1332,1706,1353,2036],[1202,1412,1205,1400],[1202,1414,1331,1698,1353,2045,1308,2206],[1223,1455,1202,1415],[1202,1415,1331,1706,1346,1993],[1212,719,1204,716],[1205,1400,1312,1343],[1206,1399,1226,1387],[1206,1399,1322,1333],[1212,719,1237,729],[1237,729,1213,719],[1223,915,1237,915],[1223,917,1233,917],[1233,917,1223,923,1237,917],[1237,917,1243,913],[1237,915,1244,909],[1240,730,1251,734],[1251,734,1240,730],[1243,913,1240,928,1245,911],[1247,908,1243,916],[1247,885,1244,909],[1249,901,1245,911],[1247,882,1251,869],[1249,901,1251,869],[1252,904,1249,898],[1249,898,1252,870],[1250,896,1254,905],[1251,887,1250,896],[1251,887,1252,870],[1251,887,1288,807],[1251,869,1286,797],[1251,905,1280,916],[1251,735,1272,749],[1252,861,1281,817],[1252,870,1290,788],[1276,914,1252,904],[1254,905,1279,914],[1285,754,1255,736],[1255,736,1285,754],[1271,554,1267,539],[1271,554,1267,539],[1267,539,1264,523,1267,539]],"s4":[[407,927,457,905,596,847,610,836],[410,628,454,561,549,500,600,481,757,450,790,446],[750,1515,710,1561,671,1630,565,1690,503,1698,474,1723],[600,829,534,831],[597,822,534,826],[598,817,585,791,546,740],[605,815,550,735],[550,735,688,644,806,598,866,578],[578,1159,581,1154],[581,1154,583,1143],[587,1152,585,1142],[597,822,598,817],[600,822,598,817],[603,829,600,822],[607,819,600,822],[612,825,603,829],[610,836,604,830],[612,817,605,815],[612,825,607,819],[612,817,607,819],[615,829,610,836],[632,808,612,817],[615,829,612,825],[621,819,612,825],[616,830,651,851,647,856,613,837],[616,830,613,837],[621,819,615,829],[633,813,621,819],[632,808,633,813],[638,808,632,808],[638,813,633,813],[716,804,693,801,668,810,638,808],[638,813,638,808],[717,809,698,806,666,816,638,813],[790,446,713,197,660,55],[835,1014,711,940,691,914],[691,914,687,887,676,865,703,891],[691,914,706,895],[842,1012,727,944,706,895],[721,805,716,804],[716,804,717,809],[732,814,720,810],[720,810,721,805],[729,807,721,805],[722,1439,729,1450,724,1451,721,1441],[747,810,729,807],[739,815,729,807],[745,821,732,814],[745,821,737,818,732,823,732,814],[896,622,820,673,736,713],[749,824,739,824],[744,818,739,815],[748,815,742,813],[747,810,742,813],[800,446,782,414,745,280],[749,824,745,821],[779,793,747,810],[748,1490,751,1502],[759,829,748,820],[748,815,748,820],[781,797,748,815],[759,829,749,824],[749,1490,762,1511],[750,1515,757,1517],[751,1502,750,1515],[755,1512,750,1515],[751,1502,755,1512],[755,1512,757,1517],[762,1511,755,1512],[757,1517,762,1536],[759,829,775,843],[762,1511,763,1516],[768,1511,762,1511],[763,1516,764,1535],[768,1511,763,1516],[929,1388,876,1408,789,1427,787,1466,800,1487,768,1511],[781,797,779,793],[813,781,779,793],[813,785,781,797],[866,578,790,446],[790,446,800,446],[870,575,800,446],[800,446,852,382,901,362,962,344,993,330],[813,781,821,784,813,785],[832,784,813,785],[831,781,813,781],[832,784,825,784,831,781],[863,778,831,781],[868,780,832,784],[863,1057,908,1143],[876,1054,863,1057],[870,774,863,778],[863,778,869,776,868,780],[876,1049,864,1057],[876,1053,864,1057],[896,622,866,578],[872,778,868,780],[957,712,870,575],[870,575,983,517,1085,428],[876,776,871,774],[892,758,871,774],[896,762,872,778],[887,1047,876,1053],[883,1055,876,1054],[892,1092,898,1104],[892,758,903,750],[896,762,896,756,892,758],[896,762,907,754],[952,715,896,622],[907,754,900,757,903,750],[903,750,951,719],[907,754,955,725],[919,1147,916,1152],[924,1245,915,1236,920,1225],[923,1187,922,1193],[923,1223,931,1231],[925,1490,959,1472],[929,1388,938,1417],[940,1381,929,1388],[947,1435,957,1462],[951,719,955,725],[957,712,952,715],[956,725,953,718],[953,718,959,716],[956,725,963,724],[959,716,957,712],[957,1463,959,1472],[1028,920,1032,873,958,727],[958,727,964,725],[959,1472,1004,1606,1000,1629],[959,1455,970,1484],[963,724,959,716],[966,962,962,954],[962,716,994,718],[965,724,962,716],[1031,919,1036,872,964,725],[965,724,994,723],[1049,1046,965,1072],[1000,1629,977,1675],[978,1507,996,1566],[1000,1643,982,1682],[994,723,994,718],[994,718,1146,699],[994,723,1148,703],[996,1566,1008,1604,1024,1631,1030,1671],[997,1560,996,1566],[1000,1629,1008,1624,1012,1629,1000,1643],[1000,1643,1009,1638,1017,1643,1026,1680],[1026,930,1021,954,1030,984],[1026,930,1028,920],[1028,920,1026,930],[1029,927,1027,954,1034,982],[1031,919,1029,927],[1031,919,1029,927],[1030,984,1032,989],[1032,989,1038,1008],[1032,989,1036,987],[1034,982,1036,987],[1036,987,1042,1007],[1038,1008,1049,1044],[1042,1007,1053,1043],[1050,1050,1055,1067],[1053,1043,1053,1048],[1053,1048,1062,1067],[1055,1067,1079,1110],[1055,1067,1062,1067],[1062,1593,1066,1595],[1066,1595,1022,1621,1022,1616,1062,1593],[1069,1590,1062,1593],[1063,1070,1084,1112],[1069,1593,1090,1691],[1076,1590,1069,1593],[1076,1590,1071,1588],[1082,1582,1071,1588],[1076,1114,1082,1114],[1076,1114,1079,1110],[1083,1586,1076,1590],[1079,1110,1082,1114],[1082,1114,1115,1177],[1120,1502,1103,1565,1082,1582],[1122,1502,1107,1568,1083,1586],[1088,1110,1084,1112],[1085,1116,1118,1176],[1085,1116,1088,1110],[1117,1181,1121,1189],[1120,1180,1122,1185],[1126,1479,1120,1502],[1121,1189,1126,1197],[1121,1189,1123,1197],[1129,1481,1122,1502],[1122,1185,1135,1191,1131,1197],[1122,1185,1124,1189],[1125,1201,1122,1197,1123,1206],[1124,1189,1128,1195],[1132,1456,1126,1479],[1127,1199,1129,1204],[1127,1191,1131,1197],[1132,1456,1127,1455],[1129,1196,1132,1202],[1136,1457,1129,1481],[1133,1448,1129,1453],[1129,1204,1145,1238],[1133,1448,1130,1452],[1131,1197,1132,1202],[1132,1202,1153,1241],[1136,1444,1126,1430,1133,1448],[1134,1450,1137,1454],[1137,1454,1148,1464,1140,1451],[1138,1447,1140,1451],[1179,1423,1140,1446],[1181,1424,1142,1449],[1145,1238,1147,1248],[1145,1238,1142,1245,1147,1248],[1146,699,1165,701,1212,719],[1147,1248,1153,1250],[1148,703,1211,720],[1153,1241,1158,1252],[1153,1241,1158,1252],[1153,1250,1149,1244,1153,1241],[1153,1250,1163,1303],[1158,1252,1168,1305],[1160,1310,1122,1301,1136,1297,1160,1304],[1160,1304,1162,1311],[1162,1314,1164,1318],[1168,1305,1163,1303],[1163,1306,1168,1307],[1163,1306,1163,1311],[1163,1311,1170,1313],[1163,1311,1164,1318],[1164,1318,1172,1360],[1164,1318,1165,1313,1171,1319],[1168,1305,1172,1308],[1168,1307,1170,1313],[1169,1353,1172,1360],[1170,1313,1171,1319],[1171,1319,1178,1362],[1171,1319,1175,1313],[1172,1308,1171,1313],[1172,1308,1215,1303],[1172,1360,1192,1402],[1178,1362,1175,1367,1172,1360],[1175,1313,1220,1309],[1178,1362,1198,1399],[1179,1423,1192,1407],[1181,1424,1193,1409],[1192,1407,1192,1402],[1192,1402,1195,1406],[1198,1399,1192,1402],[1193,1409,1198,1411],[1195,1406,1198,1411],[1195,1406,1200,1403],[1195,1406,1200,1403],[1198,1399,1200,1403],[1198,1411,1249,1507],[1198,1411,1197,1406,1202,1406],[1200,1403,1263,1367],[1200,1403,1265,1370],[1202,1406,1256,1507],[1215,1303,1220,1309],[1215,1303,1224,1302],[1223,915,1235,909,1245,894,1257,907],[1223,1309,1246,1351,1263,1367],[1223,1309,1235,1308],[1237,927,1234,922,1223,923],[1224,1302,1250,1303],[1235,1308,1224,1308,1224,1302],[1235,1308,1249,1309],[1296,928,1250,912,1242,928],[1249,870,1242,867],[1247,885,1249,870],[1254,871,1249,870],[1249,870,1252,861],[1249,1507,1257,1520],[1256,1507,1249,1507],[1249,1309,1256,1310],[1250,1303,1249,1309],[1250,1303,1255,1304],[1307,766,1253,737],[1371,725,1307,758,1283,752,1254,735],[1255,1304,1324,1325],[1256,1310,1255,1304],[1256,1507,1258,1513],[1256,1310,1279,1312,1316,1330],[1257,1520,1308,1616],[1257,1520,1253,1512,1258,1513],[1258,1513,1313,1615],[1263,1367,1317,1336],[1265,1370,1313,1470,1347,1565,1360,1591],[1265,1370,1322,1338]],"built":[[411,815,435,822,517,831,608,836],[412,812,445,813,516,826,607,818],[496,529,573,496,613,481],[564,753,557,760,545,741],[553,582,565,576],[564,753,557,747],[599,777,584,760,564,753],[609,470,595,439,568,405,570,296],[603,635,594,644],[613,481,609,470],[613,481,715,484,729,475],[648,549,613,481],[654,560,656,572,641,582,626,583],[686,780,639,807],[654,560,648,549],[648,549,719,549],[648,856,652,849,675,866],[690,627,654,560],[677,872,675,865,681,867],[713,915,703,884,681,867],[690,733,719,726,787,688],[693,776,705,770],[705,770,714,765],[753,743,705,770],[711,535,719,538,719,549],[719,549,749,548,779,533,796,535],[726,437,724,437],[743,450,739,440,726,437],[729,475,728,474],[731,477,729,475],[729,475,753,452,771,447],[743,450,746,456],[787,688,763,647,756,624],[771,447,790,446],[794,632,779,638],[787,688,793,714,819,730],[787,688,811,677],[796,535,788,534],[794,632,820,616,836,613],[832,1090,801,1136,798,1161],[800,446,822,441],[800,446,812,445],[808,871,794,922,812,947,858,971,853,951],[816,861,808,870],[810,678,811,677],[811,677,816,674],[811,677,816,674],[812,874,829,864],[816,674,846,657],[818,443,822,441],[819,730,833,743],[823,825,830,820,834,797],[824,439,829,433],[824,439,829,433],[825,787,834,797],[829,433,831,429],[829,433,831,429],[831,1092,832,1090],[832,1090,837,1083],[837,1083,832,1090],[834,797,848,791],[836,516,900,620],[839,1079,837,1083],[837,1083,839,1079],[837,879,832,889,860,939],[897,622,839,530],[879,995,839,1012],[839,1079,841,1076],[858,1059,839,1079],[839,1013,855,1006],[840,1014,850,1029],[843,753,849,749],[843,643,846,656],[844,658,846,657],[846,657,852,670],[846,657,849,656],[848,1056,847,1055],[847,1054,854,1048],[847,1054,854,1048],[849,1056,848,1056],[849,1056,848,1056],[848,791,859,785],[862,1007,861,1018,850,1029],[850,1029,855,1034],[850,985,856,985],[860,946,853,951],[860,946,853,951],[919,1478,893,1492,884,1505,853,1521],[855,1048,859,1046],[855,1034,861,1045],[894,991,904,1002,869,1019,855,1034],[855,1006,860,1003],[856,805,879,793],[856,985,864,986],[856,1046,873,1051],[856,1046,859,1045],[858,972,889,989],[863,1057,858,1059],[858,1059,863,1057],[859,1045,861,1045],[860,939,860,946],[860,939,860,946],[861,1045,870,1038,869,1029,916,1007],[861,1004,862,1007],[951,862,949,850,926,814,862,690],[862,1002,874,996],[875,1058,863,1057],[863,1057,873,1051],[908,1143,887,1149,872,1165],[873,1051,874,1056],[873,1051,882,1049],[874,1056,873,1059],[874,1056,875,1058],[875,1058,870,1066,891,1106,891,1119],[883,1055,875,1058],[875,713,884,709],[886,992,875,996],[876,1514,921,1581],[877,457,872,518,881,570],[879,995,887,991],[881,570,884,576],[881,570,883,574],[887,991,885,990],[886,992,889,992],[893,994,887,991],[887,991,889,989],[889,989,892,990],[889,989,918,969],[889,1209,892,1201],[890,1496,897,1503],[890,989,894,991],[892,1026,896,1030,917,1010],[894,991,909,999,919,995],[907,973,917,993,921,993],[913,881,924,902,923,915,946,960],[915,794,976,761],[916,1621,929,1596],[916,1007,917,1010],[916,1007,917,1005],[916,1007,925,1002],[917,1010,937,999],[917,1010,922,1008],[919,1478,925,1490],[919,1478,931,1461,952,1449],[921,993,928,988],[929,1596,921,1581],[922,1008,927,1010],[922,1008,928,1002],[923,993,926,992],[963,1338,924,1357],[925,1002,929,999],[925,1002,927,1001],[927,1001,929,999],[928,1002,932,1007],[928,966,935,964],[928,988,930,988],[930,989,928,988],[928,990,930,990],[929,660,993,615],[981,1646,946,1626,929,1596],[989,1564,965,1585,929,1596],[929,999,933,998],[933,991,930,989],[930,988,931,989],[931,1230,931,1233],[933,987,932,988],[932,988,932,990],[932,988,932,990],[932,988,933,991],[946,647,934,609,933,594],[935,994,933,991],[936,997,933,998],[933,998,936,997],[934,987,936,987],[936,996,935,994],[935,996,935,994],[935,964,939,984],[935,964,946,960],[936,997,937,999],[936,997,938,997],[945,630,936,633],[937,999,938,1002],[937,999,954,993],[937,996,938,997],[941,995,937,996],[938,985,939,984],[938,997,941,995],[938,997,947,994],[940,984,942,985],[940,984,942,985],[941,1268,951,1275],[947,994,941,995],[945,985,942,986],[942,985,945,985],[942,1297,935,1282,947,1253],[942,1297,953,1291],[943,508,943,484],[946,845,945,843],[945,1258,955,1271],[945,842,947,844],[945,985,952,982],[945,985,952,982],[946,960,955,957],[947,847,946,846],[949,848,947,845],[958,1080,945,1105,949,1126],[949,994,952,993],[949,1015,959,1003],[954,1019,950,1015],[950,1016,954,1019],[953,990,950,994],[950,994,952,993],[954,1268,951,1275],[960,1622,951,1628],[952,1276,955,1277],[952,1276,955,1277],[953,1291,952,1289],[952,1132,962,1140],[953,993,955,992],[953,993,955,992],[953,1291,954,1294],[953,1291,958,1287,958,1278],[955,992,953,990],[967,987,953,990],[953,981,958,980],[953,981,958,980],[958,1049,953,1043],[953,1043,958,1050],[953,1043,956,1030],[953,1043,956,1030],[954,1019,957,1028],[957,1028,954,1019],[954,1435,986,1516],[954,1005,959,1003],[955,957,958,955],[955,957,958,955],[956,994,955,992],[955,992,957,991],[959,1003,955,994],[956,1278,958,1278],[956,1030,957,1028],[956,1030,957,1028],[957,991,961,990],[957,991,961,990],[958,1079,957,1071],[958,1079,957,1071],[957,1071,959,1062],[957,1071,959,1062],[961,1053,958,1050],[958,1050,958,1049],[959,979,958,972],[958,1278,961,1271],[961,1053,958,1049],[958,955,962,954],[958,955,962,954],[959,1062,961,1054],[959,1062,961,1057],[959,1003,992,992],[961,1008,960,1007],[963,1619,960,1621],[961,1057,961,1054],[961,1055,961,1057],[961,979,964,978],[961,979,964,978],[961,1271,961,1269],[961,1269,963,1268],[961,1269,963,1268],[962,954,961,952],[961,1057,962,1059],[962,990,964,989],[962,990,964,989],[963,1268,962,1264],[963,956,962,954],[962,954,966,961,970,955,963,954],[970,1224,956,1235,934,1282,962,1338],[963,1268,964,1266],[963,1212,964,1210],[964,1210,973,1218,970,1224],[965,1194,960,1203,964,1210],[967,1615,964,1618],[964,989,966,988],[964,989,966,988],[964,978,966,977],[964,978,966,977],[965,1266,968,1264],[968,975,965,967],[967,1210,965,1194],[978,1186,965,1194],[966,1175,961,1172,963,1162,972,1144],[966,977,967,975],[966,977,967,975],[967,987,966,988],[968,1176,966,1174],[970,985,967,987],[969,1613,967,1615],[968,969,969,972],[968,975,970,974],[968,975,970,974],[975,1182,968,1176],[968,988,973,984],[969,972,970,974],[969,1469,984,1459],[969,987,971,986],[969,1253,987,1299,962,1376,977,1452,1002,1481,1000,1521,1011,1553],[970,1229,969,1253],[1001,1229,982,1238,985,1244,969,1253],[970,974,973,984],[970,1224,970,1229],[970,1229,970,1224],[970,691,978,707,987,704,994,723],[970,985,973,984],[971,972,971,973],[971,972,971,973],[971,973,971,972],[974,983,971,973],[971,973,972,972],[971,973,972,972],[973,985,972,986],[972,972,973,971],[972,972,973,971],[973,984,974,983],[985,979,974,983],[987,980,974,983],[975,1182,977,1186],[976,761,1020,848],[976,761,979,758],[976,472,978,473],[978,947,984,967],[978,473,976,479,986,498],[991,465,978,473],[978,1186,988,1181],[1011,820,979,758],[979,758,994,740],[979,969,983,968],[979,969,983,968],[979,863,982,860],[983,967,981,961],[984,967,981,958],[987,978,983,967],[984,967,987,978],[984,967,987,977],[984,494,994,490],[984,963,985,967],[984,963,982,957,984,967],[984,1089,990,1162],[988,977,984,967],[987,980,985,979],[987,978,985,979],[985,967,987,966],[985,967,987,966],[987,978,987,980],[987,514,1022,463],[987,978,988,980],[987,977,988,982],[991,465,987,462],[990,976,987,979],[988,980,988,982],[1024,459,1016,454,988,400],[988,1181,1001,1210],[990,1162,993,1170,985,1174,988,1181],[990,976,988,977],[988,982,992,992],[989,965,990,963],[989,965,990,963],[1000,1157,990,1162],[1003,967,990,976],[994,490,999,481,991,465],[991,616,993,615],[992,992,1004,1034],[992,992,1003,989],[993,959,994,957],[993,959,994,957],[994,614,993,612],[993,615,994,614],[993,615,994,614],[994,740,994,723],[994,740,1003,753],[994,614,996,613],[996,616,994,614],[994,614,1025,603],[994,1460,1001,1463],[995,954,995,953],[995,954,995,953],[995,953,996,951],[995,953,996,951],[995,1141,1003,1140],[999,623,996,617],[996,951,996,947],[996,951,996,947],[996,945,1009,919],[998,1043,1003,1043],[998,829,1003,819],[999,623,1012,669],[999,1157,1018,1178],[1000,1084,1001,1117],[1000,1084,1000,1078,1005,1076],[1007,1082,1000,1084],[1007,1220,1000,1224],[1000,978,1003,989],[1000,1157,1009,1160,1018,1178],[1001,485,1003,486],[1002,1212,1010,1221],[1002,767,1003,753],[1014,790,1002,768],[1003,1380,1009,1390],[1012,1057,1003,1043],[1003,1043,1005,1040],[1003,967,1003,971],[1003,989,1005,994],[1003,989,1009,987],[1006,961,1004,963],[1005,966,1004,967],[1004,967,1006,967],[1004,1034,1007,1039],[1005,1040,1004,1034],[1005,994,1030,1074],[1005,964,1005,966],[1005,964,1005,966],[1005,964,1006,961],[1005,977,1009,987],[1005,1040,1007,1039],[1006,967,1009,966],[1028,918,1011,936,1006,961],[1007,958,1006,960],[1009,966,1007,959],[1007,917,1010,918],[1007,1390,1009,1398],[1007,1039,1012,1040],[1007,1378,1009,1390],[1008,1328,1035,1314],[1009,987,1010,992],[1009,987,1010,992],[1009,1390,1010,1399],[1009,1390,1038,1378],[1009,919,1029,908],[1012,972,1009,966],[1010,1187,1032,1175],[1010,992,1083,972],[1010,992,1036,1072],[1011,1553,1021,1597,1037,1605],[1044,1535,1011,1553],[1012,972,1011,974],[1026,985,1012,972],[1031,807,1043,729,1012,669],[1012,1040,1012,1057],[1018,1037,1012,1040],[1012,1057,1018,1078],[1022,1289,1012,1295],[1014,790,1027,810],[1016,1179,1018,1182],[1017,1437,1062,1415],[1018,1178,1030,1172],[1018,1078,1024,1077,1021,1084],[1020,1154,1030,1172],[1021,1084,1024,1127],[1022,812,1027,810],[1032,1285,1022,1289],[1035,1314,1022,1289],[1025,987,1024,983],[1032,1285,1024,1268],[1043,1260,1025,1269],[1026,988,1030,1003],[1026,985,1026,986],[1029,856,1046,843,1027,810],[1027,810,1033,806],[1028,1147,1034,1135],[1030,908,1028,917],[1031,917,1028,918],[1029,899,1029,908],[1029,908,1034,906],[1030,1172,1039,1188],[1034,906,1031,917],[1031,1365,1038,1378],[1032,918,1032,921],[1049,909,1032,917],[1038,1606,1024,1621,1027,1632,1032,1630],[1039,1377,1033,1365],[1042,743,1033,727],[1034,906,1037,897],[1034,906,1059,892],[1034,1135,1043,1151],[1034,1135,1035,1126],[1044,708,1035,712],[1035,1314,1062,1300],[1036,904,1037,897],[1037,897,1041,896],[1038,1378,1052,1409,1062,1415],[1063,1415,1053,1408,1039,1377],[1039,1377,1051,1371],[1040,1191,1063,1234],[1043,1345,1041,1346],[1042,744,1043,743],[1067,831,1052,819,1043,803],[1043,1151,1110,1277],[1043,1151,1070,1136],[1043,1258,1043,1260],[1071,784,1053,748,1043,743],[1047,1257,1043,1258],[1047,1349,1043,1345],[1043,1345,1050,1341],[1052,1096,1044,1064],[1044,1535,1055,1529],[1049,1030,1044,1029],[1052,1346,1045,1354],[1047,1357,1051,1371],[1047,1257,1074,1242],[1049,1183,1102,1282],[1049,914,1049,909],[1085,897,1077,896,1049,909],[1049,1030,1087,1037],[1065,956,1049,914],[1051,1371,1071,1410],[1051,1371,1085,1353],[1052,1096,1054,1103],[1052,1096,1067,1093],[1053,1610,1052,1603,1059,1599],[1054,1103,1061,1121],[1059,892,1054,886],[1072,827,1056,796],[1057,583,1078,598,1093,626,1127,663],[1088,880,1058,880],[1059,892,1076,884],[1062,1415,1073,1427],[1062,1300,1102,1282],[1073,1427,1063,1415],[1063,1415,1071,1410],[1079,873,1063,871],[1066,889,1064,881],[1067,1093,1101,1098],[1067,1093,1072,1115],[1067,831,1072,840],[1069,1116,1101,1098],[1070,881,1085,883],[1071,1410,1087,1458,1086,1481,1074,1488],[1071,1410,1104,1390],[1072,840,1074,854],[1073,1011,1115,1019],[1081,841,1073,828],[1073,1427,1077,1428],[1083,972,1079,962],[1119,1633,1079,1649],[1088,880,1083,870],[1083,972,1092,968],[1084,1316,1096,1331],[1088,880,1085,883],[1094,882,1085,883],[1114,914,1098,897,1088,893,1085,897],[1085,897,1092,909,1099,908],[1085,1354,1100,1346],[1087,1037,1087,1039],[1087,1037,1151,1050],[1088,1035,1087,1037],[1121,868,1088,880],[1088,774,1100,782,1108,816],[1089,882,1090,883],[1101,1657,1109,1674,1089,1687],[1091,1474,1094,1517,1100,1533],[1093,1581,1092,1598,1111,1608,1119,1633],[1095,974,1096,979],[1117,873,1095,881],[1096,1331,1100,1346],[1099,1330,1096,1331],[1096,1236,1107,1230],[1099,987,1096,979],[1097,979,1098,982],[1098,983,1100,988],[1099,908,1105,917],[1100,1346,1116,1374],[1100,1346,1121,1337],[1101,1098,1102,1098],[1102,1282,1112,1301],[1102,1282,1124,1269],[1115,855,1102,832],[1102,1098,1104,1098],[1102,1098,1152,1107],[1117,1374,1107,1395,1104,1390],[1105,917,1114,914],[1107,1230,1124,1269],[1110,1221,1113,1227,1107,1230],[1122,840,1108,816],[1108,1392,1116,1374],[1108,1397,1117,1414],[1110,1221,1119,1216],[1121,868,1112,852],[1112,1405,1115,1403],[1114,914,1129,913],[1120,1190,1116,1172],[1116,1172,1120,1172],[1116,1172,1141,1165],[1116,1374,1123,1357,1121,1337],[1117,873,1124,874,1130,888],[1117,873,1121,869],[1117,1374,1129,1396],[1123,1355,1117,1374],[1118,861,1121,866],[1193,1558,1136,1589,1147,1617,1119,1633],[1119,1216,1122,1222],[1120,1190,1108,1196,1119,1216],[1119,923,1125,939],[1121,868,1122,867],[1121,1337,1123,1317,1136,1302,1137,1291],[1123,874,1121,869],[1121,866,1122,867],[1122,867,1140,870],[1122,867,1132,887],[1123,1355,1157,1359,1169,1353],[1124,1319,1123,1355],[1123,1213,1129,1270],[1124,1319,1141,1317],[1129,1270,1139,1297,1124,1318],[1141,1317,1136,1314,1124,1318],[1124,1269,1126,1269],[1125,938,1132,959],[1125,1014,1130,1020],[1126,1269,1129,1270],[1126,1269,1137,1291],[1126,1253,1142,1245],[1127,1691,1205,1646,1223,1646,1254,1629],[1129,1396,1137,1412,1138,1425],[1152,1107,1151,1114,1129,1129],[1129,1270,1150,1259],[1130,1020,1129,1022],[1129,913,1137,916],[1129,913,1134,912],[1130,888,1134,896],[1130,888,1132,887],[1130,840,1139,864],[1131,1021,1138,1023],[1132,887,1136,895],[1138,1024,1133,1023],[1133,959,1141,982],[1137,900,1134,896],[1144,1163,1136,1141],[1136,907,1136,905],[1137,916,1136,907],[1137,903,1137,900],[1137,895,1138,903],[1137,951,1223,917,1237,908,1244,895],[1137,916,1137,904],[1137,916,1138,918],[1150,1045,1145,1029,1138,1024],[1138,1023,1133,1009,1147,995],[1141,905,1138,903],[1139,904,1140,918],[1139,918,1141,926],[1139,904,1141,905],[1139,864,1140,870],[1139,864,1142,863],[1140,918,1142,926],[1148,1327,1141,1317],[1141,1317,1147,1311],[1158,901,1155,907,1141,905],[1141,871,1152,882,1157,895],[1141,982,1149,989],[1141,1165,1144,1166],[1141,1165,1144,1163],[1142,1244,1143,1243],[1142,863,1162,885,1163,894],[1144,1245,1143,1245],[1143,1243,1144,1245],[1143,1243,1145,1241],[1144,1166,1156,1175],[1144,1166,1144,1163],[1144,1163,1160,1155],[1144,1163,1160,1155],[1147,1246,1144,1245],[1145,1235,1145,1241],[1145,1241,1149,1240],[1145,1306,1147,1311],[1149,989,1147,995],[1147,1246,1151,1248],[1148,1242,1147,1246],[1147,1241,1148,1242],[1149,1240,1148,1242],[1149,1240,1153,1237],[1149,989,1159,995],[1149,1046,1150,1045],[1151,1050,1150,1045],[1166,1560,1150,1530],[1151,1050,1264,1071],[1156,1061,1151,1050],[1152,1107,1171,1111],[1158,1078,1152,1107],[1153,953,1172,960],[1154,1028,1179,1034],[1157,1036,1154,1030],[1155,894,1157,895],[1160,1062,1156,1061],[1158,1078,1161,1073,1156,1061],[1157,895,1159,895],[1157,895,1158,901],[1157,1036,1164,1049],[1160,895,1158,901],[1158,1176,1165,1177],[1159,1174,1165,1175],[1159,995,1179,1034,1219,1043,1248,1041],[1160,895,1161,894],[1162,894,1160,895],[1160,1201,1173,1193],[1162,1312,1170,1355,1183,1383],[1162,1154,1167,1154],[1162,1154,1167,1154],[1163,960,1167,963],[1166,895,1163,894],[1163,894,1166,895],[1164,1138,1164,1141],[1164,1049,1165,1051],[1165,1176,1166,1177],[1166,1177,1165,1176],[1166,1139,1166,1141],[1166,1182,1166,1177],[1166,1177,1166,1182],[1166,895,1168,895],[1205,879,1191,897,1166,895],[1166,962,1177,958],[1166,1182,1173,1193],[1167,1154,1200,1156],[1167,1154,1200,1156],[1167,733,1171,739,1180,735],[1181,1367,1173,1347,1170,1313],[1171,1111,1191,1115,1208,1127],[1205,879,1189,837,1174,795,1171,745],[1173,1193,1186,1219],[1173,1193,1186,1187,1199,1187],[1173,1431,1187,1462,1210,1488,1228,1525],[1176,1370,1181,1367],[1177,958,1178,962],[1179,962,1190,966],[1179,776,1179,767,1184,763],[1203,1409,1181,1367],[1181,1367,1227,1343,1236,1332],[1183,1090,1198,1093],[1183,1383,1198,1413],[1194,840,1186,832],[1186,1220,1190,1229],[1188,1549,1187,1547],[1188,1549,1193,1558],[1202,1283,1189,1289],[1195,830,1193,826],[1193,1558,1194,1562],[1216,1547,1193,1558],[1194,839,1195,837],[1195,944,1219,988],[1208,1127,1198,1093],[1198,1413,1220,1451],[1199,1187,1214,1188,1228,1179],[1199,1187,1206,1209],[1200,1156,1199,1187],[1200,969,1205,970],[1200,1156,1224,1156],[1208,1127,1200,1156],[1207,805,1199,811,1201,817],[1203,868,1205,879],[1203,1409,1230,1461],[1205,879,1228,869,1245,877],[1206,1209,1206,1207],[1206,1209,1223,1196,1246,1193,1252,1186],[1206,971,1210,973],[1207,1133,1208,1127],[1207,1205,1224,1195],[1208,1127,1226,1133],[1211,972,1230,979],[1211,1375,1217,1371],[1217,1371,1224,1362],[1222,1370,1217,1374],[1219,988,1223,995],[1220,1451,1259,1524],[1222,1370,1223,1373],[1226,1363,1222,1370],[1223,1309,1236,1332],[1224,997,1256,1056],[1224,1560,1251,1548,1262,1549,1269,1558],[1224,1362,1228,1359],[1224,1156,1253,1157],[1224,1156,1228,1179],[1224,1156,1225,1133],[1225,1133,1247,1132,1253,1157],[1228,1363,1226,1363],[1229,1360,1226,1363],[1228,1179,1237,1195],[1228,1179,1230,1178],[1228,1525,1235,1539,1242,1535],[1230,1461,1258,1511],[1230,979,1238,981,1240,976],[1240,976,1233,967],[1235,964,1241,960],[1236,1332,1245,1349],[1236,1332,1250,1324],[1236,964,1241,961],[1237,929,1237,939],[1238,970,1240,975],[1238,970,1241,968],[1238,863,1248,871],[1240,975,1253,986,1274,976],[1240,975,1244,972],[1241,961,1241,968],[1241,968,1245,972,1257,968,1275,975],[1244,894,1242,897],[1306,928,1256,904,1244,894],[1244,894,1245,877],[1245,1349,1302,1432,1332,1506],[1245,1349,1257,1338],[1245,1413,1248,1427,1265,1450],[1246,877,1248,871],[1246,881,1246,877],[1248,871,1284,803],[1263,1178,1252,1186],[1258,1337,1249,1321,1252,1303],[1253,1157,1261,1173],[1256,1056,1274,1067],[1256,1056,1264,1071],[1261,1173,1263,1178],[1263,1178,1298,1229,1349,1239],[1263,1178,1308,1153],[1264,1450,1263,1457,1251,1461,1272,1498],[1264,1071,1282,1104],[1264,1071,1274,1067]],"lm":[["Downtown",995,1003,1],["UT Austin",1012,1108,1],["Mueller",1174,1176,1],["East Austin",1126,987,1],["Zilker",852,1000,1],["South Congress",952,830,1],["Hyde Park",1058,1216,1],["Clarksville",906,1079,1],["Crestview",1063,1427,1],["Allandale",965,1417,1],["North Loop",1106,1275,1],["Cherrywood",1126,1134,1],["Holly",1112,923,1],["Govalle",1229,980,1],["Montopolis",1210,810,1],["Riverside",1082,845,1],["Barton Hills",812,903,1],["South Lamar",858,856,1],["St. Johns",1193,1373,1],["Tarrytown",847,1161,1],["I-35",1112,1330,2],["I-35",956,708,2],["MoPac",910,1395,2],["MoPac",666,805,2],["SH 71",878,757,2],["Loop 360",712,1404,2]]},"routes":[{"order":1,"name":"South 5th","limits":"Barton Springs Rd to Banister Ln","hoods":"Bouldin Creek, Galindo","mi":2.7,"miWork":2.7,"cost":1.95,"comm":1260,"already":0,"busiest":"S 5th St 2840; Dawson Rd 2180","count":"S 5th St 6063 (2015); Dawson Rd 3636 (2015)","crossings":"","diverters":5,"toBuild":"Slow 2.7 miles of Dawson, South 5th, Cumberland, Ray Wood and Garden Villa, and add traffic diverters in about five places. No new crossings.","catch":"South 5th carried 3,800 to 6,100 cars a day in 2015. With signs and speed cushions alone, the route would help half as many commuters. Adding traffic diverters there will be a fight, and some of them may move to South 1st.","spendRank":25,"spendCum":7.03,"t20":5,"detail":"south5th","lines":[[935,964,934,964,934,962,933,961,933,961,933,960,933,959,932,955,932,950,932,950,931,946,931,945,930,945,930,944,930,943,929,943,929,943,929,942,927,939,925,936,923,932,922,930,921,927,920,926,920,925,918,923,917,921,916,919,914,915,914,914,914,914,913,912,912,910,911,910,911,910,909,905,907,903,907,902,906,900,906,900,906,899,905,898,905,898,905,898,904,897,904,897,903,895,902,893,902,892,901,891,900,889,900,889,900,888,899,886,898,885,897,882,895,880,895,880,895,879,895,878,895,878,895,877,895,877,895,876,895,876,895,875,894,875,894,874,894,874,894,873,894,872,894,872,894,871,893,870,893,870,893,868,892,868,892,867,892,867,892,867,892,867,892,866,892,864,892,864,892,863,892,863,892,863,892,862,889,857,887,851,886,851,886,850,886,850,886,851,884,852,881,853,879,854,878,854,877,855,874,856,874,855,872,852,872,852,872,851,872,851,871,850,871,850,871,849,870,848,870,847,870,846,869,844,869,844,869,844,868,843,868,843,864,835,863,833,863,832,867,830,868,830,868,830,870,829,870,829,870,828,870,828,870,828,870,828,870,828,871,828,870,828,870,828,870,827,870,827,869,826,869,826,867,825,866,825,866,824,865,824,865,824,865,823,865,823,864,821,863,820,863,819,862,817,861,815,860,813,858,809,857,807,856,806,856,806,855,805,855,805,854,803,851,797,851,797,848,792,848,791,848,791]]},{"order":2,"name":"Northwest Hills to Jefferson","limits":"N Hills Dr at E Hill Dr to Gaston Ave at Wooldridge Dr","hoods":"Northwest Hills, Highland Park, Rosedale, Windsor Road","mi":4.88,"miWork":2.43,"cost":2.7,"comm":790,"already":50,"busiest":"Harris Blvd 2230; Perry Ln 1250","count":"Balcones Dr 13416 (2015); Bull Creek Rd 8500 (2015)","crossings":"Ranch Rd 2222 at Highland Hills Cir $575k; Balcones Dr at Parkcrest Dr $575k; RM 2222: 126 m path to the signal in place of a beacon and lane $-457k","diverters":5,"toBuild":"Slow 2.4 miles of street, build a 410-foot path along RM 2222 to the signal, and add a beacon on Balcones at Parkcrest.","catch":"RM 2222 is a state road, so the state must agree. The City recommends a signal on Balcones but has no money for it. Bull Creek and Hancock carry about 8,000 cars a day, so those parts rely on their lanes. It climbs about 200 feet, so riders who avoid hills gain little from it.","spendRank":90,"spendCum":33.63,"t20":1,"detail":"","lines":[[955,1152,955,1152,955,1152,955,1152,955,1152,954,1152,954,1152,953,1152,953,1152,953,1152,953,1152,953,1153,953,1153,952,1153,952,1153,952,1153,951,1154,949,1156,948,1158,938,1164,940,1168,942,1172,945,1177,946,1179,948,1182,950,1186,950,1186,950,1186,952,1191,944,1195,943,1196,940,1198,937,1199,939,1203,941,1205,941,1206,942,1208,942,1210,944,1214,945,1214,947,1220,948,1220,948,1221,949,1222,951,1226,951,1226,951,1227,951,1227,952,1228,953,1230,953,1231,954,1231,954,1232,955,1233,955,1233,955,1234,955,1234,956,1235,956,1235,956,1236,956,1236,955,1237,954,1238,954,1239,953,1241,951,1244,950,1245,950,1246,948,1249,947,1250,947,1251,945,1256,944,1256,944,1257,944,1258,944,1258,943,1259,943,1259,942,1263,941,1264,940,1266,939,1269,938,1272,937,1273,937,1274,937,1274,937,1275,936,1276,936,1277,935,1278,935,1278,934,1281,934,1282,934,1282,934,1283,934,1283,934,1283,934,1284,935,1284,935,1285,935,1286,937,1288,937,1288,937,1289,937,1289,938,1290,938,1291,939,1293,941,1296,942,1298,942,1298,942,1299,944,1303,949,1312,949,1312,944,1315,937,1318,939,1321,939,1322,939,1323,939,1323,938,1324,938,1324,938,1324,939,1338,939,1338,939,1339,939,1348,939,1348,939,1349,939,1350,940,1350,939,1350,936,1352,933,1353,930,1355,927,1357,925,1358,924,1358,923,1359,920,1361,916,1363,916,1363,914,1364,913,1364,912,1365,912,1365,910,1366,908,1367,908,1367,908,1367,910,1370,911,1372,913,1375,914,1377,914,1377,914,1378,915,1379,915,1380,915,1380,915,1380,915,1381,916,1381,916,1382,916,1383,916,1384,916,1385,916,1387,916,1387,916,1388,915,1390,915,1390,915,1391,915,1393,915,1394,915,1395,914,1396,914,1397,914,1398,914,1400,914,1401,913,1402,912,1403,915,1405,915,1407,915,1409,915,1411,915,1413,914,1414,913,1415,911,1416,910,1419,910,1421,911,1423,912,1424,913,1425,915,1426,918,1428,918,1428,919,1428,923,1428,926,1427,926,1427,927,1427,929,1429,930,1429,931,1430,932,1431,933,1433,933,1433,933,1434,934,1434,934,1434,935,1436,936,1437,937,1439,937,1439,939,1438,941,1437,941,1438,941,1438,943,1441,943,1443,943,1445,943,1448,943,1448,943,1448,943,1449,944,1451,945,1452]]},{"order":3,"name":"Tisdale to Grover","limits":"US 183 at Fairfield Dr to N Lamar Blvd at Houston St","hoods":"Wooten, Crestview, Brentwood","mi":3.21,"miWork":2.8,"cost":2.59,"comm":430,"already":13,"busiest":"Houston St 2300; Grover Ave 2030","count":"Grover Ave 3664 (2015)","crossings":"W Anderson Ln at Tisdale Dr $575k","diverters":6,"toBuild":"Slow 2.8 miles of Kromer, Tisdale, Grover and Houston, and add a beacon on W Anderson at Tisdale. The detailed plan needs no traffic diverters: speed cushions north of Romeria, then a protected lane on Grover to North Loop.","catch":"Grover carried about 3,700 cars a day in 2015, too many to share south of Romeria without its own lane. It runs only 1,000 feet from the bike lanes on Woodrow. We checked City records for it, but it has not had the reviews the others had.","spendRank":108,"spendCum":50.35,"t20":0,"detail":"grover","lines":[[1064,1314,1063,1315,1063,1315,1061,1316,1060,1316,1060,1316,1060,1316,1059,1317,1059,1317,1055,1319,1051,1321,1051,1321,1050,1321,1046,1324,1046,1324,1043,1325,1043,1325,1043,1326,1042,1326,1042,1326,1042,1326,1042,1326,1042,1326,1042,1327,1043,1328,1043,1328,1044,1331,1045,1333,1049,1340,1050,1341,1051,1343,1051,1344,1052,1345,1052,1345,1052,1346,1052,1346,1052,1346,1053,1346,1053,1347,1053,1347,1053,1347,1053,1347,1054,1348,1054,1348,1054,1348,1055,1348,1055,1349,1055,1349,1055,1349,1056,1350,1056,1351,1057,1351,1057,1351,1057,1352,1057,1353,1058,1353,1058,1353,1058,1353,1059,1354,1060,1355,1061,1356,1062,1357,1063,1358,1064,1358,1064,1359,1066,1362,1066,1363,1068,1367,1070,1371,1071,1371,1071,1371,1073,1375,1073,1376,1073,1377,1074,1377,1074,1378,1074,1379,1074,1380,1073,1381,1073,1382,1073,1383,1073,1384,1074,1385,1074,1386,1074,1386,1074,1386,1076,1390,1077,1391,1077,1391,1079,1395,1079,1395,1081,1399,1081,1399,1083,1403,1083,1403,1084,1403,1084,1404,1086,1408,1087,1410,1089,1413,1089,1413,1091,1417,1093,1421,1093,1423,1093,1428,1091,1434,1090,1441,1089,1447,1089,1447,1089,1447,1092,1448,1092,1448,1093,1448,1093,1448,1093,1448,1102,1464,1103,1465,1104,1466,1104,1466,1104,1467,1105,1467,1105,1469,1109,1476,1114,1485,1114,1485,1113,1486,1110,1488,1110,1488,1109,1488,1108,1489,1108,1489,1109,1491,1110,1493,1110,1494,1110,1494,1104,1497,1103,1498,1104,1502,1104,1503,1104,1503,1104,1504,1104,1504,1104,1506,1105,1507,1105,1508,1106,1511,1107,1512,1110,1516,1112,1520,1112,1521,1112,1520,1113,1520,1113,1520,1113,1520,1114,1520,1114,1521,1115,1521,1115,1521]]},{"order":4,"name":"Bluebonnet and Clawson","limits":"Collier St at Kinney Ave to Saint Elmo Cir","hoods":"Zilker, South Lamar, South Manchaca","mi":3.04,"miWork":1.6,"cost":1.14,"comm":400,"already":47,"busiest":"Banister Ln 3130; Del Curto Rd 2500","count":"Banister Ln 10075 (2015); Bluebonnet Ln 5130 (2015)","crossings":"","diverters":3,"toBuild":"Slow 1.5 miles of Collier, Del Curto, Lightsey, Clawson and Casey. Swap the middle lane for bike lanes on 640 feet of Banister, by Ben White. The detailed plan uses two half closures and carries the route on to Stassney.","catch":"Banister carried 10,000 cars a day near Ben White in 2015, so riders there depend on the lanes. Del Curto carries about 2,500, which is a lot for a Neighborhood Bikeway. Some blocks are steep.","spendRank":26,"spendCum":8.17,"t20":6,"detail":"clawson","lines":[[877,923,873,925,872,926,871,927,870,929,869,930,866,934,866,934,864,935,859,938,859,938,857,934,857,933,856,932,855,931,855,930,853,927,851,923,851,923,850,921,850,921,848,917,847,915,846,914,846,913,845,913,845,912,843,910,842,907,841,906,840,904,839,901,839,901,838,900,838,900,838,900,838,899,838,899,837,899,837,898,836,897,835,895,835,894,834,893,834,892,833,891,832,890,832,890,832,889,832,888,833,887,833,886,833,886,834,885,834,884,835,882,837,879,837,879,836,877,836,876,835,874,835,874,834,873,833,871,833,870,832,869,830,865,830,865,830,865,829,863,828,862,827,860,825,857,824,854,823,854,823,853,823,853,824,852,824,852,824,851,826,850,828,849,833,847,834,846,834,846,834,845,832,842,832,842,831,841,830,839,829,836,828,834,825,830,825,829,823,826,823,825,827,822,828,821,829,821,829,821,829,821,830,820,830,820,830,819,830,819,831,816,831,814,831,813,831,813,832,811,832,809,832,807,832,806,833,802,833,801,833,799,833,798,833,797,833,797,834,797,832,796,832,796,831,796,831,795,830,795,830,795,829,794,829,794,829,794,829,793,828,792,826,789,826,788,825,787,825,787,825,786,824,785,824,785,824,784,822,781,822,781,821,780,821,780,821,780,819,776,817,772,816,771,816,771,816,770,816,770,818,769,822,767,827,764,829,763,830,762,831,762,832,762,832,762,832,762,832,761,832,761,830,758]]},{"order":5,"name":"East 2nd","limits":"Waller St to Pleasant Valley Rd","hoods":"East Cesar Chavez, Holly","mi":1.28,"miWork":1.28,"cost":0.92,"comm":340,"already":0,"busiest":"E 2nd St 1810","count":"E 2nd St 2920 (2010)","crossings":"","diverters":3,"toBuild":"Slow 1.3 miles of street. No new crossings.","catch":"East 2nd carried 2,900 cars a day in 2010. With traffic diverters, it would do about twice as much as a protected lane on Cesar Chavez beside it.","spendRank":69,"spendCum":22.72,"t20":3,"detail":"","lines":[[1143,931,1143,931,1141,932,1139,933,1131,936,1130,936,1125,938,1124,938,1124,938,1124,938,1124,939,1118,941,1116,942,1112,943,1109,945,1108,945,1106,946,1105,946,1105,946,1100,948,1096,950,1091,951,1087,953,1086,953,1086,953,1082,955,1081,955,1081,955,1079,956,1079,956,1079,956,1077,957,1077,957,1076,957,1075,958,1074,958,1073,958,1073,958,1072,959,1071,959,1068,961,1067,961,1067,961,1066,961,1057,964,1057,965,1057,965,1053,966,1053,966,1052,966,1048,968,1048,968]]},{"order":6,"name":"East 5th","limits":"Chicon St to Pleasant Valley Rd","hoods":"Holly","mi":0.76,"miWork":0.57,"cost":0.4,"comm":300,"already":34,"busiest":"E 5th St 1040","count":"E 5th St 1450 (2010)","crossings":"","diverters":1,"toBuild":"Slow half a mile of street. No new crossings.","catch":"It runs beside the Red Line tracks. The City wants a path along part of it, but has not started building one. A path would do the job too.","spendRank":19,"spendCum":4.69,"t20":6,"detail":"","lines":[[1092,968,1103,964,1104,964,1104,963,1107,962,1107,962,1111,961,1116,959,1127,955,1127,954,1128,954,1130,954,1130,953,1130,953,1131,953,1132,953,1137,951,1140,950,1143,949,1145,948,1147,947,1148,947,1149,946,1149,946]]},{"order":7,"name":"Wilson","limits":"S Lamar Blvd at Evergreen Ave to S Congress Ave at Coleman St","hoods":"Zilker, Bouldin Creek, Dawson","mi":2.04,"miWork":1.55,"cost":2.23,"comm":230,"already":37,"busiest":"Evergreen Ave 1810; Wilson St 440","count":"W Mary St 6498 (2015); W Live Oak St 2698 (2015)","crossings":"S Lamar Blvd at Evergreen Ave / Collier St $575k; W Oltorf St at Wilson St $575k","diverters":3,"toBuild":"Slow 1.5 miles of street and add beacons on W Oltorf at Wilson and on South Lamar at Collier. The detailed plan uses speed cushions and two half closures.","catch":"The City has turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more. The route also zigzags: six turns. The City has designed a signal at South Lamar but not started it, so we count the cost of one.","spendRank":95,"spendCum":38.69,"t20":0,"detail":"wilson","lines":[[890,913,890,913,891,913,891,913,891,912,892,912,892,912,892,912,892,911,892,911,892,911,890,909,889,907,888,904,888,904,888,904,888,904,888,903,888,903,888,903,888,903,890,902,891,902,892,901,894,901,895,901,895,901,896,901,899,900,899,899,899,899,899,899,899,899,899,899,899,899,899,899,900,899,904,898,905,898,905,897,906,897,907,897,912,895,910,892,909,890,909,890,907,886,906,884,905,884,908,883,908,883,912,881,912,881,913,881,915,880,919,879,919,879,925,877,926,877,926,877,926,876,929,875,929,875,930,875,930,875,931,874,931,874,931,873,932,872,933,872,935,871,937,870,937,870,936,868,935,867,934,864,932,860,930,857,930,856,930,856,929,854,921,839,920,837,919,836,919,836,919,835,919,835,918,835,918,834,918,834,916,831,914,827,916,826,915,825,915,824,915,824,915,820,915,814,915,813,915,812,914,811,914,810,914,809,912,806,918,802,919,802]]},{"order":8,"name":"Monroe","limits":"S Lamar Blvd at Evergreen Ave to E Riverside Dr at Kenwood Ave","hoods":"Zilker, Bouldin Creek, Travis Heights","mi":2.26,"miWork":2.02,"cost":2.03,"comm":190,"already":11,"busiest":"S 5th St 2620; Evergreen Ave 1810","count":"W Mary St 6498 (2015); S 5th St 4733 (2015)","crossings":"S Lamar Blvd at Evergreen Ave / Collier St $575k","diverters":4,"toBuild":"Slow 2 miles of street and add a beacon on South Lamar at Collier.","catch":"It shares the South Lamar beacon and its first third of a mile with the Wilson route, and a quarter mile with South 5th. The signal at East Riverside is still under construction. It has hills.","spendRank":118,"spendCum":54.45,"t20":0,"detail":"","lines":[[1027,899,1027,899,1024,897,1024,896,1022,895,1021,894,1020,892,1020,890,1020,890,1017,886,1012,885,1008,883,1007,883,1006,883,1006,884,1005,884,1003,885,1001,886,998,881,994,883,989,886,989,886,988,886,987,887,986,887,985,888,985,888,984,888,980,890,975,891,974,892,974,892,973,892,972,893,972,893,970,894,968,894,967,894,967,895,964,895,962,896,962,896,961,896,959,897,956,898,956,898,953,899,951,899,950,900,949,900,947,901,946,901,943,902,941,902,941,903,940,903,938,903,938,904,938,904,938,904,936,905,936,905,936,905,935,905,932,906,924,909,921,911,921,911,920,911,914,914,914,914,914,914,913,912,912,910,911,910,911,910,909,905,907,903,907,902,906,900,906,900,906,899,905,898,905,898,905,898,904,898,900,899,899,899,899,899,899,899,899,899,899,899,899,899,899,899,899,900,896,901,895,901,895,901,894,901,892,901,891,902,890,902,888,903,888,903,888,903,888,903,888,904,888,904,888,904,888,904,889,907,890,909,892,911,892,911,892,911,892,912,892,912,892,912,891,912,891,913,891,913,890,913,890,913]]},{"order":9,"name":"Medical Parkway to Woodrow","limits":"Wabash Ave at W 31st St to Morrow St","hoods":"Rosedale, Brentwood, Crestview","mi":3.91,"miWork":0.98,"cost":0.68,"comm":160,"already":80,"busiest":"Wabash Ave 1040; W 44th St 320","count":"Medical Pkwy 7766 (2015); Woodrow Ave 5000 (2010)","crossings":"","diverters":2,"toBuild":"Slow 1 mile of Wabash, W 44th, Ramsey and W 49th. No new crossings.","catch":"Medical Parkway and southern Woodrow have painted lanes only, beside 4,000 to 8,000 cars a day. Riders wary of traffic may want more there.","spendRank":92,"spendCum":34.54,"t20":2,"detail":"","lines":[[971,1191,972,1191,973,1194,973,1194,973,1195,974,1194,975,1193,977,1198,978,1198,978,1199,979,1200,979,1200,979,1201,980,1201,980,1202,981,1202,981,1202,982,1203,982,1204,982,1204,983,1205,983,1206,983,1206,983,1206,984,1207,986,1210,986,1210,986,1211,986,1211,986,1212,987,1212,987,1213,987,1213,987,1214,987,1214,987,1215,987,1216,987,1216,988,1217,988,1218,989,1219,990,1221,990,1222,991,1222,991,1223,991,1223,992,1224,992,1225,993,1227,993,1227,993,1227,994,1228,994,1229,994,1229,994,1230,995,1230,995,1231,995,1231,995,1231,994,1232,994,1232,994,1232,994,1233,994,1233,994,1234,994,1235,994,1236,994,1236,994,1237,994,1237,994,1238,994,1238,995,1239,995,1239,995,1240,995,1241,995,1242,995,1243,995,1244,995,1244,995,1245,995,1245,995,1247,995,1247,995,1249,996,1254,996,1255,996,1257,997,1259,997,1261,997,1261,997,1261,995,1262,995,1263,991,1265,986,1267,990,1274,991,1275,991,1275,995,1282,999,1290,1000,1293,1002,1295,1002,1296,1002,1296,1002,1297,1002,1298,1002,1299,1002,1299,1002,1300,1002,1300,1002,1301,1002,1301,1003,1300,1004,1299,1005,1299,1005,1299,1006,1298,1008,1297,1008,1297,1009,1296,1009,1296,1010,1295,1010,1295,1010,1295,1011,1295,1011,1295,1011,1295,1012,1295,1012,1295,1012,1295,1013,1296,1013,1296,1013,1296,1013,1296,1014,1296,1014,1297,1014,1297,1015,1297,1015,1298,1018,1304,1019,1305,1021,1309,1021,1310,1021,1310,1021,1310,1024,1315,1026,1319,1026,1319,1026,1319,1026,1319,1027,1320,1028,1322,1033,1331,1033,1331,1033,1332,1033,1332,1036,1337,1036,1337,1036,1338,1037,1338,1037,1339,1038,1340,1038,1341,1038,1342,1039,1342,1039,1343,1040,1344,1040,1344,1040,1345,1041,1346,1041,1346,1041,1346,1046,1356,1046,1356,1046,1357,1047,1357,1047,1357,1047,1357,1047,1358,1048,1360,1048,1361,1049,1361,1049,1361,1049,1362,1050,1363,1050,1365,1050,1365,1050,1366,1050,1366,1050,1367,1051,1369,1051,1370,1051,1371,1051,1371,1051,1372,1051,1372,1051,1373,1052,1374,1052,1375,1052,1376,1052,1376,1053,1377,1053,1377,1053,1378,1054,1379,1054,1380,1056,1384,1057,1384,1057,1384,1059,1388,1061,1392,1061,1392,1061,1393,1061,1393,1061,1393,1063,1397,1063,1397,1064,1397,1064,1398,1066,1402,1067,1403,1068,1406,1068,1406,1070,1408,1070,1410,1070,1410,1071,1410,1071,1411,1073,1415,1073,1416,1076,1420,1076,1420,1076,1421,1076,1421,1076,1421,1077,1422,1077,1423,1077,1423,1077,1424,1077,1424,1077,1425,1077,1425,1077,1426,1077,1427,1077,1428,1077,1428,1076,1430,1076,1432,1076,1432,1076,1433,1076,1433,1076,1433,1076,1434,1076,1434,1076,1435,1076,1435,1076,1436,1076,1436,1076,1437,1076,1437,1077,1437,1078,1440,1078,1441,1081,1445,1082,1447,1083,1449,1083,1449,1083,1449]]},{"order":10,"name":"Woodhue","limits":"Speer Ln to Matthews Ln","hoods":"Garrison Park, South Austin near Dittmar","mi":0.73,"miWork":0.73,"cost":0.53,"comm":130,"already":0,"busiest":"Woodhue Dr 2430","count":"Woodhue Dr 3770 (2010)","crossings":"","diverters":1,"toBuild":"Slow 0.7 miles of street. No new crossings. The detailed plan uses speed cushions and one half closure, or a protected lane instead.","catch":"It carried up to 3,800 cars a day in 2010, too many to share unless cars are slowed and some turned away, or bikes get a lane.","spendRank":74,"spendCum":24.52,"t20":3,"detail":"woodhue","lines":[[745,656,743,652,739,645,738,642,734,635,732,631,731,630,731,630,731,629,731,629,729,626,729,625,728,624,727,623,727,623,726,622,725,622,724,621,724,621,723,621,723,621,722,620,721,620,720,620,720,621,719,621,717,621,716,622,716,622,715,622,714,622,714,622,713,622,712,621,712,621,711,620,711,620,710,620,709,618,709,617]]},{"order":11,"name":"Merriwood and Lunar","limits":"S Congress Ave at Ainsworth St to W Dittmar Rd","hoods":"Sweetbriar, South Austin near Dittmar","mi":1.8,"miWork":1.8,"cost":1.3,"comm":60,"already":0,"busiest":"Lunar Dr 1990; Ainsworth St 1190","count":"Lunar Dr 3407 (2015)","crossings":"","diverters":4,"toBuild":"Slow 1.8 miles of Ainsworth, Merriwood, Sunstrip and Lunar. No new crossings. The detailed plan starts with speed cushions, then adds one half closure if they are not enough.","catch":"It helps few people until the big streets around it get lanes. Lunar carried 3,400 cars a day in 2015, so Lunar Drive needs cushions and perhaps one half closure.","spendRank":116,"spendCum":53.16,"t20":0,"detail":"lunar","lines":[[842,647,842,648,841,648,841,648,840,648,840,648,839,648,832,652,831,652,830,648,828,643,827,643,826,643,823,643,822,644,822,643,821,639,820,635,818,628,818,628,816,625,816,625,816,624,815,624,815,623,814,622,813,622,813,621,813,621,813,621,811,619,807,610,807,609,807,609,806,609,806,608,807,608,807,608,807,607,808,605,808,604,808,604,808,603,808,603,808,602,807,601,807,599,806,599,806,598,806,598,805,596,805,595,805,595,805,595,805,594,805,594,805,594,805,593,805,593,805,592,805,592,805,591,805,591,805,591,805,590,805,590,805,590,804,589,801,584,801,583,799,580,799,580,799,579,797,576,797,576,797,575,797,575,796,575,796,574,795,574,795,573,795,573,794,571,794,571,792,568,792,568,792,567,790,564,790,563,790,563,790,562,790,562,790,562,789,561,789,550,789,550,789,549,789,543,789,542,790,542,790,541,790,541,790,540,790,540,792,539,792,538,792,538,792,537,792,536,793,536,793,536]]}],"plans":[{"key":"south5th","name":"South 5th Street","headline":"Seven half closures bring the entire 2.7-mile route under NACTO limits\u2014or start with three","miles":2.7,"summary":"Austin's #1 Neighborhood Bikeway candidate (Barton Springs Rd to Banister Ln). Carrying ~3,800 cars/day in 2015 (~2,250 in 2023 estimates) on a 28-foot street, South 5th is too narrow for protected bike lanes and too busy for cushions alone. Half closures block cut-through drivers without closing any street to residents.","over2015":[1.8,0.35,0.0],"over2023":[1.1,0.08,0.0],"overLabels":["Today","3 half closures (starter)","7 half closures (full)"],"interactiveUrl":"south-5th/","options":[{"name":"Today (baseline)","avg":"3,800","max":"5,900","over":"1.8 / 1.1 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"Unmarked shared street carrying heavy cut-through traffic parallel to South 1st and South Congress."},{"name":"Starter trial: 3 half closures on South 5th","avg":"1,250","max":"2,350","over":"0.35 / 0.08 mi","gain":"Live Oak (+1,200), W Elizabeth (+640)","drive":"49 s max (0 homes > 1 min)","cost":"$0.1M","pick":false,"desc":"Two half closures at Live Oak and one at Juanita. Touches only two corners on South 5th; all three are reused if the City upgrades to seven."},{"name":"Recommended: 7 half closures","avg":"920","max":"1,950","over":"0 / 0 mi","gain":"Live Oak (+1,050), S 2nd near Galindo (+650)","drive":"66 s max (35 homes > 1 min)","cost":"$0.3M","pick":true,"desc":"Adds closures at Christopher (S 5th & Bouldin), Bouldin at Live Oak, and Garden Villa at South Center. Brings every block from Barton Springs to Banister under 2,000 cars/day."},{"name":"9 full traffic diverters (reserve option)","avg":"330","max":"1,800","over":"0 / 0 mi","gain":"S 1st (+10%), fewer side streets","drive":"3.5 min max (340 homes > 1 min)","cost":"$0.5M","pick":false,"desc":"Bikes and pedestrians pass through while cars turn back. Meets even strict rush-hour targets (< 50 cars/hr), held in reserve if half closures see heavy cut-through noncompliance."}],"closures":["South 5th at Live Oak (north & south sides \u2014 no entry into South 5th)","South 5th at Juanita (no northbound entry into South 5th)","Christopher at South 5th & Bouldin (no southbound entry)","Bouldin at Live Oak (no northbound entry into Bouldin)","Garden Villa at South Center (no southbound entry toward Banister)"],"know":["Full interactive browser traffic model available: test 12 preset plans or place your own half closures, one-way blocks, and full diverters live on the curb-level map.","Parallel South Lamar, South 1st, and South Congress logged 124 fatal or serious-injury crashes from 2016\u20132026 vs. 4 along the South 5th corridor.","Live Oak should receive speed cushions and upgraded crosswalks alongside any trial, and Galindo Elementary needs upgraded crossings if the South Center closure is installed."]},{"key":"grover","name":"Tisdale to Grover","headline":"Speed cushions north of Romeria, plus a short protected lane on Grover\u2014no traffic diverters needed","miles":3.1,"summary":"Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through traffic concentrates on the southern stretch of Grover and Houston leading to North Lamar. Extending Austin's newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.","over2015":[1.1,0.5,0.0],"over2023":[0.05,0.0,0.0],"overLabels":["Today","Speed cushions only","Cushions + short lane"],"options":[{"name":"Today (baseline)","avg":"1,890","max":"4,810","over":"1.1 / 0.05 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"Busy on the southern blocks where drivers cut over to North Lamar."},{"name":"Speed cushions only (to Houston St)","avg":"1,380","max":"3,370","over":"0.5 / 0 mi","gain":"North Loop +1,060","drive":"10 s max","cost":"$1.3M","pick":false,"desc":"Cushions, 20 mph signs, and a crossing beacon at W Anderson & Tisdale. Enough on its own if 2023 traffic estimates hold."},{"name":"Recommended: Cushions + protected lane south of Romeria","avg":"1,130","max":"1,890","over":"0 / 0 mi","gain":"Gault +370","drive":"9 s max","cost":"$1.6M","pick":true,"desc":"Connects into Austin's newly finished two-way protected lane on Grover (North Loop to 49th). Meets NACTO limits everywhere with zero traffic diverters."},{"name":"Two full diverters + one half closure","avg":"950","max":"1,830","over":"0 / 0 mi","gain":"North Loop +1,880, Woodrow +1,260","drive":"46 s max","cost":"$1.5M","pick":false,"desc":"Reaches the same target without removing parking on Grover, but pushes substantially more traffic onto North Loop and Woodrow."}],"closures":["No traffic diverters required under the recommended plan (short two-way protected lane south of Romeria handles the busiest 0.7 mi)."],"know":["City records show a two-way protected lane on Grover from North Loop to 49th St finished in Feb 2026; extending it to Romeria removes on-street parking on at least one side for 0.7 miles.","If fresh 1-week counts confirm 2023 TxDOT estimates (only 0.05 mi over 2,000 today), speed cushions alone clear the entire corridor.","Includes $575k for a Pedestrian Hybrid Beacon at W Anderson Ln & Tisdale Dr."]},{"key":"clawson","name":"Bluebonnet & Clawson","headline":"Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish the link to Stassney","miles":4.3,"summary":"Extends 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining gaps are shared blocks on Del Curto, Clawson, and Casey plus 1,300 feet of missing path along St. Elmo and Vinson.","over2015":[1.5,0.7,0.1],"over2023":[0.6,0.2,0.0],"overLabels":["Today","Speed cushions only","Lane + 2 half closures"],"options":[{"name":"Today (baseline)","avg":"2,600","max":"5,500","over":"1.5 / 0.6 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"Del Curto and Casey carry 2,100\u20133,200 cars/day in 2015 counts."},{"name":"Speed cushions only","avg":"1,870","max":"2,970","over":"0.7 / 0.2 mi","gain":"None > 100","drive":"3 s max","cost":"$1.6M","pick":false,"desc":"Cushions, planned Banister protected lanes, and the missing St. Elmo/Vinson path. Leaves 0.7 mi above 2,000 in 2015 counts."},{"name":"Recommended: Del Curto lane + 2 half closures","avg":"1,400","max":"2,020","over":"0.1 / 0 mi","gain":"Redd +480, Mount Vernon +450","drive":"26 s max","cost":"$1.8M","pick":true,"desc":"Adds a two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir."},{"name":"Shift alignment to Kinney, South Oak & Dolphin","avg":"930","max":"2,900","over":"0.3 / 0 mi","gain":"None","drive":"2 s max","cost":"$1.7M","pick":false,"desc":"No closures and gentler hills, but adds turns and 400 feet\u2014cutting modeled bike benefit by 15%\u201327%."},{"name":"Half closures on Del Curto & Mount Vernon (no lane)","avg":"1,030","max":"1,950","over":"0 / 0 mi","gain":"Thornton +800, Waterloo Trail +670","drive":"41 s max","cost":"$1.7M","pick":false,"desc":"Clears every block without narrowing Del Curto, but shifts heavier spillover onto Thornton and Waterloo Trail."}],"closures":["Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)","Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)"],"know":["Sensitivity check: this corridor is a close call\u2014under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.","Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing parking), and the missing St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.","Forms the southern centerpiece of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar."]},{"key":"wilson","name":"Wilson","headline":"Mostly calm already\u2014two crossing beacons and two half closures handle the remaining pinch points","miles":2.0,"summary":"Runs 2.0 miles from South Lamar to South Congress via Evergreen, West Mary, Bouldin, Live Oak, and Wilson. South of Live Oak it already carries under 750 cars/day; only Evergreen and Live Oak between South 1st and Wilson exceed 2,000 cars/day on 2015 counts.","over2015":[0.3,0.3,0.0],"over2023":[0.0,0.0,0.0],"overLabels":["Today","Speed cushions only","2 half closures"],"options":[{"name":"Today (baseline)","avg":"840","max":"2,760","over":"0.3 / 0 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"Quiet south of Live Oak; West Mary has painted bike lanes."},{"name":"Speed cushions + 2 crossing beacons","avg":"740","max":"2,440","over":"0.3 / 0 mi","gain":"West Mary +160","drive":"3 s max","cost":"$1.5M","pick":false,"desc":"Meets NACTO thresholds everywhere under 2023 traffic estimates; good first step before adding closures."},{"name":"Recommended: Cushions + 2 half closures + 2 beacons","avg":"490","max":"1,150","over":"0 / 0 mi","gain":"South 5th +570, Dawson +560","drive":"15 s max","cost":"$1.6M","pick":true,"desc":"No shared block tops 1,150 cars/day under either count year; held up across all five route-choice stress tests."},{"name":"Two full traffic diverters","avg":"330","max":"720","over":"0 / 0 mi","gain":"West Mary +860, South 5th +850","drive":"17 s max","cost":"$1.6M","pick":false,"desc":"Even quieter for the same budget, at the cost of blocking through driving on both blocks."}],"closures":["Evergreen Ave at West Mary St (no northbound entry into Evergreen)","West Live Oak St at Wilson St (no westbound entry into Live Oak)"],"know":["West Mary is the weak link: painted bike lanes beside up to 7,300 cars/day (above NACTO's 3,000-car limit for unbuffered paint). Protected lanes there are listed as a future City project.","Two crossing beacons (South Lamar at Collier and W Oltorf at Wilson) make up $1.2M of the cost. The City previously declined a full signal at Oltorf & Wilson.","Because Wilson and South 5th share adjacent Bouldin Creek streets, they should be modeled together if both advance."]},{"key":"woodhue","name":"Woodhue","headline":"Two viable paths on a wide 40-foot street: cushions + one half closure ($0.2M) or a standalone protected lane ($0.5M)","miles":0.7,"summary":"A 0.7-mile north\u2013south connector across William Cannon between Speer Lane and Matthews Lane. All 0.7 miles carry 2,400\u20133,200 cars/day in 2015 counts. Because Woodhue is 40 feet wide curb-to-curb, Austin can choose between low-cost traffic calming or a protected bike lane that works at any traffic volume.","over2015":[0.7,0.3,0.0],"over2023":[0.2,0.2,0.0],"overLabels":["Today","Speed cushions only","1 half closure"],"options":[{"name":"Today (baseline)","avg":"2,880","max":"3,230","over":"0.7 / 0.2 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts."},{"name":"Speed cushions only","avg":"1,810","max":"2,160","over":"0.3 / 0.2 mi","gain":"Emerald Forest +490","drive":"6 s max","cost":"$0.15M","pick":false,"desc":"Comes within ~160 cars/day of NACTO's limit on the busiest blocks."},{"name":"Recommended (low cost): Cushions + 1 half closure","avg":"1,310","max":"1,980","over":"0 / 0 mi","gain":"Matthews +670, Cooper +460","drive":"27 s max","cost":"$0.2M","pick":true,"desc":"Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court."},{"name":"Two half closures","avg":"690","max":"1,230","over":"0 / 0 mi","gain":"Emerald Forest +1,340, Matthews +800","drive":"28 s max","cost":"$0.3M","pick":false,"desc":"Strong volume drop, but sends +1,340 cars/day to Emerald Forest and raises Armadillo from 300 to 840."},{"name":"Alternative: Standalone two-way protected bike lane","avg":"Separated","max":"Separated","over":"0 / 0 mi","gain":"None","drive":"0 s","cost":"$0.5M","pick":false,"desc":"Fits comfortably in Woodhue's 40-foot width (removing parking on at least one side). Zero traffic diversion and immune to future traffic growth."}],"closures":["Woodhue Dr at Ivory Key Ct (no entry toward William Cannon) \u2014 or omit closures entirely by building a protected bike lane."],"know":["The single-closure option leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.","Austin's Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway."]},{"key":"lunar","name":"Merriwood & Lunar","headline":"Already calm north of William Cannon\u2014speed cushions alone may finish the job","miles":1.8,"summary":"Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon exceeds 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).","over2015":[0.8,0.1,0.0],"over2023":[0.0,0.0,0.0],"overLabels":["Today","Speed cushions only","1 half closure"],"options":[{"name":"Today (baseline)","avg":"1,600","max":"3,180","over":"0.8 / 0 mi","gain":"\u2014","drive":"\u2014","cost":"\u2014","pick":false,"desc":"Quiet north of William Cannon; Lunar Drive carries 2,100\u20133,200 cars/day in 2015 counts."},{"name":"Speed cushions only (great starter step)","avg":"1,170","max":"2,290","over":"0.1 / 0 mi","gain":"West Dittmar +280","drive":"5 s max","cost":"$0.4M","pick":false,"desc":"Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts."},{"name":"Recommended: Cushions + 1 half closure on Lunar","avg":"910","max":"1,620","over":"0 / 0 mi","gain":"West Dittmar +570, Meadow Lea +270","drive":"12 s max","cost":"$0.4M","pick":true,"desc":"Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests."},{"name":"One full traffic diverter","avg":"750","max":"1,220","over":"0 / 0 mi","gain":"West Dittmar +570, Meadow Lea +500","drive":"30 s max","cost":"$0.4M","pick":false,"desc":"Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},{"name":"Protected lane on Lunar + cushions on rest","avg":"860","max":"1,790","over":"0 / 0 mi","gain":"None","drive":"5 s max","cost":"$0.8M","pick":false,"desc":"No closures and works at any traffic volume, at roughly double the cost and with parking removal on Lunar."}],"closures":["Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon) \u2014 add only if post-cushion counts stay above 2,000."],"know":["Held under 2,000 cars/day in four of five route-choice stress tests.","The City lists painted bike lanes on Merriwood & Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar's 2015 peak."]}]};
+  </script>
+  <script>
+  (function () {
+    "use strict";
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const ROUTES = NB_DATA.routes;
+    const BG = NB_DATA.backdrop;
+    const PLANS = NB_DATA.plans;
+
+    let selectedOrder = 1;
+    let activePlanKey = "south5th";
+    let activeYear = "2015";
+
+    // ---------------- Interactive Geographic Canvas Map ----------------
+    const canvas = document.getElementById("nbMap");
+    const ctx = canvas.getContext("2d");
+    const [bx0, by0, bx1, by1] = BG.bbox;
+    const cx0 = (bx0 + bx1) / 2, cy0 = (by0 + by1) / 2;
+    const view = { cx: cx0, cy: cy0, scale: 1 };
+
+    function resetView() {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 480);
+      view.cx = cx0;
+      view.cy = cy0;
+      view.scale = Math.min((w - 40) / (bx1 - bx0), (h - 40) / (by1 - by0));
+      drawMap();
+    }
+
+    function focusRoute(r) {
+      let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+      for (const flat of r.lines) {
+        for (let i = 0; i < flat.length; i += 2) {
+          if (flat[i] < minx) minx = flat[i];
+          if (flat[i] > maxx) maxx = flat[i];
+          if (flat[i + 1] < miny) miny = flat[i + 1];
+          if (flat[i + 1] > maxy) maxy = flat[i + 1];
+        }
+      }
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 480);
+      view.cx = (minx + maxx) / 2;
+      view.cy = (miny + maxy) / 2;
+      const spanX = Math.max(120, (maxx - minx) * 1.9);
+      const spanY = Math.max(120, (maxy - miny) * 1.9);
+      view.scale = Math.min(4.2, Math.max(0.65, Math.min(w / spanX, h / spanY)));
+      drawMap();
+    }
+
+    function toScreen(x, y, w, h) {
+      return [(x - view.cx) * view.scale + w / 2, (view.cy - y) * view.scale + h / 2];
+    }
+
+    function routeColor(r) {
+      if (r.detail === "south5th") return "#0072b2";
+      if (r.detail) return "#009e73";
+      return "#e69f00";
+    }
+
+    function drawMap() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 480);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const dark = document.documentElement.classList.contains("dark");
+      ctx.fillStyle = dark ? "#11161d" : "#f5f7f9";
+      ctx.fillRect(0, 0, w, h);
+
+      // Lakes / Lady Bird Lake
+      ctx.fillStyle = dark ? "#16324a" : "#d4e8f7";
+      for (const poly of BG.lakes) {
+        if (poly.length < 6) continue;
+        ctx.beginPath();
+        for (let i = 0; i < poly.length; i += 2) {
+          const [sx, sy] = toScreen(poly[i], poly[i + 1], w, h);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Major arterials (s4)
+      ctx.strokeStyle = dark ? "rgba(148,163,184,0.18)" : "rgba(100,116,139,0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const ln of BG.s4) {
+        for (let i = 0; i < ln.length; i += 2) {
+          const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+
+      // Freeways (s5)
+      ctx.strokeStyle = dark ? "rgba(148,163,184,0.34)" : "rgba(71,85,105,0.34)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (const ln of BG.s5) {
+        for (let i = 0; i < ln.length; i += 2) {
+          const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+
+      // Built AAA bikeways
+      ctx.strokeStyle = dark ? "rgba(86,180,233,0.30)" : "rgba(0,114,178,0.22)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (const ln of BG.built) {
+        for (let i = 0; i < ln.length; i += 2) {
+          const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+
+      // Neighborhood labels
+      ctx.font = "500 11px 'IBM Plex Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = dark ? "rgba(154,167,182,0.72)" : "rgba(75,85,99,0.72)";
+      for (const [name, x, y] of BG.lm) {
+        const [sx, sy] = toScreen(x, y, w, h);
+        if (sx > 24 && sx < w - 24 && sy > 16 && sy < h - 16) ctx.fillText(name, sx, sy);
+      }
+
+      // Draw all 11 Neighborhood Bikeways (selected on top)
+      const ordered = [...ROUTES].sort((a, b) => (a.order === selectedOrder ? 1 : b.order === selectedOrder ? -1 : 0));
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const r of ordered) {
+        const isSel = r.order === selectedOrder;
+        if (isSel) {
+          ctx.strokeStyle = dark ? "#ffffff" : "#11161b";
+          ctx.lineWidth = 8.5;
+          ctx.beginPath();
+          for (const ln of r.lines) {
+            for (let i = 0; i < ln.length; i += 2) {
+              const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+              if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = routeColor(r);
+        ctx.lineWidth = isSel ? 5.2 : 3.2;
+        ctx.globalAlpha = isSel ? 1 : 0.85;
+        ctx.beginPath();
+        for (const ln of r.lines) {
+          for (let i = 0; i < ln.length; i += 2) {
+            const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Numbered pill at route midpoint
+        const midLine = r.lines[Math.floor(r.lines.length / 2)];
+        const mi = Math.floor(midLine.length / 4) * 2;
+        const [mx, my] = toScreen(midLine[mi], midLine[mi + 1], w, h);
+        if (mx > 8 && mx < w - 8 && my > 8 && my < h - 8) {
+          ctx.beginPath();
+          ctx.arc(mx, my, isSel ? 11 : 9, 0, Math.PI * 2);
+          ctx.fillStyle = routeColor(r);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = dark ? "#0d1117" : "#ffffff";
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 10.5px 'IBM Plex Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(r.order), mx, my + 0.5);
+          ctx.textBaseline = "alphabetic";
+        }
+      }
+    }
+
+    // Pan, Zoom, Click hit-test
+    let drag = null, moved = false;
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
+      moved = false;
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      view.cx = drag.cx - dx / view.scale;
+      view.cy = drag.cy + dy / view.scale;
+      drawMap();
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      const wasMoved = moved;
+      drag = null;
+      if (wasMoved) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      const w = rect.width, h = rect.height;
+      let best = null, bestD = 24;
+      for (const r of ROUTES) {
+        for (const ln of r.lines) {
+          for (let i = 0; i < ln.length; i += 2) {
+            const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
+            const d = Math.hypot(sx - px, sy - py);
+            if (d < bestD) { bestD = d; best = r.order; }
+          }
+        }
+      }
+      if (best !== null) selectRoute(best, false);
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
+      view.scale = Math.max(0.45, Math.min(8, view.scale * factor));
+      drawMap();
+    }, { passive: false });
+
+    document.getElementById("nbZin").onclick = () => { view.scale = Math.min(8, view.scale * 1.4); drawMap(); };
+    document.getElementById("nbZout").onclick = () => { view.scale = Math.max(0.45, view.scale / 1.4); drawMap(); };
+    document.getElementById("nbZfit").onclick = resetView;
+    window.addEventListener("themechange", drawMap);
+    new ResizeObserver(drawMap).observe(canvas);
+
+    function renderDetail() {
+      const r = ROUTES.find((x) => x.order === selectedOrder) || ROUTES[0];
+      const badge = r.detail === "south5th"
+        ? `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:#0072b2">Interactive traffic model</span>`
+        : r.detail
+        ? `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:#009e73">Block-by-block calming plan</span>`
+        : `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-[#11161b]" style="background:#e69f00">Citywide priority corridor</span>`;
+
+      let actionBtn = "";
+      if (r.detail === "south5th") {
+        actionBtn = `<a href="south-5th/" class="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">Open South 5th interactive diverter map &rarr;</a>`;
+      } else if (r.detail) {
+        actionBtn = `<button type="button" id="jumpPlanBtn" class="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">Inspect block-by-block calming options below &darr;</button>`;
+      }
+
+      document.getElementById("nbDetail").innerHTML = `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Corridor #${r.order} of 11</span>
+            ${badge}
+          </div>
+          <div>
+            <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)]">${esc(r.name)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(r.limits)} &middot; ${esc(r.hoods)}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 py-3 border-y border-[var(--border)] tabular-nums">
+            <div><div class="text-xs text-[var(--muted-foreground)]">Length</div><div class="font-bold text-base">${r.mi.toFixed(1)} mi</div><div class="text-[11px] text-[var(--muted-foreground)]">${r.miWork.toFixed(1)} to build</div></div>
+            <div><div class="text-xs text-[var(--muted-foreground)]">Planning cost</div><div class="font-bold text-base">$${r.cost.toFixed(2)}M</div><div class="text-[11px] text-[var(--muted-foreground)]">${r.diverters} diverter${r.diverters === 1 ? "" : "s"}</div></div>
+            <div><div class="text-xs text-[var(--muted-foreground)]">+Commuters</div><div class="font-bold text-base" style="color:var(--success)">+${r.comm.toLocaleString()}</div><div class="text-[11px] text-[var(--muted-foreground)]">Rank #${r.spendRank} overall</div></div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div><strong class="text-[var(--foreground)]">Recommended work:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.toBuild)}</span></div>
+            <div><strong class="text-[var(--foreground)]">Traffic check:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.count || r.busiest)}</span></div>
+            ${r.crossings ? `<div><strong class="text-[var(--foreground)]">Major crossings:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.crossings)}</span></div>` : ""}
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded p-3 text-xs text-[var(--muted-foreground)] leading-relaxed"><strong class="text-[var(--foreground)]">Key consideration:</strong> ${esc(r.catch)}</div>
+          </div>
+        </div>
+        ${actionBtn}`;
+
+      const jp = document.getElementById("jumpPlanBtn");
+      if (jp) {
+        jp.onclick = () => {
+          activePlanKey = r.detail;
+          renderPlans();
+          document.getElementById("calming-explorer").scrollIntoView({ behavior: "smooth" });
+        };
+      }
+    }
+
+    function renderIndex() {
+      document.getElementById("nbIndexBody").innerHTML = ROUTES.map((r) => {
+        const on = r.order === selectedOrder;
+        const depth = r.detail === "south5th"
+          ? `<a href="south-5th/" class="text-[var(--link)] font-semibold hover:underline" onclick="event.stopPropagation()">Interactive map &rarr;</a>`
+          : r.detail
+          ? `<button type="button" data-openplan="${r.detail}" class="text-[var(--link)] font-semibold hover:underline">Calming plan &darr;</button>`
+          : `<span class="text-xs text-[var(--muted-foreground)]">Citywide screen</span>`;
+        return `
+          <tr data-order="${r.order}" class="cursor-pointer nav-tr ${on ? "bg-[var(--accent)]" : "hover:bg-[var(--card)]"}">
+            <td class="py-2.5 pl-2 pr-2 tabular-nums font-bold" style="color:${routeColor(r)}">${r.order}</td>
+            <td class="py-2.5 px-2">
+              <div class="font-semibold text-[var(--foreground)]">${esc(r.name)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${esc(r.hoods)} &middot; ${esc(r.limits)}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${r.mi.toFixed(2)} <span class="text-xs text-[var(--muted-foreground)]">(${r.miWork.toFixed(2)})</span></td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">$${r.cost.toFixed(2)}M</td>
+            <td class="py-2.5 px-2 text-right tabular-nums font-semibold" style="color:var(--success)">+${r.comm.toLocaleString()}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums text-xs">#${r.spendRank} ($${r.spendCum.toFixed(1)}M)</td>
+            <td class="py-2.5 pl-2 pr-2 text-right whitespace-nowrap text-xs">${depth}</td>
+          </tr>`;
+      }).join("");
+
+      document.querySelectorAll("#nbIndexBody tr[data-order]").forEach((tr) => {
+        tr.addEventListener("click", () => selectRoute(Number(tr.dataset.order), true));
+      });
+      document.querySelectorAll("[data-openplan]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activePlanKey = btn.dataset.openplan;
+          renderPlans();
+          document.getElementById("calming-explorer").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+    }
+
+    function selectRoute(order, zoom) {
+      selectedOrder = order;
+      const r = ROUTES.find((x) => x.order === order);
+      if (zoom && r) focusRoute(r); else drawMap();
+      renderDetail();
+      renderIndex();
+    }
+
+    // ---------------- Interactive Calming Explorer (6 Streets) ----------------
+    function renderOverChart() {
+      document.querySelectorAll(".yr-btn").forEach((b) => {
+        const on = b.dataset.yr === activeYear;
+        b.style.background = on ? "var(--primary)" : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const is15 = activeYear === "2015";
+      const totalToday = PLANS.reduce((s, p) => s + (is15 ? p.over2015[0] : p.over2023[0]), 0);
+      const totalMid = PLANS.reduce((s, p) => s + (is15 ? p.over2015[1] : p.over2023[1]), 0);
+      const totalPick = PLANS.reduce((s, p) => s + (is15 ? p.over2015[2] : p.over2023[2]), 0);
+      document.getElementById("yrCaption").textContent =
+        `Across 6 modeled routes: ${totalToday.toFixed(2)} mi today -> ${totalMid.toFixed(2)} mi starter/cushions -> ${totalPick.toFixed(2)} mi recommended`;
+
+      document.getElementById("overChart").innerHTML = PLANS.map((p) => {
+        const vals = is15 ? p.over2015 : p.over2023;
+        const max = 2.0;
+        const on = p.key === activePlanKey;
+        return `
+          <button type="button" data-pickplan="${p.key}" class="w-full text-left p-2 rounded nav-tr ${on ? "bg-[var(--accent)]" : "hover:bg-[var(--card)]"}">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm mb-1">
+              <span class="font-semibold text-[var(--foreground)]">${esc(p.name)} <span class="font-normal text-[var(--muted-foreground)]">(${p.miles} mi)</span></span>
+              <span class="tabular-nums text-xs text-[var(--muted-foreground)]">Today <strong>${vals[0]} mi</strong> &rarr; ${p.overLabels[1]} <strong>${vals[1]} mi</strong> &rarr; Recommended <strong style="color:var(--success)">${vals[2]} mi</strong></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${vals.map((v, idx) => {
+                const col = idx === 0 ? "var(--chart-4)" : idx === 1 ? "var(--chart-3)" : "var(--chart-2)";
+                return `<div class="h-2.5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div style="width:${Math.min(100, (v / max) * 100).toFixed(1)}%;background:${col}" class="h-full"></div></div>`;
+              }).join("")}
+            </div>
+          </button>`;
+      }).join("");
+
+      document.querySelectorAll("[data-pickplan]").forEach((b) => b.addEventListener("click", () => {
+        activePlanKey = b.dataset.pickplan;
+        renderPlans();
+      }));
+    }
+
+    function renderPlans() {
+      renderOverChart();
+      document.getElementById("planTabs").innerHTML = PLANS.map((p) => {
+        const on = p.key === activePlanKey;
+        return `<button type="button" role="tab" aria-selected="${on}" data-tab="${p.key}" class="px-3.5 py-2 rounded-md border text-sm font-medium nav-tr ${on ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold" : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--card)]"}">${esc(p.name)}</button>`;
+      }).join("");
+      document.querySelectorAll("#planTabs [data-tab]").forEach((b) => b.addEventListener("click", () => {
+        activePlanKey = b.dataset.tab;
+        renderPlans();
+      }));
+
+      const p = PLANS.find((x) => x.key === activePlanKey) || PLANS[0];
+      const launchCta = p.interactiveUrl
+        ? `<a href="${p.interactiveUrl}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr shrink-0">Open curb-level map &amp; build-your-own model &rarr;</a>`
+        : "";
+
+      document.getElementById("planPanel").innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-2 max-w-[65ch]">
+            <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)]">${esc(p.name)}: ${esc(p.headline)}</h3>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${esc(p.summary)}</p>
+          </div>
+          ${launchCta}
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Design option tested</th>
+                <th class="py-2 px-2 text-right font-medium">Avg. cars/day</th>
+                <th class="py-2 px-2 text-right font-medium">Busiest block</th>
+                <th class="py-2 px-2 text-right font-medium">Miles &gt; 2,000 (2015 / 2023)</th>
+                <th class="py-2 px-2 font-medium">Nearby streets gaining most</th>
+                <th class="py-2 px-2 text-right font-medium">Max extra drive</th>
+                <th class="py-2 pl-2 text-right font-medium">Est. cost</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              ${p.options.map((o) => `
+                <tr class="align-top ${o.pick ? "bg-[var(--accent)]" : ""}">
+                  <td class="py-2.5 pr-3">
+                    <div class="font-semibold text-[var(--foreground)]">${esc(o.name)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug max-w-[38ch]">${esc(o.desc)}</div>
+                  </td>
+                  <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${esc(o.avg)}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${esc(o.max)}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-semibold">${esc(o.over)}</td>
+                  <td class="py-2.5 px-2 text-xs text-[var(--muted-foreground)]">${esc(o.gain)}</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap text-xs">${esc(o.drive)}</td>
+                  <td class="py-2.5 pl-2 text-right tabular-nums whitespace-nowrap font-semibold">${esc(o.cost)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-[var(--border)] text-sm">
+          <div class="space-y-2">
+            <h4 class="font-semibold text-[var(--foreground)]">Where proposed half closures go</h4>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              ${p.closures.map((c) => `<li>${esc(c)}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-semibold text-[var(--foreground)]">Know before building</h4>
+            <ul class="list-disc pl-5 space-y-1 text-[var(--muted-foreground)]">
+              ${p.know.map((k) => `<li>${esc(k)}</li>`).join("")}
+            </ul>
+          </div>
+        </div>`;
+    }
+
+    document.querySelectorAll(".yr-btn").forEach((b) => b.addEventListener("click", () => {
+      activeYear = b.dataset.yr;
+      renderOverChart();
+    }));
+
+    resetView();
+    renderDetail();
+    renderIndex();
+    renderPlans();
+  })();
+  </script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>

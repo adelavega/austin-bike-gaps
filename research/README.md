@@ -1,107 +1,117 @@
-# What should Austin build first with $40M?
+# What Should Austin Build First with $40M?
 
-December 28, 2026. This is the current answer. Where another file here gives a different number, use this one. Everything is modeled access, not observed riding.
+*Updated December 2026. All accessibility figures are modeled network access rather than observed ridership.*
 
-## The answer
+## Summary
 
-**Build the 144 stretches in [`first_40M_list.csv`](first_40M_list.csv), in that order.** They total 59.0 miles and $38.8M. Once the bikeways now under construction are finished, they would give about 11,300 more short commuters a calm route: 38,169 to 49,507, out of 76,913.
+To maximize the number of Austin residents with a safe, direct bike route on a limited budget, the highest-impact protected-lane package is the **144 street segments in [`first_40M_list.csv`](first_40M_list.csv)**, built in priority order. Together they total **59.0 miles** at an estimated **$38.8M**. Counting only completed bikeways and projects already under construction as the starting baseline, this package gives **11,338 additional short-distance commuters** a calm, direct route—lifting coverage from **38,169 (49.6%) to 49,507 (64.4%)** out of 76,913 Austin commutes under 3 miles.
 
-| Spend | Miles | Stretches | Short commuters with a calm route | Share | Score |
-|---|---|---|---|---|---|
-| Work under construction only | | | 38,169 | 49.6% | 48.8 |
+| Budget Tier | Miles | Segments | Short Commuters with a Calm Route | Share of ≤ 3 mi Commutes | Combined Access Score |
+|---|---:|---:|---:|---:|---:|
+| Completed + under construction only | — | — | 38,169 | 49.6% | 48.8 |
 | $5M | 10.2 | 25 | 42,757 | 55.6% | 53.3 |
 | $10M | 18.2 | 44 | 44,580 | 58.0% | 55.8 |
 | $15M | 26.5 | 63 | 46,060 | 59.9% | 58.0 |
 | $25M | 42.7 | 98 | 47,826 | 62.2% | 60.6 |
-| $40M | 59.0 | 144 | 49,507 | 64.4% | 63.1 |
+| $40M ($38.8M total) | 59.0 | 144 | 49,507 | 64.4% | 63.1 |
 
-The **score** averages two shares: commutes under 3 miles, and nearby places residents could ride to, that have a calm route less than 30% longer than the direct one. The list was chosen on half of the trips and scored on the other half. The whole unbuilt plan reaches 90.8, for about $1.5 billion.
+The **Combined Access Score** averages two measures: (1) the share of commutes under 3 miles and (2) the share of nearby everyday destinations within 3 miles reachable on a low-stress route no more than 30% longer than the direct street route. To avoid overfitting, projects were selected on one half of trips and scored on the held-out half. For scale, building the entire unfunded Bike Plan reaches a score of **90.8** at an estimated cost of roughly **$1.5 billion**.
 
-**To compare these stretches with quiet-street routes, use [`one_list.md`](one_list.md).** It ranks both by how easy trips feel, not by whether a calm route exists, so its order differs from this one.
+**For the combined priority plan that ranks both protected bike lanes and Neighborhood Bikeways together, see [`one_list.md`](one_list.md)** (also published interactively on the site's **Spending Plan** page).
 
-## What counts as built
+---
 
-**Only finished bikeways and ones under construction.** The City's tracker also calls projects "active", from a first study to a finished design. Just 1% of active bikeway projects show a finish date. So an active project is treated like any other gap. The same goes for trails still in design.
+## Why Only Construction Projects Count as Built Here
 
-- This takes 68 miles of busy streets out of what we had assumed. The largest are N Lamar, E Riverside, US 290, S Lamar and S 1st.
-- The starting share falls from 58.4% to 49.3%, before a few tiny map links are opened (49.6%).
-- 33 of the 144 stretches (15.5 miles, $9.0M) have an active project. The `active_city_project` column names it.
-- **Left off the list:** 15 miles that light rail or the I-35 project are due to tear up, such as E Riverside. They are not counted as done either. Allowing them would raise the gain by about 5%.
-- The site's own ranking is separate. It still counts active projects as funded.
+The City of Austin's project tracker labels many corridors as "Active," a category spanning everything from early corridor studies to final engineering design. Because only about 1% of Active bikeway entries currently list an expected completion date, this spending analysis treats **only completed bikeways and projects already under construction** as part of the starting network. Active projects in design or study are evaluated as open gaps alongside unfunded corridors.
 
-## Counting cost matters most
+- This stricter baseline removes 68 miles of high-stress arterials—including stretches of North Lamar, East Riverside, US 290, South Lamar, and South 1st—from the assumed starting network.
+- Baseline short-commute coverage shifts from **58.4%** (used in the site's Bike Plan evaluation, which counts Active City projects as part of the funded pipeline) down to **49.6%** (after resolving a handful of minor map-stitching links).
+- Thirty-three of the 144 priority segments (15.5 miles, $9.0M) overlap an Active City project; those are flagged in the `active_city_project` column of `first_40M_list.csv`.
+- Roughly 15 miles of corridors slated for full reconstruction under Project Connect light rail or the I-35 Capital Express program (such as East Riverside) are excluded from the candidate pool so near-term bike funds are not spent ahead of major highway or rail excavation.
 
-Points gained for the same $40M:
+---
 
-| List | Points |
+## Why Cost-Aware Selection Makes Such a Large Difference
+
+Gain in Combined Access Score for the same $40M budget across different selection strategies:
+
+| Selection Method | Access Score Gain (Points) |
+|---|---:|
+| **Cost-aware network optimization (`first_40M_list.csv`)** | **+14.3** |
+| Site gap score divided by segment cost | +11.7 |
+| Site gap score divided by cost per mile | +11.0 |
+| City of Austin Scenario 3 score divided by cost | +7.4 |
+| Cheapest segments first | +6.7 |
+| Site gap ranking top-down (ignoring cost) | +3.8 |
+| City Scenario 3 ranking top-down (ignoring cost) | +2.2 |
+| Random Bike Plan segments | +0.8 |
+
+*(The cost-aware list gave up 0.3 points after a street-by-street City-records verification removed already-built or invalid segments; the comparison baselines were not screened the same way.)*
+
+---
+
+## Sensitivity Checks & Risks
+
+Share of the $40M gain retained when the spending list is re-selected under stricter real-world constraints:
+
+| Constraint Scenario | Share of $40M Gain Retained |
+|---|---:|
+| High-end unit costs across all projects (original list rises to ~$82M) | 75% |
+| Minimum project length of 0.5 miles (excluding short gap closures) | 71% |
+| No road diets allowed (building shared-use paths behind the curb instead) | 64% |
+
+Key caveats to keep in mind before moving to design:
+
+- **19 segments (7.0 miles, $3.8M)** carry open technical questions that require City confirmation (for example, parking relocation or coordination with transit construction). Excluding them leaves the $40M score at 61.3.
+- **18 segments ($4.1M)** use placeholder planning costs because street-width records were incomplete.
+- **Geographic balance:** Purely maximizing citywide access per dollar allocates roughly $1.0M to Council District 1 versus over $6M each in Districts 6 and 7. Real bond packages typically balance cost-effectiveness with geographic equity.
+- **Short gap projects:** 107 of the 144 segments are under half a mile long, reflecting how frequently a single short bottleneck disconnects otherwise calm neighborhood networks.
+
+---
+
+## Verification & Pipeline Accuracy Fixes
+
+- **Independent routing check:** Running an independent routing script (`python -m atx_bike.packages.recheck`) against the site's network files yields 11,305 additional short commuters (49.3% to 64.0%), matching the 11,338 figure above within 0.3%.
+- **Alternate commute year:** Re-scoring against 2022 Census LODES commutes produces virtually identical results (49.4% to 64.1%).
+- **City record screening:** Every selected segment was cross-checked against City bikeway maps, the Moped project tracker, posted speed limits, and traffic counts. Three entries were removed during screening (Escarpment south of SH 45 where buffered lanes were completed in January 2026, a completed section of Slaughter Lane, and a highway ramp). Field visits have not yet been conducted.
+
+### Eight Data-Pipeline Fixes Applied Across the Site
+
+While validating this spending plan, eight accuracy bugs were uncovered and fixed in the core network pipeline:
+
+| Short Commutes (≤ 3 mi) with a Calm Route | Previous Pipeline | Corrected Pipeline |
+|---|---:|---:|
+| Built today | 40.8% | 46.5% |
+| Funded / active City pipeline | 52.2% | 58.4% |
+| Full 2023 Bike Plan | 90.8% | 94.2% |
+
+1. **Curved & overlapping projects:** City Moped projects are now matched piece-by-piece rather than by overall bearing, recovering ~16 miles of previously missed funded bikeways and including projects outside the standalone AAA layer.
+2. **City posted speed limits:** Official City posted speed limits are now checked before assuming a default speed from road class, correcting ~47 miles assumed to be 35 mph (actually 25–30 mph) and ~20 miles in the opposite direction.
+3. **Weekday bus frequency:** CapMetro GTFS departures now count a single typical Wednesday instead of summing across overlapping seasonal schedules (previously overcounted by a median factor of 8.7x). Rail station detection in `ingest/transit.py` has also been updated to include light rail (`route_type=0`, used by the Red Line) alongside commuter rail.
+4. **Crossing signal tags:** OpenStreetMap `crossing:signals=no` tags are no longer misread as signalized intersections (removing 3,974 false signal flags).
+5. **Offset intersections:** Cross-street intersections mapped within 15 meters of each other (such as W 6th at Blanco) now count as a single crossing rather than forcing a synthetic arterial jog.
+6. **Connected commute origins:** Commutes whose nearest street node sat on a disconnected cul-de-sac or private stub are now snapped to the main connected network rather than silently dropped (restoring ~7,500 commutes, from 69,390 to 76,913).
+7. **Consistent Full-Plan accounting:** Finished and funded facilities not listed in older plan layers are now preserved in both the Full-Plan benchmark and the Council District scorecard.
+8. **Directional unsignalized crossings:** Under the strict signalized-crossing rule, unsignalized arterial intersections now block only crossing the busy street rather than disconnecting calm streets on the same side of the arterial (raising strict largest-island population coverage from 29.0% to 48.2%).
+
+In addition, five projects listed as "Active" in the City tracker that are currently only studies or on hold (Loop 360, Brodie Ln, YBC Trail, Menchaca Rd, and William Cannon Dr) are treated as unfunded via `moped_active_but_not_funded` in `config/study_area.yaml`.
+
+---
+
+## Guide to Research Files
+
+| File | Scope |
 |---|---|
-| This list | +14.3 |
-| Site score divided by cost | +11.7 |
-| Site score divided by cost per mile | +11.0 |
-| City Scenario 3 score divided by cost | +7.4 |
-| Cheapest first | +6.7 |
-| Site ranking, top down | +3.8 |
-| City Scenario 3 ranking, top down | +2.2 |
-| Random plan streets | +0.8 |
+| [`one_list.md`](one_list.md), `one_list.csv`, `one_list_added.csv` | Combined priority ranking of protected lanes and Neighborhood Bikeways by impact per dollar, plus five strategic extensions |
+| [`greenways/README.md`](greenways/README.md) | Citywide evaluation of 11 Neighborhood Bikeway corridors and comparison with protected lanes |
+| [`greenways/south_5th.md`](greenways/south_5th.md) | Block-by-block traffic model and diverter plan for South 5th Street (Barton Springs Rd to Banister Ln) |
+| [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for Grover, Clawson, Wilson, Woodhue, and Lunar |
+| `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
+| [`front_door.md`](front_door.md) | Methodology and 500-resident evaluation of the interactive "From Your Door" access tool |
+| `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent stress tests of the network model, City project status, costs, and legislative context |
+| `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Austin unit construction costs, bond timeline, and analysis of Texas SB 441 |
+| `val_metrobike.md`, `val_city.md` | Empirical comparisons against MetroBike ridership and Austin crash records |
+| `opt_search.md`, `opt_dollars.md`, `opt_mincut.md`, `buildability.md`, `crossings.md` | Optimization methodology notes (methods remain current; numeric tables predate the December 2026 pipeline fixes) |
 
-This list lost 0.3 points in the street-by-street check. The others were not checked that way.
-
-## What could shrink it
-
-Share of the $40M gain that is left, after choosing the list again under each rule:
-
-| Setback | Left |
-|---|---|
-| Every price at the high end (this list would then cost $82M) | 75% |
-| Only projects of half a mile or more | 71% |
-| No road diets, paths built instead | 64% |
-
-- 19 stretches (7.0 miles, $3.8M) carry a question only the City can answer. Without them the score is 61.3.
-- 18 stretches have placeholder prices, $4.1M in all.
-- Spending is uneven: $1.0M in District 1, against more than $6M each in Districts 6 and 7.
-- 107 of the 144 stretches are under half a mile.
-
-## Checks
-
-- **A second count.** `python -m atx_bike.packages.recheck` routes the same trips with different code, on the site's own network files. It finds 11,305 more commuters (49.3% to 64.0%), against 11,338 above.
-- **Other trips.** On 2022 commutes the share goes from 49.4% to 64.1%.
-- **City records.** Every stretch was compared with the City's bike map, project tracker, speeds and traffic. Three came off: Escarpment south of SH 45, where buffered lanes were finished in January 2026, a finished piece of Slaughter, and a highway ramp. Nobody has checked the streets on the ground.
-
-## Problems found in the published pipeline, fixed on this branch
-
-The live site still has all eight until this branch is merged. The list uses the fixed version. Short commutes with a calm route:
-
-| | Live site | Fixed on this branch |
-|---|---|---|
-| Today | 40.8% | 46.5% |
-| Work the site counts as funded, which includes active projects | 52.2% | 58.4% |
-| Whole Bike Plan | 90.8% | 94.2% |
-
-1. About 16 miles of City projects were not matched to their streets. Projects are now matched piece by piece, so curved and overlapping ones are found.
-2. About 47 miles were assumed to be 35 mph where the City posts 25 or 30, and about 20 miles went the other way. The City's posted limit now comes first.
-3. Bus departures were added up over every schedule period, a median of 8.7 times too many. Now one ordinary weekday counts.
-4. `crossing:signals=no` was read as a signal. It was the only reason 3,974 of 10,237 corners were flagged as signalized.
-5. Corners mapped a few feet apart were blocked, such as W 6th at Blanco. They now count as one crossing.
-6. About 10% of commutes were dropped without a note, because their nearest corner was cut off from the network. They now start from the nearest connected corner.
-7. The full-plan share left out finished links and City projects that are not in the plan layers.
-8. The share of residents in the largest calm island fell from 65.9% to 29.0% once crossings needed a signal, mostly because of how the map was cut. It is now 72.2% and 48.2%.
-
-In the site's own ranking, five active projects are already counted as unfunded, because the City's pages describe only a study or a hold. They are listed under `moped_active_but_not_funded` in the config.
-
-One small error is left: the bus feed calls the Red Line light rail, and `ingest/transit.py` looks for commuter rail, so its stations get no extra weight.
-
-## Which file has what
-
-| File | What it covers | Status |
-|---|---|---|
-| [`greenways/README.md`](greenways/README.md) | A separate question: the best bikeways on quiet streets, and how they compare with this list | Current |
-| [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block plans for five quiet streets: Grover, Clawson, Wilson, Woodhue and Lunar | Current |
-| [`one_list.md`](one_list.md), `one_list.csv`, `one_list_added.csv` | This list and the quiet-street routes ranked together by benefit per dollar, plus five bigger ideas | Current |
-| `first_40M_list.csv` | The list, with costs, treatment and questions for the City | Current |
-| `front_door.md` | The resident page and what 500 residents would see | Current |
-| `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent checks of the model, the streets and the facts | Current |
-| `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Prices, bond timeline, background on SB 441 | Current |
-| `val_metrobike.md`, `val_city.md` | Tests against real riding and crashes | Current; the evidence is weak |
-| `opt_search.md`, `opt_dollars.md`, `opt_mincut.md`, `buildability.md`, `crossings.md` | How the list was found | Methods hold; numbers are from before the corrections |
-
-To rebuild the list, run `python -m atx_bike.packages.problem`, then the steps at the top of `opt_final.py`, then `python -m atx_bike.packages.finalize`. The version of December 26, which counted active projects as done, is in commit `179db6f`.
+To reproduce the $40M list from local data outputs: run `python -m atx_bike.packages.problem`, follow the steps at the top of `src/atx_bike/packages/opt_final.py`, and run `python -m atx_bike.packages.finalize`.

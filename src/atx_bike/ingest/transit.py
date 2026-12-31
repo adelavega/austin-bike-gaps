@@ -78,7 +78,7 @@ def download_capmetro_gtfs(
         .agg(
             weekday_departures=("trip_id", "nunique"),
             n_routes=("route_id", "nunique"),
-            has_rail=("route_type", lambda s: int((s.astype(str) == "2").any())),
+            has_rail=("route_type", lambda s: int(s.astype(str).isin({"0", "1", "2"}).any())),
         )
     )
     merged = stops.merge(freq, on="stop_id", how="left")

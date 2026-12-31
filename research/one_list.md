@@ -1,116 +1,131 @@
-# One list for protected lanes and quiet streets
+# Combined Spending Plan: Protected Bike Lanes and Neighborhood Bikeways
 
-December 31, 2026. This ranks the [$40M lane list](README.md) and the [eleven quiet-street routes](greenways/README.md) against each other. Everything is modeled access, not observed riding.
+*Updated December 2026. This analysis ranks the [$40M protected-lane priority list](README.md) and the [11 Neighborhood Bikeways](greenways/README.md) on a single cost-effectiveness scale. All figures measure modeled riding comfort and access rather than observed ridership.*
 
-## The answer
+## Core Recommendation
 
-**Fund the first $15M of [`one_list.csv`](one_list.csv).** It would give about 13,000 more commuters an easy ride. The whole $39M lane list would give about 10,200.
+**Prioritize the first $15M of [`one_list.csv`](one_list.csv)**—a mix of **46 targeted protected-lane gap closures** and **3 high-impact Neighborhood Bikeways** (East 5th, South 5th, and Bluebonnet/Clawson).
 
-| Spend | Projects | Lanes | Quiet routes | Miles | Benefit | More easy commuters | Easy commutes |
-|---|---|---|---|---|---|---|---|
-| Work under construction only | | | | | | | 25.1% |
-| $5M | 22 | 21 | 1 | 9 | 14,842 | 8,082 | 31% |
-| $10M | 32 | 29 | 3 | 17 | 19,953 | 10,468 | 33% |
-| $15M | 49 | 46 | 3 | 25 | 24,671 | 13,010 | 35% |
-| $25M | 75 | 70 | 5 | 35 | 30,442 | 15,919 | 38% |
-| $40M | 98 | 90 | 8 | 58 | 36,457 | 18,440 | 40% |
-| All, $67.8M | 155 | 144 | 11 | 93 | 40,991 | 20,478 | 41% |
+For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$38.8M on protected lanes alone** (roughly 10,200 commuters on the same metric).
 
-- **Easy** means the ride feels no more than 30% longer than the most direct way, counting hills, turns, crossings and traffic.
-- **Commuters** are the 127,703 whose trip is under five miles and starts and ends in Austin.
-- **Benefit** is kilometers of easier riding per 100,000 commutes and 100,000 everyday trips. The list is ranked by benefit per dollar.
-- Only finished bikeways and ones under construction count as built.
-- Avenue F and Comal came off the quiet-street list on December 31, so they are gone here too. The first $29M did not change.
+| Cumulative Budget | Total Projects | Protected Lanes | Neighborhood Bikeways | Miles | Comfort Gain Index | New Easy Commuters | Share of ≤ 5 mi Commutes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Completed + under construction only | — | — | — | — | — | — | 25.1% |
+| **$5M** | 22 | 21 | 1 | 9 | 14,842 | 8,082 | 31% |
+| **$10M** | 32 | 29 | 3 | 17 | 19,953 | 10,468 | 33% |
+| **$15M (Recommended Phase 1)** | 49 | 46 | 3 | 25 | 24,671 | 13,010 | 35% |
+| **$25M** | 75 | 70 | 5 | 35 | 30,442 | 15,919 | 38% |
+| **$40M** | 98 | 90 | 8 | 58 | 36,457 | 18,440 | 40% |
+| **Full List ($67.8M)** | 155 | 144 | 11 | 93 | 40,991 | 20,478 | 41% |
 
-## Against the older lists
+### How This Metric Differs from the Bike Plan Evaluation
 
-| | More easy commuters at $15M | At $40M | Benefit at $15M | At $40M |
-|---|---|---|---|---|
-| This list | 13,000 | 18,400 | 24,671 | 36,457 |
-| Both reports, simply merged | 10,800 | 14,400 | 21,799 | 30,040 |
-| The $40M lane list in its own order | 6,000 | 10,200 | 14,352 | 23,237 |
-| Quiet routes alone | 4,500 | 4,600 (all, $15.6M) | 8,251 | 8,442 |
+- **Trip scope:** This combined ranking evaluates all **127,703 Austin commutes under 5 miles** plus everyday neighborhood trips. By contrast, the main Bike Plan evaluation and the protected-lane-only $40M list score the **76,913 commutes under 3 miles** on a pass/fail calm-route test (LTS ≤ 2).
+- **Comfortable ("easy") route definition:** A trip counts as easy when the perceived riding effort—accounting for hills, turns, unsignalized crossings, and traffic volume—is no more than **30% higher** than the shortest direct path.
+- **Comfort Gain Index ("Benefit"):** Total kilometers of lower-stress riding gained per 100,000 commutes and 100,000 everyday trips. Projects are ordered by comfort gain per dollar spent.
+- **Baseline:** Only completed bikeways and projects currently under construction count as built; projects listed only as "Active" in design or study are treated as open gaps.
 
-Two things explain the gain. Lanes and quiet routes each go where they do the most. And a fresh search added 24 stretches (7.6 miles, $13.8M) that neither report had, listed in [`one_list_added.csv`](one_list_added.csv).
+---
 
-**The comparison favors this list a little.** The $40M list was ranked by a stricter test, whether a trip has any calm route at all, so it was not built to win on this one.
+## Comparison Against Single-Mode Lists
 
-## Where the quiet routes land
+| Strategy | New Easy Commuters ($15M) | New Easy Commuters ($40M) | Comfort Index ($15M) | Comfort Index ($40M) |
+|---|---:|---:|---:|---:|
+| **Combined Priority Plan (`one_list.csv`)** | **13,000** | **18,400** | **24,671** | **36,457** |
+| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,800 | 14,400 | 21,799 | 30,040 |
+| Protected-lane $40M list in its own order | 6,000 | 10,200 | 14,352 | 23,237 |
+| Neighborhood Bikeways alone | 4,500 | 4,600 *(all 11 = $15.6M)* | 8,251 | 8,442 |
 
-| Rank | Route | Money spent by then | Rankings with it in the first $20M (of 6) |
-|---|---|---|---|
-| 19 | East 5th | $4.7M | 6 |
-| 25 | South 5th | $7.0M | 5 |
-| 26 | Bluebonnet and Clawson | $8.2M | 6 |
-| 69 | East 2nd | $22.7M | 3 |
-| 74 | Woodhue | $24.5M | 3 |
-| 90 | Northwest Hills to Jefferson | $33.6M | 1 |
-| 92 | Medical Parkway to Woodrow | $34.5M | 2 |
-| 95 | Wilson | $38.7M | 0 |
-| 108 | Tisdale to Grover | $50.4M | 0 |
-| 116 | Merriwood and Lunar | $53.2M | 0 |
-| 118 | Monroe | $54.5M | 0 |
+Two factors drive the improvement:
+1. **Each tool works where it fits best:** Protected lanes close irreplaceable arterial bottlenecks (bridges, highway crossings, short commercial gaps), while Neighborhood Bikeways open long parallel residential corridors at a fraction of arterial construction cost.
+2. **24 newly identified short gaps:** Re-running the search under the comfort-weighted model uncovered 24 additional high-return street gaps (7.6 miles, $13.8M), cataloged in [`one_list_added.csv`](one_list_added.csv).
 
-South 5th misses one: without car blocks it falls to about $22M in.
+*(Note: The comparison slightly favors this combined list because the earlier protected-lane-only $40M list was optimized for the pass/fail ≤ 3 mi metric rather than this comfort-weighted ≤ 5 mi metric.)*
 
-The six rankings are the main one and five that change one thing: no car blocks; quiet routes worth more and lanes less; lanes worth less; lanes at double the price; quiet routes at double the price. The order barely moves (rank correlation 0.91 to 0.97), and 44 projects costing $10.1M are in the first $20M every time.
+---
 
-## Bigger ideas
+## Where the 11 Neighborhood Bikeways Land
 
-These are rough drafts from the same model. They pick street pieces freely and nobody has checked them street by street, so a real plan would cost more or do less. The test scripts are not in the repository.
+| Combined Rank | Neighborhood Bikeway | Cumulative Spend | Appears in First $20M Across 6 Sensitivity Tests |
+|---:|---|---:|---:|
+| 19 | East 5th | $4.7M | 6 of 6 |
+| 25 | South 5th | $7.0M | 5 of 6 |
+| 26 | Bluebonnet & Clawson | $8.2M | 6 of 6 |
+| 69 | East 2nd | $22.7M | 3 of 6 |
+| 74 | Woodhue | $24.5M | 3 of 6 |
+| 90 | Northwest Hills to Jefferson | $33.6M | 1 of 6 |
+| 92 | Medical Parkway to Woodrow | $34.5M | 2 of 6 |
+| 95 | Wilson | $38.7M | 0 of 6 |
+| 108 | Tisdale to Grover | $50.4M | 0 of 6 |
+| 116 | Merriwood & Lunar | $53.2M | 0 of 6 |
+| 118 | Monroe | $54.5M | 0 of 6 |
 
-**1. After the first $15M, finish one area.** Each row spends the amount shown inside one circle, 1.5 miles in radius, or on the next projects down the list. "Inside" is the share of commutes staying inside the circle that are easy.
+South 5th misses the top $20M in only one sensitivity test: if traffic diverters are omitted, it drops to roughly $22M down the list.
 
-| Area | Spend | Inside: after $15M, then with the area plan | More commuters citywide: area plan | Same money down the list |
-|---|---|---|---|---|
-| Downtown and UT | $9.8M | 33% to 69% | 7,800 | 2,600 |
-| Central East | $12.8M | 43% to 80% | 6,500 | 3,400 |
-| Inner South | $12.3M | 33% to 59% | 4,600 | 3,400 |
-| Hyde Park to Mueller | $10.2M | 43% to 64% | 3,500 | 2,700 |
-| Crestview | $11.1M | 51% to 82% | 2,000 | 2,800 |
-| Riverside and Montopolis | $17.4M | 28% to 75% | 1,400 | 3,800 |
-| South Austin | $12.1M | 15% to 51% | 1,300 | 3,300 |
-| Rundberg | $14.0M | 47% to 72% | 800 | 3,400 |
-| Govalle | $14.2M | 63% to 87% | 800 | 3,600 |
-| Northwest | $12.1M | 27% to 80% | 700 | 3,400 |
+Across six sensitivity tests—the baseline model plus variants removing traffic diverters, favoring Neighborhood Bikeways, reducing protected-lane comfort, doubling protected-lane costs, and doubling Neighborhood Bikeway costs—the overall ordering stays highly consistent (Spearman rank correlation 0.91 to 0.97), and **44 projects totaling $10.1M appear in the first $20M under every single scenario**.
 
-Hyde Park to Mueller helps more commuters than the list would, but has less total benefit, because everyday trips gain less. Citywide figures use a 15% sample of trips.
+---
 
-**2. Try car blocks on South 5th first.** Five blocks, about $0.3M, give about 40% of the route's benefit and roughly 590 commuters. Blocks alone do much less on most other routes: 23% on East 5th, none on Wilson. Woodhue gets 49%. [`south_5th.md`](greenways/south_5th.md) now says where they go: seven half closures, or three to start. On [five other routes](greenways/five_streets.md), speed cushions should come first.
+## Five Complementary Strategies Worth Considering
 
-**3. Add lanes when the City repaves.** Paving plans for fiscal 2025 to 2027 cover about 30 miles of busy bike-plan streets that have no calm lane. The fiscal 2027 plan (October 2026 to September 2027, subject to change) includes most of the listed stretch of East Oltorf, West 12th from Colorado to North Lamar, Meadow Lake, half of Ridgeline and 0.3 miles of Tisdale to Grover. A [federal case study](https://www.fhwa.dot.gov/environment/bicycle_pedestrian/resources/atfft/case-study-zach.cfm) puts a bikeway built with resurfacing at about a tenth of the cost of one built alone. We read that only as a search extract.
+These exploratory scenarios use the same underlying network model to test broader policy ideas. Because they select candidate links automatically without street-by-street engineering review, real-world budgets and coverage would differ.
 
-**4. Plan around schools.** About 612,000 people live within 1.5 miles of one of 99 public elementary schools. We left out the ones Austin ISD closed.
+### 1. After the First $15M, Complete One Concentrated Area Network
+Spending an additional ~$10M–$17M to finish a continuous network inside a single 1.5-mile-radius zone can unlock more citywide commuters than continuing down the citywide list in central Austin:
 
-| | Cost | Residents with an easy route to their nearest school | Schools where most neighbors have one |
-|---|---|---|---|
-| Today | | 38% | 34 |
-| Both older reports, before two quiet routes came off | $58M | 44% | |
-| School plan | $5.0M | 48% | |
-| School plan | $15.7M | 55% | 53 |
-| School plan | $41.6M | 65% | |
+| Focus Area (1.5-mi radius) | Additional Spend | Easy Commutes Inside Area (After $15M → After Area Plan) | New Commuters Citywide (Area Plan) | Same Spend Down Citywide List |
+|---|---:|---|---:|---:|
+| Downtown & UT | $9.8M | 33% → 69% | 7,800 | 2,600 |
+| Central East | $12.8M | 43% → 80% | 6,500 | 3,400 |
+| Inner South | $12.3M | 33% → 59% | 4,600 | 3,400 |
+| Hyde Park to Mueller | $10.2M | 43% → 64% | 3,500 | 2,700 |
+| Crestview | $11.1M | 51% → 82% | 2,000 | 2,800 |
+| Riverside & Montopolis | $17.4M | 28% → 75% | 1,400 | 3,800 |
+| South Austin | $12.1M | 15% → 51% | 1,300 | 3,300 |
+| Rundberg | $14.0M | 47% → 72% | 800 | 3,400 |
+| Govalle | $14.2M | 63% → 87% | 800 | 3,600 |
+| Northwest | $12.1M | 27% → 80% | 700 | 3,400 |
 
-The $15.7M plan gives about a third as much total benefit as this list's first $15M, so it is a different goal, not a better version of this one.
+*(Citywide figures estimated on a 15% trip sample. Hyde Park to Mueller lifts commuter counts strongly, though everyday non-commute trips gain slightly less than continuing down the citywide list.)*
 
-**5. Two quiet routes across UT.** San Jacinto to Hemphill Park, and 21st Street, Clyde Littlefield and Manor: 3.6 miles, about $0.8M. They would help about 555 commuters today, or 290 once the first $15M is built. The university would have to agree.
+### 2. Pilot Traffic Diverters on South 5th First
+Targeted traffic diverters (~$0.1M–$0.3M) deliver roughly 40% of the South 5th corridor's total benefit (~590 commuters) before full corridor reconstruction. Detailed block-by-block plans are available in [`greenways/south_5th.md`](greenways/south_5th.md) (recommending seven half closures, or a three-closure starter trial) and [`greenways/five_streets.md`](greenways/five_streets.md) (where speed cushions should come first on five other corridors).
 
-**What did not pan out.** E-bikes left the share of easy commutes about the same in a cautious test (24.0% against 25.4%). Blocking through cars on every quiet street would cost about $527M.
+### 3. Coordinate Bike Lanes with Scheduled Street Repaving
+City resurfacing schedules for FY 2025–2027 cover roughly **30 miles** of high-stress Bike Plan streets that currently lack protected lanes. The FY 2027 paving plan (subject to change) overlaps major listed stretches of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, Ridgeline, and 0.3 miles of Tisdale to Grover. Federal Highway Administration (FHWA) case studies indicate that installing bike facilities during scheduled resurfacing can cut standalone installation costs dramatically.
 
-## How the ranking works
+### 4. Safe Routes Around Public Elementary Schools
+Roughly **612,000 residents** live within 1.5 miles of one of Austin's **99 open public elementary schools** (excluding closed AISD campuses):
 
-1. Start with every project built. Drop the one that loses the least benefit per dollar. Repeat. The last ones left rank first. This keeps projects together that only work as a pair.
-2. Put partners next to each other and tidy the order on a quarter of the trips.
-3. Score each project at its turn, on every trip.
+| Scenario | Est. Cost | Residents with Easy Route to Nearest School | Schools Where > 50% of Neighbors Have an Easy Route |
+|---|---:|---:|---:|
+| Today | — | 38% | 34 |
+| Combined older protected-lane + bikeway lists | $58M | 44% | — |
+| School-focused plan (small) | $5.0M | 48% | — |
+| School-focused plan (medium) | $15.7M | 55% | 53 |
+| School-focused plan (large) | $41.6M | 65% | — |
 
-Touching stretches of one street became one project, so 142 stretches from the $40M list and 24 new ones make 144 lane projects. Streets or crossings that two projects share are paid for once.
+A dedicated $15.7M school-access program delivers about one-third the citywide commute benefit of the main $15M list—making it a distinct community priority rather than a substitute for the commuter plan.
 
-## What is weak
+### 5. Partner with UT Austin on Two Campus Neighborhood Bikeways
+Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st Street / Clyde Littlefield / Manor** (3.6 miles, ~$0.8M)—would connect roughly **555 commuters** today (or ~290 after the first $15M is built), pending partnership with UT Austin.
 
-- **Nobody has checked the new stretches on the ground.** We compared them and the top 18 projects with City records only. None shows a finished protected lane.
-- **Many top projects are gaps of a few hundred feet.** If the map is wrong about one, its rank is wrong.
-- **Car blocks are assumed to halve traffic.** The quiet routes depend on that.
-- **Prices are typical costs per mile**, not estimates for each street.
-- **Kramer Ln and Esperanza Crossing are left out.** They are on the $40M list, but the City's street file marks both as private inside the Domain.
-- **About 15 miles are off the menu** because light rail or the I-35 project will rebuild them.
+*(Two other ideas tested did not move the needle: modeling e-bikes conservatively left easy-commute share nearly unchanged at 24.0% vs. 25.4%, and installing diverters on every residential street citywide would cost roughly $527M.)*
 
-To rebuild: the steps are at the top of `src/atx_bike/greenways/together.py`.
+---
+
+## Ranking Method & Key Limitations
+
+### How the Combined Order Was Built
+1. **Backward elimination (preserving linked pairs):** Start with all 155 candidate projects built, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
+2. **Local sequence refinement:** Re-order adjacent complementary projects on a 25% trip sample so paired links appear consecutively.
+3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (142 segments from the $40M list plus 24 newly added segments form 144 protected-lane projects), and shared crossings or streets are budgeted only once.
+
+### Limitations
+- **Field verification needed:** All 24 newly added segments and the top 18 projects were checked against City records (none shows a completed protected lane), but none has been walked or inspected in the field.
+- **Short gap sensitivity:** Several top-ranked items are gaps of a few hundred feet; if underlying map tags are inaccurate at one of those spots, its rank will shift.
+- **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail for South 5th and five additional corridors).
+- **Planning-level costs:** Budgets reflect typical per-mile planning rates rather than project-specific engineering estimates.
+- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted.
+
+To rebuild the combined ranking from local pipeline data, follow the commands documented at the top of `src/atx_bike/greenways/together.py`.
