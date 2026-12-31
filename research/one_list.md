@@ -77,7 +77,7 @@ These are rough drafts from the same model. They pick street pieces freely and n
 
 Hyde Park to Mueller helps more commuters than the list would, but has less total benefit, because everyday trips gain less. Citywide figures use a 15% sample of trips.
 
-**2. Try car blocks on South 5th first.** Five blocks, about $0.3M, give about 40% of the route's benefit and roughly 590 commuters. Blocks alone do much less on most other routes: 23% on East 5th, 31% on Comal, 2% on Avenue F, none on Wilson. Woodhue gets 49%.
+**2. Try car blocks on South 5th first.** Five blocks, about $0.3M, give about 40% of the route's benefit and roughly 590 commuters. Blocks alone do much less on most other routes: 23% on East 5th, 31% on Comal, 2% on Avenue F, none on Wilson. Woodhue gets 49%. [`south_5th.md`](greenways/south_5th.md) now says where they go: seven half closures, or three to start.
 
 **3. Add lanes when the City repaves.** Paving plans for fiscal 2025 to 2027 cover about 30 miles of busy bike-plan streets that have no calm lane. The fiscal 2027 plan (October 2026 to September 2027, subject to change) includes most of the listed stretch of East Oltorf, West 12th from Colorado to North Lamar, Meadow Lake, half of Ridgeline, 0.9 miles of Avenue F, 0.4 of Comal and 0.3 of Tisdale to Grover. A [federal case study](https://www.fhwa.dot.gov/environment/bicycle_pedestrian/resources/atfft/case-study-zach.cfm) puts a bikeway built with resurfacing at about a tenth of the cost of one built alone. We read that only as a search extract.
 

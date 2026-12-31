@@ -8,7 +8,7 @@ December 28, 2026. This is the current answer on greenways. Everything is modele
 
 **Austin needs more routes built the way Vancouver builds them.** Vancouver's bikeways have 1.7 places a mile where bikes can go on and cars cannot, and a signal at 95% of big-street crossings. Every route here is planned that way: about two car blocks a mile, and a signal or beacon at every big street.
 
-**South 5th now has a detailed plan.** [`south_5th.md`](south_5th.md) shows it carries more cars than NACTO allows on a shared street, and that six half closures would meet the daily limit without closing a street. It tests ten plans, including nine full filters and a Comox-style one-way. The table below still uses the earlier five car blocks.
+**South 5th now has a detailed plan.** [`south_5th.md`](south_5th.md) shows it carries more cars than NACTO allows on a shared street, and that seven half closures would bring all 2.7 miles within the daily limit without closing a street. Three of them, all on South 5th, would get most of the way for about $0.1M. It tests twelve plans, including nine full filters and a Comox-style one-way. The table below still uses the earlier five car blocks, which cost about the same as the seven.
 
 **They add to protected lanes on big streets. They do not replace them.** The same money spent on the first [$40M lane list](../README.md) gives 1.8 times the total benefit.
 

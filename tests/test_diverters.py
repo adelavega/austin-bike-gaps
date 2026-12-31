@@ -49,7 +49,7 @@ class Diverters(unittest.TestCase):
         from atx_bike.greenways.diverter_options import HALF, MARY
 
         s, E, F = self.m.s, self.P.E, self.P.F
-        self.assertEqual(len(HALF), 6)
+        self.assertEqual(len(HALF), 7)
         ft, fs, _ = self.P.build(HALF + MARY)
         self.assertFalse(fs.any())
         for _, block, heading in HALF + MARY:
@@ -59,10 +59,28 @@ class Diverters(unittest.TestCase):
             self.assertTrue(ft[F == into[0]].all(), f"cars can still enter block {block} heading {heading}")
             self.assertTrue((~ft[E == (into[0] ^ 1)]).any(), f"cars cannot leave block {block}")
 
+    def test_smallest_plans_are_on_south_5th_only(self):
+        """The three-diverter plan stays on South 5th and is part of the seven, so it can be built first."""
+        from atx_bike.greenways.diverter_options import HALF, THREE, TWO
+
+        s = self.m.s
+        self.assertEqual((len(TWO), len(THREE)), (2, 3))
+        self.assertTrue(set(TWO) < set(THREE) < set(HALF))
+        self.assertEqual({n for _, b, _ in THREE for n in s.name[s.block == b]}, {"South 5th Street"})
+
+    def test_route_runs_to_banister(self):
+        s = self.m.s
+        ends = {n for i in self.P.route for n in (s.a[i], s.b[i])}
+        for a, b in (("Dawson Road", "Barton Springs Road"), ("Garden Villa Lane", "Banister Lane")):
+            self.assertTrue(ends & set(self.P.node(a, b)))
+        self.assertAlmostEqual(sum(s.m[i] for i in self.P.route) / 1609.344, 2.7, delta=0.15)
+
     def test_everyone_can_still_drive(self):
         from atx_bike.greenways.diverter_options import OPTIONS
 
-        lost = {k: self.cut_off(OPTIONS[k]) for k in ("today", "half", "half_mary", "filters", "comox")}
+        lost = {k: self.cut_off(OPTIONS[k]) for k in ("today", "three", "two", "half", "half_mary", "filters", "comox")}
+        self.assertAlmostEqual(lost["three"], lost["today"], delta=1)
+        self.assertAlmostEqual(lost["two"], lost["today"], delta=1)
         self.assertAlmostEqual(lost["half"], lost["today"], delta=1)
         self.assertAlmostEqual(lost["half_mary"], lost["today"], delta=1)
         self.assertAlmostEqual(lost["filters"], lost["today"], delta=1)

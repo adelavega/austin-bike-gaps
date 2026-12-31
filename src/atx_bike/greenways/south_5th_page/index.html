@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>South 5th bikeway plan</title>
-<meta name="claude:search" content="Why South 5th Street in Bouldin Creek, Austin carries too many cars for a shared bikeway, and how to fix it. Cars a day block by block against NACTO limits, comparison with South Lamar, South 1st and South Congress, and a balanced plan of six half closures that closes no street. Zoomable curb-level map, drive times, streets that gain traffic, ten plans compared, and a build-your-own traffic model.">
+<meta name="claude:search" content="Why South 5th Street in Bouldin Creek, Austin carries too many cars for a shared bikeway, and how to fix it. Cars a day block by block from Barton Springs Road to Banister Lane against NACTO limits, comparison with South Lamar, South 1st and South Congress, a plan of seven half closures, and a smaller one of three, all on South 5th. Zoomable curb-level map, drive times, streets that gain traffic, twelve plans compared, and a build-your-own traffic model.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;700;800&display=swap">
@@ -13,32 +13,33 @@
 <main>
 <header>
 <h1>South 5th has too many cars to share with bikes</h1>
-<p class="lead">National guidance says bikes and cars can share a street that carries up to 1,500 cars a day, or 2,000 at 20 mph. In 2015 South 5th averaged about 3,800, and almost 6,000 near Oltorf. Six half closures would fix that without closing a street.</p>
+<p class="lead">National guidance says bikes and cars can share a street that carries up to 1,500 cars a day, or 2,000 at 20 mph. In 2015 South 5th averaged about 3,800, and almost 6,000 near Oltorf. Seven half closures would bring the whole route down to that limit, from Barton Springs Road to Banister Lane, without closing a street. Three, all on South 5th, would get most of the way.</p>
+<p>This 2.7-mile route came out first of thirteen in our report on <a href="https://claude.ai/artifact/XdHizFyj1XF6o8mjuqoK8Z">Austin’s best quiet-street bikeways</a>. That report assumed car blocks would cut its traffic in half. Here we test that block by block.</p>
 </header>
 
 <figure id="profile" class="fig">
-<div class="ftop"><h2>Cars a day, block by block</h2><div class="seg" role="group" aria-label="Traffic shown"><button type="button" data-view="today" aria-pressed="true">Today</button><button type="button" data-view="after" aria-pressed="false">Six half closures</button></div></div>
+<div class="ftop"><h2>Cars a day, block by block</h2><div class="seg" role="group" aria-label="Traffic shown"><button type="button" data-view="today" aria-pressed="true">Today</button><button type="button" data-view="three" aria-pressed="false">With three</button><button type="button" data-view="half" aria-pressed="false">With seven</button></div></div>
 <p class="key"><span><i class="l1"></i>2,000: NACTO’s limit at 20 mph</span><span><i class="l2"></i>1,500: NACTO’s limit at 25 mph</span></p>
 <div class="plot"></div>
 <p class="read" aria-live="polite"></p>
-<figcaption>2015 traffic. City counts at four spots, and our model for the blocks between. The state’s 2023 estimates are lower, about 2,250 on average, and still over the limit. NACTO is the national association of city transportation departments. <details><summary>All the numbers</summary><table><thead><tr><th>Block</th><th>Today</th><th>Six half closures</th></tr></thead><tbody></tbody></table></details></figcaption>
+<figcaption>2015 traffic. City counts at four spots, and our model for the blocks between. The state’s 2023 estimates are lower. South 5th averages about 2,250 in them, still over the limit. NACTO is the national association of city transportation departments. <details><summary>All the numbers</summary><table><thead><tr><th>Block</th><th>Today</th><th>Three</th><th>Seven</th></tr></thead><tbody></tbody></table></details></figcaption>
 </figure>
 
 <section>
-<h2>It’s the one quiet street that goes all the way</h2>
-<p>Riders heading between Cumberland Road and Barton Springs Road have four unbroken choices. Three are big roads. The fourth is South 5th, which becomes Dawson Road at the north end. Every other neighborhood street here stops short or breaks into pieces.</p>
-<div class="wayhead" aria-hidden="true"><span>Barton Springs Rd</span><span>Cumberland Rd</span></div>
+<h2>It’s the one quiet route that goes all the way</h2>
+<p>Riders heading between Banister Lane and Barton Springs Road have four unbroken choices. Three are big roads. The fourth is South 5th. It becomes Dawson Road at the north end, and at the south end a few turns lead to Garden Villa Lane. Every other neighborhood street here stops short or breaks into pieces.</p>
+<div class="wayhead" aria-hidden="true"><span>Barton Springs Rd</span><span>Banister Ln</span></div>
 <ul id="ways"></ul>
-<p>Those three big roads had 78 crashes that killed or seriously hurt someone on this stretch since 2016: 34 on South Lamar, 24 on South Congress and 20 on South 1st. South 5th had 4.</p>
-<p>The City agrees about its role. Austin’s adopted bike plan makes South 5th and Dawson a neighborhood bikeway. But today they have no bike lanes, and the City also lists part of South 5th among the streets where the most people on bikes get hurt.</p>
+<p>Those three big roads had 124 crashes that killed or seriously hurt someone on this stretch since 2016: 48 on South Lamar, 47 on South Congress and 29 on South 1st. The South 5th route had 4.</p>
+<p>The City agrees about its role. Austin’s adopted bike plan makes the whole route a neighborhood bikeway. But today it has no bike lanes, and the City also lists part of South 5th among the streets where the most people on bikes get hurt.</p>
 </section>
 
 <section>
 <h2>At rush hour, a car passes every 16 seconds</h2>
 <p>In 2012 the City counted 382 cars heading north at Oltorf in the busiest morning hour. This is what that means for someone riding at 10 mph while cars go 25.</p>
-<div class="passes" role="img" aria-label="Cars passing a rider in two minutes at rush hour. In 2012 near Oltorf: 8. With six half closures, on a typical block: about 2. NACTO’s target: 1.">
+<div class="passes" role="img" aria-label="Cars passing a rider in two minutes at rush hour. In 2012 near Oltorf: 8. With seven half closures, on a typical block: about 2. NACTO’s target: 1.">
 <div><b>2012, near Oltorf</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-<div><b>Six half closures, typical block</b><span><i></i><i></i></span></div>
+<div><b>Seven half closures, typical block</b><span><i></i><i></i></span></div>
 <div><b>NACTO’s target</b><span><i></i></span></div>
 </div>
 <p class="note">Cars passing you in two minutes. The middle row is our estimate.</p>
@@ -47,13 +48,14 @@
 </section>
 
 <section>
-<h2>Six half closures meet the limit</h2>
-<p>At a half closure, cars can’t drive in from one direction. They can still drive out, and bikes go both ways. Between Christopher and Live Oak, no one can drive into South 5th or Bouldin from either end. Between Live Oak and Juanita, no one can drive into South 5th from either end. Cars still come and go by the side streets, so every block stays open to the people who live there, but none of it works as a shortcut.</p>
+<h2>Seven half closures meet the limit</h2>
+<p>At a half closure, cars can’t drive in from one direction. They can still drive out, and bikes go both ways. Between Christopher and Live Oak, no one can drive into South 5th or Bouldin from either end. Between Live Oak and Juanita, no one can drive into South 5th from either end. The seventh is near Banister: at South Center Street, no one can drive south into the last block of Garden Villa.</p>
+<p>Every block can still be reached from its other end or a side street. It just stops working as a shortcut.</p>
 </section>
 
 <section id="tool" aria-label="Map of plans">
 <div class="bar1" id="plans" role="group" aria-label="Plan">
-<button type="button" data-plan="today">Today</button><button type="button" data-plan="half">Half closures</button><button type="button" data-plan="filters">Nine filters</button><button type="button" data-plan="comox">One-way</button>
+<button type="button" data-plan="today">Today</button><button type="button" data-plan="three">Three half closures</button><button type="button" data-plan="half">Seven half closures</button><button type="button" data-plan="filters">Nine filters</button><button type="button" data-plan="comox">One‑way</button>
 </div>
 <p id="other" hidden></p>
 <div class="stage">
@@ -76,28 +78,47 @@
 </section>
 
 <section>
-<h2>Why start with half closures</h2>
+<h2>The smallest version: three, all on South 5th</h2>
+<p>If seven is too much to ask, start with three: two at Live Oak and one at Juanita. They touch two corners and no other street. No home’s average drive would get even a minute longer. We tested every pair of half closures on South 5th and hundreds of sets of three, and this set cut traffic the most.</p>
+<div class="wide"><table class="cmp"><thead><tr><th>2015 traffic</th><th>Today</th><th>Three</th><th>Seven</th></tr></thead><tbody>
+<tr><td>South 5th, average</td><td>3,800</td><td>1,250</td><td>920</td></tr>
+<tr><td>Busiest block of the route</td><td>5,900</td><td>2,350</td><td>1,950</td></tr>
+<tr><td>Miles over 2,000, of 2.7</td><td>1.8</td><td>0.4</td><td>0</td></tr>
+<tr><td>Bouldin, average</td><td>1,550</td><td>1,550</td><td>1,300</td></tr>
+<tr><td>Live Oak, busiest block</td><td>850</td><td>2,050</td><td>1,900</td></tr>
+<tr><td>Homes with a drive over a minute longer</td><td></td><td>0</td><td>35</td></tr>
+<tr><td>Rough cost</td><td></td><td>$0.1M</td><td>$0.3M</td></tr>
+</tbody></table></div>
+<p><b>Where it falls short.</b> Three blocks stay over the limit: the first block of Dawson and the last block of Garden Villa at about 2,350, and Annie to Mary at about 2,150. Most of Dawson, and South 5th down to Columbus, would be fine to share only if cars keep to 20 mph. With the state’s 2023 estimates, only part of that first Dawson block stays over.</p>
+<p><b>Who gets more cars.</b> Ten side streets gain over 100 a day. The biggest changes are on West Elizabeth, from about 660 to 1,300, and the last block of Bouldin, from about 210 to 1,100. Live Oak needs the same speed cushions and safer crossings as in the bigger plan.</p>
+<p><b>A stronger three.</b> Full filters near Mary, Live Oak and Oltorf would cut South 5th to about 870 cars a day. But nobody could drive past them, about 100 homes would drive over a minute longer, and Mary Street would gain about 1,500 cars a day.</p>
+<p>The three half closures are also part of the seven, so nothing is wasted if the City later does the rest.</p>
+</section>
+
+<section>
+<h2>What seven buy, and what they cost</h2>
 <ul class="why">
-<li><b>They meet the standard.</b> No block of South 5th would top 2,000 cars a day, and all but two would be under 1,500. The average drops from 3,800 to 920.</li>
+<li><b>They meet the standard.</b> No block from Barton Springs to Banister would top 2,000 cars a day, and all but two would be under 1,500. South 5th’s average drops from 3,800 to 920.</li>
 <li><b>They ask little of residents.</b> About 35 of 11,600 homes would add more than a minute to an average drive, and the longest adds about one minute. With nine full filters it’s 340 homes and three and a half minutes. Some single trips add more: from the block between Annie and Mary, Ben White and back goes from 13.4 minutes to 16.</li>
-<li><b>They calm nearby streets too.</b> Driving on the local streets around South 5th falls 15%. Bouldin drops from 1,550 cars a day to 1,300.</li>
+<li><b>They calm nearby streets too.</b> Driving on the local streets around the route falls 13%. Bouldin drops from 1,550 cars a day to 1,300.</li>
 </ul>
 <p>What it costs:</p>
 <ul class="why">
-<li><b>Live Oak pays the most.</b> Its busiest block between South 5th and South 1st would go from about 850 cars a day to 1,900. Every light plan we found that meets the limit loads this street. Live Oak should get speed cushions and safer crossings in the same project.</li>
-<li><b>More side streets gain a little.</b> Fifteen would see over 100 more cars a day, against nine with full filters. All but two of them stay under 1,000.</li>
+<li><b>Live Oak pays the most in Bouldin Creek.</b> Every light plan we found that meets the limit loads this street. It should get speed cushions and safer crossings in the same project.</li>
+<li><b>South 2nd pays at the south end.</b> The curve where it meets Banister would go from about 4,100 cars a day to 5,900. In front of Galindo Elementary, just north of there, it would go from about 4,150 to 4,800. The half closure at South Center causes this, so safer school crossings should come with it.</li>
+<li><b>More side streets gain a little.</b> Fifteen would see over 100 more cars a day, against nine with full filters. All but two of them stay under about 1,000.</li>
 <li><b>Two blocks need slow cars.</b> Annie to Mary would carry about 1,950 and the first block of Dawson about 1,600. That is fine to share only if cars there keep to 20 mph.</li>
-<li><b>Rush hour stays busier than ideal.</b> NACTO also asks for fewer than 50 cars an hour in the busier direction. We estimate about 100 on a typical block. Only the full filters get under 50.</li>
-<li><b>Some drivers will ignore the signs.</b> If one in five did, South 5th would average about 1,500 and Annie to Mary about 2,400.</li>
+<li><b>Rush hour stays busier than ideal.</b> NACTO also asks for fewer than 50 cars an hour in the busier direction. We estimate about 100 on a typical block, with three or with seven. Only the full filters get under 50.</li>
+<li><b>Some drivers will ignore the signs.</b> If one in five did, South 5th would average about 1,500 with seven and 1,750 with three, and Annie to Mary about 2,400 and 2,600.</li>
 </ul>
 <p>Nine full filters are the stronger option. They cut South 5th to about 330 cars a day, but they close nine blocks to through driving. We’d hold them in reserve, in case the half closures fall short.</p>
 </section>
 
 <section>
-<h2>Ten plans, tested the same way</h2>
-<p class="note">Cars a day on South 5th: the average, and the busiest block. The thin line marks NACTO’s 2,000. Tap a plan to see it on the map.</p>
+<h2>Twelve plans, tested the same way</h2>
+<p class="note">Cars a day: South 5th’s average, and the busiest block anywhere from Barton Springs to Banister. The thin line marks NACTO’s 2,000. Tap a plan to see it on the map.</p>
 <ul id="compare"></ul>
-<p>Closing South 5th alone doesn’t work, whether by filters or one-way blocks. The cars move one street over, and Bouldin goes from about 1,550 a day to 2,300 or more.</p>
+<p>On South 5th alone, placement matters. One-way blocks along the whole street, or filters north of Mary, push the cars one street over, and Bouldin goes from about 1,550 a day to 2,300 or more. The three half closures leave it at 1,550.</p>
 </section>
 
 <section>
@@ -113,7 +134,7 @@
 <h3>A half closure</h3>
 <div class="xs" role="img" aria-label="Across a half closure: a 14 foot open lane for cars and bikes leaving, an 8.5 foot planted island, and a 5.5 foot bike gap."><span style="flex:14" class="ct2">14 ft</span><span style="flex:8.5" class="pl">8.5</span><span style="flex:5.5" class="g">5.5</span></div>
 <figcaption><span class="k ct2"></span>Cars and bikes leaving <span class="k pl"></span>Planted island, with a “do not enter, except bikes” sign <span class="k g"></span>Bike gap going in</figcaption>
-<div class="row"><button type="button" class="btn" data-go="half" data-half="2">See two at Live Oak</button><button type="button" class="btn" data-go="half" data-half="0" data-photo="1">See one on the aerial photo</button></div>
+<div class="row"><button type="button" class="btn" data-go="half" data-half="2">See two at Live Oak</button><button type="button" class="btn" data-go="half" data-half="0" data-photo="1">See one on the aerial photo</button><button type="button" class="btn" data-go="half" data-half="6">See the one at South Center</button></div>
 </figure>
 <figure>
 <h3>A full filter</h3>
@@ -132,10 +153,11 @@
 <section>
 <h2>How to try it</h2>
 <ol>
-<li><b>Get the newer counts.</b> The City finished traffic studies on South 5th in 2022, 2024 and 2025, but hasn’t posted the results. Ask for data requests 652, 947 and 1130, plus 1190 for Mary and Bouldin.</li>
-<li><b>Put in all six together,</b> with planters and signs, for six months. A partial set sends cars to whichever street is still open.</li>
-<li><b>Agree on limits for side streets first.</b> NACTO advises this. The closest calls are West Elizabeth, going from about 710 cars a day to 1,100, and one block of Bouldin, from about 1,000 to 1,200.</li>
-<li><b>If Annie to Mary stays too busy,</b> add a seventh half closure at Mary. That block drops to about 850 and South 5th averages 810. Mary Street would gain up to 800 a day.</li>
+<li><b>Get the newer counts.</b> The City finished traffic studies on South 5th in 2022, 2024 and 2025, but hasn’t posted the results. Ask for data requests 652, 947 and 1130, plus 1190 for Mary and Bouldin. Ask for a new count on the last block of Garden Villa too. The last one posted is 2,644 cars in 2015.</li>
+<li><b>Agree on limits for side streets first.</b> NACTO advises this. The closest calls are West Elizabeth and the south half of Bouldin.</li>
+<li><b>Put in the three on South 5th,</b> together, with planters and signs, for six months.</li>
+<li><b>Count again, then add what’s missing.</b> If South 5th or Dawson is still over 2,000 anywhere, add the two at Christopher and the one on Bouldin, all together. If the last block of Garden Villa is, add the one at South Center. By the 2023 estimates it won’t be, as long as cars keep to 20 mph.</li>
+<li><b>If Annie to Mary stays too busy,</b> add an eighth at Mary. That block drops to about 850 and South 5th averages 810. Mary Street would gain up to 800 a day.</li>
 <li><b>If South 5th still averages over 1,500,</b> turn the half closures into full filters.</li>
 </ol>
 </section>
@@ -145,24 +167,23 @@
 <ul class="why">
 <li><b>Fire and ambulance.</b> A half closure leaves one lane open, so a truck can get through against the signs. The Fire Department still has to agree.</li>
 <li><b>Bus 105.</b> It runs four times a weekday along South 5th and Bouldin. It would need an exception on the signs or a move to South 1st, which is Capital Metro’s call.</li>
-<li><b>South 1st.</b> It would carry about 2,800 more cars a day, 10% more. If that slows it by a tenth, South 5th still averages about 1,100, but its busiest block goes back over 2,000 and more drivers try Lightsey and Del Curto.</li>
+<li><b>South 1st.</b> It would carry about 2,800 more cars a day with seven, 10% more, and about 2,600 more with three. If that slows it by a tenth, South 5th still averages about 1,100 with seven, but its busiest block goes back over 2,000 and more drivers try Lightsey and Del Curto.</li>
 <li><b>Ways around.</b> An alley just north of Live Oak and a parking lot between Live Oak and South 4th could tempt some drivers. Neither looks faster than the streets beside it, but watch both during the trial.</li>
 </ul>
 </section>
 
 <section>
 <h2>How far to trust the numbers</h2>
-<p>We built a small traffic model of the area between Lamar, Ben White, Congress and Barton Springs: 879 blocks, 11,600 homes, and trips adjusted until the model matched real counts. At the 68 counted spots it was tuned to, from 2010 and 2015, it is typically 4% off. That shows it fits the counts, not that it can predict a change. For a real result, Portland put two filters, a one-way block and speed bumps around Clinton Street in 2016. Six months later Clinton had 34% to 75% fewer cars. Our model says 76% fewer here with the half closures, just past the top of that range.</p>
-<p>We also changed how drivers choose routes and how fast South 1st moves, six ways. In five of them South 5th averaged 630 to 1,100 cars a day with the half closures, and its busiest block 1,200 to 2,450. In the most extreme one, where drivers treat side streets like main roads, a few blocks still ended far too busy.</p>
+<p>We built a small traffic model of the area between Lamar, Ben White, Congress and Barton Springs: 879 blocks, 11,600 homes, and trips adjusted until the model matched real counts. At the 68 counted spots it was tuned to, from 2010 and 2015, it is typically 4% off. That shows it fits the counts, not that it can predict a change. For a real result, Portland put two filters, a one-way block and speed bumps around Clinton Street in 2016. Six months later Clinton had 34% to 75% fewer cars. Our model says 67% fewer here with three half closures, inside that range, and 76% with seven, just past the top of it.</p>
+<p>We also changed how drivers choose routes and how fast South 1st moves, six ways. In five of them South 5th averaged 630 to 1,100 cars a day with seven, and the route’s busiest block carried 1,400 to 2,450. With three, the average was 870 to 1,450 and the busiest block 2,100 to 2,750. In the most extreme one, where drivers treat side streets like main roads, a few blocks still ended far too busy.</p>
 <p>The model can’t see school drop-off, delivery drivers, parking searches or construction. Treat single-block figures as rough and the ranking of plans as firmer. Exact positions need a survey of driveways.</p>
-<p>South of Cumberland the route follows Garden Villa Lane. Its last block carries about 2,400 cars a day, mostly from the apartments on it, so no closure can fix that. It needs its own bike lanes.</p>
 </section>
 
 <footer>
 <h2>Sources</h2>
 <p>Limits: NACTO’s <a href="https://www.littlerock.gov/media/3502/nacto_designing-for-all-ages-abilities.pdf">Designing for All Ages &amp; Abilities, 2017</a>, pages 4 to 6, hosted by the City of Little Rock. NACTO’s newer guide has a <a href="https://nacto.org/publication/urban-bikeway-design-guide/designing-bikeways-for-all-ages-and-abilities/design-controls-for-bicycle-facilities/">similar table</a> that allows 50 to 150 cars an hour at peak, but we could only see search extracts of it.</p>
 <p>In practice: <a href="https://www.portland.gov/transportation/news/2016/11/30/news-release-traffic-volumes-significantly-reduced-se-clinton-street">Portland’s Clinton Street test, 2016</a>. One-way with a lane against traffic: <a href="https://council.vancouver.ca/20121212/documents/ptec3.pdf">Vancouver council report on Comox</a>, also seen only as extracts.</p>
-<p>Traffic: City of Austin and TxDOT counts, 2010 to 2015, and TxDOT 2023 estimates. Crashes: City of Austin crash records, January 2016 to December 2026, within 70 feet of each street, cross streets included. Bike plan, injury network, widths, curbs, buildings, trees and addresses: City of Austin open data. Homes: 2020 census. Jobs: census LODES 2022. Streets: © OpenStreetMap contributors. Aerial photo: 2022. Costs are our own rough estimates.</p>
+<p>Traffic: City of Austin and TxDOT counts, 2010 to 2015, and TxDOT 2023 estimates. Crashes: City of Austin crash records, January 2016 to December 2026, within 70 feet of each street, cross streets included, from where each one meets Barton Springs Road down to Banister Lane. Bike plan, injury network, widths, curbs, buildings, trees and addresses: City of Austin open data. Homes: 2020 census. Jobs: census LODES 2022. Streets: © OpenStreetMap contributors. Aerial photo: Capital Area Council of Governments, 2022. Costs are our own rough estimates.</p>
 </footer>
 </main>
 <script src="engine.js"></script>
