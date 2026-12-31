@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Independent open-data exploration of Austin's bicycle network: Bike Plan evaluation, interactive street-level gap map, top-priority spending plan, and Neighborhood Bikeways traffic-calming models." />
-  <title>Austin Bike Gaps: Network Gaps, Spending Priorities, and Neighborhood Bikeways</title>
+  <meta name="description" content="Independent open-data exploration of Austin's bicycle network by Alejandro de la Vega: Bike Plan evaluation, interactive street-level gap map, Neighborhood Bikeways traffic-calming models, and top-priority spending plan." />
+  <title>Austin Bike Gaps: Network Gaps, Neighborhood Bikeways, and Spending Priorities</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -128,23 +128,25 @@
         <a href="index.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px">Overview</a>
         <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
         <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
-        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
         <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-16">
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
 
-    <!-- Central Hero + Key Network Figures -->
+    <!-- Central Hero + Focused Headline Figures -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <div class="lg:col-span-8 space-y-6">
-        <div class="text-sm font-semibold text-[var(--primary)]">Independent open-data civic project &middot; Updated Dec 2026</div>
-        <h1 class="text-[2rem] sm:text-[2.8rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
-          Mapping Austin's bike network: gaps, spending priorities, and Neighborhood Bikeways
+      <div class="lg:col-span-8 space-y-5">
+        <div class="text-sm text-[var(--muted-foreground)]">
+          By <strong class="text-[var(--foreground)] font-semibold">Alejandro de la Vega</strong> &middot; Independent open-data exploration <span class="text-xs">(developed with Gemini and Claude for ideation and analysis)</span>
+        </div>
+        <h1 class="text-[2rem] sm:text-[2.75rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
+          Mapping Austin's bike network: gaps, Neighborhood Bikeways, and spending priorities
         </h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">
-          Austin's 2023 Bicycle Plan lays out a strong citywide vision, yet more than half of short commutes still lack a safe, direct bike route today. Using public Census commute flows, City of Austin street and project data, TxDOT traffic records, and Vision Zero crashes, this project explores <strong class="text-[var(--foreground)]">where the biggest gaps sit</strong>, <strong class="text-[var(--foreground)]">which projects give Austin the highest return per dollar</strong>, and <strong class="text-[var(--foreground)]">how residential Neighborhood Bikeways can safely share space with local traffic</strong>.
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[64ch]">
+          Austin's 2023 Bicycle Plan lays out an ambitious citywide vision, yet more than half of short commutes still lack a safe, direct bike route today. Using public Census, City of Austin, and TxDOT data, this project maps <strong class="text-[var(--foreground)]">where the biggest gaps sit</strong>, tests <strong class="text-[var(--foreground)]">how quiet Neighborhood Bikeways can safely share space with local traffic</strong>, and builds a <strong class="text-[var(--foreground)]">cost-ranked spending plan</strong> combining both.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -157,262 +159,179 @@
         </div>
       </div>
 
-      <!-- Marginal Architectural Key-Figure Ledger -->
+      <!-- Focused 2-Figure Ledger -->
       <aside aria-label="Headline Austin bike network figures" class="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-8 grid grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-6 lg:divide-y lg:divide-[var(--border)]">
         <div class="lg:pt-0">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">53.5%</div>
+          <div class="text-[2rem] font-bold tabular-nums tracking-[-0.02em] leading-none">53.5%</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Short commutes blocked today</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">&le; 3 mi jobs cut off or forced onto a &ge; 30% detour (46.5% calm)</div>
+          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">&le; 3 mi trips cut off or forced onto a &ge; 30% detour</div>
         </div>
-        <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">804 mi</div>
-          <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Unfunded AAA bikeway backlog</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">Alongside 401 mi built today and 287 mi active or in construction</div>
-        </div>
-        <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">+13,000</div>
+        <div class="lg:pt-6">
+          <div class="text-[2rem] font-bold tabular-nums tracking-[-0.02em] leading-none" style="color:var(--success)">+13,000</div>
           <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Easy commutes unlocked for $15M</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">46 protected-lane gaps + 3 Neighborhood Bikeways ranked by impact/$</div>
-        </div>
-        <div class="lg:pt-5">
-          <div class="text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] leading-none">11 routes</div>
-          <div class="text-sm font-medium text-[var(--foreground)] mt-1.5">Neighborhood Bikeways evaluated</div>
-          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">24.4 mi citywide; 6 corridors modeled block by block</div>
+          <div class="text-sm text-[var(--muted-foreground)] mt-0.5">Combining protected-lane gaps and Neighborhood Bikeways</div>
         </div>
       </aside>
     </section>
 
-    <!-- Three Core Explorations -->
-    <section aria-label="Core explorations" class="pt-12 border-t border-[var(--border)] space-y-10">
-      <div class="space-y-2 max-w-[65ch]">
-        <h2 class="text-[1.5rem] font-bold tracking-[-0.02em]">Explore the three parts of this project</h2>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Start with the citywide Bike Plan audit, see how top gaps translate into a budget-ranked Spending Plan, or dive into block-by-block traffic calming on Austin's Neighborhood Bikeways.
+    <!-- Three Core Explorations (Gaps -> Neighborhood Bikeways -> Spending Plan) -->
+    <section aria-label="Core explorations" class="pt-10 border-t border-[var(--border)] space-y-8">
+      <div class="space-y-1.5 max-w-[65ch]">
+        <h2 class="text-[1.45rem] font-bold tracking-[-0.02em]">Explore the three parts of this project</h2>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          Start with the citywide Bike Plan audit, inspect calm residential Neighborhood Bikeways block by block, then see how combining both creates a high-impact spending plan.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-8">
+      <div class="grid grid-cols-1 gap-6">
 
         <!-- Part 1: Bike Plan + Gaps -->
         <article class="border border-[var(--border)] rounded-md bg-[var(--background)] overflow-hidden">
           <div class="grid grid-cols-1 lg:grid-cols-12">
-            <div class="lg:col-span-8 p-6 sm:p-8 space-y-4">
-              <div class="flex items-center gap-2.5 text-sm font-semibold" style="color:var(--chart-1)">
-                <span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--chart-1)"></span>
-                <span>Part 1 &middot; Citywide Network Audit</span>
+            <div class="lg:col-span-8 p-6 sm:p-7 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide" style="color:var(--chart-1)">
+                <span class="w-2 h-2 rounded-[2px]" style="background:var(--chart-1)"></span>
+                <span>Part 1 &middot; High-Stress Street Audit</span>
               </div>
-              <h3 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
+              <h3 class="text-[1.3rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
                 Bike Plan evaluation &amp; street-level gaps map
               </h3>
               <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-                We score all <strong class="text-[var(--foreground)]">1,219 high-stress city street segments</strong> (~3 blocks each) using public Census commutes, local destinations, parallel-bypass detours, network connectivity, crashes, and zero-car equity—without relying on today's cyclist counts. Austin's 2023 Bike Plan already covers 97% of the Top 100 gaps, yet 15% of those top gaps sit outside the City's AAA priority queue and three-quarters of remaining access gains wait in the 804-mile unfunded backlog.
+                Austin's 2023 Bike Plan already identifies almost all of the city's worst high-stress bottlenecks, yet most remaining gains sit in an unfunded backlog and 15% of top gaps aren't in the City's AAA funding queue. Explore every gap on the street grid or check calm bike access from your own address.
               </p>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
                 <a href="evaluation.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">
                   Read Bike Plan &amp; Gaps report &rarr;
                 </a>
                 <a href="map.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[var(--border)] text-[var(--foreground)] text-sm font-semibold hover:bg-[var(--card)] nav-tr">
-                  Open interactive street map
+                  Interactive street map
                 </a>
                 <a href="front-door.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[var(--border)] text-[var(--foreground)] text-sm font-medium hover:bg-[var(--card)] nav-tr">
                   From your door
                 </a>
               </div>
             </div>
-            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 sm:p-8 flex flex-col justify-between gap-4">
-              <div class="space-y-3 text-sm">
-                <div class="font-semibold text-[var(--foreground)]">Also in this section</div>
-                <ul class="space-y-2.5 text-[var(--muted-foreground)]">
-                  <li>
-                    <a href="front-door.html" class="font-semibold text-[var(--link)] hover:underline">From your door</a>
-                    <div class="text-xs mt-0.5">Tap any Austin address to see calm destinations within 3 miles and your single highest-impact missing link.</div>
-                  </li>
-                  <li>
-                    <a href="ride-roles.html" class="font-semibold text-[var(--link)] hover:underline">Long rides vs. local connectivity</a>
-                    <div class="text-xs mt-0.5">Separates cross-town arterial corridors from neighborhood-stitching connectors across 1,219 gaps and 298 built projects.</div>
-                  </li>
-                  <li>
-                    <a href="dashboard.html" class="font-semibold text-[var(--link)] hover:underline">Searchable data tables</a>
-                    <div class="text-xs mt-0.5">All 1,219 segments, 204 corridor projects vs. City Scenario 3 scores, and Council District 1&ndash;10 scorecards.</div>
-                  </li>
-                </ul>
-              </div>
+            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 flex flex-col justify-center space-y-2.5 text-sm">
+              <div class="font-semibold text-[var(--foreground)]">Interactive tools</div>
+              <ul class="space-y-2 text-[var(--muted-foreground)] text-xs">
+                <li><a href="front-door.html" class="font-semibold text-[var(--link)] hover:underline">From your door</a> &mdash; see calm destinations within 3 miles of any address.</li>
+                <li><a href="ride-roles.html" class="font-semibold text-[var(--link)] hover:underline">Long vs. local rides</a> &mdash; cross-town arterials vs. neighborhood links.</li>
+                <li><a href="dashboard.html" class="font-semibold text-[var(--link)] hover:underline">Data tables</a> &mdash; searchable rankings and Council District scorecards.</li>
+              </ul>
             </div>
           </div>
         </article>
 
-        <!-- Part 2: Top-Priority Spending Plan -->
+        <!-- Part 2: Neighborhood Bikeways -->
         <article class="border border-[var(--border)] rounded-md bg-[var(--background)] overflow-hidden">
           <div class="grid grid-cols-1 lg:grid-cols-12">
-            <div class="lg:col-span-8 p-6 sm:p-8 space-y-4">
-              <div class="flex items-center gap-2.5 text-sm font-semibold" style="color:var(--chart-2)">
-                <span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--chart-2)"></span>
-                <span>Part 2 &middot; Investment Roadmap</span>
+            <div class="lg:col-span-8 p-6 sm:p-7 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide" style="color:var(--chart-3)">
+                <span class="w-2 h-2 rounded-[2px]" style="background:var(--chart-3)"></span>
+                <span>Part 2 &middot; Quiet Residential Corridors</span>
               </div>
-              <h3 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
-                Top-priority spending plan: protected lanes &amp; Neighborhood Bikeways together
+              <h3 class="text-[1.3rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
+                Neighborhood Bikeways: interactive maps &amp; traffic-calming plans
               </h3>
               <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-                Knowing which streets are stressful is only half the question—real bond budgets have to weigh construction cost and how connected projects reinforce each other. Counting only completed bikeways and projects already under construction as built, this spending plan ranks <strong class="text-[var(--foreground)]">144 protected-lane gap closures alongside 11 Neighborhood Bikeways</strong> by commuters reached per dollar. Funding the first <strong class="text-[var(--foreground)]">$15M</strong> (46 protected-lane stretches + 3 Neighborhood Bikeways) unlocks roughly <strong class="text-[var(--foreground)]">13,000 additional easy commutes</strong>—more than spending $38.8M on protected lanes alone.
+                Calm residential streets running parallel to busy arterials can open safe routes for a fraction of arterial construction costs—if cut-through car traffic is slowed and diverted. Switch between interactive maps for <strong class="text-[var(--foreground)]">South 5th Street</strong> and five other modeled corridors, plus an index of all 11 citywide routes.
               </p>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <a href="neighborhood-bikeways.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">
+                  Explore Neighborhood Bikeways &amp; South 5th map &rarr;
+                </a>
+              </div>
+            </div>
+            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 flex flex-col justify-center space-y-2 text-xs text-[var(--muted-foreground)]">
+              <div class="text-sm font-semibold text-[var(--foreground)]">Six modeled corridors</div>
+              <ul class="space-y-1.5">
+                <li><a href="neighborhood-bikeways.html#south5th" class="font-semibold text-[var(--link)] hover:underline">South 5th Street</a> &mdash; live browser traffic model &amp; 12 plans</li>
+                <li><a href="neighborhood-bikeways.html#grover" class="font-semibold text-[var(--link)] hover:underline">Tisdale to Grover</a> &mdash; speed cushions + short lane</li>
+                <li><a href="neighborhood-bikeways.html#clawson" class="font-semibold text-[var(--link)] hover:underline">Bluebonnet &amp; Clawson</a> &mdash; Del Curto lane + 2 half closures</li>
+                <li><a href="neighborhood-bikeways.html#wilson" class="font-semibold text-[var(--link)] hover:underline">Wilson, Woodhue &amp; Lunar</a> &mdash; cushions first, targeted diverters</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Part 3: Top-Priority Spending Plan (Last, building on Parts 1 & 2) -->
+        <article class="border border-[var(--border)] rounded-md bg-[var(--background)] overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-8 p-6 sm:p-7 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide" style="color:var(--chart-2)">
+                <span class="w-2 h-2 rounded-[2px]" style="background:var(--chart-2)"></span>
+                <span>Part 3 &middot; Putting Both Together</span>
+              </div>
+              <h3 class="text-[1.3rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
+                Top-priority spending plan: protected lanes &amp; Neighborhood Bikeways ranked together
+              </h3>
+              <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+                Building directly on Parts 1 and 2, this spending plan weighs construction costs to rank arterial protected-lane gap closures alongside Neighborhood Bikeways on one list. Funding the first <strong class="text-[var(--foreground)]">$15M</strong> unlocks ~13,000 additional easy commutes—outperforming $38.8M spent on protected lanes alone.
+              </p>
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
                 <a href="spending-plan.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">
-                  Explore the top-priority spending plan &rarr;
+                  Explore the spending plan &rarr;
                 </a>
                 <a href="spending-plan.html#project-list" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[var(--border)] text-[var(--foreground)] text-sm font-semibold hover:bg-[var(--card)] nav-tr">
                   Browse all 155 ranked projects
                 </a>
               </div>
             </div>
-            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 sm:p-8 flex flex-col justify-center space-y-4">
-              <div class="text-sm font-semibold text-[var(--foreground)]">Milestones on the combined plan</div>
-              <dl class="space-y-3 text-sm tabular-nums">
-                <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2">
+            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 flex flex-col justify-center space-y-2.5">
+              <div class="text-sm font-semibold text-[var(--foreground)]">Combined budget milestones</div>
+              <dl class="space-y-2 text-xs tabular-nums">
+                <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-1.5">
                   <dt class="text-[var(--muted-foreground)]">First $5M (22 projects)</dt>
                   <dd class="font-bold text-[var(--foreground)]">+8,082 commuters</dd>
                 </div>
-                <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2">
+                <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-1.5">
                   <dt class="font-semibold text-[var(--foreground)]">First $15M (49 projects)</dt>
                   <dd class="font-bold" style="color:var(--success)">+13,010 commuters</dd>
                 </div>
-                <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2">
+                <div class="flex items-baseline justify-between">
                   <dt class="text-[var(--muted-foreground)]">First $40M (98 projects)</dt>
                   <dd class="font-bold text-[var(--foreground)]">+18,440 commuters</dd>
-                </div>
-                <div class="flex items-baseline justify-between">
-                  <dt class="text-[var(--muted-foreground)]">Protected-lane-only $40M list</dt>
-                  <dd class="font-semibold text-[var(--muted-foreground)]">+11,338 (&le; 3 mi)</dd>
                 </div>
               </dl>
             </div>
           </div>
         </article>
 
-        <!-- Part 3: Neighborhood Bikeways -->
-        <article class="border border-[var(--border)] rounded-md bg-[var(--background)] overflow-hidden">
-          <div class="grid grid-cols-1 lg:grid-cols-12">
-            <div class="lg:col-span-8 p-6 sm:p-8 space-y-4">
-              <div class="flex items-center gap-2.5 text-sm font-semibold" style="color:var(--chart-3)">
-                <span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--chart-3)"></span>
-                <span>Part 3 &middot; Low-Stress Residential Corridors</span>
-              </div>
-              <h3 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">
-                Neighborhood Bikeways: 11 corridors &amp; interactive traffic-calming models
-              </h3>
-              <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-                Austin's <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> use calm residential streets parallel to fast arterials—but only work when motor vehicle speeds and cut-through traffic stay within NACTO's shared-street limits (&le; 2,000 cars/day at 20 mph). Here we index all <strong class="text-[var(--foreground)]">11 priority corridors</strong> explored citywide, compare speed cushions, short protected lanes, half closures, and full traffic diverters across <strong class="text-[var(--foreground)]">five corridors</strong>, and let you test your own traffic-diverter designs live on <strong class="text-[var(--foreground)]">South 5th Street</strong>.
-              </p>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="neighborhood-bikeways.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">
-                  Explore all 11 Neighborhood Bikeways &rarr;
-                </a>
-                <a href="south-5th/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[var(--border)] text-[var(--foreground)] text-sm font-semibold hover:bg-[var(--card)] nav-tr">
-                  Launch South 5th diverter map &amp; model
-                </a>
-              </div>
-            </div>
-            <div class="lg:col-span-4 bg-[var(--card)] border-t lg:border-t-0 lg:border-l border-[var(--border)] p-6 sm:p-8 flex flex-col justify-between gap-4 text-sm">
-              <div class="space-y-2.5">
-                <div class="font-semibold text-[var(--foreground)]">Detailed block-by-block studies</div>
-                <ul class="space-y-1.5 text-[var(--muted-foreground)]">
-                  <li><a href="south-5th/" class="font-semibold text-[var(--link)] hover:underline">South 5th Street</a> &mdash; interactive 12-plan diverter model (3,800 &rarr; 920 cars/day)</li>
-                  <li><a href="neighborhood-bikeways.html#calming-explorer" class="font-semibold text-[var(--link)] hover:underline">Tisdale to Grover</a> &mdash; cushions + short protected lane ($1.6M)</li>
-                  <li><a href="neighborhood-bikeways.html#calming-explorer" class="font-semibold text-[var(--link)] hover:underline">Bluebonnet &amp; Clawson</a> &mdash; Del Curto lane + 2 half closures ($1.8M)</li>
-                  <li><a href="neighborhood-bikeways.html#calming-explorer" class="font-semibold text-[var(--link)] hover:underline">Wilson, Woodhue &amp; Lunar</a> &mdash; speed cushions first, targeted diverters</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </article>
-
       </div>
     </section>
 
-    <!-- How the Pages & Numbers Relate -->
-    <section class="pt-12 border-t border-[var(--border)] space-y-6">
-      <div class="space-y-2 max-w-[65ch]">
-        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">How the numbers across these pages connect</h2>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Each section answers a slightly different question, so a few baseline definitions shift intentionally between the Bike Plan audit and the Spending Plan:
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 border-y border-[var(--border)] divide-y md:divide-y-0 md:divide-x divide-[var(--border)] text-sm">
-        <div class="py-5 md:pr-6 space-y-2">
-          <div class="font-semibold text-[var(--foreground)]">1. What counts as "already funded"</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan Evaluation</a> grades Austin's full pipeline—including "Active" design projects (58.4% of &le; 3 mi commutes calm). Because only ~1% of Active bikeways list a finish date, the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a> and <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a> count only completed work and active construction as built.
-          </p>
-        </div>
-        <div class="py-5 md:px-6 space-y-2">
-          <div class="font-semibold text-[var(--foreground)]">2. Two commute metrics (&le; 3 mi vs. &le; 5 mi)</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            The Bike Plan audit and protected-lane $40M list test 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 64.4% after $40M). The combined Spending Plan and Neighborhood Bikeways model tests 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% construction baseline &rarr; 35% at $15M &rarr; 40% at $40M).
-          </p>
-        </div>
-        <div class="py-5 md:pl-6 space-y-2">
-          <div class="font-semibold text-[var(--foreground)]">3. Planning costs vs. corridor estimates</div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            Citywide comparisons use Austin's ~$600k/mi planning rate for Neighborhood Bikeways. The block-by-block studies on South 5th and five other streets price speed cushions at Austin's recent actual spend (~$210k/mi on North University / Heritage / Rosedale) plus ~$60k per traffic diverter.
-          </p>
-        </div>
-      </div>
-
-      <details class="border-b border-[var(--border)]">
+    <!-- Collapsible Note: How Numbers Across Pages Connect -->
+    <section class="pt-4">
+      <details class="border-y border-[var(--border)]">
         <summary class="py-4 text-sm font-semibold flex items-center justify-between gap-4 hover:text-[var(--primary)] nav-tr">
-          <span>December 2026 data-pipeline accuracy updates (8 fixes applied across all pages)</span>
+          <span>How the numbers across these pages connect</span>
           <span class="chev text-[var(--muted-foreground)] text-lg leading-none">&rsaquo;</span>
         </summary>
-        <div class="pb-6 pt-1 text-sm text-[var(--muted-foreground)] space-y-2 leading-relaxed max-w-[70ch]">
-          <p>All pages reflect eight accuracy fixes applied to the underlying network model: piece-by-piece matching of curved/overlapping City Moped projects; City posted speed limits applied before road-class defaults; single-weekday CapMetro bus frequency counts; proper parsing of <code class="text-xs">crossing:signals=no</code> tags; merging offset intersections within 15 m; snapping commute origins to the connected street graph (restoring ~7,500 previously dropped trips); consistent Full-Plan accounting in district scorecards; and directional unsignalized crossings that keep same-side calm blocks connected.</p>
-          <p>Together, those fixes updated Built-Today short commute access from 40.8% to <strong class="text-[var(--foreground)]">46.5%</strong>, funded pipeline access from 52.2% to <strong class="text-[var(--foreground)]">58.4%</strong>, Full Bike Plan access from 90.8% to <strong class="text-[var(--foreground)]">94.2%</strong>, and refined the scored grid from 1,294 to <strong class="text-[var(--foreground)]">1,219</strong> high-stress segments.</p>
+        <div class="pb-6 pt-1 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
+          <div class="space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">1. Active pipeline vs. construction-only</div>
+            <p>The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan Evaluation</a> grades Austin's full pipeline including "Active" design projects (58.4% of &le; 3 mi commutes calm). Because only ~1% of Active bikeways list a completion date, the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a> and <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a> count only completed work and active construction as built.</p>
+          </div>
+          <div class="space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">2. Two commute metrics (&le; 3 mi vs. &le; 5 mi)</div>
+            <p>The Bike Plan audit tests 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 94.2% full plan). The Neighborhood Bikeways and Spending Plan models test 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% baseline &rarr; 35% at $15M &rarr; 40% at $40M).</p>
+          </div>
+          <div class="space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">3. Planning costs vs. corridor estimates</div>
+            <p>Citywide rankings use Austin's ~$600k/mi planning allowance for Neighborhood Bikeways. The block-by-block studies price speed cushions at Austin's recent actual spend (~$210k/mi on North University / Heritage / Rosedale) plus ~$60k per traffic diverter.</p>
+          </div>
         </div>
       </details>
     </section>
 
-    <!-- Open Data Downloads -->
-    <section id="open-data" class="pt-12 border-t border-[var(--border)] space-y-5">
-      <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Download open data</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 border-t border-[var(--border)]">
-        <a href="data/austin_street_segments_scored.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
-          <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">All 1,219 scored ~3-block street segments</div>
-            <div class="text-sm text-[var(--muted-foreground)]">Every sub-score, both bypass tests, area-weighted &amp; unweighted rankings</div>
-          </div>
-          <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
-        </a>
-        <a href="data/austin_street_segments_top300.geojson" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
-          <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">Top 300 street segments (map layer)</div>
-            <div class="text-sm text-[var(--muted-foreground)]">WGS84 geometry ready for QGIS or Mapbox</div>
-          </div>
-          <span class="text-sm font-semibold text-[var(--link)] shrink-0">GeoJSON &darr;</span>
-        </a>
-        <a href="data/aaa_projects_by_segment.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
-          <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">204 unbuilt corridor projects, by segment</div>
-            <div class="text-sm text-[var(--muted-foreground)]">Mile-weighted average segment score alongside City Scenario 3 score</div>
-          </div>
-          <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
-        </a>
-        <a href="data/council_district_scorecard.csv" class="py-3.5 border-b border-[var(--border)] hover:bg-[var(--card)] px-2 -mx-2 flex items-baseline justify-between gap-4 nav-tr">
-          <div>
-            <div class="text-sm font-semibold text-[var(--foreground)]">Austin 10-1 council district scorecard</div>
-            <div class="text-sm text-[var(--muted-foreground)]">District cycling potential, unplanned gaps, barriers, and KSI crashes</div>
-          </div>
-          <span class="text-sm font-semibold text-[var(--link)] shrink-0">CSV &darr;</span>
-        </a>
-      </div>
-    </section>
-
-    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
-      <span>Austin Bike Gaps &middot; Independent open-data analysis (Dec 2026)</span>
+    <footer class="pt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Alejandro de la Vega (with Gemini &amp; Claude)</span>
       <div class="flex flex-wrap items-center gap-5">
         <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan &amp; Gaps</a>
         <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
-        <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From Your Door</a>
-        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
         <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
+        <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data Tables</a>
       </div>
     </footer>
 

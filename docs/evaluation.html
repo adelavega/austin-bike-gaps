@@ -127,8 +127,8 @@
         <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
         <a href="evaluation.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
         <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
-        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
         <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
       </nav>
     </div>
   </header>
@@ -211,7 +211,7 @@
       <div class="max-w-[65ch] space-y-1.5">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where Austin's highest-priority gaps sit</h2>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          Comparing the baseline composition of all 1,219 high-stress city segments against the Top 100 and Top 200 segments under the No-Alt Gaps (Bike-first, Area Demand) score.
+          <strong class="text-[var(--foreground)]">The main point: Austin's plan already spots nearly all of the worst gaps—only 3% of the Top 100 are missing from the Bike Plan.</strong> The real catch is tiering: <strong class="text-[var(--foreground)]">12% of the Top 100</strong> (and 18% of the Top 200) are in the Bike Plan but left off the AAA Priority Network, while active and construction projects appear twice as often in the Top 100 as citywide.
         </p>
       </div>
 
@@ -225,45 +225,41 @@
       </div>
 
       <div id="compBars" class="space-y-5 pt-1"></div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-[var(--border)] text-sm text-[var(--muted-foreground)] leading-relaxed">
-        <p><strong class="text-[var(--foreground)]">Why targeting looks solid:</strong> Active and construction segments are about <strong class="text-[var(--foreground)]">twice as common</strong> in the Top 100 as across the city (38% vs. 18.9% of all segments), while completely omitted streets drop to about a fifth of their baseline share (14.7% to 3.0%).</p>
-        <p><strong class="text-[var(--foreground)]">Where the blind spot shows up:</strong> <strong class="text-[var(--foreground)]">12% of the Top 100</strong> and <strong class="text-[var(--foreground)]">18% of the Top 200</strong> (36 segments) are already recommended for protected bikeways in the 2023 Bike Plan yet left off the AAA Priority Network.</p>
-      </div>
     </section>
 
-    <!-- Chart 3: Interactive Scatter Plot (unfunded corridor projects, average segment score vs. City Scenario 3) -->
-    <section class="pt-10 border-t border-[var(--border)] space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="max-w-[65ch] space-y-1.5">
-          <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">How the unfunded backlog is ordered: these scores vs. Austin's May 2026 prioritization (Scenario 3)</h2>
-          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Every unfunded corridor-specific AAA project covering at least 0.10 miles of high-stress street segments with an official City Scenario 3 score (<span id="scatterN">122</span> projects; citywide administrative umbrella buckets excluded). The vertical axis is the corridor-mile-weighted average score of the project's ~3-block segments, so a long project does not score higher for being long. Hover any marker to inspect the project.
-          </p>
-        </div>
-        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-sm shrink-0 self-start" role="group" aria-label="Scatter Y-axis model">
-          <button data-sy="prop" class="sy-btn px-3 py-1.5 font-medium nav-tr">Area demand</button>
-          <button data-sy="main" class="sy-btn px-3 py-1.5 font-medium nav-tr">Unweighted</button>
-        </div>
-      </div>
+    <!-- Chart 3 (Collapsible Deep Dive): Unfunded Corridor Scores vs. City Scenario 3 -->
+    <section class="pt-6">
+      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
+        <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-4 font-semibold text-sm text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+          <span>Deep dive: How our scores compare with Austin's May 2026 project rankings (Scenario 3)</span>
+          <span class="text-xs font-normal text-[var(--muted-foreground)] shrink-0">Expand scatter plot &darr;</span>
+        </summary>
+        <div class="px-5 pb-6 pt-3 border-t border-[var(--border)] space-y-5 bg-[var(--background)] rounded-b-md">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">
+              Comparing all <span id="scatterN">122</span> unfunded corridor AAA projects (&ge; 0.10 mi of high-stress streets) with official City Scenario 3 scores. The two rankings agree only modestly (Spearman r = <strong class="text-[var(--foreground)]">0.26</strong> with area demand): the City's score tracks inner-core demand closely, whereas irreplaceable pinch points with no calm bypass are far more common outside the core.
+            </p>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-sm shrink-0 self-start" role="group" aria-label="Scatter Y-axis model">
+              <button data-sy="prop" class="sy-btn px-3 py-1.5 font-medium nav-tr">Area demand</button>
+              <button data-sy="main" class="sy-btn px-3 py-1.5 font-medium nav-tr">Unweighted</button>
+            </div>
+          </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <div class="flex flex-wrap gap-x-5 gap-y-2">
-          <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-1)"></span>Top quarter in both (circle)</span>
-          <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:var(--chart-4)"></span>Top quarter here, bottom half of City scores (diamond)</span>
-          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:var(--muted-foreground);opacity:0.55"></span>Other unfunded AAA projects</span>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div class="flex flex-wrap gap-x-5 gap-y-2">
+              <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:var(--chart-1)"></span>Top quarter in both (circle)</span>
+              <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:var(--chart-4)"></span>Top quarter here, bottom half of City scores (diamond)</span>
+              <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:var(--muted-foreground);opacity:0.55"></span>Other unfunded AAA projects</span>
+            </div>
+            <span id="corrNote" class="tabular-nums text-[var(--muted-foreground)] font-medium">Spearman r = 0.261 (n = 122)</span>
+          </div>
+
+          <div class="relative w-full overflow-x-auto bg-[var(--card)] border border-[var(--border)] rounded-md p-3 sm:p-4">
+            <svg id="scatterSvg" viewBox="0 0 680 340" class="w-full min-w-[480px] h-auto select-none" role="img" aria-label="Scatter plot comparing City of Austin Scenario 3 priority scores against independent data priority scores"></svg>
+          </div>
+          <div id="scatterTip" class="hidden pointer-events-none fixed z-40 max-w-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-3 py-2 text-sm shadow-md"></div>
         </div>
-        <span id="corrNote" class="tabular-nums text-[var(--muted-foreground)] font-medium">Spearman r = 0.261 (n = 122)</span>
-      </div>
-
-      <div class="relative w-full overflow-x-auto bg-[var(--card)] border border-[var(--border)] rounded-md p-3 sm:p-4">
-        <svg id="scatterSvg" viewBox="0 0 680 340" class="w-full min-w-[480px] h-auto select-none" role="img" aria-label="Scatter plot comparing City of Austin Scenario 3 priority scores against independent data priority scores"></svg>
-      </div>
-      <div id="scatterTip" class="hidden pointer-events-none fixed z-40 max-w-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-3 py-2 text-sm shadow-md"></div>
-
-      <p class="text-sm text-[var(--muted-foreground)] pt-4 border-t border-[var(--border)] leading-relaxed max-w-[65ch]">
-        <strong class="text-[var(--foreground)]">Key takeaway:</strong> The two orderings agree only modestly (Spearman r = <strong class="text-[var(--foreground)]">0.26</strong> with area demand, <strong class="text-[var(--foreground)]">&minus;0.21</strong> without it). The City's score rises strongly with neighborhood cycling potential (r = 0.70 with our area multiplier), while streets with no calm way around are far more common outside the core: 63% of segments in the lowest quarter of area demand have no bypass, against 7% in the highest quarter. Weighting by area demand pulls the two orderings closer together, but which unfunded corridor projects come first is where they differ most.
-      </p>
+      </details>
     </section>
 
     <!-- Chart 4: 4-Stage Commute Access Payoff -->
@@ -326,23 +322,23 @@
       </div>
     </section>
 
-    <!-- Bottom Summary Band + Next Step Bridge -->
+    <!-- Bottom Takeaway Band + Next Step Bridge -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-md p-6 sm:p-8 space-y-5">
-      <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Summary: what the data supports</h2>
-      <div class="text-base text-[var(--muted-foreground)] space-y-3 leading-relaxed max-w-[65ch]">
-        <p>
-          Rather than a fundamentally misaligned plan, the evidence points to a <strong class="text-[var(--foreground)]">well-targeted network vision facing an execution and tiering gap</strong>. Austin's full Bike Plan covers 97% of the top 100 existing street gaps, and projects already in design or construction score noticeably higher than the rest of the network. Inside the unfunded backlog the picture is less settled: the City's May 2026 scores and these segment scores order corridor projects quite differently (r = 0.26).
+      <div class="space-y-2 max-w-[65ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">The big takeaway</h2>
+        <p class="text-base text-[var(--foreground)] font-medium leading-relaxed">
+          Austin doesn't need a new bike map—it needs to finish the one it already adopted and fix where it spends the next dollars.
         </p>
-        <p>
-          Four priorities stand out: ensuring high-scoring <em>Active / in design</em> corridors actually reach construction with protected AAA facilities; sequencing the 804-mile unfunded backlog around irreplaceable, high-demand pinch points; elevating the 12% of Top-100 gaps already in the Bike Plan onto the AAA Priority Network (including W Anderson Ln, S Lamar at Ben White, Oak Knoll Dr, and N Ranch Rd 620); and patching the small handful of omitted streets like N Lamar at US 183 and downtown, Anderson Square, and E 8th St.
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          The 2023 Bike Plan already covers 97% of the city's worst high-stress gaps, yet three-quarters of the commute-access payoff sits inside the unfunded backlog. Delivering active projects, elevating the missing 12% of top gaps onto the AAA Priority Network (like W Anderson Ln and S Lamar at Ben White), and pairing arterial lanes with calm parallel streets is how Austin closes the gap fastest.
         </p>
       </div>
-      <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
-        <div class="text-sm text-[var(--muted-foreground)] max-w-[54ch]">
-          <strong class="text-[var(--foreground)]">From gaps to a budget:</strong> The gap scores above rank individual street segments by need without price tags. To see which mix of protected bike lanes and Neighborhood Bikeways connects the most Austinites per dollar, explore the Top-Priority Spending Plan.
-        </div>
-        <a href="spending-plan.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr shrink-0">
-          See the Top-Priority Spending Plan &rarr;
+      <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
+        <a href="neighborhood-bikeways.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr shrink-0">
+          Next: Neighborhood Bikeways &rarr;
+        </a>
+        <a href="spending-plan.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-semibold hover:border-[var(--primary)] nav-tr shrink-0">
+          Top-Priority Spending Plan &rarr;
         </a>
       </div>
     </section>
@@ -393,8 +389,8 @@
         <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
         <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
         <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From Your Door</a>
-        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
         <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
       </div>
     </footer>
   </main>

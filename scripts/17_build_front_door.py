@@ -914,8 +914,8 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
     <a href="index.html">Overview</a>
     <a href="evaluation.html">Bike Plan &amp; Gaps</a>
     <a href="map.html">Street Map</a>
-    <a href="spending-plan.html">Spending Plan</a>
     <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
+    <a href="spending-plan.html">Spending Plan</a>
   </nav>
   <details class="menu">
     <summary>Pages</summary>
@@ -924,8 +924,8 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
       <a href="evaluation.html">Bike Plan &amp; Gaps</a>
       <a href="map.html">Street Map</a>
       <a href="front-door.html" aria-current="page">From Your Door</a>
-      <a href="spending-plan.html">Spending Plan</a>
       <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
+      <a href="spending-plan.html">Spending Plan</a>
     </nav>
   </details>
   <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch to dark mode">

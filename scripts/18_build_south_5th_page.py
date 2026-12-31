@@ -27,8 +27,8 @@ MENU = [
     ("../index.html", "Overview", "Overview"),
     ("../evaluation.html", "Bike Plan", "Bike Plan &amp; Gaps"),
     ("../map.html", "Map", "Street Map"),
-    ("../spending-plan.html", "Spending", "Spending Plan"),
     ("../neighborhood-bikeways.html", "Bikeways", "Neighborhood Bikeways"),
+    ("../spending-plan.html", "Spending", "Spending Plan"),
 ]
 
 HEAD = """<style>
@@ -48,18 +48,48 @@ HEAD = """<style>
 .subcrumb a { color: var(--soft); text-decoration: none; font-weight: 600; }
 .subcrumb a:hover { color: var(--ink); text-decoration: underline; }
 .subcrumb span { color: var(--soft); }
+:root[data-embed="1"] .site, :root[data-embed="1"] .subcrumb { display: none; }
+:root[data-embed="1"] body { overflow-x: hidden; background: var(--paper); }
+:root[data-embed="1"] main { max-width: none; padding: 22px 20px 40px; }
 @media (min-width: 640px) { .site nav { order: 2; flex-wrap: nowrap; width: auto; margin-left: auto; border: 0; gap: 20px; font-size: 14px; } .site nav a { padding: 16px 0; } .site button { order: 3; } }
-@media (min-width: 960px) { .site > div, .subcrumb > div { padding-left: 32px; padding-right: 32px; } .site nav .w { display: inline; } .site nav .n { display: none; } }
+@media (min-width: 960px) { .site > div, .subcrumb > div { padding-left: 32px; padding-right: 32px; } .site nav .w { display: inline; } .site nav .n { display: none; } :root[data-embed="1"] main { padding: 26px 28px 44px; } }
 </style>
 <script>
 (function () {
   var root = document.documentElement, saved = null;
+  var params = new URLSearchParams(location.search);
+  if (params.get("embed") === "1") root.dataset.embed = "1";
   try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
-  root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  root.dataset.theme = params.get("theme") || saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   window.toggleSiteTheme = function () {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("atx-bike-theme", root.dataset.theme); } catch (e) {}
   };
+  if (root.dataset.embed === "1") {
+    window.addEventListener("message", function (ev) {
+      if (ev.data && ev.data.type === "atx-theme" && (ev.data.theme === "dark" || ev.data.theme === "light")) {
+        root.dataset.theme = ev.data.theme;
+        window.dispatchEvent(new Event("resize"));
+      }
+    });
+    var lastH = 0;
+    function postH() {
+      if (!document.body) return;
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      if (h > 200 && Math.abs(h - lastH) > 4) {
+        lastH = h;
+        try { window.parent.postMessage({ type: "atx-south5th-height", height: h }, "*"); } catch (e) {}
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.ResizeObserver) new ResizeObserver(postH).observe(document.body);
+      postH();
+      setTimeout(postH, 400);
+      setTimeout(postH, 1200);
+      setTimeout(postH, 2600);
+    });
+    window.addEventListener("load", postH);
+  }
 })();
 </script>
 """

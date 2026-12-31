@@ -120,8 +120,8 @@
         <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Overview</a>
         <a href="evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bike Plan</span><span class="hidden md:inline">Bike Plan &amp; Gaps</span></a>
         <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Map</span><span class="hidden md:inline">Street Map</span></a>
-        <a href="spending-plan.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
         <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="spending-plan.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Plan</span></a>
       </nav>
     </div>
   </header>
@@ -130,34 +130,31 @@
 
     <!-- Opening Lead -->
     <header class="space-y-6">
-      <div class="space-y-3 max-w-[68ch]">
-        <div class="text-sm font-semibold" style="color:var(--chart-2)">Investment Roadmap &middot; Protected Lanes + Neighborhood Bikeways</div>
+      <div class="space-y-3 max-w-[66ch]">
+        <div class="text-sm font-semibold" style="color:var(--chart-2)">Combined Investment Plan &middot; Protected Lanes + Neighborhood Bikeways</div>
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
           Where Austin's next bike dollars go furthest
         </h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Funding the first <strong class="text-[var(--foreground)]">$15M</strong> of a combined priority list—<strong class="text-[var(--foreground)]">46 protected bike lane gap closures and 3 Neighborhood Bikeways</strong>—gives roughly <strong class="text-[var(--foreground)]">13,000 additional Austin commuters</strong> a comfortable, direct bike route. That outperforms spending <strong class="text-[var(--foreground)]">$38.8M on protected lanes alone</strong> (~10,200 commuters on the same measure).
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>—beating $38.8M spent on protected lanes alone (~10,200 commuters).
         </p>
       </div>
 
-      <!-- How This Relates to the Bike Plan & Gaps Analysis -->
-      <section aria-label="How this relates to the Bike Plan evaluation" class="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 sm:p-6 space-y-3">
-        <div class="text-sm font-semibold text-[var(--foreground)]">How this spending plan builds on the Bike Plan &amp; Gaps analysis</div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-[var(--muted-foreground)] leading-relaxed">
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">1. Adds construction costs &amp; linked pairs</div>
-            The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan &amp; Gaps</a> report scores all 1,219 high-stress segments by need without price tags. Here, we price each stretch and rank projects by <strong class="text-[var(--foreground)]">comfort gained per dollar</strong>—keeping connected stretches together when two links unlock a route as a pair.
-          </div>
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">2. Uses a construction-only baseline</div>
-            Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors can compete on equal footing.
-          </div>
-          <div>
-            <div class="font-semibold text-[var(--foreground)] mb-1">3. Pairs protected lanes with Neighborhood Bikeways</div>
-            Protected lanes close irreplaceable arterial bottlenecks (bridges, short commercial gaps), while <a href="neighborhood-bikeways.html" class="text-[var(--link)] hover:underline">Neighborhood Bikeways</a> open long parallel residential corridors at a fraction of arterial cost. Ranking both together lets each tool work where it fits best.
-          </div>
+      <!-- Compact Take-Home Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-[var(--border)] py-4 text-sm">
+        <div>
+          <div class="font-semibold text-[var(--foreground)]">Mix both tools early</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">Fix short arterial pinch points with protected lanes, and open long parallel corridors with Neighborhood Bikeways.</p>
         </div>
-      </section>
+        <div>
+          <div class="font-semibold text-[var(--foreground)]">First $15M is the sweet spot</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">46 protected-lane gaps + 3 Neighborhood Bikeways (East 5th, South 5th, Bluebonnet &amp; Clawson) deliver nearly two-thirds of the $67.8M gain.</p>
+        </div>
+        <div>
+          <div class="font-semibold text-[var(--foreground)]">Then finish whole neighborhoods</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">After $15M, completing a connected central zone reaches 2&times;&ndash;3&times; more riders than spreading funds thin. <a href="#methods" class="text-[var(--link)] hover:underline">Methods &darr;</a></p>
+        </div>
+      </div>
     </header>
 
     <!-- Interactive Budget Explorer -->
@@ -354,7 +351,7 @@
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
             Targeted half closures on South 5th (~$0.1M&ndash;$0.3M) unlock roughly 40% of the entire corridor's benefit (~590 commuters) at quick-build cost before any curb reconstruction.
           </p>
-          <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
+          <a href="neighborhood-bikeways.html#south5th" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
@@ -377,18 +374,46 @@
       </div>
     </section>
 
-    <!-- Honest Caveats & Sensitivity -->
-    <section class="pt-10 border-t border-[var(--border)] space-y-4">
-      <h2 class="text-[1.25rem] font-bold tracking-[-0.02em]">Limitations &amp; sensitivity checks</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
-        <ul class="list-disc pl-5 space-y-2">
-          <li><strong class="text-[var(--foreground)]">Planning-level costs:</strong> Budgets use typical Austin per-mile unit costs rather than block-level engineering bids. Re-running the $40M list with high-end costs across every project still retains <strong>75%</strong> of the access gain; banning all road diets (building off-street paths instead) retains <strong>64%</strong>.</li>
-          <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all 24 newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
-        </ul>
-        <ul class="list-disc pl-5 space-y-2">
-          <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted so near-term bike dollars are not torn up.</li>
-          <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
-        </ul>
+    <!-- Methods, Connections & Limitations (Collapsible) -->
+    <section id="methods" class="pt-10 border-t border-[var(--border)] space-y-4 scroll-mt-20">
+      <h2 class="text-[1.25rem] font-bold tracking-[-0.02em]">Methods &amp; limitations</h2>
+      <div class="border-y border-[var(--border)] divide-y divide-[var(--border)] text-sm">
+        <details class="py-3.5">
+          <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+            <span>How this spending plan builds on Bike Plan &amp; Gaps and Neighborhood Bikeways</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-[var(--muted-foreground)] leading-relaxed">
+            <div>
+              <div class="font-semibold text-[var(--foreground)] mb-1">1. Adds construction costs &amp; linked pairs</div>
+              The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan &amp; Gaps</a> report scores all 1,219 high-stress street segments by need without price tags. Here, we price each stretch and rank projects by <strong class="text-[var(--foreground)]">comfort gained per dollar</strong>—keeping connected stretches together when two links unlock a route as a pair.
+            </div>
+            <div>
+              <div class="font-semibold text-[var(--foreground)] mb-1">2. Uses a construction-only baseline</div>
+              Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors compete on equal footing.
+            </div>
+            <div>
+              <div class="font-semibold text-[var(--foreground)] mb-1">3. Pairs arterial lanes with Neighborhood Bikeways</div>
+              Protected lanes close irreplaceable arterial bottlenecks (bridges, short commercial gaps), while <a href="neighborhood-bikeways.html" class="text-[var(--link)] hover:underline">Neighborhood Bikeways</a> open long parallel residential corridors at a fraction of arterial cost. Ranking both together lets each tool work where it fits best.
+            </div>
+          </div>
+        </details>
+        <details class="py-3.5">
+          <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+            <span>Limitations, exclusions &amp; sensitivity checks</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong class="text-[var(--foreground)]">Planning-level costs:</strong> Budgets use typical Austin per-mile unit costs rather than block-level engineering bids. Re-running the $40M list with high-end costs across every project still retains <strong>75%</strong> of the access gain; banning all road diets (building off-street paths instead) retains <strong>64%</strong>.</li>
+              <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all 24 newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
+            </ul>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted so near-term bike dollars are not torn up.</li>
+              <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
+            </ul>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -437,12 +462,12 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
     };
 
     const NB_LINK = {
-      "South 5th": { href: "south-5th/", text: "South 5th model &rarr;" },
-      "Tisdale to Grover": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
-      "Bluebonnet and Clawson": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
-      "Wilson": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
-      "Woodhue": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
-      "Merriwood and Lunar": { href: "neighborhood-bikeways.html#calming-explorer", text: "Calming plan &rarr;" },
+      "South 5th": { href: "neighborhood-bikeways.html#south5th", text: "South 5th map &rarr;" },
+      "Tisdale to Grover": { href: "neighborhood-bikeways.html#grover", text: "Corridor map &rarr;" },
+      "Bluebonnet and Clawson": { href: "neighborhood-bikeways.html#clawson", text: "Corridor map &rarr;" },
+      "Wilson": { href: "neighborhood-bikeways.html#wilson", text: "Corridor map &rarr;" },
+      "Woodhue": { href: "neighborhood-bikeways.html#woodhue", text: "Corridor map &rarr;" },
+      "Merriwood and Lunar": { href: "neighborhood-bikeways.html#lunar", text: "Corridor map &rarr;" },
     };
 
     let activeTier = 15;
