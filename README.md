@@ -25,6 +25,8 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 - **5-Tab Data Tables:** `docs/dashboard.html`
   - Built Today vs. Funded Pipeline vs. Full Plan 4-stage connectivity & commute benchmarks, ranked ~3-block street segments, **204 corridor-specific city projects** summarized by their segments (corridor-mile-weighted average segment score, excluding citywide administrative umbrella buckets and `< 0.10 mi` overlap stubs) next to Austin's May 2026 Scenario 3 scores, deduplicated plain-English plan-bias audit, Area Demand Variant risers/droppers, and Austin 10-1 Council District scorecard.
 - **Downloadable Open Outputs:** `docs/data/` (CSVs & GeoJSONs).
+- **South 5th bikeway plan:** `docs/south-5th/`
+  - Shows that South 5th carries more cars than NACTO allows on a shared street, and tests twelve ways to fix the route from Barton Springs Road to Banister Lane, from two half closures to nine full filters. The local traffic model runs in the browser. Method and results: `research/greenways/south_5th.md`. Rebuild with `scripts/18_build_south_5th_page.py`.
 
 ---
 
