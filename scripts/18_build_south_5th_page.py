@@ -5,23 +5,22 @@ The page is written by hand in src/atx_bike/greenways/south_5th_page/. This scri
 site's header and light/dark button, and copies the newest data files from data/outputs/ when they
 exist (otherwise it keeps the ones already in docs/). Then it checks the JavaScript with node.
 
-The aerial photo is left out unless you add --photo, which also copies about 9 MB of image tiles.
+The aerial photo tiles (about 9 MB) come from the Capital Area Council of Governments' January 2022
+imagery, which the State of Texas shares under CC0: https://api.tnris.org/api/v1/collections/a15f67db-9535-464e-9058-f447325b6251
 """
 
 from __future__ import annotations
 
-import json
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "src/atx_bike/greenways/south_5th_page"
 DATA = ROOT / "data/outputs/greenways/south_5th"
 OUT = ROOT / "docs/south-5th"
-FILES = ["streets.json", "plans.json", "ground.json", "model.json", "trips-2015.json", "trips-2023.json"]
+FILES = ["streets.json", "plans.json", "ground.json", "model.json", "trips-2015.json", "trips-2023.json", "photo.json"]
 
 MENU = [
     ("../index.html", "Overview", "Overview"),
@@ -83,7 +82,6 @@ def header() -> str:
 
 
 def main() -> None:
-    photo = "--photo" in sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
     for f in PAGE.iterdir():
         if f.suffix in (".js", ".css"):
@@ -93,6 +91,8 @@ def main() -> None:
             shutil.copyfile(DATA / name, OUT / name)
         elif not (OUT / name).exists():
             raise SystemExit(f"Missing {name}: run python -m atx_bike.greenways.diverter_page first")
+    if (DATA / "photo").exists():
+        shutil.copytree(DATA / "photo", OUT / "photo", dirs_exist_ok=True)
 
     html = (PAGE / "index.html").read_text(encoding="utf-8")
     html = once(html, '<meta name="claude:search"', '<meta name="description"')
@@ -100,21 +100,12 @@ def main() -> None:
     icon = re.search(r'<link rel="icon"[^>]*>', (ROOT / "docs/index.html").read_text(encoding="utf-8")).group(0)
     html = once(html, "</head>", icon + "\n" + HEAD + "</head>")
     html = once(html, "<body>\n", "<body>\n" + header())
-    if photo:
-        shutil.copytree(DATA / "photo", OUT / "photo", dirs_exist_ok=True)
-        shutil.copyfile(DATA / "photo.json", OUT / "photo.json")
-    else:
-        shutil.rmtree(OUT / "photo", ignore_errors=True)
-        (OUT / "photo.json").write_text(json.dumps([]) + "\n", encoding="utf-8")
-        html = once(html, '<button type="button" id="photo">', '<button type="button" id="photo" style="display:none">')
-        html = once(html, '<button type="button" class="btn" data-go="half" data-half="0" data-photo="1">See one on the aerial photo</button>', "")
-        html = once(html, " Aerial photo: 2022.", "")
     (OUT / "index.html").write_text(html, encoding="utf-8")
 
     for f in sorted(OUT.glob("*.js")):
         subprocess.run(["node", "--check", str(f)], check=True)
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
-    print(f"[South5th] Built docs/south-5th/ ({size:.1f} MB, aerial photo {'included' if photo else 'left out'})")
+    print(f"[South5th] Built docs/south-5th/ ({size:.1f} MB)")
 
 
 if __name__ == "__main__":
