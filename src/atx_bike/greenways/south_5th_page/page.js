@@ -63,7 +63,7 @@
   const title = (i) => { const s = S[i], e = ends(i); if (!s.n) return "Unnamed street"; return short(s.n) + (e.length > 1 && e[0] !== e[e.length - 1] ? `, ${e[0]} to ${e[e.length - 1]}` : e.length ? `, at ${e[0]}` : ""); };
   // where most trips head: name, street that leaves the area, and which of its ends (lowest score wins)
   const DEST = [["Downtown by South 1st", "South 1st Street", (b) => b[1]], ["Zilker by Barton Springs", "Barton Springs Road", (b) => b[0]], ["I-35 by Oltorf", "East Oltorf Street", () => 0], ["Ben White by South 1st", "South 1st Street", (b) => -b[1]]];
-  const level = (v, k) => (k === 4 ? "A main street, built to carry this." : v <= 500 ? "Calm: easy for almost anyone on a bike." : v <= 1000 ? "Within Portland’s goal of 1,000 for a street like this." : v <= 1500 ? "Above Portland’s goal of 1,000, but within the 1,500 that NACTO, the city street-design group, prefers." : "Too busy to share comfortably.");
+  const level = (v, k) => (k === 4 ? "A main street, built to carry this." : v <= 500 ? "Calm: easy for almost anyone on a bike." : v <= 1000 ? "Within Portland’s goal of 1,000 for a street like this." : v <= 1500 ? "Above Portland’s goal of 1,000, but within the 1,500 it accepts." : v <= 2000 ? "More than the 1,500 Portland accepts, but under its 2,000 maximum." : "Over Portland’s 2,000 maximum: too busy to share comfortably.");
 
   const engine = async () => { if (eng) return eng; const m = await get("model.json"); eng = window.Roads.make(m); eng.model = m; eng.at = new Map(eng.zone.map((s, i) => [s, i])); return eng; };
   let ends4 = null;

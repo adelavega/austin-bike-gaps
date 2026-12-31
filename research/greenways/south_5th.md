@@ -4,7 +4,7 @@ December 31, 2026. All traffic figures are modeled. They are not counts of what 
 
 ## The answer
 
-**Nine filters in three lines would take South 5th from about 3,450 cars a day to about 450**, on average between Barton Springs and Cumberland, using 2015 counts. With the State's 2023 estimates it goes from 2,100 to 410. Portland aims for 1,000 on a shared street. Every home can still drive in and out.
+**Nine filters in three lines would take South 5th from about 3,450 cars a day to about 450**, on average between Barton Springs and Cumberland, using 2015 counts. With the State's 2023 estimates it goes from 2,100 to 410. Portland aims for 1,000 on a shared street, accepts 1,500 and allows no more than 2,000 ([assessment report](https://www.portland.gov/transportation/pbot-projects/neighborhood-greenways/documents/neighborhood-greenway-assessment)). Every home can still drive in and out.
 
 A filter lets bikes and people walking through and turns cars back.
 
@@ -37,6 +37,8 @@ Costs are my own rough estimates. Closing South 5th alone, by filters or one-way
 
 **The one-way plan** flips the direction cars may drive at six corners, so South 5th never works as a shortcut. Riders going against the cars get a lane behind a curb. Vancouver painted that lane on much of Comox.
 
+**The block to watch is Annie to Mary.** With nine filters it still carries about 1,800 cars a day, over the 1,500 Portland accepts. Making it one-way halves that, and adds up to 800 a day to Mary.
+
 ## Who gets more cars with nine filters
 
 - **South 1st** gains most: about 4,000 a day on average, or 15%.
@@ -51,6 +53,7 @@ Costs are my own rough estimates. Closing South 5th alone, by filters or one-way
 - **Stress tests:** six settings for route choice and for a slower South 1st. South 5th's average stayed between 370 and 920 with filters, and 400 and 750 with the one-way plan. When drivers treat side streets like main roads, a few blocks still end far too busy.
 - **Not covered:** school drop-off, deliveries, parking searches, construction.
 - **Count files:** real car turning counts here date mostly from 2011 to 2013. The March 2022 files at Milton count people walking and biking.
-- **Still to confirm:** the Portland and NACTO targets and the Comox details came from search extracts, not the full documents.
+- **A real result to compare:** Portland put two filters, a one-way block and speed bumps around Clinton Street in 2016. Clinton then had 34% to 75% fewer cars, for $215,000 in all, and one permanent filter was priced at $15,000 ([release](https://www.portland.gov/transportation/news/2016/11/30/news-release-traffic-volumes-significantly-reduced-se-clinton-street)). The model says 87% here, with nine filters.
+- **Still to confirm:** the Comox details came from search extracts. Vancouver's site blocks automated readers.
 
 Code: `src/atx_bike/greenways/diverter_*.py`. Page: `src/atx_bike/greenways/south_5th_page/`.
