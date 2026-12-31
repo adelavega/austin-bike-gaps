@@ -14,7 +14,7 @@ A half closure stops cars from driving in from one direction. They can still dri
 | Live Oak | 3 | north into South 5th or Bouldin, or south into South 5th |
 | Juanita | 1 | north into South 5th |
 
-My rough cost is $0.2M to $0.3M.
+Our rough cost is $0.2M to $0.3M.
 
 ## Why South 5th
 
@@ -39,7 +39,7 @@ From 3,000 to 6,000 cars a day, it calls for a buffered or protected lane. South
 **How the six half closures do against it:**
 
 - **Daily cars: met.** No block tops 2,000, and all but two are under 1,500. Annie to Mary (about 1,950) and the first block of Dawson (about 1,600) need 20 mph.
-- **Rush hour: not met.** I estimate about 100 cars an hour on a typical block. Only the full filters get under 50. NACTO's newer guide allows [50 to 150](https://nacto.org/publication/urban-bikeway-design-guide/designing-bikeways-for-all-ages-and-abilities/design-controls-for-bicycle-facilities/), but I could only see search extracts of it.
+- **Rush hour: not met.** We estimate about 100 cars an hour on a typical block. Only the full filters get under 50. NACTO's newer guide allows [50 to 150](https://nacto.org/publication/urban-bikeway-design-guide/designing-bikeways-for-all-ages-and-abilities/design-controls-for-bicycle-facilities/), but we could only see search extracts of it.
 
 ## The plans compared (2015 counts)
 
@@ -65,7 +65,7 @@ Closing South 5th alone, by filters or one-way blocks, moves the cars to Bouldin
 
 ## What the half closures cost the neighborhood
 
-- **Live Oak pays the most.** Its busiest block between South 5th and South 1st goes from about 850 cars a day to 1,900. Every light plan I found that meets the limit loads this street. It should get speed cushions and safer crossings in the same project.
+- **Live Oak pays the most.** Its busiest block between South 5th and South 1st goes from about 850 cars a day to 1,900. Every light plan we found that meets the limit loads this street. It should get speed cushions and safer crossings in the same project.
 - **Fifteen side streets gain over 100 cars a day**, against nine with full filters. Two end above 1,000 on their busiest block: West Elizabeth, 710 to 1,100, and Bouldin, 980 to 1,200.
 - **South 1st** gains about 2,800 a day, or 10%.
 - **Some drivers will ignore the signs.** If one in five did, South 5th would average about 1,500 and Annie to Mary about 2,400.
