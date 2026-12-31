@@ -56,17 +56,19 @@
       for (let j = 0; j < 2; j++) { const e = dst[2 * q + j]; if (e >= 0 && !(shut && shut[e])) { const d = dist[e] - (1 - w[q]) * t[e]; if (d < best) { best = d; at = e; } } }
       return [at, best];
     };
-    /** cuts: pairs of half blocks no car may pass between. one: directions cars may use on one-way blocks. */
-    const closures = ({ cut = [], one = [], ban = [] }, streets) => {
+    /** cut: blocks with a filter in the middle. one: directions cars may use on one-way blocks. ban: single turns.
+        enter: half closures, as the half block and direction no car may turn into. */
+    const closures = ({ cut = [], one = [], ban = [], enter = [] }, streets) => {
       const shut = new Uint8Array(n), stop = new Uint8Array(nt), half = {};
       streets.forEach((s, i) => { if (s.h) (half[s.b] = half[s.b] || []).push(i); });
       one.forEach((e) => { shut[e ^ 1] = 1; });
       const cutSet = new Set(cut.filter((b) => half[b]).map((b) => half[b].slice().sort().join()));
-      const banned = new Set(ban.map((x) => x.join()));
+      const banned = new Set(ban.map((x) => x.join())), into = new Set(enter);
       for (let k = 0; k < nt; k++) {
         const a = from[k] >> 1, b = to[k] >> 1;
         if (a !== b && cutSet.has([a, b].sort().join())) stop[k] = 1;
         if (banned.has(from[k] + "," + to[k])) stop[k] = 1;
+        if (into.has(to[k]) && streets[a].b !== streets[b].b) stop[k] = 1;
       }
       return { shut, stop };
     };

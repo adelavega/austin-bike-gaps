@@ -68,6 +68,13 @@ class Plans:
                 out[i] = True
         return out
 
+    def upstream(self, block, heading):
+        """The corner where cars enter a block heading north or south."""
+        s = self.m.s
+        q = s[s.block == block]
+        ends = [n for n in {*q.a, *q.b} if not n.startswith("mid")]
+        return min(ends, key=lambda n: self.m.pts[n][1] * (1 if heading == "N" else -1))
+
     def leg(self, node, toward):
         """Compass side of each block touching a junction."""
         s = self.m.s
@@ -94,6 +101,10 @@ class Plans:
             elif kind == "block":  # filter in the middle of one numbered block
                 n = f"mid{it[1]}"
                 ft |= self.at(n, lambda e, f: True)
+                sites.append((kind, self.m.pts[n], it))
+            elif kind == "enter":  # half closure: cars may not enter this block heading N or S; they may still leave it
+                n = self.upstream(it[1], it[2])
+                ft |= self.at(n, lambda e, f: s.block[f] == it[1])
                 sites.append((kind, self.m.pts[n], it))
             elif kind == "diag":  # diagonal diverter: groups such as "NE" "SW"
                 n = self.node(it[1], it[2])[0]

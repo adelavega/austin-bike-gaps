@@ -18,6 +18,11 @@ J, H, CU, FI, BSR = "Juanita Street", "Herndon Lane", "Cumberland Road", "Fieldc
 NORTH = [("block", 107), ("block", 301), ("block", 273)]  # South 5th, Bouldin, South 3rd: between Columbus and James
 MIDDLE = [("block", 479), ("block", 310), ("block", 264), ("block", 10)]  # South 5th, Bouldin, South 3rd, South 2nd: just north of Live Oak
 SOUTH = [("block", 484), ("block", 166)]  # South 5th, South 6th: just south of Oltorf
+# half closures: (block, heading) cars may not enter; they may still leave, and bikes go both ways
+HALF = [("enter", 106, "S"), ("enter", 303, "S"),  # at Christopher: no driving south into South 5th or Bouldin
+        ("enter", 479, "N"), ("enter", 310, "N"), ("enter", 480, "S"),  # at Live Oak: not north into South 5th or Bouldin, nor south into South 5th
+        ("enter", 484, "N")]  # at Juanita: no driving north into South 5th
+MARY = [("enter", 690, "N")]  # optional seventh, at Mary: no driving north into South 5th
 BLOCK = [("oneway", "5", AN, MA, "N")]  # optional: Annie to Mary, cars northbound only, bikes both ways
 
 
@@ -39,6 +44,8 @@ STRAIGHT = one_way((BSR, CU, "N"))
 
 OPTIONS = {
     "today": [],
+    "half": HALF,
+    "half_mary": HALF + MARY,
     "filters": NORTH + MIDDLE + SOUTH,
     "filters_block": NORTH + MIDDLE + SOUTH + BLOCK,
     "comox": ALTERNATE + NORTH[1:] + MIDDLE[1:],
@@ -100,7 +107,7 @@ def report(case, draws=10, names=None, seed=5, slow_after=1.0, **par):
         q = q.groupby(["name", "block"]).agg(v0=("v0", "max"), v=("v", "max"), loc=("loc", "max"), col=("col", "max"), m=("m", "sum")).reset_index()
         q["d"] = q.v - q.v0
         rt = P.route
-        o = np.flatnonzero(y[rt] > yo)  # north of Cumberland
+        o = np.flatnonzero((y[rt] > yo) & np.isin(s.name.values[rt], ["South 5th Street", "Dawson Road"]))  # north of Cumberland
         near = q[q["loc"] & (q.name != "")]
         bad = near[(near.d > 100) & (near.v > 1000)]
         top = near[near.d > 0].sort_values("d", ascending=False).head(6)
@@ -134,6 +141,8 @@ def show(out, case):
 
 if __name__ == "__main__":
     case = sys.argv[1]
+    f = S5 / f"options_{case}.json"
     out, m, P = report(case, names=["today"] + sys.argv[2].split(",") if len(sys.argv) > 2 else None)
-    json.dump(out, open(S5 / f"options_{case}.json", "w"), default=lambda x: x.item())
+    kept = json.loads(f.read_text()) if len(sys.argv) > 2 and f.exists() else {}  # named plans replace only themselves
+    f.write_text(json.dumps({**kept, **out}, default=lambda x: x.item()))
     show(out, case)

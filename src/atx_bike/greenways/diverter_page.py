@@ -1,7 +1,7 @@
 """Data files for the South 5th page: streets, plans, curb-level ground map, aerial tiles and the traffic model.
 
 The page is turned so South 5th runs straight up the screen. Units are feet from Mary Street.
-Run in parts: python -m atx_bike.greenways.diverter_page page|trim|ground|aerial|plans|model
+Run in parts: python -m atx_bike.greenways.diverter_page page|trim|ground|streets|aerial|plans|model
 "page" copies the hand-written files from south_5th_page/ next to the data.
 """
 import json
@@ -161,11 +161,11 @@ def streets(P, F, roads):
     near, _ = near_mask(P)
     loc, _ = side_masks(P)
     names = sorted(set(s.name) - {""})
-    show = set(s.block[P.route]) | {i[1] for v in OPTIONS.values() for i in v if i[0] == "block"}
+    show = set(s.block[P.route]) | {i[1] for v in OPTIONS.values() for i in v if i[0] in ("block", "enter")}
     cb = curbs(P, F, roads, sorted(show))
     units = np.round(m.z.units.values).astype(int)
     y = s.geometry.interpolate(0.5, normalized=True).y.values
-    north_of = {i for i in P.route if y[i] > P.y("5", "Cumberland Road")}
+    north_of = {i for i in P.route if y[i] > P.y("5", "Cumberland Road") and s.name[i] in ("South 5th Street", "Dawson Road")}
     boul = {i for i in np.flatnonzero(s.name == "Bouldin Avenue") if y[i] > P.y("B", "West Annie Street")}
     out = []
     for i, r in enumerate(s.itertuples()):
@@ -200,8 +200,14 @@ def plans(P, F):
         one = sorted({int(x) for x in np.flatnonzero(fs) ^ 1})
         E, T = P.m.T["E"], P.m.T["F"]
         bans = [[int(a), int(b)] for a, b in zip(E[ft], T[ft])] if any(i[0] == "ban" for i in items) else []
+        enter = []  # half closures: the half block, and direction, that cars may not turn into
+        for i in items:
+            if i[0] == "enter":
+                n = P.upstream(i[1], i[2])
+                j = next(q for q in np.flatnonzero(s.block == i[1]) if n in (s.a[q], s.b[q]))
+                enter.append(int(2 * j + (s.a[j] != n)))
         spots = [np.round(F.xy(p)).astype(int).tolist() for kind, p, i in P.build(items)[2] if kind == "ban"]
-        sites[k] = {"cut": cuts, "one": one, "ban": bans, "spots": spots}
+        sites[k] = {"cut": cuts, "one": one, "ban": bans, "spots": spots, "enter": enter}
     rows(OUT / "plans.json", [{"plans": sites, "homes": [int(x) for x in P.m.homes]}] + recs)
 
 
@@ -273,6 +279,10 @@ if __name__ == "__main__":
     if what == "ground":
         g = ground(P, F)
         streets(P, F, g[g.k == "r"].geometry)
+    elif what == "streets":  # only the street file, when the plans touch new blocks
+        g = gpd.read_parquet(S5 / "PLANNINGCADASTRE_impervious_cover_2025_0.parquet")[["FEATURE", "geometry"]]
+        g = g[g.FEATURE.isin(["Paved Road", "Bridge"])].to_crs(FT)
+        streets(P, F, gpd.GeoSeries([F.geom(x) for x in shapely.make_valid(g.geometry.values)]))
     elif what == "aerial":
         aerial(P, F)
     elif what == "plans":

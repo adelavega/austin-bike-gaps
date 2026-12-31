@@ -2,7 +2,7 @@
 (function () {
   const LIGHT = { bg: "#eceadf", t: "#cfdcbd", p: "#dddbd3", d: "#dddbd3", r: "#c4c8c9", s: "#f5f4ee", b: "#d5c5ae", m: "#cfdcbd", w: "#a4c9dd", ink: "#1d2a26", halo: "#f7f6f0", big: "#737c7e", num: "#6d5c45", pill: "#fffefa", route: "#0b6b4f" };
   const DARK = { bg: "#1b211f", t: "#25332a", p: "#2c3231", d: "#2c3231", r: "#3d4546", s: "#343b3a", b: "#463f35", m: "#25332a", w: "#27495a", ink: "#eef2ec", halo: "#141917", big: "#8f999b", num: "#b7a88f", pill: "#141917", route: "#46c79b" };
-  const HEAT = [[500, "#1b8f73"], [1000, "#79ad3c"], [1500, "#dba91f"], [3000, "#e0762a"], [1e9, "#c0392f"]];
+  const HEAT = [[500, "#1b8f73"], [1000, "#79ad3c"], [1500, "#dba91f"], [2000, "#e0762a"], [1e9, "#c0392f"]];
   const heat = (v) => HEAT.find((h) => v <= h[0])[1];
   const shift = (d) => (d < -500 ? "#14708f" : d < -100 ? "#5fa9bf" : d <= 100 ? "#9aa09b" : d <= 500 ? "#e2964a" : "#c0392f");
   const ORANGE = "#e2551f", LANE = "#2f9d72";
@@ -14,7 +14,7 @@
     let W = 0, H = 0, dpr = 1, wide = false, C = LIGHT, home = null, raf = 0, idle = 0, frame = 0, baked = null;
     const V = { x: 200, y: -700, k: 10 }; // centre in feet, and feet for each pixel
     let S = [], tiles = [], photoList = [], photos = new Map(), band = null, lab = [];
-    let view = { v: null, v0: null, change: false, photo: false, plan: { cut: [], one: [] }, sel: -1, paths: [] };
+    let view = { v: null, v0: null, change: false, photo: false, plan: { cut: [], one: [], enter: [] }, sel: -1, paths: [] };
     const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
     // map feet to screen pixels and back. On wide screens the street runs left to right, north on the left.
@@ -88,6 +88,25 @@
       mark(-h + gap / 2, 0, 0, 1, "bike", "#fff"); mark(h - gap / 2, 0, 0, -1, "bike", "#fff"); ctx.restore(); return true;
     };
 
+    // A half closure: where it sits, and which way cars may not drive in. e is a half block and direction.
+    // Gives the west and east curb there, and up: true if the closed direction is north (up the page).
+    const halfAt = (e, far) => {
+      const s = S[e >> 1], p = e & 1 ? s.pts[s.pts.length - 1] : s.pts[0], z = e & 1 ? s.pts[0] : s.pts[s.pts.length - 1], up = z[1] < p[1], c = curb(s.b), d = far ? clamp(5 * V.k, 34, 75) : 34;
+      if (c && Math.abs(z[1] - p[1]) > Math.abs(z[0] - p[0])) { const i = clamp(d / 15, 0, c.length - 1.001), k = up ? c.length - 1 - i : i, j = Math.min(Math.floor(k), c.length - 2), f = k - j; return { q: c[j].map((v, n) => v + (c[j + 1][n] - v) * f), up, side: 1 }; }
+      const g = along(e & 1 ? s.pts.slice().reverse() : s.pts, clamp(d / (s.m * 3.28), 0, 1)), n = [-g[3] * 14, g[2] * 14]; return { q: [g[0] - n[0], g[1] - n[1], g[0] + n[0], g[1] + n[1]], up: true, side: 1 };
+    };
+    // To scale: a bike gap at the curb, then a planted island across the side cars would have entered on. The other side stays open.
+    const half = (e) => {
+      const { q, up } = halfAt(e), w = Math.hypot(q[2] - q[0], q[3] - q[1]), ang = Math.atan2(q[3] - q[1], q[2] - q[0]) + (up ? 0 : Math.PI);
+      ctx.save(); ctx.translate((q[0] + q[2]) / 2, (q[1] + q[3]) / 2); ctx.rotate(ang); // now the closed lane is on the right and its cars would drive up
+      const R = (x, y, a, d, fill, r = 0) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, a, d, r); ctx.fill(); }, h = w / 2, gap = 5.5, isle = h - gap - 0.5;
+      R(h - gap, -13, gap, 26, LANE); mark(h - gap / 2, 0, 0, -1, "bike", "#fff");
+      R(0.5, -11, isle, 22, "#7c5a3c", 2); for (let y = -8; y <= 8; y += 4) for (let x = 2.6; x < isle - 0.8; x += 3) { ctx.fillStyle = "#3f8f4f"; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = ORANGE; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(0.5, -11, isle, 22, 2); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0.5 + isle / 2, 15.5, 3.9, 0, 7); ctx.fill(); ctx.fillStyle = "#c0392f"; ctx.beginPath(); ctx.arc(0.5 + isle / 2, 15.5, 3.4, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(0.5 + isle / 2 - 2.2, 14.8, 4.4, 1.4);
+      mark(-h / 2, -6, 0, 1, "car", "#fff", 1.2); mark(-h / 2, 9, 0, 1, "bike", "#fff"); ctx.restore();
+    };
+
     /* ---------- one frame ---------- */
     const widthOf = (s, v) => { const big = s.k === 4, base = big ? 5 : 1.4 + 8.5 * Math.sqrt(Math.min(v, 6500) / 6500), grow = home ? clamp(Math.pow(home.k / V.k, 0.4), 0.8, 4) : 1; return Math.min(base * grow, Math.max(3, (big ? 50 : 25) / V.k)); };
     const draw = () => {
@@ -110,7 +129,7 @@
       for (const p of view.paths) { ctx.strokeStyle = view.photo ? "#fff" : C.halo; ctx.lineWidth = 7 * V.k; ctx.stroke(p.path); ctx.strokeStyle = p.color; ctx.lineWidth = 3.6 * V.k; ctx.setLineDash(p.dash ? [6 * V.k, 6 * V.k] : []); ctx.stroke(p.path); ctx.setLineDash([]); }
       if (view.sel >= 0) for (const i of block(view.sel)) { ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(3 * V.k, near ? 1 : 0); ctx.globalAlpha = near ? 0.35 : 1; if (near) ctx.lineWidth = 4 * V.k; else { ctx.lineWidth = (widthOf(S[i], v ? v[i] : 0) + 7) * V.k; ctx.stroke(S[i].path); ctx.strokeStyle = view.change ? shift(v[i] - v0[i]) : S[i].k === 4 ? C.big : heat(v[i]); ctx.lineWidth = (widthOf(S[i], v ? v[i] : 0) + 1) * V.k; } ctx.stroke(S[i].path); ctx.globalAlpha = 1; }
       const used = [[W - 60, 0, W, 156]], fits = (x, y, w, h) => { const q = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (q[0] < 2 || q[1] < 2 || q[2] > W - 2 || q[3] > H - 2 || used.some((o) => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1])) return false; used.push(q); return true; };
-      if (near) view.plan.cut.forEach((k) => filter(k));
+      if (near) { view.plan.cut.forEach((k) => filter(k)); (view.plan.enter || []).forEach((e) => half(e)); }
       for (const [x0, y0, x1, y1] of view.plan.posts || []) { // a row of posts across the end of a street
         const n = near ? 6 : 3, r = near ? 1.6 : 3.2 * V.k; for (let j = 0; j < n; j++) { const f = (j + 0.5) / n, x = x0 + (x1 - x0) * f, y = near ? y0 + (y1 - y0) * f : (y0 + y1) / 2 + (j - 1) * 7.5 * V.k; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, 7); ctx.fill(); ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
       }
@@ -119,6 +138,11 @@
       if (!near) {
         for (const e of view.plan.one) { const s = S[e >> 1], len = (s.m * 3.28) / V.k; if (len < 9 || s.box[2] < a || s.box[0] > c || s.box[3] < b || s.box[1] > d) continue; const n = Math.max(1, Math.floor(len / 34)); for (let j = 0; j < n; j++) { const q = along(s.pts, (j + 0.5) / n), p = toS(q[0], q[1]), g = e & 1 ? -1 : 1, t = toS(q[0] + q[2] * g, q[1] + q[3] * g); ctx.save(); ctx.translate(...p); ctx.rotate(Math.atan2(t[1] - p[1], t[0] - p[0])); ctx.strokeStyle = "#13251f"; ctx.fillStyle = "#fff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4, -5); ctx.lineTo(-1.5, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); } }
         view.plan.cut.forEach((k, n) => { const q = filterAt(k) || mid(k); if (!q) return; const p = toS((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), e = toS(q[2], q[3]), g = Math.atan2(e[1] - p[1], e[0] - p[0]), L = clamp(34 / V.k, 9, 30), h = clamp(12 / V.k, 3, 8); if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) return; ctx.save(); ctx.translate(...p); ctx.rotate(g); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-L - 2, -h - 2, 2 * L + 4, 2 * h + 4, 4); ctx.fill(); ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(-L, -h, 2 * L, 2 * h, 3); ctx.fill(); ctx.restore(); used.push([p[0] - L, p[1] - 9, p[0] + L, p[1] + 9]); });
+        for (const e of view.plan.enter || []) { // orange across the closed side, an arrow for the way cars can still go
+          const { q, up } = halfAt(e, true), p = toS((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), t = toS(q[2], q[3]), g = Math.atan2(t[1] - p[1], t[0] - p[0]) + (up ? 0 : Math.PI), L = clamp(38 / V.k, 13, 34), h = clamp(12 / V.k, 3.4, 8); if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue;
+          ctx.save(); ctx.translate(...p); ctx.rotate(g); if (wide) ctx.scale(1, 1); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-3, -h - 2, L + 5, 2 * h + 4, 4); ctx.fill(); ctx.fillStyle = ORANGE; ctx.beginPath(); ctx.roundRect(-1, -h, L + 1, 2 * h, 3); ctx.fill();
+          const a = h * 1.7; ctx.beginPath(); ctx.moveTo(-L * 0.62, a); ctx.lineTo(-L * 0.62 - a, -a * 0.55); ctx.lineTo(-L * 0.62 + a, -a * 0.55); ctx.closePath(); ctx.strokeStyle = "#13251f"; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore(); used.push([p[0] - L, p[1] - L, p[0] + L, p[1] + L]);
+        }
         for (const p of view.plan.spots || []) { const q = toS(...p); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(...q, 10, 0, 7); ctx.fill(); ctx.strokeStyle = ORANGE; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.arc(...q, 8, 0, 7); ctx.moveTo(q[0] - 5.5, q[1] - 5.5); ctx.lineTo(q[0] + 5.5, q[1] + 5.5); ctx.stroke(); }
       }
       // street names, then cars a day on each block where there is room
@@ -192,7 +216,7 @@
       ground(t) { tiles = t; dirty(); }, photos(l) { photoList = l; dirty(); },
       set(o) { const p = view.photo; Object.assign(view, o); if (view.photo !== p) bake(); paint(); },
       path(list) { const P = new Path2D(); list.forEach((i) => P.addPath(S[i].path)); return P; },
-      block, go, home: () => go(home.x, home.y, home.k), zoom: (f) => go(V.x, V.y, V.k / f), at: (b) => { const q = filterAt(b) || mid(b); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; }, along, now: () => ({ ...V, W, H, wide }), screen: toS,
+      block, go, home: () => go(home.x, home.y, home.k), zoom: (f) => go(V.x, V.y, V.k / f), at: (b) => { const q = filterAt(b) || mid(b); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; }, atHalf: (e) => { const { q } = halfAt(e); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; }, along, now: () => ({ ...V, W, H, wide }), screen: toS,
     };
   };
 })();

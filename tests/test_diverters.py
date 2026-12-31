@@ -1,4 +1,4 @@
-"""The South 5th filters must close whole lines, and must not cut anyone off."""
+"""The South 5th closures must stop through driving, and must not cut anyone off."""
 import unittest
 
 import numpy as np
@@ -44,10 +44,27 @@ class Diverters(unittest.TestCase):
             u, v = [k for k in g if isinstance(k, tuple) and k[0] == f"mid{b}"]
             self.assertFalse(nx.has_path(g, u, v), f"block {b} has a way around on local streets")
 
+    def test_half_closures_block_one_way_only(self):
+        """Every turn into a half closure is shut, cars can still leave that way, and no block becomes one-way."""
+        from atx_bike.greenways.diverter_options import HALF, MARY
+
+        s, E, F = self.m.s, self.P.E, self.P.F
+        self.assertEqual(len(HALF), 6)
+        ft, fs, _ = self.P.build(HALF + MARY)
+        self.assertFalse(fs.any())
+        for _, block, heading in HALF + MARY:
+            corner = self.P.upstream(block, heading)
+            into = [2 * i + (s.a[i] != corner) for i in np.flatnonzero(s.block == block) if corner in (s.a[i], s.b[i])]
+            self.assertEqual(len(into), 1)
+            self.assertTrue(ft[F == into[0]].all(), f"cars can still enter block {block} heading {heading}")
+            self.assertTrue((~ft[E == (into[0] ^ 1)]).any(), f"cars cannot leave block {block}")
+
     def test_everyone_can_still_drive(self):
         from atx_bike.greenways.diverter_options import OPTIONS
 
-        lost = {k: self.cut_off(OPTIONS[k]) for k in ("today", "filters", "comox")}
+        lost = {k: self.cut_off(OPTIONS[k]) for k in ("today", "half", "half_mary", "filters", "comox")}
+        self.assertAlmostEqual(lost["half"], lost["today"], delta=1)
+        self.assertAlmostEqual(lost["half_mary"], lost["today"], delta=1)
         self.assertAlmostEqual(lost["filters"], lost["today"], delta=1)
         self.assertAlmostEqual(lost["comox"], lost["today"], delta=1)
 
