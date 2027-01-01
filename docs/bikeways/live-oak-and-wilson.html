@@ -173,8 +173,8 @@
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
         <div class="text-[15px] font-semibold" style="color:var(--success)">Live Oak &amp; Wilson Neighborhood Bikeway &middot; South 5th to South Congress (Bouldin Creek, Dawson)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Mostly calm already—one crossing beacon and one half closure handle the remaining pinch points</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.5 miles from South 5th to South Congress via West Live Oak and Wilson. South of Live Oak it already carries under 750 cars/day; only the block of Live Oak between South 1st and Wilson tops 2,000 cars/day on 2015 counts.</p>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Mostly calm already: one crossing beacon and one half closure handle the remaining pinch points</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.5 miles from South 5th to South Congress via West Live Oak and Wilson. South of Live Oak it already carries under 750 cars a day; only the block of Live Oak between South 1st and Wilson tops 2,000 cars a day on 2015 counts.</p>
       </div>
 
       <div id="plan" class="space-y-6 scroll-mt-28">
@@ -227,7 +227,7 @@
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Where treatments go</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>West Live Oak St at Wilson St (no westbound entry into Live Oak)</li>
+            <li>West Live Oak St at Wilson St (no westbound entry into Live Oak).</li>
             <li>One crossing beacon: W Oltorf at Wilson St ($0.6M of the $1.0M budget).</li>
           </ul>
         </div>
@@ -304,7 +304,7 @@
           </summary>
           <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
-            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The recommended plan held in all five runs.</p>
             <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
           </div>
         </details>
@@ -361,7 +361,7 @@
   </main>
 
   <script>
-const ROUTE = {"key":"wilson","data":"../bikeways/data/wilson/","today":"Already calm apart from Live Oak between South 1st and Wilson.","options":[{"key":"calm","btn":"Cushions + beacon","name":"Speed cushions + 1 crossing beacon","desc":"Meets NACTO thresholds everywhere under 2023 estimates; strong first step before adding a closure.","main":true},{"key":"two","btn":"1 half closure","name":"Recommended: Cushions + 1 half closure + 1 beacon","desc":"No shared block tops 780 cars/day under either count year; stayed under 2,000 in all five route-choice stress tests.","pick":true,"main":true},{"key":"closure","btn":"1 full diverter","name":"One full traffic diverter + 1 beacon","desc":"Slightly quieter for the same budget, at the cost of blocking through driving on Live Oak."}]};
+const ROUTE = {"key":"wilson","data":"../bikeways/data/wilson/","today":"Already calm apart from Live Oak between South 1st and Wilson.","options":[{"key":"calm","btn":"Cushions + beacon","name":"Speed cushions + 1 crossing beacon","desc":"Meets NACTO limits everywhere under 2023 estimates, making it a strong first step before adding a closure.","main":true},{"key":"two","btn":"1 half closure","name":"Recommended: Cushions + 1 half closure + 1 beacon","desc":"No shared block tops 780 cars a day under either count year, and every block stayed under 2,000 in all five traffic-model tests.","pick":true,"main":true},{"key":"closure","btn":"1 full diverter","name":"One full traffic diverter + 1 beacon","desc":"Slightly quieter for the same budget, at the cost of blocking through driving on Live Oak."}]};
   </script>
   <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>

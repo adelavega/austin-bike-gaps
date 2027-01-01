@@ -173,8 +173,8 @@
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
         <div class="text-[15px] font-semibold" style="color:var(--success)">Woodhue Neighborhood Bikeway &middot; Speer Ln to Matthews Ln across W William Cannon (Garrison Park, South Austin)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Two viable choices on a wide 40-foot street: one half closure ($0.2M) or a standalone protected lane ($0.5M)</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400–3,200 cars/day in 2015 counts, but Woodhue&#x27;s generous 40-foot curb-to-curb width lets Austin choose between cheap traffic calming or physical separation that works at any traffic volume.</p>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Two good options on a wide 40-foot street: one half closure ($0.2M) or a protected lane ($0.5M)</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400 to 3,200 cars a day in 2015 counts, but Woodhue&#x27;s 40-foot curb-to-curb width lets Austin choose between low-cost traffic calming or physical separation that works at any traffic volume.</p>
       </div>
 
       <div id="plan" class="space-y-6 scroll-mt-28">
@@ -227,13 +227,13 @@
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Where treatments go</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Woodhue Dr at Ivory Key Ct (no entry toward William Cannon) — or skip closures completely and build a standalone protected bike lane in Woodhue&#x27;s 40-foot width.</li>
+            <li>Woodhue Dr at Ivory Key Ct (no entry toward William Cannon), or skip closures completely and build a standalone protected bike lane in Woodhue&#x27;s 40-foot width.</li>
           </ul>
         </div>
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Know before building</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>The single half closure leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.</li>
+            <li>The single half closure leaves the busiest block only about 20 cars a day under 2,000. If neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.</li>
             <li>Austin&#x27;s 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway.</li>
           </ul>
         </div>
@@ -301,7 +301,7 @@
           </summary>
           <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
-            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.</p>
             <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
           </div>
         </details>
@@ -358,7 +358,7 @@
   </main>
 
   <script>
-const ROUTE = {"key":"woodhue","data":"../bikeways/data/woodhue/","today":"No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only","desc":"Gets within ~160 cars/day of NACTO's limit on the busiest blocks.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended (low cost): Cushions + 1 half closure","desc":"Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court.","pick":true,"main":true},{"key":"closure","btn":"2 half closures","name":"Two half closures (Ivory Key & Armadillo)","desc":"Bigger volume drop, but sends +1,340 cars/day onto Emerald Forest and raises Armadillo from 300 to 840."},{"key":"lane","btn":"Protected lane","name":"Alternative: Standalone two-way protected bike lane","desc":"Fits comfortably in Woodhue's 40-foot width (removes parking on one side). Zero traffic diversion and immune to future traffic growth.","main":true}]};
+const ROUTE = {"key":"woodhue","data":"../bikeways/data/woodhue/","today":"No bike lanes; the whole 0.7-mile stretch exceeds 2,000 cars a day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only","desc":"Gets within about 160 cars a day of NACTO's limit on the busiest blocks.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended (low cost): Cushions + 1 half closure","desc":"Brings every block just under 2,000 cars a day with a single half closure at Ivory Key Court.","pick":true,"main":true},{"key":"closure","btn":"2 half closures","name":"Two half closures (Ivory Key & Armadillo)","desc":"Bigger volume drop, but sends about 1,340 more cars a day onto Emerald Forest and raises Armadillo from 300 to 840."},{"key":"lane","btn":"Protected lane","name":"Alternative: Standalone two-way protected bike lane","desc":"Fits comfortably in Woodhue's 40-foot width (removing parking on one side). No traffic diversion, and it stays comfortable even if traffic grows.","main":true}]};
   </script>
   <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>

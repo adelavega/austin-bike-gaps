@@ -1003,7 +1003,7 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
         <li><strong>Likely too generous:</strong> the model lets you cross a busy street at any corner, and treats driveways and parking lots as calm. Hills, heat, pavement, one-way streets and how safe a crossing feels are not included, so real reach is often smaller. A separate path beside a highway, such as the finished parts along I-35, also counts as calm.</li>
         <li><strong>Can be too harsh:</strong> if your building has a back way out that the map does not know, the page may say you are cut off when you are not. Drag the pin to the street you would really use.</li>
         <li><strong>Jobs</strong> are 2024 Census counts by block. <strong>Groceries</strong> are supermarkets and grocers, not convenience stores. <strong>Parks</strong> are City of Austin parks. <strong>Frequent bus stops</strong> have one route coming about every 15 minutes on weekdays. Clinics, groceries and libraries come from OpenStreetMap and will miss some places.</li>
-        <li>A project counts here once it is finished or under construction, by the City's tracker in November 2026. Projects the City only lists as active do not count. This is an independent analysis, not a City of Austin page.</li>
+        <li>A project counts here once it is finished or under construction, by the City's tracker in December 2026. Projects the City only lists as active do not count. This is an independent analysis, not a City of Austin page.</li>
       </ul>
       <p class="small"><a href="evaluation.html#methodology">Read the full methodology</a>, <a href="spending-plan.html">explore the Spending Plan</a>, or <a href="map.html">see every ranked street</a>.</p>
     </details>
@@ -1911,7 +1911,7 @@ function legend() {
     : S.sel ? calm + l(`<path d="M1 4h22" stroke="var(--opens)" stroke-width="5"/><path d="M3 4h20" stroke="var(--background)" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>`, S.sel.units.length > 1 ? "Opened by these two" : "Opened by this link") + gap : calm + far + fast;
 }
 const NOTES = [
-  "Streets, trails and bike lanes open as of November 2026.",
+  "Streets, trails and bike lanes open as of December 2026.",
   "Assumes every project now under construction gets finished.",
   `${M.pkg.label}${/\bmiles?\b/i.test(M.pkg.label) ? "" : `, ${M.pkg.miles} miles`}. Built after the work now under construction.`,
   "Assumes everything in the adopted Bike Plan is built.",
