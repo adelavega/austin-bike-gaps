@@ -147,18 +147,21 @@
           By <strong class="text-[var(--foreground)] font-semibold">Alejandro de la Vega</strong>, Bicycle Advisory Council Member<a href="#ai-note" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="Note on AI tools used"><sup>*</sup></a>
         </p>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>, beating $35.2M spent on protected lanes alone (about 10,000 commuters).
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>.
         </p>
         <div class="space-y-2">
           <div id="stepsLabel" class="text-[15px] font-semibold">Pick a budget to see what it buys</div>
           <div id="steps" class="smap-steps" role="group" aria-labelledby="stepsLabel"></div>
+          <p class="text-xs italic text-[var(--muted-foreground)]">
+            Assumes fixed per-mile construction costs (<a href="spending-plan.html#build-types" class="text-[var(--link)] underline underline-offset-2">see cost details</a>).
+          </p>
         </div>
         <div>
           <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show high-cost, high-impact projects</span></button>
           <p id="highNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
         <div>
-          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show funded or in-progress projects</span></button>
           <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
       </div>
@@ -174,9 +177,6 @@
 
       <div class="lg:col-span-5 space-y-4">
         <div id="fig" class="smap-figs" aria-live="polite"></div>
-        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          Ranks Bike Plan gaps and nine Neighborhood Bikeways together by comfortable trips per construction dollar. Likely funded City projects count as built first (lifting easy commutes from 25% to 28%).
-        </p>
         <a href="spending-plan.html" class="inline-flex items-center min-h-[44px] px-5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">
           See the full ranked list &rarr;
         </a>

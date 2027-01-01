@@ -525,7 +525,7 @@ def build_spending_plan() -> None:
         <div id="typesLabel" class="text-[15px] font-semibold">Show on the map</div>
         <div id="types" class="smap-steps smap-types" role="group" aria-labelledby="typesLabel"><button type="button" data-v="all">All</button><button type="button" data-v="in">In the street</button><button type="button" data-v="off">Off the street</button><button type="button" data-v="nb">Bikeways</button></div>
         <div>
-          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show funded or in-progress projects</span></button>
           <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
         <div>
