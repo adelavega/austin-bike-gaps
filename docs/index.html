@@ -177,6 +177,15 @@
 
       <div class="lg:col-span-5 space-y-4">
         <div id="fig" class="smap-figs" aria-live="polite"></div>
+        <div id="aaa" class="border-t border-[var(--border)] pt-4 space-y-2.5">
+          <p class="text-base leading-relaxed"><strong>Missing from the City's AAA map.</strong> <span class="text-[var(--muted-foreground)]">The City plans its next bike projects from that map. These three streets would help many commuters, but most of each one is not on it.</span></p>
+          <div class="flex flex-wrap gap-2">
+            <a href="#p5" data-show="p5" class="smap-btn inline-flex items-center">South 1st</a>
+            <a href="#p31" data-show="p31" class="smap-btn inline-flex items-center">West 24th</a>
+            <a href="#SEG-0378" data-show="SEG-0378" class="smap-btn inline-flex items-center">North Lamar</a>
+          </div>
+          <p><a href="spending-plan.html#not-on-aaa" class="inline-flex items-center min-h-[44px] text-[15px] font-semibold text-[var(--link)] hover:underline">See the details &rarr;</a></p>
+        </div>
         <a href="spending-plan.html" class="inline-flex items-center min-h-[44px] px-5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">
           See the full ranked list &rarr;
         </a>
@@ -271,7 +280,7 @@
             The list behind this map: protected lanes &amp; Neighborhood Bikeways ranked together
           </h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-            Costs factor in here, ranking 151 protected-lane gaps and Neighborhood Bikeways on one list. Search projects, compare strategies, and read the methods.
+            Costs factor in here, ranking 148 protected-lane gaps and Neighborhood Bikeways on one list. Search projects, compare strategies, and read the methods.
           </p>
           <a href="spending-plan.html" class="mt-auto self-start inline-flex items-center min-h-[44px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">Explore the spending details &rarr;</a>
         </article>
@@ -317,8 +326,8 @@
     </footer>
 
   </main>
-  <script src="spending-map/data.js?v=2"></script>
-  <script src="spending-map/map.js?v=2"></script>
+  <script src="spending-map/data.js?v=3"></script>
+  <script src="spending-map/map.js?v=3"></script>
   <script>document.getElementById("door").addEventListener("submit", e => { e.preventDefault(); const c = document.getElementById("corner").value.trim(); location.href = "front-door.html" + (c ? "#corner=" + encodeURIComponent(c) : ""); });</script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

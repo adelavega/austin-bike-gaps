@@ -6,7 +6,7 @@
 
 **Prioritize the first $15M of [`one_list.csv`](one_list.csv)**—a mix of **46 targeted protected-lane gap closures** and **3 high-impact Neighborhood Bikeways** (Bluebonnet/Clawson, South 5th, and East 2nd).
 
-For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$35.2M on protected lanes alone** (roughly 10,000 commuters on the same metric).
+For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$34.8M on protected lanes alone** (roughly 9,900 commuters on the same metric).
 
 | Cumulative Budget | Total Projects | Protected Lanes | Neighborhood Bikeways | Miles | Comfort Gain Index | New Easy Commuters | Share of ≤ 5 mi Commutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -16,8 +16,8 @@ For $15M, this combined package gives roughly **13,000 additional Austin commute
 | **$10M** | 30 | 28 | 2 | 18 | 19,439 | 10,849 | 36% |
 | **$15M (Recommended Phase 1)** | 49 | 46 | 3 | 25 | 23,781 | 13,251 | 38% |
 | **$25M** | 72 | 68 | 4 | 35 | 29,060 | 15,834 | 40% |
-| **$40M** | 98 | 92 | 6 | 51 | 35,522 | 18,667 | 42% |
-| **Full List ($67.1M)** | 151 | 142 | 9 | 86 | 40,422 | 20,836 | 44% |
+| **$40M** | 101 | 95 | 6 | 55 | 35,605 | 18,880 | 43% |
+| **Full List ($64.9M)** | 148 | 139 | 9 | 85 | 39,567 | 20,658 | 44% |
 
 ### How This Metric Differs from the Bike Plan Evaluation
 
@@ -45,15 +45,36 @@ Sources, read in December 2026: the 2026 mobility plan, the City's map of bond p
 
 Rebuild with `python -m atx_bike.greenways.funded`.
 
+## Freeway frontage roads are left out
+
+A frontage road is TxDOT's to plan, along with its freeway. So none is on the list, and none counts as a gap our money should close. A block is a frontage road when both hold: it is a state road, and it runs within 100 m of a freeway's main lanes, in the same direction, for most of its length. The street's name does not matter.
+
+That took four projects off in January 2027: East Anderson beside US 183 (it was on the high-cost list, 2.3 miles at $13.8M for about 440 commuters), a piece of the South MoPac service road, a piece of the US 290 frontage, and East Koenig beside US 290. The first $15M is the same 49 projects as before. A few near-ties further down traded places.
+
+The high-cost list also leaves out state highways posted at 60 mph or more along most of a project. That keeps East Parmer off it.
+
+State roads that are ordinary streets stay, like South Congress from Mockingbird to Ramble, West Koenig, West Parmer and East MLK. The rule is `frontage` in `src/atx_bike/greenways/city_maps.py`.
+
+## Missing from the City's AAA map
+
+The City plans its next bike projects from its All Ages and Abilities (AAA) map. 130 of our 148 projects are mostly or fully on it. [`off_aaa_map.csv`](off_aaa_map.csv) lists the 18 that are not, and 3 of the high-cost projects below.
+
+Three stand out:
+- **South 1st, Riverside to Live Oak (#5).** $0.7M for about 870 commuters, and about 90% of it is missing. South 5th, a few blocks west, is on the map. With South 5th built first, South 1st still adds about 690 commuters (`python -m atx_bike.greenways.city_maps south5th`).
+- **West 24th, Windsor to Guadalupe (#31).** $0.5M for about 240 commuters. Only the west end is on the map.
+- **North Lamar, West 34th to where Guadalupe joins it.** High cost, at $7.3M for about 530 commuters. None of it is on the map.
+
+"On the map" means the City's AAA project tracker or its May 2026 map of AAA streets without money has a line along the street, within 22 m and in the same direction. A project is listed when less than half of its length has one. Rebuild with `python -m atx_bike.greenways.city_maps`.
+
 ---
 
 ## Comparison Against Single-Mode Lists
 
 | Strategy | New Easy Commuters ($15M) | New Easy Commuters ($40M) | Comfort Index ($15M) | Comfort Index ($40M) |
 |---|---:|---:|---:|---:|
-| **Combined Priority Plan (`one_list.csv`)** | **13,300** | **18,700** | **23,781** | **35,522** |
-| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,600 | 13,800 | 20,324 | 27,657 |
-| Protected-lane $40M list in its own order | 6,900 | 10,000 *($35.2M of it still needs money)* | 15,313 | 21,668 |
+| **Combined Priority Plan (`one_list.csv`)** | **13,300** | **18,900** | **23,781** | **35,605** |
+| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,600 | 13,700 | 20,324 | 27,553 |
+| Protected-lane $40M list in its own order | 6,900 | 9,900 *($34.8M of it still needs money)* | 15,313 | 21,565 |
 | Neighborhood Bikeways alone | 4,100 | 4,100 *(all 9 = $12.0M)* | 7,103 | 7,103 |
 
 Two factors drive the improvement:
@@ -68,15 +89,15 @@ Two factors drive the improvement:
 
 | Combined Rank | Neighborhood Bikeway | Cumulative Spend | Appears in First $20M Across 6 Sensitivity Tests |
 |---:|---|---:|---:|
-| 28 | Bluebonnet & Clawson | $7.3M | 5 of 6 |
-| 29 | South 5th | $9.2M | 4 of 6 |
-| 35 | East 2nd | $11.8M | 5 of 6 |
+| 27 | Bluebonnet & Clawson | $7.0M | 5 of 6 |
+| 28 | South 5th | $9.0M | 4 of 6 |
+| 34 | East 2nd | $11.6M | 5 of 6 |
 | 69 | Woodhue | $22.6M | 3 of 6 |
-| 74 | Live Oak & Wilson | $27.1M | 3 of 6 |
-| 93 | Medical Parkway to Woodrow | $36.5M | 2 of 6 |
-| 104 | Northwest Hills to Jefferson | $44.6M | 0 of 6 |
-| 115 | Merriwood & Lunar | $52.5M | 0 of 6 |
-| 119 | Monroe | $54.9M | 0 of 6 |
+| 73 | Live Oak & Wilson | $25.3M | 3 of 6 |
+| 91 | Medical Parkway to Woodrow | $34.4M | 2 of 6 |
+| 105 | Northwest Hills to Jefferson | $47.6M | 0 of 6 |
+| 112 | Merriwood & Lunar | $50.2M | 0 of 6 |
+| 117 | Monroe | $53.2M | 0 of 6 |
 
 East 5th came off the list in January 2027. It is part of the Lance Armstrong Bikeway, which has its own plans.
 
@@ -92,9 +113,9 @@ It is the only stressful 30 mph street in our data with that layout on both curb
 Two things need a check on the street. Cars would turn right from the through lane, or from short pockets at the big corners, so someone has to count those turns. And there are many driveways.
 
 ### Left off for their price alone
-[`high_cost_projects.csv`](high_cost_projects.csv) lists 20 projects that are not on the list but would help at least 100 commuters each, and would make the first $40M if they fit inside the street. They need a separate path behind the curb (about $6M a mile, against about $0.6M for lanes in the street). The landing map shows them with a switch. To find them, the left-out gaps on one street are joined into whole projects and measured together on top of the first $15M (`python -m atx_bike.greenways.gaps big`).
+[`high_cost_projects.csv`](high_cost_projects.csv) lists 19 projects that are not on the list but would help at least 100 commuters each, and would make the first $40M if they fit inside the street. They need a separate path behind the curb (about $6M a mile, against about $0.6M for lanes in the street). The landing map shows them with a switch. To find them, the left-out gaps on one street are joined into whole projects and measured together on top of the first $15M (`python -m atx_bike.greenways.gaps big`).
 
-**Eight of the 20 are close calls.** They could fit inside the street, for about a tenth of the price, with one small step past our rules:
+**Eight of the 19 are close calls.** They could fit inside the street, for about a tenth of the price, with one small step past our rules:
 - **Burnet (Allandale to West 45th), Menchaca (Redd to Matthews), West Oltorf (South Lamar to South Congress) and most of South 1st (Live Oak to Eberhart)** are 40 to 42 feet wide on most blocks, with four car lanes and about 10,600 to 15,300 cars a day. Two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14 feet, a 7-foot protected lane on each side. A two-way bike lane on one side needs about 10 or 11, and we only assume one where the Bike Plan names it. Burnet is the clearest: about $0.8M instead of $8.0M, for about 1,050 more commuters.
 - **Metric (Braker to Rutland)** has the room. Taking out a car lane would leave about 8,500 cars a day in each lane that stays, and our limit there is 7,500.
 - **West MLK (Rio Grande to Guadalupe), most of East MLK (E M Franklin to US 183) and East Stassney just west of I-35** have room for a two-way bike lane on one side if the car lanes get narrower. No car lane would go away. West MLK and East Stassney have painted bike lanes now.
@@ -154,9 +175,9 @@ Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st 
 ## Ranking Method & Key Limitations
 
 ### How the Combined Order Was Built
-1. **Backward elimination (preserving linked pairs):** Start with all 151 candidate projects built, on top of the funded City projects, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
+1. **Backward elimination (preserving linked pairs):** Start with all 148 candidate projects built, on top of the funded City projects, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
 2. **Local sequence refinement:** Re-order adjacent complementary projects on a 25% trip sample so paired links appear consecutively.
-3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (segments from the $40M list plus the added segments form 142 protected-lane projects, after leaving out the funded ones), and shared crossings or streets are budgeted only once.
+3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (segments from the $40M list plus the added segments form 139 protected-lane projects, after leaving out the funded ones), and shared crossings or streets are budgeted only once.
 
 ### Limitations
 - **Field verification needed:** All 48 added segments and the top 18 projects were checked against City records (none shows a completed protected lane), but none has been walked or inspected in the field.
@@ -164,6 +185,6 @@ Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st 
 - **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail, one route at a time, for all nine corridors).
 - **Planning-level costs:** Budgets reflect typical per-mile planning rates rather than project-specific engineering estimates.
 - **One route priced low:** Medical Parkway to Woodrow is scored as if Woodrow south of Koenig already had painted lanes, as our citywide data says. The City's bikeway map shows none there. The 0.9 miles of protected lane it needs would add about $0.65M.
-- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview. The 23 City projects that likely have money already are out too, East 51st from Cameron to Berkman among them.
+- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview. The 23 City projects that likely have money already are out too, East 51st from Cameron to Berkman among them. Freeway frontage roads are left out as TxDOT's to plan (see [below](#freeway-frontage-roads-are-left-out)).
 
 To rebuild the combined ranking from local pipeline data, follow the commands documented at the top of `src/atx_bike/greenways/together.py`.

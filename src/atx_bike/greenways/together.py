@@ -8,6 +8,7 @@ and repeat. Projects that only work together stay together that way. Losses are 
 can lose from dropping it, so only those are routed again.
 
 Streets that likely have City money already (``funded``) are taken as built before anything is ranked, and are not ranked.
+Freeway frontage roads (``city_maps``) are TxDOT's to plan, so they are not ranked either, and get no credit.
 
     python -m atx_bike.greenways.together order main           # the order itself, on every trip
     python -m atx_bike.greenways.together order CASE 0.25      # once for each of CASES, on a quarter of the trips, to test the order
@@ -29,6 +30,7 @@ from numba import njit, prange
 from scipy.spatial import cKDTree
 
 from atx_bike.greenways import choose as ch
+from atx_bike.greenways import city_maps as cm
 from atx_bike.greenways import funded as fu
 from atx_bike.greenways import network as gn
 from atx_bike.greenways import search as se
@@ -72,7 +74,8 @@ def stretches(m, added: bool = True) -> list[dict]:
     rows = []
     for f, new in ((LANES, False), (ADDED, True))[: 1 + added]:
         for i, r in enumerate(csv.DictReader(open(f)), 1):
-            if r["street"] in PRIVATE or taken & {int(u) for u in r["units"].split()}:
+            units = {int(u) for u in r["units"].split()}
+            if r["street"] in PRIVATE or taken & units or cm.is_frontage(units):
                 continue
             e = net.edge_id[np.isin(net.edge_unit, [int(u) for u in r["units"].split()])]
             pc = np.unique(m.n.edge_piece[e])
