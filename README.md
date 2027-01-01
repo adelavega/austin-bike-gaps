@@ -18,7 +18,6 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
 - **4. Spending Details:** `docs/spending-plan.html` — The full ranked list behind the landing map ($5M–$67.1M), a map of how each project would be built (in the street, off the street, or as a Neighborhood Bikeway) and why prices differ, the high-cost, high-impact projects that are not on the list, the City projects that likely have money already, how the plan compares with other ways to spend the money, five broader strategies, and methods.
 - **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 1, 2, 3 or 5 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
 - **Long Rides vs. Local Connectivity:** `docs/ride-roles.html` — Splits the 1,219 street segments and 298 completed city projects by long-ride vs. local-connectivity roles.
-- **City Projects:** `docs/city-projects.html` — Scores 179 City bikeways, finished since 2015 or on the way, by benefit per dollar in two ways: how much easier they make riding, and how much they connect. Most beat the bar set by our own $40M list; the page maps the weakest ones and says what was not ranked. Method: [`research/city_projects.md`](research/city_projects.md).
 - **Searchable Data Tables & Open Downloads:** `docs/dashboard.html` and `docs/data/` (CSVs & GeoJSONs).
 
 ---
@@ -75,11 +74,6 @@ PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.gaps measure 0 1 && PYTHON
 .venv/bin/python scripts/18_build_bikeway_data.py         # block-by-block traffic data for each bikeway report
 .venv/bin/python scripts/19_build_spending_and_bikeways.py
 .venv/bin/python scripts/17_build_front_door.py
-
-# 6. Score the City's own bikeways (docs/city-projects.html; the measuring takes about 15 minutes with four processes)
-PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.city_projects build
-PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.city_projects everything 4
-PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.city_projects write
 ```
 
 After changing the code or the raw data, rebuild from step 2 with `scripts/03_build_network.py --force`; later steps notice and re-route their trips. If your `data/raw/` was downloaded before the December 2026 fixes, delete `data/raw/transit/capmetro_stops_freq.parquet` and run step 1 again: bus departures are counted differently and two City layers are new (`moped_built_lines`, `ctn_speed_limits`).

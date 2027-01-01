@@ -1,6 +1,6 @@
 # How Much Each City Bikeway Adds for Its Cost
 
-The site's [City Projects](../docs/city-projects.html) page scores the bikeways Austin has finished since 2015, is building, has paid for, or lists in its 2026 mobility plan. Most are good buys. The page goes looking for the exceptions, so it makes the plan look worse than it is.
+The City Projects page (`docs/city-projects/`) is a separate page: nothing else on the site links to it. It scores the bikeways Austin has finished since 2015, is building, has paid for, or lists in its 2026 mobility plan. Most are good buys. The page goes looking for the exceptions, so it makes the plan look worse than it is.
 
 Rebuild with `python -m atx_bike.greenways.city_projects build`, then `everything 4`, then `write`. That writes [`docs/data/city_projects.csv`](../docs/data/city_projects.csv), [`docs/data/city_projects_not_ranked.csv`](../docs/data/city_projects_not_ranked.csv) and the page's map data. Plain names, duplicates and City costs are kept by hand in [`city_project_facts.csv`](city_project_facts.csv).
 

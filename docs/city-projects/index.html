@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <meta name="description" content="Map and scores for Austin's bike projects, finished since 2015 or on the way: which ones add the most for their cost, which add the least, and what we could not rank." />
   <title>Austin Bike Gaps: City Bike Projects</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -117,7 +118,7 @@
     html.dark #mapbox, html.dark .scores { --on: #0d1117; --land: #151b23; --lake: #16324a; --road: #2b3644; }
     .scores p { margin: 0; }
     .small { font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
-    .scroll-t { scroll-margin-top: 104px; }
+    .scroll-t { scroll-margin-top: 72px; }
     #mapbox { position: relative; height: clamp(420px, 66vh, 640px); background: var(--card); border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; }
     #map { display: block; width: 100%; height: 100%; touch-action: pan-y; }
     .zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
@@ -159,40 +160,21 @@
   <!-- Unified Editorial Masthead -->
   <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
     <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
-      <a href="index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+      <a href="../" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
         Austin Bike Gaps
       </a>
       <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
         <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
-      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
-        <a href="index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Map</span></a>
-        <a href="evaluation.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px">Bike Plan</a>
-        <a href="map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Gap Map</a>
-        <a href="neighborhood-bikeways.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
-        <a href="spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Details</span><span class="hidden md:inline">Spending Details</span></a>
-      </nav>
     </div>
   </header>
-
-  <!-- Section Sub-Navigation -->
-  <div class="bg-[var(--card)] border-b border-[var(--border)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex items-center gap-5 overflow-x-auto overflow-y-hidden whitespace-nowrap text-xs sm:text-[13px]">
-      <a href="evaluation.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Report &amp; Methodology</a>
-      <a href="map.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Interactive Gap Map</a>
-      <a href="front-door.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">From Your Door</a>
-      <a href="ride-roles.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Long vs. Local Rides</a>
-      <a href="city-projects.html" aria-current="page" class="py-2.5 font-semibold text-[var(--foreground)] border-b-2 border-[var(--primary)] -mb-px">City Projects</a>
-      <a href="dashboard.html" class="py-2.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] nav-tr">Data Tables</a>
-    </div>
-  </div>
 
   <main class="scores max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
 
     <header class="space-y-7">
       <div class="space-y-4 max-w-[65ch]">
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.1]">Most of Austin’s bike plan is good. Here’s where it’s weakest.</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">We scored 179 City bike projects, finished since 2015 or on the way. <strong class="text-[var(--foreground)]">146 beat the bar</strong> for our own <a href="spending-plan.html" class="text-[var(--link)] hover:underline">$40 million list</a> on at least one of our two scores. Only 17 fall below half of it on both. This page goes looking for the exceptions, so it makes the plan look worse than it is.</p>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">We scored 179 City bike projects, finished since 2015 or on the way. <strong class="text-[var(--foreground)]">146 beat the bar</strong> for our own <a href="../spending-plan.html" class="text-[var(--link)] hover:underline">$40 million list</a> on at least one of our two scores. Only 17 fall below half of it on both. This page goes looking for the exceptions, so it makes the plan look worse than it is.</p>
       </div>
       <div>
         <div id="mapbox" class="scroll-t">
@@ -243,13 +225,13 @@
 
     <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="strongH">
       <h2 id="strongH" class="text-[1.375rem] font-bold tracking-[-0.02em]">What a strong project looks like</h2>
-      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">These are the best scores among projects costing $1 million or more. They lead where many people already want to go. Each figure is benefit per dollar compared with our bar, for easier riding. South 5th’s score assumes the street is truly calmed; the 2026 plan only lists signs and markings there, so <a href="south-5th/" class="text-[var(--link)] hover:underline">our South 5th report</a> shows what it would take.</p>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">These are the best scores among projects costing $1 million or more. They lead where many people already want to go. Each figure is benefit per dollar compared with our bar, for easier riding. South 5th’s score assumes the street is truly calmed; the 2026 plan only lists signs and markings there, so <a href="../south-5th/" class="text-[var(--link)] hover:underline">our South 5th report</a> shows what it would take.</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10" id="strong"></div>
     </section>
 
     <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="leftH">
       <h2 id="leftH" class="text-[1.375rem] font-bold tracking-[-0.02em]">What we didn’t rank</h2>
-      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Leaving a project out doesn’t mean it’s weak. Either our trip model can’t judge it fairly or building it wasn’t the City’s call. <a href="data/city_projects_not_ranked.csv" class="text-[var(--link)] hover:underline">Download the full list (CSV)</a>.</p>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Leaving a project out doesn’t mean it’s weak. Either our trip model can’t judge it fairly or building it wasn’t the City’s call. <a href="../data/city_projects_not_ranked.csv" class="text-[var(--link)] hover:underline">Download the full list (CSV)</a>.</p>
       <dl class="unranked">
         <div><dt>Off-street trails<span>24 projects</span></dt><dd>Shoal Creek, Northern Walnut Creek, Country Club Creek, Onion Creek, Waller Creek and the Austin to Manor trail. They’re mostly for recreation and long rides, which we don’t count.</dd></div>
         <div><dt>Walking paths to schools<span>17 projects</span></dt><dd>Paths by Davis, Summitt, Galindo, Doss and Winn elementary schools and Murchison Middle School. They’re wide sidewalks for kids, not commuter routes.</dd></div>
@@ -272,7 +254,7 @@
           <p class="small">Both scores are shown as a share of our bar. “Hurt” is people walking, biking or scootering who were killed or seriously injured within about 100 feet since 2021. It isn’t part of either score.</p>
         </div>
       </details>
-      <p class="text-[15px]"><a href="data/city_projects.csv" class="text-[var(--link)] hover:underline">Download these scores (CSV)</a></p>
+      <p class="text-[15px]"><a href="../data/city_projects.csv" class="text-[var(--link)] hover:underline">Download these scores (CSV)</a></p>
       <details class="border-y border-[var(--border)]" id="how">
         <summary>How we scored them</summary>
         <div class="pb-5 space-y-4">
@@ -284,21 +266,12 @@
       <p class="small max-w-[75ch]">Sources: the City’s <a href="https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/InfrastructureProjectsBond/FeatureServer/0" class="text-[var(--link)] hover:underline">bond project records</a> and public bike project tracker, the <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] hover:underline">2026 Local Mobility Annual Plan</a>, and project pages for <a href="https://www.speakupaustin.org/l87260" class="text-[var(--link)] hover:underline">Airport Boulevard</a>, <a href="https://publicinput.com/w04613" class="text-[var(--link)] hover:underline">Ross Road</a> and <a href="https://publicinput.com/g86347" class="text-[var(--link)] hover:underline">Slaughter Lane</a>.</p>
     </section>
 
-    <footer class="pt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
-      <span>Austin Bike Gaps &middot; Alejandro de la Vega (with Gemini &amp; Claude)</span>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
-        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
-        <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
-        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
-        <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data Tables</a>
-      </div>
-    </footer>
+    <footer class="pt-4 text-sm text-[var(--muted-foreground)]">Austin Bike Gaps &middot; Alejandro de la Vega (with Gemini &amp; Claude)</footer>
 
   </main>
-  <script src="city-projects/data.js"></script>
-  <script src="bikeways/gestures.js"></script>
-  <script src="city-projects/page.js"></script>
+  <script src="data.js"></script>
+  <script src="../bikeways/gestures.js"></script>
+  <script src="page.js"></script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>

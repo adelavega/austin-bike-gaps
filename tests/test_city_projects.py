@@ -48,7 +48,7 @@ class Page(unittest.TestCase):
             r["p"], r["q"] = float(r["easier_pct"]), float(r["connections_pct"])
         self.weak = [r for r in self.rows if max(r["p"], r["q"]) < 50]
         self.turned = [r for r in self.rows if r["p"] < 50 <= r["q"]]
-        self.page = (ROOT / "docs/city-projects.html").read_text(encoding="utf-8")
+        self.page = (ROOT / "docs/city-projects/index.html").read_text(encoding="utf-8")
         self.notes = (ROOT / "research/city_projects.md").read_text(encoding="utf-8")
         js = (ROOT / "docs/city-projects/data.js").read_text(encoding="utf-8")
         self.data = json.loads(js[js.index("{"):js.rindex("}") + 1])
@@ -80,7 +80,6 @@ class Page(unittest.TestCase):
         for label, kind in (("Off-street trails", "trail"), ("Walking paths to schools", "school"), ("State, toll road, county and other agency projects", "agency"),
                             ("Built by private developers", "private"), ("City pieces under a quarter mile", "short"), ("Upgrades to lanes that already existed", "upgrade")):
             self.assertIn(f"<dt>{label}<span>{sum(r['kind'] == kind for r in self.left)} projects</span>", self.page)
-        self.assertIn(f"Scores {n} City bikeways", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_named_examples(self):
         for words, r in (("East 5th from Chicon to Pedernales", self.one("E 5th St")), ("Southridge Drive", self.one("Southridge Dr")), ("Pack Saddle Pass", self.one("Pack Saddle Pass"))):
@@ -123,9 +122,13 @@ class Page(unittest.TestCase):
         for f in (cp.FACTS, cp.OUT, cp.LEFT, ROOT / "docs/city-projects/data.js"):
             self.assertNotIn("@", f.read_text(encoding="utf-8"))
 
-    def test_linked_from_its_neighbors(self):
-        for p in ("index", "evaluation", "map", "ride-roles", "dashboard"):
-            self.assertIn('href="city-projects.html"', (ROOT / f"docs/{p}.html").read_text(encoding="utf-8"), p)
+    def test_it_stands_alone(self):
+        """Only people who know the address should find it: no page links to it, and search engines are asked to skip it."""
+        for p in (ROOT / "docs").rglob("*.html"):
+            if p.parent.name != "city-projects":
+                self.assertNotIn("city-projects", p.read_text(encoding="utf-8"), p)
+        self.assertIn('<meta name="robots" content="noindex" />', self.page)
+        self.assertNotIn("<nav", self.page)
 
 
 if __name__ == "__main__":
