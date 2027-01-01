@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="spending-map/map.css" rel="stylesheet" />
+  <link href="spending-map/map.css?v=2" rel="stylesheet" />
   <style>
     :root {
       --background: #ffffff;
@@ -206,21 +206,6 @@
       </a>
     </section>
 
-    <!-- Need against cost: what happened to the 300 worst gaps -->
-    <section id="missing" class="smap pt-10 border-t border-[var(--border)] space-y-4 scroll-mt-20">
-      <div class="space-y-2 max-w-[68ch]">
-        <h2 class="text-[1.45rem] font-bold tracking-[-0.02em]">Where the 300 worst gaps stand</h2>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks streets by need alone; this map factors in construction cost, so about three in ten of the 300 worst gaps make the spending list.
-        </p>
-      </div>
-      <div id="stack" class="smap-stack" role="img"></div>
-      <ul id="stackKey" class="smap-stack-key"></ul>
-      <p class="max-w-[68ch] text-sm text-[var(--muted-foreground)] leading-relaxed">
-        For example, <strong class="text-[var(--foreground)]">North Lamar (Triangle to W 34th)</strong> needs a $7.3M off-street path for 1.3 miles, so those dollars reach more commuters elsewhere (<a href="#SEG-0378" data-show="SEG-0378" class="text-[var(--link)] underline underline-offset-2">see it on the map</a>). Tap any street on the <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> to see why it made or missed the list, or read <a href="spending-plan.html#build-types" class="text-[var(--link)] underline underline-offset-2">why project costs vary</a>.
-      </p>
-    </section>
-
     <!-- The four parts behind the map -->
     <section aria-label="The four parts of this project" class="pt-10 border-t border-[var(--border)] space-y-6">
       <div class="space-y-1.5 max-w-[65ch]">
@@ -338,8 +323,8 @@
     </footer>
 
   </main>
-  <script src="spending-map/data.js"></script>
-  <script src="spending-map/map.js"></script>
+  <script src="spending-map/data.js?v=2"></script>
+  <script src="spending-map/map.js?v=2"></script>
   <script>document.getElementById("door").addEventListener("submit", e => { e.preventDefault(); const c = document.getElementById("corner").value.trim(); location.href = "front-door.html" + (c ? "#corner=" + encodeURIComponent(c) : ""); });</script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

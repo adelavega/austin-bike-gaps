@@ -455,7 +455,7 @@ def build_spending_plan() -> None:
   <meta name="description" content="Top-priority spending plan for Austin's bike network: {n_lane} protected bike lane gaps and {n_nb} Neighborhood Bikeways ranked together by commuters reached per dollar." />
   <title>Austin Bike Gaps: Spending Details</title>
 {SHARED_STYLES_AND_THEME}
-  <link href="spending-map/map.css" rel="stylesheet" />
+  <link href="spending-map/map.css?v=2" rel="stylesheet" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 
@@ -564,7 +564,22 @@ def build_spending_plan() -> None:
       </div>
     </section>
 
-{funded_section(on_map, len(upto(15)))}    <!-- Interactive Budget Explorer -->
+{funded_section(on_map, len(upto(15)))}    <!-- Need against cost: where the 300 worst gaps stand -->
+    <section id="missing" class="smap pt-10 border-t border-[var(--border)] space-y-4 scroll-mt-20">
+      <div class="space-y-2 max-w-[68ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where the 300 worst gaps stand</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks streets by need alone; this plan factors in construction cost, so about three in ten of the 300 worst gaps make the spending list.
+        </p>
+      </div>
+      <div id="stack" class="smap-stack" role="img"></div>
+      <ul id="stackKey" class="smap-stack-key"></ul>
+      <p class="max-w-[68ch] text-sm text-[var(--muted-foreground)] leading-relaxed">
+        For example, <strong class="text-[var(--foreground)]">North Lamar (Triangle to W 34th)</strong> needs a $7.3M off-street path for 1.3 miles, so those dollars reach more commuters elsewhere (<a href="#SEG-0378" data-show="SEG-0378" class="text-[var(--link)] underline underline-offset-2">see it on the map</a>). Tap any street on the <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> to see why it made or missed the list.
+      </p>
+    </section>
+
+    <!-- Interactive Budget Explorer -->
     <section class="pt-10 border-t border-[var(--border)] space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="space-y-1.5 max-w-[60ch]">
@@ -1033,8 +1048,8 @@ const SPEND_DATA = {data_json};
     renderTable();
   }})();
   </script>
-  <script src="spending-map/data.js"></script>
-  <script src="spending-map/map.js"></script>
+  <script src="spending-map/data.js?v=2"></script>
+  <script src="spending-map/map.js?v=2"></script>
   <script>
   document.querySelectorAll("a[data-high]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
