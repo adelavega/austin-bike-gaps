@@ -173,8 +173,8 @@
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
         <div class="text-[15px] font-semibold" style="color:var(--success)">Bluebonnet &amp; Clawson Neighborhood Bikeway &middot; Collier St to Stassney Ln (Zilker, South Lamar, South Manchaca)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish it to Stassney</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining work is calming shared blocks on Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.</p>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Half of this South Austin route is already built; a short Del Curto lane and two half closures finish it to Stassney</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths. The remaining work is calming shared blocks on Del Curto, Clawson, and Casey, plus closing a 1,300-foot path gap along St. Elmo and Vinson.</p>
       </div>
 
       <div id="plan" class="space-y-6 scroll-mt-28">
@@ -227,17 +227,17 @@
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Where treatments go</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)</li>
-            <li>Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)</li>
-            <li>Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-ft St. Elmo/Vinson path.</li>
+            <li>Clawson Rd at Valleyridge Dr (no northbound entry into Clawson).</li>
+            <li>Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon).</li>
+            <li>Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-foot St. Elmo/Vinson path.</li>
           </ul>
         </div>
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Know before building</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Close call on sensitivity tests: under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.</li>
-            <li>Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing curb parking); the St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.</li>
-            <li>Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar.</li>
+            <li>Close call in the model: under different driver route assumptions, up to 0.9 miles edge back above 2,000 cars a day.</li>
+            <li>Del Curto narrows to 28 feet for about 400 feet (tight for a two-way lane without removing curb parking). The St. Elmo/Vinson path accounts for about $1.1M of the $1.8M budget.</li>
+            <li>Forms the southern half of a potential 16-mile north–south Neighborhood Bikeway route from Crestview to Dittmar.</li>
           </ul>
         </div>
       </div>
@@ -304,7 +304,7 @@
           </summary>
           <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
-            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. This one is a close call. In three of five runs, 0.6 to 0.9 miles stayed over 2,000 cars a day, so count again after the lane and cushions go in.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. This one is a close call. In three of five runs, 0.6 to 0.9 miles stayed over 2,000 cars a day, so count again after the lane and cushions go in.</p>
             <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
           </div>
         </details>
@@ -361,7 +361,7 @@
   </main>
 
   <script>
-const ROUTE = {"key":"clawson","data":"../bikeways/data/clawson/","today":"Del Curto and Casey carry 2,100–3,200+ cars/day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions + Banister lane + St. Elmo path","desc":"Adds cushions, planned Banister lanes, and the missing St. Elmo/Vinson path, but leaves 0.7 mi above 2,000 in 2015 counts.","main":true},{"key":"two","btn":"Del Curto lane + 2 closures","name":"Recommended: Del Curto lane + 2 half closures","desc":"Adds a short two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir.","pick":true,"main":true},{"key":"shift","btn":"Kinney shift","name":"Shift route to Kinney, South Oak & Dolphin","desc":"Avoids diverters and steep hills, but adds turns and 400 feet—cutting modeled bike benefit by 15%–27%."},{"key":"closure","btn":"Closures only (no lane)","name":"Half closures on Del Curto & Mount Vernon","desc":"Clears every block without narrowing Del Curto, but pushes heavier spillover onto Thornton and Waterloo Trail."}]};
+const ROUTE = {"key":"clawson","data":"../bikeways/data/clawson/","today":"Del Curto and Casey carry 2,100 to 3,200+ cars a day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions + Banister lane + St. Elmo path","desc":"Adds cushions, planned Banister lanes, and the missing St. Elmo/Vinson path, but leaves 0.7 miles above 2,000 cars a day in 2015 counts.","main":true},{"key":"two","btn":"Del Curto lane + 2 closures","name":"Recommended: Del Curto lane + 2 half closures","desc":"Adds a short two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir.","pick":true,"main":true},{"key":"shift","btn":"Kinney shift","name":"Shift route to Kinney, South Oak & Dolphin","desc":"Avoids diverters and steep hills, but adds turns and 400 feet, cutting modeled bike benefit by 15% to 27%."},{"key":"closure","btn":"Closures only (no lane)","name":"Half closures on Del Curto & Mount Vernon","desc":"Clears every block without narrowing Del Curto, but pushes heavier spillover onto Thornton and Waterloo Trail."}]};
   </script>
   <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>

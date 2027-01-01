@@ -191,7 +191,7 @@
           <span class="text-[13px] font-semibold text-[var(--muted-foreground)]">Corridor #${r.order} of ${ROUTES.length}</span>
           ${badge}
         </div>
-        ${r.detail === "south5th" ? `<p class="text-[15px] font-semibold" style="color:var(--success)">Highest leverage: it would help more commuters than any other route.</p>` : ""}
+        ${r.detail === "south5th" ? `<p class="text-[15px] font-semibold" style="color:var(--success)">Highest impact: it would help more commuters than any other route.</p>` : ""}
         <div>
           <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)]">${esc(r.name)}</h3>
           <p class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${esc(r.limits)} &middot; ${esc(r.hoods)}</p>

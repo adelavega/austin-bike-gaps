@@ -207,6 +207,7 @@ def clean_term(text: str) -> str:
         ("quiet street", "Neighborhood Bikeway"),
         ("car blocks", "traffic diverters"),
         ("block through cars in about five places", "add traffic diverters in about five places"),
+        ("Blocking cars there will be a fight, and some of them may move to South 1st.", "Adding traffic diverters there will be a fight, and some of the diverted cars may shift to South 1st."),
         ("Blocking cars there", "Adding traffic diverters there"),
         ("With cars blocked", "With traffic diverters"),
         ("full filters", "full traffic diverters"),
@@ -214,6 +215,7 @@ def clean_term(text: str) -> str:
         ("Full filter", "Full traffic diverter"),
         ("for a bikeway", "for a Neighborhood Bikeway"),
         ("speed humps", "speed cushions"),
+        (" It has hills.", " Several blocks have noticeable hills."),
     ]
     for old, new in replacements:
         out = out.replace(old, new)
@@ -423,7 +425,7 @@ def build_spending_plan() -> None:
     compare = {
         b: [
             bar("Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", gain(b), 2, f"{lanes_in(b)} protected-lane gaps + {len(upto(b)) - lanes_in(b)} Neighborhood Bikeways"),
-            bar("Both earlier lists simply merged", OTHER_PLANS["merged"][b], 1, f"Without the {n_new} newly identified short gaps"),
+            bar("Protected lanes + bikeways, without short connector gaps", OTHER_PLANS["merged"][b], 1, f"Excludes {n_new} short arterial connectors added in the combined run"),
             bar("Protected-lane $40M list alone" + (f" (${LANES_COST:.1f}M still unfunded)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "Beats random segments by ~18x, but trails the mixed plan"),
             bar(f"All {n_nb} Neighborhood Bikeways alone (${nb_cost:.1f}M)", OTHER_PLANS["bikeways"][b], 5, "Strongest when paired with arterial gap closures" if b == 15 else f"All {n_nb} corridors complete at ${nb_cost:.1f}M"),
         ]
@@ -453,7 +455,7 @@ def build_spending_plan() -> None:
   <meta name="description" content="Top-priority spending plan for Austin's bike network: {n_lane} protected bike lane gaps and {n_nb} Neighborhood Bikeways ranked together by commuters reached per dollar." />
   <title>Austin Bike Gaps: Spending Details</title>
 {SHARED_STYLES_AND_THEME}
-  <link href="spending-map/map.css" rel="stylesheet" />
+  <link href="spending-map/map.css?v=2" rel="stylesheet" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 
@@ -469,7 +471,7 @@ def build_spending_plan() -> None:
           The spending plan in detail
         </h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">{round(gain(15), -3):,} more Austin commuters for $15M</strong>—beating ${LANES_COST:.1f}M spent on protected lanes alone (~{round(OTHER_PLANS['lanes'][40], -2):,} commuters). This is the full list behind the <a href="index.html" class="text-[var(--link)] underline underline-offset-2">spending map</a>.
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">{round(gain(15), -3):,} more Austin commuters for $15M</strong>, beating ${LANES_COST:.1f}M spent on protected lanes alone (about {round(OTHER_PLANS['lanes'][40], -2):,} commuters). This is the full list behind the <a href="index.html" class="text-[var(--link)] underline underline-offset-2">spending map</a>.
         </p>
       </div>
 
@@ -480,7 +482,7 @@ def build_spending_plan() -> None:
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">Fix short arterial pinch points with protected lanes, and open long parallel corridors with Neighborhood Bikeways.</p>
         </div>
         <div>
-          <div class="font-semibold text-[var(--foreground)]">First $15M is the sweet spot</div>
+          <div class="font-semibold text-[var(--foreground)]">The first $15M goes furthest</div>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">{lanes_in(15)} protected-lane gaps + {len(nb15)} Neighborhood Bikeways ({", ".join(called(r) for r in nb15)}) deliver {100 * gain(15) / gain(999):.0f}% of the ${total:.1f}M gain.</p>
         </div>
         <div>
@@ -523,7 +525,7 @@ def build_spending_plan() -> None:
         <div id="typesLabel" class="text-[15px] font-semibold">Show on the map</div>
         <div id="types" class="smap-steps smap-types" role="group" aria-labelledby="typesLabel"><button type="button" data-v="all">All</button><button type="button" data-v="in">In the street</button><button type="button" data-v="off">Off the street</button><button type="button" data-v="nb">Bikeways</button></div>
         <div>
-          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show funded or in-progress projects</span></button>
           <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
         <div>
@@ -562,13 +564,28 @@ def build_spending_plan() -> None:
       </div>
     </section>
 
-{funded_section(on_map, len(upto(15)))}    <!-- Interactive Budget Explorer -->
+{funded_section(on_map, len(upto(15)))}    <!-- Need against cost: where the 300 worst gaps stand -->
+    <section id="missing" class="smap pt-10 border-t border-[var(--border)] space-y-4 scroll-mt-20">
+      <div class="space-y-2 max-w-[68ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where the 300 worst gaps stand</h2>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks streets by need alone; this plan factors in construction cost, so about three in ten of the 300 worst gaps make the spending list.
+        </p>
+      </div>
+      <div id="stack" class="smap-stack" role="img"></div>
+      <ul id="stackKey" class="smap-stack-key"></ul>
+      <p class="max-w-[68ch] text-sm text-[var(--muted-foreground)] leading-relaxed">
+        For example, <strong class="text-[var(--foreground)]">North Lamar (Triangle to W 34th)</strong> needs a $7.3M off-street path for 1.3 miles, so those dollars reach more commuters elsewhere (<a href="#SEG-0378" data-show="SEG-0378" class="text-[var(--link)] underline underline-offset-2">see it on the map</a>). Tap any street on the <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> to see why it made or missed the list.
+      </p>
+    </section>
+
+    <!-- Interactive Budget Explorer -->
     <section class="pt-10 border-t border-[var(--border)] space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="space-y-1.5 max-w-[60ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Explore impact by budget tier</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters are unlocked. The starting point is {on_map["start"]:.1f}% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
+            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters it reaches. The starting point is {on_map["start"]:.1f}% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
           </p>
         </div>
         <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
@@ -607,7 +624,7 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[65ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where Neighborhood Bikeways land in the combined plan</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            {words[len(nb15)]} Neighborhood Bikeways—{joined([f'<strong class="text-[var(--foreground)]">{called(r)}</strong> (#{r["rk"]})' for r in nb15])}—earn spots in the first ${10 if nb15[-1]["cum"] <= 10 else 15}M alongside Austin's highest-return arterial gap closures.
+            {words[len(nb15)]} Neighborhood Bikeways ({joined([f'<strong class="text-[var(--foreground)]">{called(r)}</strong> (#{r["rk"]})' for r in nb15])}) earn spots in the first ${10 if nb15[-1]["cum"] <= 10 else 15}M alongside Austin's highest-return arterial gap closures.
           </p>
         </div>
         <a href="neighborhood-bikeways.html" class="text-sm font-semibold text-[var(--link)] hover:underline shrink-0">Explore all {n_nb} Neighborhood Bikeways &rarr;</a>
@@ -716,7 +733,7 @@ def build_spending_plan() -> None:
       <div class="space-y-2 max-w-[65ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies worth pairing with the list</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Beyond funding projects strictly in citywide rank order, the same network model highlights five practical policy levers—from finishing a complete central neighborhood network to piggybacking on scheduled street repaving.
+          Beyond funding projects strictly in citywide rank order, the same network model points to five practical strategies, from finishing one central neighborhood network at a time to adding bike lanes during scheduled street repaving.
         </p>
       </div>
 
@@ -756,14 +773,14 @@ def build_spending_plan() -> None:
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-2)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">2. Pilot traffic diverters on South 5th first</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Targeted half closures on South 5th (~$0.1M&ndash;$0.3M) unlock roughly 40% of the entire corridor's benefit (~590 commuters) at quick-build cost before any curb reconstruction.
+            Targeted half closures on South 5th (about $0.1M&ndash;$0.3M) deliver roughly 40% of the corridor's benefit (about 590 commuters) at quick-build cost before any curb reconstruction.
           </p>
           <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets—including listed sections of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Coordinating striping with resurfacing dramatically cuts standalone installation costs.
+            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets, including listed sections of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Coordinating striping with resurfacing dramatically cuts standalone installation costs.
           </p>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-3)">
@@ -775,7 +792,7 @@ def build_spending_plan() -> None:
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-5)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">5. Partner with UT Austin on two campus bikeways</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Two campus-adjacent Neighborhood Bikeways—San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor (3.6 miles, ~$0.8M)—would open easy routes for ~555 commuters today (~290 after the first $15M), pending university partnership.
+            Two campus-adjacent Neighborhood Bikeways (San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor, 3.6 miles, about $0.8M) would open easy routes for about 555 commuters today (about 290 after the first $15M), pending university partnership.
           </p>
         </div>
       </div>
@@ -793,15 +810,15 @@ def build_spending_plan() -> None:
           <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-[var(--muted-foreground)] leading-relaxed">
             <div>
               <div class="font-semibold text-[var(--foreground)] mb-1">1. Adds construction costs &amp; linked pairs</div>
-              The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan &amp; Gaps</a> report scores all 1,219 high-stress street segments by need without price tags. Here, we price each stretch and rank projects by <strong class="text-[var(--foreground)]">comfort gained per dollar</strong>—keeping connected stretches together when two links unlock a route as a pair.
+              The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan &amp; Gaps</a> report scores all 1,219 high-stress street segments by need without price tags. Here, we price each stretch and rank projects by <strong class="text-[var(--foreground)]">comfort gained per dollar</strong>, keeping connected stretches together when two links open a route as a pair.
             </div>
             <div>
               <div class="font-semibold text-[var(--foreground)] mb-1">2. Uses a construction-only baseline</div>
-              Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors compete on equal footing. The one exception is <a href="#funded" class="text-[var(--link)] hover:underline">City projects that likely have money</a>. Those are left off the list and counted as built.
+              Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built, so stalled corridors are judged alongside unfunded ones. The one exception is <a href="#funded" class="text-[var(--link)] hover:underline">City projects that likely have money</a>. Those are left off the list and counted as built.
             </div>
             <div>
               <div class="font-semibold text-[var(--foreground)] mb-1">3. Pairs arterial lanes with Neighborhood Bikeways</div>
-              Protected lanes close irreplaceable arterial bottlenecks (bridges, short commercial gaps), while <a href="neighborhood-bikeways.html" class="text-[var(--link)] hover:underline">Neighborhood Bikeways</a> open long parallel residential corridors at a fraction of arterial cost. Ranking both together lets each tool work where it fits best.
+              Protected lanes close irreplaceable arterial bottlenecks (bridges, short commercial gaps), while <a href="neighborhood-bikeways.html" class="text-[var(--link)] hover:underline">Neighborhood Bikeways</a> open long parallel residential routes for much less per mile. Ranking both together lets each tool work where it fits best.
             </div>
           </div>
         </details>
@@ -813,10 +830,10 @@ def build_spending_plan() -> None:
           <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
             <ul class="list-disc pl-5 space-y-2">
               <li><strong class="text-[var(--foreground)]">Planning-level costs:</strong> Budgets use typical Austin per-mile unit costs rather than block-level engineering bids. Re-running the $40M list with high-end costs across every project still retains <strong>75%</strong> of the access gain; banning all road diets (building off-street paths instead) retains <strong>64%</strong>.</li>
-              <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
+              <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} added connector gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
             </ul>
             <ul class="list-disc pl-5 space-y-2">
-              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. So are the <a href="#funded" class="text-[var(--link)] hover:underline">{len(on_map["paid"])} City projects that likely have money already</a>.</li>
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. The <a href="#funded" class="text-[var(--link)] hover:underline">{len(on_map["paid"])} City projects that likely have money already</a> are also left out.</li>
               <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
             </ul>
           </div>
@@ -890,8 +907,9 @@ const SPEND_DATA = {data_json};
           <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${{t.share}}</div>
           <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Up from {on_map["start"]:.1f}% with funded City projects</div>
         </div>`;
-      document.getElementById("tierBikeways").innerHTML =
-        `<strong class="text-[var(--foreground)]">Neighborhood Bikeways unlocked by ${{t.label}}:</strong> ${{t.nbNames.join(", ")}}.`;
+      document.getElementById("tierBikeways").innerHTML = t.nbNames.length
+        ? `<strong class="text-[var(--foreground)]">Neighborhood Bikeways included by ${{t.label}}:</strong> ${{t.nbNames.join(", ")}}.`
+        : `<strong class="text-[var(--foreground)]">Neighborhood Bikeways included by ${{t.label}}:</strong> None yet (all projects at this tier are short protected-lane gaps).`;
     }}
 
     function renderCompare() {{
@@ -1030,8 +1048,8 @@ const SPEND_DATA = {data_json};
     renderTable();
   }})();
   </script>
-  <script src="spending-map/data.js"></script>
-  <script src="spending-map/map.js"></script>
+  <script src="spending-map/data.js?v=2"></script>
+  <script src="spending-map/map.js?v=2"></script>
   <script>
   document.querySelectorAll("a[data-high]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
@@ -1199,7 +1217,7 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
           <div class="space-y-1">
             <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Citywide map: all @@N@@ priority Neighborhood Bikeways (@@MILES@@ miles)</h2>
             <p class="text-sm text-[var(--muted-foreground)]">
-              Together, these @@N@@ routes cost ~$@@COST@@M at planning scale and open direct low-stress commutes for ~@@ALONE@@ more riders—or up to ~@@PAIRED@@ when paired with arterial protected-lane gaps. Tap any route to see it, then open its report.
+              Together, these @@N@@ routes cost about $@@COST@@M at planning scale and open direct low-stress commutes for about @@ALONE@@ more riders, or up to about @@PAIRED@@ when paired with arterial protected-lane gaps. Tap any route to see it, then open its report.
             </p>
           </div>
         </div>

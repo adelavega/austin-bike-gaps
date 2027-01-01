@@ -1115,7 +1115,7 @@ const SPEND_STATUS = {"SEG-1061":["noplan"],"SEG-0065":["rail"],"SEG-0163":["lat
       }[st];
       if (!text) return "";
       const link = place ? `index.html#p${place}` : item.bfPr <= 300 || st === "funded" ? `index.html#${item.id}` : "";
-      return `<div class="pt-2.5 border-t border-[var(--border)] text-[13px] leading-snug"><span class="font-semibold text-[var(--foreground)]">Once cost counts:</span> <span class="text-[var(--muted-foreground)]">${text}</span>${link ? ` <a href="${link}" class="font-semibold text-[var(--link)] hover:underline">See it on the spending map</a>` : ""}</div>`;
+      return `<div class="pt-2.5 border-t border-[var(--border)] text-[13px] leading-snug"><span class="font-semibold text-[var(--foreground)]">In the spending plan:</span> <span class="text-[var(--muted-foreground)]">${text}</span>${link ? ` <a href="${link}" class="font-semibold text-[var(--link)] hover:underline">See it on the spending map</a>` : ""}</div>`;
     }
     function openInspector(item) {
       state.selected = item;

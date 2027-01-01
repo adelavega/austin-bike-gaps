@@ -45,7 +45,7 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
 .smap-switch[aria-checked=true] i{background:var(--sm-high)}.smap-switch#paid[aria-checked=true] i{background:var(--primary)}.smap-switch[aria-checked=true] i::after{transform:translateX(18px)}
 @media (prefers-reduced-motion:reduce){.smap-switch i,.smap-switch i::after{transition:none}}
-.smap-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.smap-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .smap-figs b{display:block;font-size:clamp(24px,6.4vw,32px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .smap-figs span{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--muted-foreground)}
 .smap-stack{display:flex;gap:2px;height:30px;border-radius:4px;overflow:hidden}.smap-stack i{display:block;min-width:3px}

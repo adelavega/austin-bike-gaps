@@ -101,7 +101,7 @@ function card() {
     const key = (c, h, o, t, dash) => `<span><i class="${dash ? dash === 1 ? "dash" : dash : ""}" style="--c:var(--sm-${c});height:${h}px;opacity:${o}"></i>${t}</span>`;
     const keys = DETAIL ? key("lane", 5, 1, "Fits in the street, about $0.6M a mile") + key("high", 5, 1, "Path off the street, about $6M a mile") + key("quiet", 5, 1, "Neighborhood Bikeway, about $0.6M a mile") + key("high", 4, 1, "Path off the street, left off the list for its cost", 1)
       : key("lane", 5, 1, "Protected lane") + key("quiet", 5, 1, "Neighborhood Bikeway") + (cap < ALL ? key("lane", 2, 0.5, "On the list, but later") : "") + (high ? key("high", 4, 1, "High cost, high impact", 1) : "");
-    box.innerHTML = `<div class="smap-row"><div style="flex:1"><div class="smap-keys">${keys}${paid ? key("ink", 7, 1, "City project, likely funded", "hollow") : ""}</div><p class="soft" style="margin:10px 0 0">${DETAIL ? "Tap any line to see what would be built there and why." : paid && high ? "Tap any line to see what it is." : paid ? "Tap a hollow line to see what the City plans there." : high ? "Tap a dashed line to see why it costs so much." : "Tap any line to see why."} Pinch or press + to zoom in.</p></div>${whole}</div>`;
+    box.innerHTML = `<div class="smap-row"><div style="flex:1"><div class="smap-keys">${keys}${paid ? key("ink", 7, 1, "Funded or in-progress City project", "hollow") : ""}</div><p class="soft" style="margin:10px 0 0">${DETAIL ? "Tap any line to see what would be built there and why." : paid && high ? "Tap any line to see what it is." : paid ? "Tap a hollow line to see what the City plans there." : high ? "Tap a dashed line to see why it costs so much." : "Tap any line to see why."} Pinch or press + to zoom in.</p></div>${whole}</div>`;
   } else if (sel.k === "p") {
     const r = L[sel.i], n = r.n < 5 ? "" : ` It would give about ${people(r.n)} more commuters an easy ride.`, where = span(r) ? esc(span(r)) + ". " : "", mi = `${r.m.toFixed(r.m < 1 ? 2 : 1)} miles, about ${usd(r.c)}`;
     box.innerHTML = `<div class="smap-row"><h3>${sel.i + 1}. ${esc(r.s)}</h3>${whole}</div>`
@@ -131,8 +131,8 @@ function draw() {
   $("halo").setAttribute("d", d); $("sel").setAttribute("d", d); top.setAttribute("d", d);
   top.setAttribute("class", !sel ? "" : sel.k === "p" ? "s on" + color(L[sel.i]) : { h: "picked", f: "f top", g: "g" }[sel.k]); top.style.strokeWidth = 4;
   if ($("fig")) {
-    const t = T.find(t => t[0] === cap), top2 = n => num(Math.round(n / 100) * 100);
-    $("fig").innerHTML = `<div><b style="color:var(--success)">+${top2(t[5])}</b><span>commuters with an easy ride</span></div><div><b>${t[6]}%</b><span>of commutes under 5 miles are easy, up from ${Math.round(D.start)}% without them</span></div><div><b>${t[4]} mi</b><span>${t[2]} lane projects, ${t[3]} Neighborhood ${t[3] === 1 ? "Bikeway" : "Bikeways"}</span></div>`;
+    const t = T.find(t => t[0] === cap);
+    $("fig").innerHTML = `<div><b style="color:var(--success)">${t[6]}%</b><span>of commutes under 5 miles are easy, up from ${Math.round(D.start)}% without them</span></div><div><b>${t[4]} mi</b><span>${t[2]} lane projects, ${t[3]} Neighborhood ${t[3] === 1 ? "Bikeway" : "Bikeways"}</span></div>`;
   }
   document.querySelectorAll("#steps button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === cap));
   document.querySelectorAll("#types button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === type));
@@ -158,11 +158,11 @@ if ($("steps")) {
 if ($("types")) $("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.v; if (sel && (sel.k === "p" ? !shown(L[sel.i]) : type !== "all" && type !== "off")) sel = null; draw(); };
 function showHigh(on) { high = on; if (!on && sel && sel.k === "h") sel = null; draw(); }
 if ($("high")) $("high").onclick = () => showHigh(!high);
-if ($("highNote")) $("highNote").textContent = `${X.length} projects, about $${Math.round(X.reduce((s, h) => s + h.c, 0))}M together. Cost is the only thing keeping them off the list.`;
+if ($("highNote")) $("highNote").textContent = `${X.length} projects (about $${Math.round(X.reduce((s, h) => s + h.c, 0))}M total) that would have high impact, but high construction costs keep them off this cost-ranked list.`;
 
 function showPaid(on) { paid = on; if (!on && sel && sel.k === "f") sel = null; draw(); }
 if ($("paid")) $("paid").onclick = () => showPaid(!paid);
-if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects with money, or a place on its 2026 plan. Kept apart, so you can see what still needs money.`;
+if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects with funding or on the 2026 mobility plan.`;
 
 // ---- which line is under a point: every line as runs of points in map units
 const runs = d => d.split("M").slice(1).map(s => { const n = s.match(/-?\d+/g).map(Number), p = [n[0] / 10, n[1] / 10]; for (let i = 2, x = n[0], y = n[1]; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; p.push(x / 10, y / 10); } return p; });
@@ -208,9 +208,9 @@ const W2 = D.worst, n = (...k) => k.reduce((s, x) => s + (W2[x] || 0), 0);
 const SHARE = [
   [n("first", "second"), "var(--sm-lane)", 1, "in the first $40M"],
   [n("later"), "var(--sm-lane)", 0.45, "on the list, but later"],
-  [n("cost"), "var(--sm-high)", 1, `left off for their cost. The switch above shows ${G.filter(g => g.st === "cost" && X.some(x => x.g.includes(g.i))).length} of them`],
+  [n("cost"), "var(--sm-high)", 1, `left off for their cost (${G.filter(g => g.st === "cost" && X.some(x => x.g.includes(g.i))).length} high-impact ones are dashed on the map above)`],
   [n("little"), "var(--sm-gap)", 0.6, "add too little on their own, at any price"],
-  [n("funded"), "var(--sm-ink)", 1, "likely have money already. The other switch above shows them"],
+  [n("funded"), "var(--sm-ink)", 1, "funded or in-progress City projects (toggleable on the map above)"],
   [n("rail", "building", "bridge"), "var(--chart-3)", 1, "held back for light rail or I-35, or already being built"],
   [n("missed"), "var(--sm-gap)", 0.8, "not on the list yet"],
   [n("noplan"), "var(--chart-5)", 1, "not in the Bike Plan"],

@@ -173,8 +173,8 @@
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
         <div class="text-[15px] font-semibold" style="color:var(--success)">Tisdale to Grover Neighborhood Bikeway &middot; US 183 to North Loop / N Lamar (Wooten, Crestview, Brentwood)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Speed cushions north of Romeria, plus a short protected lane on Grover—no traffic diverters needed</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through cars pile onto the southern blocks of Grover near North Lamar; extending Austin&#x27;s newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.</p>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Speed cushions north of Romeria and a short protected lane on Grover calm the route with no diverters</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through drivers pile onto the southern blocks of Grover near North Lamar. Extending Austin&#x27;s newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.</p>
       </div>
       <div class="border-l-4 pl-4 max-w-[70ch] space-y-1.5" style="border-color:var(--warning)">
         <p class="text-base font-bold">We took this route off the list.</p>
@@ -227,15 +227,15 @@
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Where treatments go</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>No traffic diverters needed under the recommended plan — extending the Grover protected lane 0.7 miles to Romeria handles the busy southern stretch.</li>
+            <li>No traffic diverters needed under the recommended plan. Extending the Grover protected lane 0.7 miles to Romeria handles the busy southern stretch.</li>
             <li>Includes a $575k Pedestrian Hybrid Beacon at W Anderson Ln &amp; Tisdale Dr.</li>
           </ul>
         </div>
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Know before building</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Austin finished a two-way protected lane on Grover (North Loop to 49th St) in Feb 2026; extending it to Romeria removes on-street parking on at least one side for 0.7 miles.</li>
-            <li>If fresh 1-week counts confirm 2023 TxDOT estimates (only 0.05 mi over 2,000 today), speed cushions alone clear the entire corridor.</li>
+            <li>Austin finished a two-way protected lane on Grover (North Loop to 49th St) in Feb 2026. Extending it to Romeria removes on-street parking on at least one side for 0.7 miles.</li>
+            <li>If fresh 1-week counts confirm 2023 TxDOT estimates (only 0.05 miles over 2,000 cars a day today), speed cushions alone clear the whole corridor.</li>
           </ul>
         </div>
       </div>
@@ -302,7 +302,7 @@
           </summary>
           <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
-            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in three of five runs. In the other two, 0.1 to 0.4 miles stayed over 2,000 cars a day.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The recommended plan held in three of five runs. In the other two, 0.1 to 0.4 miles stayed over 2,000 cars a day.</p>
             <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
           </div>
         </details>
@@ -359,7 +359,7 @@
   </main>
 
   <script>
-const ROUTE = {"key":"grover","data":"../bikeways/data/grover/","today":"Busy on the southern blocks where drivers cut over to North Lamar.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions + Anderson beacon","desc":"Cushions, 20 mph signs, and a crossing beacon at W Anderson & Tisdale. Enough on its own if 2023 traffic estimates hold.","main":true},{"key":"lane","btn":"Cushions + short lane","name":"Recommended: Cushions + short protected lane","desc":"Extends Austin's Feb 2026 Grover two-way protected lane north to Romeria. Meets NACTO limits everywhere with zero traffic diverters.","pick":true,"main":true},{"key":"closure","btn":"Full diverters","name":"Two full diverters + one half closure","desc":"Hits the same car limit without removing parking on Grover, but pushes heavier spillover onto North Loop and Woodrow."}]};
+const ROUTE = {"key":"grover","data":"../bikeways/data/grover/","today":"Busy on the southern blocks where drivers cut over to North Lamar.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions + Anderson beacon","desc":"Cushions, 20 mph signs, and a crossing beacon at W Anderson & Tisdale. Enough on its own if 2023 traffic estimates hold.","main":true},{"key":"lane","btn":"Cushions + short lane","name":"Recommended: Cushions + short protected lane","desc":"Extends Austin's Feb 2026 Grover two-way protected lane north to Romeria. Meets NACTO limits everywhere with no traffic diverters.","pick":true,"main":true},{"key":"closure","btn":"Full diverters","name":"Two full diverters + one half closure","desc":"Hits the same car limit without removing parking on Grover, but pushes heavier spillover onto North Loop and Woodrow."}]};
   </script>
   <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>
