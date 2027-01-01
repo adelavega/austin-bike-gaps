@@ -238,7 +238,7 @@ BASELINE, COMMUTERS = 25.124, 127_703      # percent of commutes up to 5 miles t
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (atx_bike.greenways.together.curve)
 S5_NOTE = "; it drops to ~$22M only in the scenario that removes traffic diverters"
 RANK_CORRELATION = "0.91&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 10_800, 40: 14_400}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 4_500, 40: 4_600}}
+OTHER_PLANS = {"merged": {15: 10_500, 40: 14_100}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 4_500, 40: 4_600}}
 
 
 def slug(name: str) -> str:

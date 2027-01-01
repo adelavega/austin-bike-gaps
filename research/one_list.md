@@ -32,7 +32,7 @@ For $15M, this combined package gives roughly **13,000 additional Austin commute
 | Strategy | New Easy Commuters ($15M) | New Easy Commuters ($40M) | Comfort Index ($15M) | Comfort Index ($40M) |
 |---|---:|---:|---:|---:|
 | **Combined Priority Plan (`one_list.csv`)** | **12,800** | **18,100** | **24,553** | **36,224** |
-| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,800 | 14,400 | 21,799 | 30,040 |
+| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,500 | 14,100 | 21,683 | 29,785 |
 | Protected-lane $40M list in its own order | 6,000 | 9,900 | 14,352 | 22,982 |
 | Neighborhood Bikeways alone | 4,500 | 4,600 *(all 11 = $15.6M)* | 8,251 | 8,442 |
 
