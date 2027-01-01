@@ -1,0 +1,190 @@
+kind,name,status,miles
+agency,IH 35 from US 290 to SH45_CapExNorth,Under construction,18.74
+agency,IH 35 from SH 45 to River_CapEx South,Under construction,13.03
+agency,Oak Hill Pkwy. from MoPac Expy. to HW 71 / US 290,Finished 2026,12.56
+agency,US 183 South / Bergstrom Expressway from US 290 to HW 71_CTRMA Project,Finished 2021,8.36
+agency,IH 35 from US 290 to Rundberg Ln.,Finished 2022,5.69
+agency,HW71 Express Way from 183 to Onion Creek_Urban Trail,Finished 2017,5.6
+agency,SH 45 from Escarpment Blvd. to FM 1626_Trail,Finished 2019,4.43
+agency,IH 35 from Holly St. to SH 71,Under construction,3.64
+agency,IH 35 from Stassney Ln. to William Cannon,Finished 2021,2.87
+agency,IH 35 at Parmer,Finished 2022,2.3
+agency,HW71 from Onion Creek to Kellam Road,Finished 2024,2.15
+agency,MoPac Improvement Project from Lady Bird Lake to Parmer Ln.,Finished 2018,2.12
+agency,IH 35 from Woodland Ave. to Woodward St.,Finished 2020,2.09
+agency,Wells Branch from Heatherwilde to Tudor House_Trail,Finished 2016,0.84
+agency,MoPac Expy. From Slaughter Ln. to Lacross Ave._MoPac Intersections Project,Finished 2021,0.76
+agency,Neenah Ave. from W Parmer Ln. to Iveans Way_SUP,Finished 2019,0.74
+agency,183 North from MoPac Expy. To SH 45_Managed Lane Project,Partly finished,0.7
+agency,Shoal Creek Blvd. at US 183_Urban Trail,Finished 2019,0.61
+agency,Speedway from Jester Cir to Dean Keeton St.,Finished 2018,0.53
+agency,IH 35 and 51st St._Roundabout - Mobility 35,Finished 2018,0.42
+agency,4th St,Finished 2021,0.26
+agency,Blanton Museum,Finished 2023,0.22
+agency,Gracy Farms to Duval Rd. Trail,Finished 2020,0.19
+agency,Grove Blvd at ACC bus stop improvements,Finished 2020,0.18
+agency,Capital Express Central - MLK,Under construction,0.17
+agency,Happy Hollow Ln. from 34th St. to 35th St._Trail Connection,Finished 2019,0.05
+agency,46th Street from Guadalupe West_Cycle Track Connection,Finished 2021,0.04
+private,Easton Park,Finished 2021,3.97
+private,Goodnight Ranch Shared Use Paths,Finished 2023,2.16
+private,The Grove Private Development (PUD),Finished 2024,1.97
+private,Estancia PUD Development,Finished 2017,1.94
+private,Velocity Crossing development Raised Bicycle lanes,Partly finished,1.85
+private,Berkman Dr. from Manor Rd. to 51st St.,Finished 2017,1.06
+private,Red River Realignment from MLK Jr. Blvd. to Dean Keeton St.,Finished 2022,0.75
+private,Cascades Development Trails along Onion Creek,Finished 2021,0.66
+private,Mueller Blvd. from Aldrich St. to 51st St.,Finished 2018,0.6
+private,Loyola Lane to US 183 Trail Connector,Finished 2022,0.59
+private,Decker Ln to US 290_Shared Use Path,Finished 2025,0.59
+private,LAB / Crosstown Bikeway from IH 35 to Onion St._Plaza Saltillo,Finished 2023,0.55
+private,Tilley St. from Zach Scott St. to 51st St._Two-way PBL,Finished 2019,0.54
+private,Mc Kalla Place,Finished 2021,0.54
+private,Southern Walnut Creek Trail connection from Alta Trailhead development,Finished 2021,0.49
+private,Old Bee Caves Trail,Under construction,0.4
+private,Highland Trail,Finished 2023,0.38
+private,183 North from Avery Ranch to 500 feet north of Lakeline,Under construction,0.38
+private,Zach Scott St. from Tilley St. to Manor Rd._Two-way PBL,Finished 2019,0.35
+private,Grover Avenue to Woodrow Avenue Trail Connectors,Finished 2024,0.35
+private,Pioneer Hill Trail Phase 1,Finished 2019,0.34
+private,Clayton Ln. from Airport Blvd. to Middle Fiskville Rd._PBL,Finished 2026,0.33
+private,Meadow Lake Blvd. from William Cannon Dr. to Quicksilver Blvd.,Finished 2022,0.31
+private,Tilley from Manor to Zach Scott_Two-way Cycletrack,Finished 2015,0.29
+private,Aldrich St. and Mueller Blvd. Roundabout Mobility and Safety Improvements,Finished 2024,0.27
+private,"425 Riverside Protected Bicycle Lanes from S1st, Riverside, Barton Springs",Finished 2022,0.25
+private,Wayne Riddell Loop from Lord Derby Drive to S 1st Street,Finished 2024,0.23
+private,Violet Crown Trail from US 290 / HW 71 to SH 45,Finished 2025,0.22
+private,LAB / Crosstown Bikeway from Comal St. to Chicon St.,Finished 2018,0.22
+private,MoPac Expy. at Esperanza Crossing,Finished 2018,0.22
+private,2509 Montopolis Trail,Finished 2021,0.21
+private,Henley Riverside Trail - Riverside to Montopolis,Finished 2021,0.21
+private,US 183 and Waterford Centre development,Finished 2024,0.2
+private,Walden Circle Trail Connection,Finished 2022,0.18
+private,Pleasant Valley Rd S from Lakeshore Dr. to 850 feet south of Lakeshore Dr.,Finished 2020,0.17
+private,Tinnin Ford Rd. from Lakeshore Dr. to Waterloo City Ln.,Finished 2020,0.14
+private,Chalmers Ave. from 3rd St. to 5th St. paseo,Finished 2024,0.13
+private,760 Airport Blvd,Finished 2025,0.12
+private,2111 Rio Grande,Finished 2023,0.08
+school,Bluebonnet Trail Elementary Phase 1 & 2,Finished 2026,2.23
+school,Doss Elementary - Murchison Middle Phase 1,Finished 2023,1.58
+school,Grandview Hills Elementary Phase 1,Finished 2023,1.12
+school,Gorzycki Middle - Mills Elementary Phase 1,Finished 2024,1.02
+school,O Henry Middle SRTS Unfunded Needs,Finished 2020,0.94
+school,Purple Sage Elementary Phase 2,Finished 2024,0.86
+school,Dobie Elem. SRTS Unfunded Needs,Finished 2023,0.66
+school,Davis Elem. SRTS Unfunded Needs,Finished 2021,0.52
+school,Summitt Elem. SRTS Unfunded Needs,Finished 2018,0.52
+school,Winn Elementary Phase 1,Finished 2020,0.49
+school,Bertha Sadler Means Middle SRTS Unfunded Needs,Finished 2024,0.48
+school,Cowan Elem. SRTS Unfunded Needs,Finished 2021,0.42
+school,Adelphi Ln. from Amherst Dr. to Waters Park Rd.,Finished 2019,0.41
+school,Brownie Drive from Grady Drive to Brownie Neighborhood Park,Finished 2026,0.38
+school,Galindo Elementary Phase 1,Finished 2021,0.33
+school,Murchison Elem. SRTS Unfunded Needs,Finished 2023,0.32
+school,Copperfield Elementary Phase 1,Finished 2023,0.25
+short,Lamar to Del Curto at Lamar_Trail,Finished 2016,0.24
+short,Shoal Creek Trail from 3rd St. to 5th St._Trail Improvement,Finished 2018,0.24
+short,Grove Blvd. from Fairway St. to Riverside Dr.,Finished 2019,0.23
+short,Sunshine Dr. from 49th W St. to Lamar N Blvd.,Finished 2026,0.23
+short,Chicon St,Finished 2024,0.23
+short,Slaughter Ln. at Manchaca Rd._Intersection Safety,Finished 2019,0.23
+short,51st E St. from IH 35 to Airport Blvd.,Finished 2023,0.23
+short,Slaughter Ln at S 1st St,Finished 2019,0.23
+short,7th St at Springdale Rd Protected Intersection,Under construction,0.23
+short,Kiker Elementary Phase 1,Finished 2020,0.23
+short,Small Mid. SRTS Unfunded Needs,Finished 2019,0.23
+short,Country Club Creek Trail from Burleson Rd. to Ventura Dr.,Finished 2019,0.22
+short,Ortega Elem. SRTS Unfunded Needs,Finished 2020,0.22
+short,Woodward St (Between Parker and Friedrich),Finished 2026,0.21
+short,Anchor from Manorwood to Manor_Bike Lanes,Finished 2022,0.21
+short,Airport-Bolm-Shady Lane Intersection,Partly finished,0.21
+short,Braker Lane and StoneLake_Intersection Safety Project,Finished 2021,0.21
+short,Red River St. from 7th St. to 10th St.,"2026 plan, possible",0.2
+short,Rosewood Sidewalk Rehab Improvements,Finished 2026,0.2
+short,Pedernales Cycletrack from Cantebury to 2nd,Finished 2015,0.2
+short,Martin Luther King Blvd at Heflin Ln / Springdale Rd,Finished 2026,0.2
+short,Overton Elementary Phase 1,Finished 2019,0.19
+short,MLK Jr. Blvd. from Airport blvd. to Perez St.,Finished 2019,0.19
+short,Willow Creek Dr. from Riverside Dr. to Woodland Ave.,Finished 2019,0.19
+short,Shoal Creek Trail from Ann and Roy Butler Trail to 3rd St.,Finished 2018,0.19
+short,Hill Elementary Phase 1,Finished 2020,0.18
+short,Shoal Creek Trail along Lamar Blvd. from 29th St. to 31st St.,Finished 2026,0.18
+short,3rd from Shoal Creek to Guadalupe,Finished 2018,0.18
+short,Lyndhurst and Lakeline Mall Extensions/Roundabout,Finished 2016,0.18
+short,Shoal Creek Trail from North of 24th St. to Shoal Creek Blvd.,Finished 2024,0.17
+short,Riverside (Wickersham - Crossing Place) - River Park Development,Under construction,0.17
+short,Cowan Elementary Phase 1,Finished 2021,0.16
+short,Parker Ln at E Oltorf St,Finished 2021,0.16
+short,Webberville Road at Oak Springs Drive (N. Pleasant Valley Road to Springdale Road),Finished 2020,0.16
+short,Barton Springs Rd at S 1st St,Finished 2023,0.16
+short,Live Oak Elementary - Deerpark Middle Phase 1,Finished 2021,0.16
+short,Live Oak from Schriber to Oltorf,Finished 2016,0.15
+short,Park Bend Drive to Northern Walnut Creek Trail connectors,Finished 2020,0.15
+short,Violet Crown Trail from Latta Dr to Deer Park Trailhead,Under construction,0.14
+short,Northcrest Blvd from W St Johns Ave to US 183,Funded,0.14
+short,Roy Guerrero Park Trail from over Country Club Creek_Bridge Replacement,Finished 2025,0.13
+short,Teri Rd at Pleasant Valley Roundabout,Finished 2025,0.13
+short,Sabine from 4th to 6th_PBL,Finished 2020,0.13
+short,Freidrich Lane to Ponciana Loop Trail Connector,Finished 2016,0.13
+short,S Congress Ave at Oltorf St,Finished 2018,0.12
+short,Congress Ave. / Sheraton Ave. TIA Project,Finished 2022,0.12
+short,Burleson Rd at Ben White_Trail Connection,Finished 2018,0.12
+short,Mueller Trail,Finished 2024,0.12
+short,Casis Elem. Phase 1,Finished 2020,0.11
+short,Stassney Ln at South 1st St,Finished 2025,0.1
+short,Melrose Trail at McNeil Drive ,Finished 2024,0.1
+short,Baldwin Elem. SRTS Unfunded Needs,Finished 2020,0.1
+short,Hill Elem. SRTS Unfunded Needs,Finished 2020,0.1
+short,Stratford Trail Connection from Stratford Dr. to the Butler Trail,Finished 2021,0.1
+short,Barton Springs Bathouse Renovation and Trail Work,Finished 2025,0.09
+short,Redd from Pack Saddle to Menchaca,Finished 2020,0.09
+short,St Elmo Elementary Phase 1,Finished 2025,0.09
+short,Longhorn Dam Wishbone Bridge and Unity Underpass,Finished 2026,0.09
+short,"Burton Dr - Concrete (bus stops, sidewalks, crossings)",Finished 2025,0.09
+short,W 12th St & Shoal Creek Blvd Improvements ,Finished 2023,0.09
+short,Boggy Creek to Webberville Rd. Trail Connection,Finished 2018,0.08
+short,Pershing from MLK to Palo Pinto,Finished 2020,0.08
+short,Bluff Springs at William Cannon,Finished 2022,0.08
+short,Berkman from Manor to Tom Miller,Finished 2016,0.07
+short,Middle Fiskville SUP - Koenig Ln to Clayton Ln,Finished 2026,0.07
+short,Trinity from 3rd to 4th_PBL,Finished 2015,0.07
+short,4th Street at I35_Crossing Improvements,Finished 2015,0.07
+short,Shoal Creek Trail at 29th St.,Finished 2017,0.05
+short,Loyola Ln. and Colony Loop Dr. / Sendero Hills Pkwy.,Finished 2026,0.05
+short,Lively Middle Phase 1,Finished 2021,0.05
+short,Roy Guerrero Park Trail SUP section,Finished 2018,0.05
+short,St. Johns Avenue at Guadalupe Street,Finished 2018,0.04
+short,St. Johns and N. Lamar Blvd_Safety Improvements,Finished 2021,0.04
+short,St. Elmo Rd. W from Vinson Dr. to 1st St. S,Finished 2017,0.04
+short,Trinity Street at 8th Street,Finished 2020,0.03
+short,MetroRapid - Expo Line,Finished 2024,0.03
+short,Berkman Drive at Tom Miller Street,Finished 2018,0.02
+short,W 35th (at W 38th St and Kerbey Ln) Intersection improvements,Finished 2024,0.02
+short,Lakeshore at Riverside_Intersection Reconstruction,Finished 2018,0.02
+short,LAB Detour at San Antonio,Finished 2016,0.01
+trail,Austin to Manor Trail from Lindell Ln. to Town of Manor,Finished 2024,3.07
+trail,Veloway,Finished 2021,2.75
+trail,Austin to Manor Trail from Daffin Ln to Lindell Ln_Phase I,Finished 2016,2.58
+trail,Northern Walnut Creek Trail from Balcones Park to Walnut Park,Finished 2016,2.38
+trail,Onion Creek Trail from HW71 to Reeakness Dr,Finished 2015,2.23
+trail,Northern Walnut Creek Trail from Walnut Creek Metro. Park to IH 35,Finished 2023,1.33
+trail,Northern Walnut Creek Trail from MoPac Expy. to Amherst Dr.,Finished 2019,0.91
+trail,Mokan Trail from 5th St. / Pedernales to Southern Walnut Creek Trail,Partly finished,0.9
+trail,Shoal Creek Trail from Lamar Blvd. to 34th St.,Finished 2024,0.8
+trail,MoPac at 360_Bridge,Finished 2016,0.78
+trail,Ross Road to Onion Creek Trail Connector,Finished 2024,0.76
+trail,Red Line Trail from Brushy Creek Trail to Avery Ranch Blvd.,Finished 2018,0.72
+trail,Country Club Creek Trail from Riverside Dr. to Pleasant Valley Rd.,Under construction,0.69
+trail,Shoal Creek Trail from 15th to 24th,Finished 2017,0.64
+trail,Montopolis Shared Use Trail from Montopolis to Grove,Finished 2016,0.57
+trail,Ann and Roy Butler Trail from Robert T. Martinez St. to Pedernales St._Trail Gap,Finished 2022,0.54
+trail,Boggy Creek Trail from 12th St. to MLK Jr Blvd.,Finished 2019,0.54
+trail,Waller Creek from Lake to 4th/Sabine_Trail,Finished 2026,0.51
+trail,Shoal Creek Trail from Shoal Creek Blvd. (north intersection) to 29th,Finished 2021,0.47
+trail,Violet Crown Trail from Convict Hill Rd. to North of Davis Ln.,Finished 2018,0.41
+trail,Buttermilk Creek Trail,Finished 2022,0.4
+trail,Boggy Creek Trail from Rosewood Ave. to 12th St.,Finished 2021,0.36
+trail,Country Club Creek Trail from Elmont Dr. to Riverside Dr.,Finished 2019,0.35
+trail,Bolm to Southern Walnut Creek Trail Under Airport,Finished 2023,0.25
+upgrade,Berkman Dr. from 51st St. to US 290,2026 plan,1.32
+upgrade,Mc Neil Dr. from San Felipe Blvd. to Oak Knoll Dr.,Finished 2026,0.88
