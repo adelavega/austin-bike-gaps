@@ -34,16 +34,18 @@ REBUILT = "Project Connect|Capital Express Central"   # City project names on st
 RAIL_BLOCKS = ("E Riverside Dr (S Congress Ave to Newning Ave)", "E Riverside Dr (Newning Ave to Alta Vista Ave)", "E Riverside Dr (Alta Vista Ave to S Interstate 35)")
 RAIL_NORTH = r"^(?:W )?Guadalupe St\b"            # all of Guadalupe, which ends where it joins N Lamar near W 47th
 RAIL_LAMAR = (3_354_450, 3_357_000)            # middles of N Lamar blocks, meters north: from that junction (the W 47th to W 51st block) to Airport Blvd, Crestview
-# Streets the City is already paying to rebuild with protected bike lanes. Like the light rail streets, they are off the menu and get no credit
-# until work starts. E 51st from Cameron Rd to Berkman Dr: $17M from the 2012 bond, design nearly done, construction expected in fall 2027.
-CITY_BUILDS = {"E 51st St (Mueller Blvd to Aldrich St)": "E 51st Street Revitalization"}
 OFF_MENU = {"S Lamar Blvd (Toomey Rd to N Lamar Blvd)": "S Lamar bridge, next to the Pfluger bike bridge"}
 REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton St (Beanna St to Oldham St)": 0.6}   # $M a mile: parking has to move before posts can go in
-# Streets the width and traffic rules send behind the curb, where the City's 2026 mobility plan data shows lanes fit in the street
+# Streets the width and traffic rules send behind the curb, where City data shows lanes fit in the street. First two: the 2026 mobility plan
 # (``research/mobility_plan_2026.md``). Treatment class, $M a mile, and the reason in the words of ``buildability``. St. Elmo's buffered
 # lanes are on record but nobody has checked them on the ground, so it pays the full in-street rate, not the lower one for posts alone.
+# Far West is the one stressful 30 mph street where the City's width records show a right-turn lane along both curbs
+# (``TL-T-T-MED-T-T-TL``, 64 ft). The general rule only asks whether a through lane can go. Giving the two turn lanes to bikes keeps all
+# four through lanes and leaves 24 ft, where we need 14. OpenStreetMap shows the same lanes, and a bike path that already crosses MoPac.
+TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
 IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)": (4, 0.6, "4 to 2 through lanes, 5,000 vehicles/day"),
-             "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street")}
+             "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street"),
+             "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES)}
 AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
 
 
@@ -72,8 +74,8 @@ def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
 
 
 def off_menu(u: pd.DataFrame) -> np.ndarray:
-    """Units that light rail, I-35 or a funded City project will rebuild, and the bridge that has a better one beside it."""
-    return rebuilt(u) | u["label"].fillna("").isin([*OFF_MENU, *CITY_BUILDS]).to_numpy()
+    """Units that light rail or I-35 will rebuild, and the bridge that has a better one beside it."""
+    return rebuilt(u) | u["label"].fillna("").isin(list(OFF_MENU)).to_numpy()
 
 
 def rebuilt(u: pd.DataFrame) -> np.ndarray:

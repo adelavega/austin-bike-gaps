@@ -96,6 +96,8 @@ Connecting **Medical Parkway & Woodrow**, the **Shoal Creek Trail**, the **Pflug
 | Full $40M protected-lane list | $38.6M | 32.9% | 34.3% | 22,982 |
 | Protected lanes + 9 Neighborhood Bikeways together | $50.6M | 35.8% | 34.8% | 29,310 |
 
+This table starts from today's network. The [combined list](../one_list.md) starts from a better one, with the City's likely funded projects built. From there the nine routes alone would add about 4,100 commuters.
+
 - **Where a Neighborhood Bikeway beats a protected lane:** South 5th reaches roughly **1,260 commuters for $1.95M** (planning estimate; ~$0.1M–$0.3M for diverters alone), compared with **~1,570 commuters for ~$10.0M** for protected lanes along parallel South 1st Street—nearly five times the impact per dollar.
 - **Network ceiling (25% trip sample):** Calming every residential street in Austin reaches **42% of commutes** (53% with new neighborhood cut-through paths), whereas protected lanes on major arterials reach **95%**, and combining both reaches **99%**.
 

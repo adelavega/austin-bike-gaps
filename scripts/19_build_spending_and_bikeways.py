@@ -230,17 +230,22 @@ def clean_work_label(work: str, kind: str) -> str:
         "speed limit or calming": "Speed management / traffic calming",
         "path behind curb or rebuild": "Shared-use path behind curb",
         "cannot tell": "Needs field width check",
+        "right-turn lanes become bike lanes": "Right-turn lanes become bike lanes",
     }
     if work in mapping:
         return mapping[work]
     return clean_term(work)
 
 
-BASELINE, COMMUTERS = 25.124, 127_703      # percent of commutes up to 5 miles that are easy once current construction is done, and how many there are
-# More easy commutes from other ways to spend $15M and $40M, on the same trips (atx_bike.greenways.together.curve)
-S5_NOTE = "; it drops to ~$29M only in the scenario that removes traffic diverters"
+COMMUTERS = 127_703                        # commutes up to 5 miles
+# More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects without money at LANES_COST
+S5_NOTE = "; it drops to ~$24M in the scenario that removes traffic diverters, and lands just past $20M if Neighborhood Bikeways cost twice as much"
 RANK_CORRELATION = "0.90&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 10_411, 40: 13_637}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 3_888, 40: 3_888}}
+OTHER_PLANS = {"merged": {15: 10_569, 40: 13_798}, "lanes": {15: 6_927, 40: 10_013}, "bikeways": {15: 4_063, 40: 4_063}}
+
+
+LANES_COST = 35.2
+UNFUNDED_SAME = 44                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
 
 MOVED = {"wilson.html": "live-oak-and-wilson.html"}                # old page -> new page
@@ -255,32 +260,87 @@ def city_2026(rows: list[dict], on_map: dict) -> str:
     """How our list lines up with the City's 2026 Local Mobility Annual Plan. Counts come from research/mobility_plan_2026.csv."""
     with (RESEARCH / "mobility_plan_2026.csv").open(encoding="utf-8") as fh:
         plan = [r for r in csv.DictReader(fh) if r["program"] == "bikeways"]
-    on = [r for r in rows if r["city"] and "safety project" not in r["city"]]
-    shared = [r for r in rows if "safety project" in r["city"]]
-    first = [r for r in on if r["cum"] <= 15]
+    with (RESEARCH / "funded_projects.csv").open(encoding="utf-8") as fh:
+        paid = sum(r["on_2026_plan"] == "yes" for r in csv.DictReader(fh))
     done, old = (sum(r[k] == v for r in plan) for k, v in (("phase", "Complete"), ("on_plan_since", "2024")))
-    path = [h for h in on_map["high"] if "cp" in h and "safety project" not in h["cp"]]
-    names = [h["s"] for h in path]
-    named = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
-    each = "each" if len(names) > 1 else "it"
     return f"""        <details class="py-3.5" id="city-plan">
           <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
             <span>How this lines up with the City's 2026 mobility plan</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
           </summary>
           <div class="mt-3 space-y-3 max-w-[70ch] text-base text-[var(--muted-foreground)] leading-relaxed">
-            <p>The City's <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] underline underline-offset-2">2026 Local Mobility Annual Plan</a> lists what its mobility bonds are meant to build, including {len(plan)} bikeway projects. <strong class="text-[var(--foreground)]">{len(on)} of our {len(rows)} projects are on it, {len(first)} of them in our first $15M.</strong> Another {len(shared)} share a street with one of its safety projects. To see them all, pick &ldquo;On the City's 2026 plan&rdquo; in the project list above.</p>
-            <p>The plan says more than the word &ldquo;active&rdquo; in the City's project tracker. Only about a tenth of the tracker's active miles are on it. But it is not a promise: {old} of the {len(plan)} have been on the plan since at least 2024, and the tracker marks {done} finished. So we treat a listing as a sign of priority. It does not count as built, and it does not move a project up our list.</p>
-            <p>{WORDS[len(path)]} of our high-cost projects {"are" if len(path) > 1 else "is"} at least partly on it: {named}. The City plans protected lanes there, while we priced a path behind the curb. If lanes fit in the street, {each} would make our first $40M.</p>
-            <p>The plan also changed our list. East 51st is off it, because the City is about to rebuild the street from Cameron to Berkman with protected bike lanes. East Highland Mall and East St. Elmo moved onto it, because the City's records show lanes fit inside the street. St. Elmo is a borderline pick. It makes the first $15M in our main ranking but not in the other five tests, and someone should confirm its buffered lanes on the ground first.</p>
+            <p>The City's <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] underline underline-offset-2">2026 Local Mobility Annual Plan</a> lists what its mobility bonds are meant to build, including {len(plan)} bikeway projects. The City's tracker marks {done} of them finished. {paid} of the {on_map["paidCount"]} <a href="#funded" class="text-[var(--link)] underline underline-offset-2">City projects we leave off our list</a> are on it. Most of the others are on streets our maps already count as calm, such as Nueces, Shady Lane and Holly, so they do not change the list.</p>
+            <p>The plan says more than the word &ldquo;active&rdquo; in the City's project tracker. Only about a tenth of the tracker's active miles are on it. But it is not a promise: {old} of the {len(plan)} have been on the plan since at least 2024. So a street that is only &ldquo;active&rdquo; in the tracker stays on our list.</p>
+            <p>A few streets on the plan stay on our list too. South 5th is there for signs and markings only, Banister for painted lanes only, and Quicksilver is on hold.</p>
           </div>
         </details>
+"""
+
+
+def funded_section(on_map: dict, n_first: int) -> str:
+    """The City projects that likely have money already, and the ones that do not count."""
+    with (RESEARCH / "not_funded_projects.csv").open(encoding="utf-8") as fh:
+        left = list(csv.DictReader(fh))
+    F = on_map["paid"]
+    order = sorted(range(len(F)), key=lambda i: -F[i]["n"])
+    end = lambda t: f" {esc(t)}." if t else ""
+    people = lambda n: f"+{round(n, -1) if n >= 100 else n:,}" if n >= 5 else "&mdash;"
+    rows = "\n".join(f"""              <tr class="align-top">
+                <td class="py-3 pr-3"><a href="index.html#{F[i]["g"][0] if F[i]["g"] else "funded"}" data-paid="{i}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(F[i]["s"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(F[i]["a"])} to {esc(F[i]["b"])}. {esc(F[i]["h"])}.</div>
+                  <div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">{esc(F[i]["w"])}.{end(F[i]["c"])}{end(F[i]["t"])}</div></td>
+                <td class="py-3 px-2 text-[15px] text-[var(--muted-foreground)] hidden sm:table-cell">{esc(F[i]["w"])}.{end(F[i]["c"])}{end(F[i]["t"])}</td>
+                <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold">{people(F[i]["n"])}</td>
+              </tr>""" for i in order)
+    others = "\n".join(f"""              <li><strong class="text-[var(--foreground)]">{esc(r["street"])}</strong>, {esc(r["where"])}. <strong class="font-semibold">{esc(r["why_not"])}.</strong> {esc(r["say"])}</li>""" for r in left)
+    fold = lambda t: f"""<summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+            <span>{t}</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>"""
+    return f"""    <!-- City projects that likely have money already (research/funded_projects.csv) -->
+    <section id="funded" class="pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
+      <div class="space-y-3 max-w-[68ch] text-base text-[var(--muted-foreground)] leading-relaxed">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">What likely has money already</h2>
+        <p>We found <strong class="text-[var(--foreground)]">{len(F)} City projects</strong> that would put protected lanes or a path on a street our maps count as a gap, and that are on the City's 2026 mobility plan or have bond or grant money. South Lamar is the biggest. We leave them off our list and count them as built, so the list shows what still needs money. On their own they would lift easy commutes from {on_map["today"]:.0f}% to {on_map["start"]:.0f}%.</p>
+        <p>Having money is not a promise. If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and four of the other five would make the first $20M. The fifth, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
+      </div>
+      <div class="border-y border-[var(--border)] divide-y divide-[var(--border)]">
+        <details class="py-3.5" id="funded-list">
+          {fold(f"See the {len(F)} City projects with money")}
+          <table class="mt-3 w-full text-base border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[15px] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Street</th>
+                <th class="py-2 px-2 font-medium hidden sm:table-cell">Where it stands</th>
+                <th class="py-2 pl-2 text-right font-medium">Commuters</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+{rows}
+            </tbody>
+          </table>
+          <p class="mt-3 text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">Commuters are the people who would gain an easy ride from that project alone. Money is for the whole street, not just the bike lanes. We read this off the City's <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] underline underline-offset-2">2026 mobility plan</a>, its map of bond projects and its project pages in December 2026. Off-street trails with money, like the Bergstrom Spur, are not in our model.</p>
+        </details>
+        <details class="py-3.5" id="not-funded">
+          {fold(f"{len(left)} City projects we did not count, and why")}
+          <div class="mt-3 max-w-[70ch] space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>These streets have a City project, but no clear money for protected lanes or a path. They stay on our maps as gaps.</p>
+            <ul class="space-y-2.5">
+{others}
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
 """
 
 
 def build_spending_plan() -> None:
     js = (DOCS / "spending-map/data.js").read_text(encoding="utf-8")         # how each project would be built, from scripts/20_build_spending_map.py
     on_map = json.loads(js[js.index("{"):js.rindex("}") + 1])
+    on_map["paidCount"] = len(on_map["paid"])
+    with (RESEARCH / "funded_projects.csv").open(encoding="utf-8") as fh:
+        paid_units = {u for r in csv.DictReader(fh) for u in r["units"].split()}
     one_rows = []
     with (RESEARCH / "one_list.csv").open(encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -330,6 +390,7 @@ def build_spending_plan() -> None:
                     "proj": r["active_city_project"],
                     "tx": round(float(r["txdot_share"] or 0), 2),
                     "ph": r["cost_is_placeholder"] == "True",
+                    "paid": bool(paid_units & set(r["units"].split())),
                 }
             )
 
@@ -356,14 +417,14 @@ def build_spending_plan() -> None:
     for key, budget, label in ((5, 5, "$5M"), (10, 10, "$10M"), (15, 15, "$15M (Recommended Phase 1)"), (25, 25, "$25M"), (40, 40, "$40M"), (999, 999, f"All ${total:.1f}M")):
         q = upto(budget)
         tiers[key] = {"label": label, "projs": len(q), "lanes": lanes_in(budget), "nb": sum(r["nb"] for r in q), "mi": round(sum(r["mi"] for r in q)), "comm": gain(budget),
-                      "share": f"{BASELINE + 100 * gain(budget) / COMMUTERS:.0f}%",
+                      "share": f"{on_map['start'] + 100 * gain(budget) / COMMUTERS:.0f}%",
                       "nbNames": [f"All {n_nb} Neighborhood Bikeways included"] if budget == 999 else [f"{r['name']} (#{r['rk']})" for r in q if r["nb"]]}
     bar = lambda label, val, color, note: {"label": label, "val": round(val, -2), "color": f"var(--chart-{color})", "note": note}
     compare = {
         b: [
             bar("Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", gain(b), 2, f"{lanes_in(b)} protected-lane gaps + {len(upto(b)) - lanes_in(b)} Neighborhood Bikeways"),
             bar("Both earlier lists simply merged", OTHER_PLANS["merged"][b], 1, f"Without the {n_new} newly identified short gaps"),
-            bar("Protected-lane $40M list alone" + (f" (${lane40_rows[-1]['cum']:.1f}M)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "Beats random segments by ~18x, but trails the mixed plan"),
+            bar("Protected-lane $40M list alone" + (f" (${LANES_COST:.1f}M still unfunded)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "Beats random segments by ~18x, but trails the mixed plan"),
             bar(f"All {n_nb} Neighborhood Bikeways alone (${nb_cost:.1f}M)", OTHER_PLANS["bikeways"][b], 5, "Strongest when paired with arterial gap closures" if b == 15 else f"All {n_nb} corridors complete at ${nb_cost:.1f}M"),
         ]
         for b in (15, 40)
@@ -408,7 +469,7 @@ def build_spending_plan() -> None:
           The spending plan in detail
         </h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">{round(gain(15), -3):,} more Austin commuters for $15M</strong>—beating ${lane40_rows[-1]['cum']:.1f}M spent on protected lanes alone (~{round(OTHER_PLANS['lanes'][40], -2):,} commuters). This is the full list behind the <a href="index.html" class="text-[var(--link)] underline underline-offset-2">spending map</a>.
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">{round(gain(15), -3):,} more Austin commuters for $15M</strong>—beating ${LANES_COST:.1f}M spent on protected lanes alone (~{round(OTHER_PLANS['lanes'][40], -2):,} commuters). This is the full list behind the <a href="index.html" class="text-[var(--link)] underline underline-offset-2">spending map</a>.
         </p>
       </div>
 
@@ -462,6 +523,10 @@ def build_spending_plan() -> None:
         <div id="typesLabel" class="text-[15px] font-semibold">Show on the map</div>
         <div id="types" class="smap-steps smap-types" role="group" aria-labelledby="typesLabel"><button type="button" data-v="all">All</button><button type="button" data-v="in">In the street</button><button type="button" data-v="off">Off the street</button><button type="button" data-v="nb">Bikeways</button></div>
         <div>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
+        <div>
           <div class="smap-frame">
             <svg id="map" class="sm" data-mode="type" tabindex="0" role="application" aria-label="Map of Austin with every project colored by how it would be built. Dashed lines are high-cost, high-impact projects that are not on the list. Arrow keys move, plus and minus zoom."></svg>
             <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
@@ -491,18 +556,19 @@ def build_spending_plan() -> None:
         </table>
         <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is on this table between {esc(lamar["a"])} and {esc(lamar["b"])}. Most of it carries about 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
-          <p><strong class="text-[var(--foreground)]">Close calls:</strong> {len(near)} of these come close to fitting in the street, for about a tenth of the price. Burnet, Menchaca, West Oltorf and most of South 1st are 40 to 42 feet wide with four car lanes. Going to two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14, a protected lane on each side, but that is enough for a two-way bike lane on one side. Far West and Metric have the room, but the car lanes that stay would be slightly busier than our limit. An engineer should look at these first.</p>
+          <p><strong class="text-[var(--foreground)]">Close calls:</strong> {len(near)} of these come close to fitting in the street, for about a tenth of the price. Burnet, Menchaca, West Oltorf and most of South 1st are 40 to 42 feet wide with four car lanes. Going to two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14, a protected lane on each side, but that is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. An engineer should look at these first.</p>
+          <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Budget Explorer -->
+{funded_section(on_map, len(upto(15)))}    <!-- Interactive Budget Explorer -->
     <section class="pt-10 border-t border-[var(--border)] space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="space-y-1.5 max-w-[60ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Explore impact by budget tier</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters are unlocked from the construction-only baseline (25.1% of commutes &le; 5 mi).
+            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters are unlocked. The starting point is {on_map["start"]:.1f}% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
           </p>
         </div>
         <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
@@ -600,7 +666,7 @@ def build_spending_plan() -> None:
           <option value="in">Fits in the street</option>
           <option value="off">Path off the street</option>
           <option value="nb">Neighborhood Bikeways</option>
-          <option value="city">On the City's 2026 plan</option>
+          <option value="city">City plan or study, no money</option>
         </select>
         <select id="distFilter" aria-label="Filter by council district" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
           <option value="all">All districts</option>
@@ -731,7 +797,7 @@ def build_spending_plan() -> None:
             </div>
             <div>
               <div class="font-semibold text-[var(--foreground)] mb-1">2. Uses a construction-only baseline</div>
-              Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors compete on equal footing.
+              Only ~1% of "Active" City design entries list a completion date. Rather than assuming design studies will be built soon, this plan counts <strong class="text-[var(--foreground)]">only finished bikeways and active construction</strong> as already built—so stalled corridors compete on equal footing. The one exception is <a href="#funded" class="text-[var(--link)] hover:underline">City projects that likely have money</a>. Those are left off the list and counted as built.
             </div>
             <div>
               <div class="font-semibold text-[var(--foreground)] mb-1">3. Pairs arterial lanes with Neighborhood Bikeways</div>
@@ -750,7 +816,7 @@ def build_spending_plan() -> None:
               <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
             </ul>
             <ul class="list-disc pl-5 space-y-2">
-              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. East 51st from Cameron to Berkman is out too, because the City has its own funded project there.</li>
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. So are the <a href="#funded" class="text-[var(--link)] hover:underline">{len(on_map["paid"])} City projects that likely have money already</a>.</li>
               <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
             </ul>
           </div>
@@ -812,7 +878,7 @@ const SPEND_DATA = {data_json};
         <div class="py-4 sm:px-5">
           <div class="text-xs font-medium text-[var(--muted-foreground)]">New comfortable miles</div>
           <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${{t.mi}} mi</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Added beyond current construction</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Added beyond funded projects</div>
         </div>
         <div class="py-4 sm:px-5">
           <div class="text-xs font-medium text-[var(--muted-foreground)]">Additional easy commuters</div>
@@ -822,7 +888,7 @@ const SPEND_DATA = {data_json};
         <div class="py-4 sm:pl-5">
           <div class="text-xs font-medium text-[var(--muted-foreground)]">Easy commute share</div>
           <div class="text-[1.6rem] font-bold tabular-nums leading-tight mt-1">${{t.share}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Up from 25.1% baseline (construction only)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Up from {on_map["start"]:.1f}% with funded City projects</div>
         </div>`;
       document.getElementById("tierBikeways").innerHTML =
         `<strong class="text-[var(--foreground)]">Neighborhood Bikeways unlocked by ${{t.label}}:</strong> ${{t.nbNames.join(", ")}}.`;
@@ -912,7 +978,7 @@ const SPEND_DATA = {data_json};
         const badge = `<span class="inline-flex items-center gap-1.5 text-[13px] font-semibold leading-tight"><i class="shrink-0 w-3 h-3 rounded-[3px]" style="background:var(--sm-${{color}})"></i>${{kind}}</span>`;
         const col7 = isOne
           ? `<span class="font-semibold" style="color:${{r.comm >= 300 ? "var(--success)" : "var(--foreground)"}}">+${{r.comm.toLocaleString()}}</span>`
-          : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
+          : r.paid ? `<span class="text-xs font-semibold text-[var(--foreground)]">Likely funded</span>` : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
         const extra = [];
         if (r.city) extra.push(`<span class="text-[var(--foreground)]">${{esc(r.city)}}</span>`);
         else if (r.proj) extra.push(`${{isOne ? "Active in the City's tracker, but not on its 2026 plan" : "Active City project"}}: ${{esc(r.proj)}}`);
@@ -970,6 +1036,11 @@ const SPEND_DATA = {data_json};
   document.querySelectorAll("a[data-high]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
     SpendingMap.pick({{ k: "h", i: Number(a.dataset.high) }}, true);
+    document.getElementById("map").scrollIntoView({{ block: "start" }});
+  }}));
+  document.querySelectorAll("a[data-paid]").forEach((a) => a.addEventListener("click", (e) => {{
+    e.preventDefault();
+    SpendingMap.pick({{ k: "f", i: Number(a.dataset.paid) }}, true);
     document.getElementById("map").scrollIntoView({{ block: "start" }});
   }}));
   document.addEventListener("DOMContentLoaded",function(){{if(window.syncThemeIcon)window.syncThemeIcon();}});

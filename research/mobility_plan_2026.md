@@ -1,8 +1,8 @@
 # How Our List Lines Up With the City's 2026 Mobility Plan
 
-The City's **2026 Local Mobility Annual Plan (LMAP)** lists the projects its 2016, 2018 and 2020 mobility bonds are meant to build. We matched its bikeway and major-safety layers to our 160 projects and nine Neighborhood Bikeways. Rebuild with `python -m atx_bike.greenways.city_plan`; the lines are in [`mobility_plan_2026.geojson`](mobility_plan_2026.geojson) and the table in [`mobility_plan_2026.csv`](mobility_plan_2026.csv).
+The City's **2026 Local Mobility Annual Plan (LMAP)** lists the projects its 2016, 2018 and 2020 mobility bonds are meant to build. We matched its bikeway and major-safety layers to our projects and nine Neighborhood Bikeways. Rebuild with `python -m atx_bike.greenways.city_plan`; the lines are in [`mobility_plan_2026.geojson`](mobility_plan_2026.geojson) and the table in [`mobility_plan_2026.csv`](mobility_plan_2026.csv).
 
-**A listing is a sign of priority, not a promise.** It labels projects on the site. It does not count as built and does not add to a project's score. Where the City's records showed that a price was wrong, or that a street is about to be rebuilt, we did correct the list.
+**A listing is a sign of priority, not a promise.** But it does mean bond money is aimed at the street, and our list is about what *new* money should buy. So a street on the plan comes off our list when the plan calls for protected lanes or a path there and the project is not on hold. 15 of the 23 City projects we leave out are on this plan. The rest have bond money or a grant of their own. See [`funded_projects.csv`](funded_projects.csv), and the rules in [`one_list.md`](one_list.md#what-likely-has-money-already).
 
 ## Is the plan a better test of "active" than the tracker?
 
@@ -25,12 +25,12 @@ At the January 2026 council briefing, $10M of the 2020 bond's $40M for bikeways 
 ## What it changed on our list
 
 - **Woodrow, Koenig to Mullen:** on the plan, and finished in September 2026. Our model already counts it.
-- **East Oltorf, I-35 to Pleasant Valley:** the City plans protected lanes. We priced a path behind the curb, which keeps East Oltorf off our list.
-- **East Highland Mall Boulevard, Airport to Middle Fiskville:** we had no traffic count, so we priced a path. The City's notes say about 5,000 cars a day, low enough to go from four car lanes to two. At the in-street price of about $0.3M, it is now #48 and would give about 150 more commuters an easy ride.
-- **East St. Elmo, South Industrial to Pleasant Valley:** our width rule used 25 feet. The City's record shows a 50-foot street with buffered lanes already. At the in-street price of about $0.2M, it is now #45, just inside the first $15M. That place is not firm: in our other five tests it lands between about $20M and $28M. East of Pleasant Valley the street really is about 25 feet wide, so that part still needs a path and stays off the list.
+- **East Oltorf, I-35 to Montopolis:** the City plans protected lanes, so it is off our list. We had priced a path behind the curb for the part west of Pleasant Valley. South Congress to I-35 has no City project.
+- **East Highland Mall Boulevard, Airport to Middle Fiskville:** we had no traffic count, so we priced a path. The City's notes say about 5,000 cars a day, low enough to go from four car lanes to two. At the in-street price of about $0.3M it earned a place on our list, but the City's bond map shows it under construction, so it now counts as funded.
+- **East St. Elmo, South Industrial to Pleasant Valley:** our width rule used 25 feet. The City's record shows a 50-foot street with buffered lanes already. The City is adding protection there as part of a bond project, so it now counts as funded. East of Pleasant Valley the street really is about 25 feet wide, so that part still needs a path and stays off the list.
+- **Quicksilver, Bluff Springs to South Pleasant Valley:** on the plan but on hold, so it stays on our list.
+- **South 5th and Banister:** on the plan for signs or painted lanes only, so they stay too.
 - **East 51st, Cameron to Berkman:** off our list. The City is about to rebuild it with protected lanes (the E 51st Street Revitalization, $17M from the 2012 bond). It had been #17.
-
-We used the full in-street price for St. Elmo, $0.6M a mile, because nobody has confirmed its buffered lanes on the ground. Someone should look before anyone relies on it.
 
 ## The nine Neighborhood Bikeways
 

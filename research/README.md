@@ -27,6 +27,8 @@ The City of Austin's project tracker labels many corridors as "Active," a catego
 
 The City's 2026 Local Mobility Annual Plan is a sharper test: only about 11% of the tracker's active miles are on it. [`mobility_plan_2026.md`](mobility_plan_2026.md) compares it with our list.
 
+The combined list goes one step further. It counts 23 City projects that likely have money as built and leaves them off ([`one_list.md`](one_list.md#what-likely-has-money-already)). The list on this page does not: 13 of its 143 segments, $3.0M in all, belong to those City projects.
+
 - This stricter baseline removes 68 miles of high-stress arterials—including stretches of North Lamar, East Riverside, US 290, South Lamar, and South 1st—from the assumed starting network.
 - Baseline short-commute coverage shifts from **58.4%** (used in the site's Bike Plan evaluation, which counts Active City projects as part of the funded pipeline) down to **49.6%** (after resolving a handful of minor map-stitching links).
 - Thirty-three of the 143 priority segments (15.5 miles, $9.0M) overlap an Active City project; those are flagged in the `active_city_project` column of `first_40M_list.csv`.

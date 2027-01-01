@@ -10,7 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "research"
 PRIVATE = {"Kramer Ln", "Esperanza Crossing"}
-CITY_BUILDS = {"3285"}              # E 51st, Mueller Blvd to Aldrich St: the City is about to rebuild it
 
 
 def read(name):
@@ -24,7 +23,9 @@ class OneList(unittest.TestCase):
         self.lanes = [r for r in self.rows if r["kind"] == "protected lane"]
 
     def test_every_lane_stretch_is_there_once(self):
-        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE for u in r["units"].split() if u not in CITY_BUILDS]
+        """Streets where the City likely has money already are the only ones left out."""
+        funded = {u for r in read("funded_projects.csv") for u in r["units"].split()}
+        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE for u in r["units"].split() if u not in funded]
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 
@@ -46,6 +47,12 @@ class OneList(unittest.TestCase):
             total += float(r["cost_musd"])
             self.assertLessEqual(float(r["running_cost_musd"]), total + 0.1)      # pieces two projects share are paid for once
         self.assertGreater(float(self.rows[-1]["running_cost_musd"]), 0.97 * total)
+
+    def test_far_west_is_priced_in_the_street(self):
+        """Its right-turn lanes become the bike lanes, so it costs about $0.6M a mile, not the $6M of a path behind the curb."""
+        r = next(r for r in self.lanes if r["name"] == "Far W Blvd")
+        self.assertEqual(r["work"], "right-turn lanes become bike lanes")
+        self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 1)
 
     def test_private_streets_are_left_out(self):
         self.assertFalse(PRIVATE & {r["name"] for r in self.rows})

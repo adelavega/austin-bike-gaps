@@ -2,7 +2,8 @@
 
 The plan is the City's yearly list of bond-funded projects it expects to work on. The City's tracker calls far more
 projects "active", so being on the plan is the better sign that the City is tied to a project. It is not a promise:
-some projects stay on the plan for years. So nothing here changes the ranking or counts as built. It only labels.
+some projects stay on the plan for years. This file only labels. ``funded`` decides which City projects likely have money
+for protected lanes or a path, and takes those off our list.
 
     python -m atx_bike.greenways.city_plan          downloads the plan, writes research/mobility_plan_2026.{geojson,csv}
     python -m atx_bike.greenways.city_plan fresh    the same, with a new download

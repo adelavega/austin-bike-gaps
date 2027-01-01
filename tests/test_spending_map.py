@@ -47,7 +47,7 @@ class GapLabels(unittest.TestCase):
 
     def test_every_gap_has_a_label(self):
         self.assertEqual(len(self.gaps), 1219)
-        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "city", "rail", "bridge", "noplan", "cost", "little", "missed"})
+        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "funded", "rail", "bridge", "noplan", "cost", "little", "missed"})
 
     def test_places_match_the_list(self):
         for r in self.gaps:
@@ -64,24 +64,50 @@ class GapLabels(unittest.TestCase):
             if r["status"] == "cost":
                 self.assertEqual(r["treatment_class"], "6", r["segment_id"])
 
-    def test_a_street_the_city_is_rebuilding_is_off_the_list(self):
-        by = {r["street"]: r["status"] for r in self.gaps}
-        self.assertEqual(by["E 51st St (Mueller Blvd to Aldrich St)"], "city")
-        self.assertFalse([r for r in self.one.values() if r["name"] == "E 51st St" and r["from"] == "Mueller Blvd"])
-
-    def test_streets_priced_in_the_street_are_on_the_list(self):
-        for name, class_ in (("E Highland Mall Blvd", "4"), ("E Saint Elmo Rd", "2")):
-            p = [r for r in self.one.values() if r["name"] == name]
-            self.assertEqual(len(p), 1, name)
-            self.assertLess(float(p[0]["cost_musd"]) / float(p[0]["miles"]), 1, name)
-            on = [g for g in self.gaps if set(g["units"].split()) & set(p[0]["units"].split())]
-            self.assertIn(class_, {g["treatment_class"] for g in on}, name)
-
     def test_gap_map_shows_the_same_labels(self):
         page = (DOCS / "map.html").read_text()
         shown = json.loads(re.search(r"const SPEND_STATUS = (\{.*?\});", page)[1])
         want = {r["segment_id"]: [r["status"]] + ([int(r["list_place"])] if r["list_place"] else []) for r in self.gaps}
         self.assertEqual(shown, want)
+
+
+class Funded(unittest.TestCase):
+    """City projects that likely have money already: never on our lists, labeled on the gap map, and hidden on the map until someone asks."""
+
+    def setUp(self):
+        self.paid, self.left, self.gaps = read("funded_projects.csv"), read("not_funded_projects.csv"), read("gap_status.csv")
+        self.units = {u for r in self.paid for u in r["units"].split()}
+
+    def test_none_is_on_a_list(self):
+        for f in ("one_list.csv", "high_cost_projects.csv"):
+            for r in read(f):
+                self.assertFalse(self.units & set(r["units"].split()), (f, r.get("name") or r.get("street")))
+
+    def test_their_gaps_say_so(self):
+        for g in self.gaps:
+            on = bool(self.units & set(g["units"].split()))
+            self.assertEqual(g["status"] == "funded", on and g["status"] != "rail", g["street"])
+        by = {g["street"]: g["status"] for g in self.gaps}
+        for s in ("S Lamar Blvd (Menchaca Rd to Bluebonnet Ln)", "E 51st St (Mueller Blvd to Aldrich St)", "E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)"):
+            self.assertEqual(by[s], "funded", s)
+
+    def test_projects_on_hold_or_only_studied_do_not_count(self):
+        by = {g["street"]: g["status"] for g in self.gaps}
+        for r in self.left:
+            self.assertFalse(self.units & set(r["units"].split()), r["street"])
+        self.assertNotEqual(by["Quicksilver Blvd (Bluff Springs Rd to Jenibeth Ln)"], "funded")
+        self.assertIn("South 5th", {r["name"] for r in read("one_list.csv")})            # on the City's plan, but for signs and markings only
+
+    def test_the_map_has_them_behind_a_switch_that_starts_off(self):
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        d = json.loads(js[js.index("{"):js.rindex("}") + 1])
+        self.assertEqual([r["street"] for r in self.paid], [f["s"] for f in d["paid"]])
+        for f in d["paid"]:
+            self.assertTrue(f["p"] and f["h"] and f["w"] and f["u"].startswith("https://"), f["s"])
+        self.assertIn("paid = false", (DOCS / "spending-map" / "map.js").read_text())
+        for page in ("index.html", "spending-plan.html"):
+            self.assertRegex((DOCS / page).read_text(), r'id="paid"[^>]*aria-checked="false"')
+        self.assertEqual((DOCS / "spending-plan.html").read_text().count("data-paid="), len(self.paid))
 
 
 class HighCost(unittest.TestCase):
@@ -101,7 +127,7 @@ class HighCost(unittest.TestCase):
         for r in self.high:
             self.assertFalse(taken & set(r["units"].split()), r["street"])
             for g in r["segments"].split():
-                self.assertNotIn(self.gaps[g]["status"], ("rail", "building", "bridge", "noplan", "first", "second", "later"), g)
+                self.assertNotIn(self.gaps[g]["status"], ("rail", "building", "bridge", "noplan", "funded", "first", "second", "later"), g)
 
 
 class Pages(unittest.TestCase):

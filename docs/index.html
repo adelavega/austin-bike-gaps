@@ -147,7 +147,7 @@
           Where Austin's next bike dollars go furthest
         </h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>—beating $38.6M spent on protected lanes alone (~9,900 commuters).
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>—beating $35.2M spent on protected lanes alone (~10,000 commuters).
         </p>
         <div class="space-y-2">
           <div id="stepsLabel" class="text-[15px] font-semibold">Pick a budget to see what it buys</div>
@@ -157,11 +157,15 @@
           <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show high-cost, high-impact projects</span></button>
           <p id="highNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
+        <div>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
       </div>
 
       <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 min-w-0">
         <div class="smap-frame">
-          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. A switch adds high-cost, high-impact projects that are not on it. Arrow keys move, plus and minus zoom."></svg>
+          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add high-cost, high-impact projects, and City projects that likely have money already. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
           <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
           <div class="smap-osm">&copy; OpenStreetMap contributors</div>
         </div>
@@ -171,7 +175,7 @@
       <div class="lg:col-span-5 space-y-4">
         <div id="fig" class="smap-figs" aria-live="polite"></div>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          This map counts what each project would cost to build. We weighed the Bike Plan's gaps and nine Neighborhood Bikeways together, then ranked the ones worth building by how many trips each makes comfortable per dollar.
+          This map counts what each project would cost to build. We weighed the Bike Plan's gaps and nine Neighborhood Bikeways together, then ranked the ones worth building by how many trips each makes comfortable per dollar. The City projects that are likely funded count as built, which takes easy commutes from 25% to 28% before any new money.
         </p>
         <a href="spending-plan.html" class="inline-flex items-center min-h-[44px] px-5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">
           See the full ranked list &rarr;
@@ -207,7 +211,7 @@
       <div class="space-y-3 max-w-[68ch]">
         <h2 class="text-[1.45rem] font-bold tracking-[-0.02em]">Where the 300 worst gaps stand</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks stressful streets by need alone: how dangerous, how hard to avoid, how many trips nearby. The spending map adds the price. About a third of the 300 worst gaps make the spending list, and the rest are off it for different reasons.
+          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks stressful streets by need alone: how dangerous, how hard to avoid, how many trips nearby. The spending map adds the price. About three in ten of the 300 worst gaps make the spending list, and the rest are off it for different reasons.
         </p>
       </div>
       <div id="stack" class="smap-stack" role="img"></div>
@@ -300,7 +304,7 @@
             The list behind this map: protected lanes &amp; Neighborhood Bikeways ranked together
           </h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-            Building directly on the other parts, this spending plan weighs construction costs to rank arterial protected-lane gap closures alongside Neighborhood Bikeways on one list. Search all 160 projects, compare strategies, and read how it was done.
+            Building directly on the other parts, this spending plan weighs construction costs to rank arterial protected-lane gap closures alongside Neighborhood Bikeways on one list. Search all 151 projects, compare strategies, and read how it was done.
           </p>
           <a href="spending-plan.html" class="mt-auto self-start inline-flex items-center min-h-[44px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">Explore the spending details &rarr;</a>
         </article>
@@ -323,11 +327,11 @@
         <div class="pb-6 pt-1 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
           <div class="space-y-1">
             <div class="font-semibold text-[var(--foreground)]">1. Active pipeline vs. construction-only</div>
-            <p>The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan Evaluation</a> grades Austin's full pipeline including "Active" design projects (58.4% of &le; 3 mi commutes calm). Because only ~1% of Active bikeways list a completion date, the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a> and <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a> count only completed work and active construction as built.</p>
+            <p>The <a href="evaluation.html" class="text-[var(--link)] hover:underline">Bike Plan Evaluation</a> grades Austin's full pipeline including "Active" design projects (58.4% of &le; 3 mi commutes calm). Because only ~1% of Active bikeways list a completion date, the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a> and <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a> count only completed work and active construction as built. The Spending Plan also counts City projects that are <a href="spending-plan.html#funded" class="text-[var(--link)] hover:underline">likely funded already</a>.</p>
           </div>
           <div class="space-y-1">
             <div class="font-semibold text-[var(--foreground)]">2. Two commute metrics (&le; 3 mi vs. &le; 5 mi)</div>
-            <p>The Bike Plan audit tests 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 94.2% full plan). The Neighborhood Bikeways and Spending Plan models test 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% baseline &rarr; 35% at $15M &rarr; 40% at $40M).</p>
+            <p>The Bike Plan audit tests 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 94.2% full plan). The Neighborhood Bikeways and Spending Plan models test 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% baseline &rarr; 28% with likely funded City projects &rarr; 38% at $15M &rarr; 42% at $40M).</p>
           </div>
           <div class="space-y-1">
             <div class="font-semibold text-[var(--foreground)]">3. Planning costs vs. corridor estimates</div>
