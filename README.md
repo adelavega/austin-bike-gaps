@@ -10,13 +10,13 @@ Built for public exploration, civic research, and transparent comparison against
 
 Once GitHub Pages is enabled for the `/docs` folder on `main`:
 
-- **Central Hub & Overview:** `docs/index.html` — Landing page connecting the Bike Plan & Gaps analysis, Top-Priority Spending Plan, and Neighborhood Bikeways exploration.
-- **Bike Plan & Gaps Report:** `docs/evaluation.html` — Empirical evaluation of Austin's 2023 Bike Plan and AAA pipeline, scoring methodology, plan-bias audit, and 10-1 Council District scorecard.
-- **Interactive Street Map:** `docs/map.html` — **1,219 high-stress ~3-block city street segments** across Austin with live priority sliders, parallel-bypass detour testing, City AAA project layers, and full City of Austin street basemap.
-- **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 3 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
-- **Top-Priority Spending Plan:** `docs/spending-plan.html` — Interactive budget explorer ranking **144 protected-lane gaps and 11 Neighborhood Bikeways** together by impact per dollar ($5M–$67.8M), explaining how it builds on the Bike Plan & Gaps evaluation and featuring five broader strategies.
-- **Neighborhood Bikeways Hub:** `docs/neighborhood-bikeways.html` — Interactive map and complete index of all **11 Neighborhood Bikeways** explored, plus an interactive comparison of speed cushions, short protected lanes, half closures, and full traffic diverters tested across five corridors (Tisdale–Grover, Bluebonnet–Clawson, Wilson, Woodhue, Merriwood–Lunar).
+- **Spending Map (landing page):** `docs/index.html` — Interactive map of where the next bike dollars go furthest: **143 protected-lane gaps and 11 Neighborhood Bikeways** ranked together once construction costs are counted, with budget buttons, the worst gaps that did not make the list and the reason for each, and an overview of every part below it.
+- **1. Bike Plan Report:** `docs/evaluation.html` — Empirical evaluation of Austin's 2023 Bike Plan and AAA pipeline, scoring methodology, plan-bias audit, and 10-1 Council District scorecard.
+- **2. Gap Map:** `docs/map.html` — **1,219 high-stress ~3-block city street segments** ranked by need, with no costs: live priority sliders, parallel-bypass detour testing, City AAA project layers, and full City of Austin street basemap. Each street also says where it stands on the spending map.
+- **3. Neighborhood Bikeways:** `docs/neighborhood-bikeways.html` — Map and index of all **11 Neighborhood Bikeways**, led by South 5th, with a report page for each route in `docs/bikeways/`. Five of them (Tisdale–Grover, Bluebonnet–Clawson, Wilson, Woodhue, Merriwood–Lunar) compare speed cushions, short protected lanes, half closures, and full traffic diverters.
 - **South 5th Street Diverter Plan:** `docs/south-5th/` — Block-by-block interactive curb-level map and browser traffic model testing twelve traffic-calming designs along South 5th Street (Barton Springs Rd to Banister Ln), including a build-your-own diverter tester.
+- **4. Spending Details:** `docs/spending-plan.html` — The full ranked list behind the landing map ($5M–$67.6M), how it compares with other ways to spend the money, five broader strategies, and methods.
+- **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 1, 2, 3 or 5 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
 - **Long Rides vs. Local Connectivity:** `docs/ride-roles.html` — Splits the 1,219 street segments and 298 completed city projects by long-ride vs. local-connectivity roles.
 - **Searchable Data Tables & Open Downloads:** `docs/dashboard.html` and `docs/data/` (CSVs & GeoJSONs).
 
@@ -64,7 +64,16 @@ uv sync
 
 # 4. Build map geometry payload (when segment geometry changes) & refresh all embedded data + exports under docs/
 .venv/bin/python scripts/11_build_interactive_map.py
-.venv/bin/python scripts/13_build_public_site.py          # invokes 14_refresh_site_data.py, syncs docs/data/, and runs node --check on all 5 pages
+.venv/bin/python scripts/13_build_public_site.py          # invokes 14_refresh_site_data.py, syncs docs/data/, and runs node --check on every page
+
+# 5. Rank protected lanes and Neighborhood Bikeways together with costs (after the lane list and the bikeway search: see research/README.md
+#    and research/greenways/README.md), label every gap, & build the spending and bikeway pages
+PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.together  # the single ranked list (research/one_list.csv)
+PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.gaps measure 0 1 && PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.gaps write  # where each of the 1,219 gaps stands
+.venv/bin/python scripts/20_build_spending_map.py         # landing-page map data
+.venv/bin/python scripts/19_build_spending_and_bikeways.py
+.venv/bin/python scripts/18_build_south_5th_page.py
+.venv/bin/python scripts/17_build_front_door.py
 ```
 
 After changing the code or the raw data, rebuild from step 2 with `scripts/03_build_network.py --force`; later steps notice and re-route their trips. If your `data/raw/` was downloaded before the December 2026 fixes, delete `data/raw/transit/capmetro_stops_freq.parquet` and run step 1 again: bus departures are counted differently and two City layers are new (`moped_built_lines`, `ctn_speed_limits`).

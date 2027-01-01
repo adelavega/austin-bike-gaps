@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bluebonnet and Clawson Neighborhood Bikeway: Collier St at Kinney Ave to Saint Elmo Cir. Map, costs and what to build." />
+  <title>Austin Bike Gaps: Bluebonnet and Clawson Neighborhood Bikeway</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
+    @media (max-width: 639px) {
+      .proj-table, .proj-table tbody { display: block; }
+      .proj-table thead { display: none; }
+      .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
+      .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
+      .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
+      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
+      .proj-table td[data-unit]::after { content: attr(data-unit); }
+      .proj-table td.total { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="../index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="../index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Map</span></a>
+        <a href="../evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Bike Plan</a>
+        <a href="../map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="../spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Details</span><span class="hidden md:inline">Spending Details</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 11 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 4 of 11</span>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+    <section class="space-y-8">
+      <div class="space-y-2.5 max-w-[70ch]">
+        <div class="text-[15px] font-semibold" style="color:var(--success)">Bluebonnet & Clawson Neighborhood Bikeway &middot; 4.3 miles &middot; Collier St to Stassney Ln (Zilker, South Lamar, South Manchaca)</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish it to Stassney</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining work is calming shared blocks on Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.</p>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-[15px]" role="group" aria-label="Select calming option"></div>
+        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px] shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
+          <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 City counts</button>
+          <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 TxDOT est.</button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
+          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
+            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+          </div>
+          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--muted-foreground)]">
+          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
+          <span class="ml-auto italic">Tap any corner marker to inspect</span>
+        </div>
+      </div>
+
+      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
+
+      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
+          <span class="text-[13px] text-[var(--muted-foreground)]">Tap any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
+        </div>
+        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Where treatments go</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)</li>
+            <li>Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)</li>
+            <li>Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-ft St. Elmo/Vinson path.</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Know before building</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>Close call on sensitivity tests: under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.</li>
+            <li>Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing curb parking); the St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.</li>
+            <li>Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">3.0 mi</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">1.6 miles to build</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.1M</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">New easy commutes</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">+400</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">If built on its own</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#26</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $15M. <a href="../index.html#p26" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+        </div>
+      </div>
+      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The options above use what Austin recently paid for speed cushions, so they cost less than the City's planning price used on the spending list. The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.</p>
+      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
+        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
+          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+        </summary>
+        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Half closure</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+          </div>
+        </div>
+      </details>
+
+    </section>
+
+    <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
+      <a href="../bikeways/tisdale-to-grover.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline ">&larr; Tisdale to Grover</a>
+      <a href="../bikeways/east-2nd.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline text-right">East 2nd &rarr;</a>
+    </nav>
+
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../index.html" class="hover:text-[var(--foreground)] nav-tr">Spending Map</a>
+        <a href="../evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+        <a href="../map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="../spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+const NB = {"key":"clawson","plan":{"key":"clawson","short":"Bluebonnet & Clawson","name":"Bluebonnet & Clawson","badge":"4.3 mi \u00b7 2 half closures","limits":"Collier St to Stassney Ln","hoods":"Zilker, South Lamar, South Manchaca","miles":4.3,"over2015":[1.5,0.7,0.1],"over2023":[0.6,0.2,0.0],"overLabels":["Today","Speed cushions only","Lane + 2 half closures"],"headline":"Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish it to Stassney","summary":"Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining work is calming shared blocks on Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.","defaultOpt":2,"options":[{"btn":"Today","name":"Today (baseline)","avg":"2,600","avgN":2600,"max":"5,500","maxN":5500,"over15":"1.5 mi","over23":"0.6 mi","gain":"None","drive":"0 s","cost":"\u2014","pick":false,"zones":{"north":"calm","delcurto":"high","south":"high"},"desc":"Del Curto and Casey carry 2,100\u20133,200+ cars/day in 2015 counts."},{"btn":"Cushions only","name":"Speed cushions + Banister lane + St. Elmo path","avg":"1,870","avgN":1870,"max":"2,970","maxN":2970,"over15":"0.7 mi","over23":"0.2 mi","gain":"None > 100","drive":"3 s max","cost":"$1.6M","pick":false,"zones":{"north":"calm","delcurto":"high","south":"med"},"desc":"Adds cushions, planned Banister lanes, and the missing St. Elmo/Vinson path, but leaves 0.7 mi above 2,000 in 2015 counts."},{"btn":"Del Curto lane + 2 closures","name":"Recommended: Del Curto lane + 2 half closures","avg":"1,400","avgN":1400,"max":"2,020","maxN":2020,"over15":"0.1 mi","over23":"0 mi","gain":"Redd +480, Mount Vernon +450","drive":"26 s max","cost":"$1.8M","pick":true,"zones":{"north":"calm","delcurto":"lane","south":"calm"},"desc":"Adds a short two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir."},{"btn":"Kinney shift","name":"Shift route to Kinney, South Oak & Dolphin","avg":"930","avgN":930,"max":"2,900","maxN":2900,"over15":"0.3 mi","over23":"0 mi","gain":"None","drive":"2 s max","cost":"$1.7M","pick":false,"zones":{"north":"calm","delcurto":"med","south":"med"},"desc":"Avoids diverters and steep hills, but adds turns and 400 feet\u2014cutting modeled bike benefit by 15%\u201327%."},{"btn":"Closures only (no lane)","name":"Half closures on Del Curto & Mount Vernon","avg":"1,030","avgN":1030,"max":"1,950","maxN":1950,"over15":"0 mi","over23":"0 mi","gain":"Thornton +800, Waterloo Trail +670","drive":"41 s max","cost":"$1.7M","pick":false,"zones":{"north":"calm","delcurto":"calm","south":"calm"},"desc":"Clears every block without narrowing Del Curto, but pushes heavier spillover onto Thornton and Waterloo Trail."}],"closures":["Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)","Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)","Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-ft St. Elmo/Vinson path."],"know":["Close call on sensitivity tests: under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.","Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing curb parking); the St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.","Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar."],"href":"bikeways/bluebonnet-and-clawson.html"},"map":{"grid":{"bbox":[762,704,931,992],"s1":[[763,728,741,740],[754,903,763,897,765,902],[782,950,774,947,755,962],[764,782,755,787],[764,782,755,775],[773,925,773,930,756,920],[763,728,758,718],[768,995,762,989,758,993],[762,772,758,767],[758,767,762,761],[765,922,759,920],[759,739,763,733],[767,720,760,715],[761,758,764,751],[778,911,765,909,761,903],[765,902,761,903],[763,733,763,728],[767,720,763,728],[771,778,764,782],[769,753,764,751],[764,751,766,747],[771,925,765,922],[771,925,771,915,767,915,765,922],[771,905,765,902],[770,765,765,767],[784,752,766,747],[766,747,767,743],[771,721,767,720],[785,748,767,743],[767,743,770,738],[783,756,781,764,767,771],[772,758,767,757],[770,765,767,757],[767,757,769,753],[772,797,768,789],[779,755,769,753],[783,743,770,738],[770,738,774,734],[783,800,770,807],[779,755,770,765],[782,950,770,979],[772,704,771,698],[780,821,771,826],[776,711,771,710],[771,710,762,707,772,704],[771,710,772,704],[778,737,774,734],[774,734,780,731],[780,782,775,785],[776,711,779,700,786,698],[786,708,776,711],[783,987,776,993],[776,924,778,911],[783,912,778,911],[778,840,788,835,784,827],[786,805,779,810],[783,888,779,892],[783,756,779,755],[783,743,780,731],[780,731,784,729],[784,827,780,821],[792,816,780,821],[784,790,780,782],[780,782,775,772,781,769],[786,779,780,782],[784,909,781,906],[781,922,782,915],[788,921,781,922],[786,779,781,769],[786,766,781,769],[806,918,782,915],[785,946,782,950],[786,708,782,705],[783,912,784,909],[790,877,783,871],[798,895,783,888],[787,883,783,888],[787,745,783,743],[788,757,783,756],[783,756,784,752],[784,729,793,729],[786,733,784,729],[784,719,789,722],[788,716,784,719],[790,826,784,827],[805,914,784,909],[789,810,784,814],[784,752,785,748],[785,952,787,956],[787,949,785,952],[791,900,785,898],[794,906,785,898],[794,906,792,895,783,894,785,898],[795,703,786,708],[791,738,786,733],[790,773,786,766],[786,766,787,763],[790,862,786,859],[790,786,786,779],[790,773,786,779],[791,983,787,956],[790,954,787,956],[789,752,787,745],[793,741,787,745],[787,763,788,757],[787,763,796,761,794,758],[797,886,787,883],[788,921,794,926],[794,758,788,757],[788,757,789,752],[789,722,788,716],[804,708,788,716],[789,868,790,877],[790,862,789,868],[789,722,793,724],[792,776,790,773],[793,768,790,773],[793,858,790,862],[795,880,790,877],[791,983,807,991],[793,741,791,738],[794,794,793,790],[805,818,793,795],[796,774,793,768],[798,765,793,768],[793,724,797,717],[798,723,793,724],[798,756,794,758],[799,907,794,906],[804,885,795,880],[796,876,795,880],[795,735,796,730],[799,996,795,992],[796,746,796,740],[802,737,796,740],[798,756,796,746],[801,731,796,730],[797,861,796,876],[800,873,796,876],[801,772,798,765],[803,762,798,765],[800,900,798,895],[803,762,798,756],[803,753,798,756],[805,910,799,907],[799,907,800,900],[799,829,807,821],[803,966,800,963],[800,963,805,954],[807,894,800,900],[800,864,800,873],[807,711,800,719],[802,737,801,731],[807,786,802,790],[803,753,802,737],[805,947,803,943],[803,943,800,926,807,922],[809,939,803,943],[803,724,820,709],[820,714,803,724],[806,967,803,966],[803,966,805,962],[809,758,803,753],[808,751,803,753],[809,774,803,762],[809,759,803,762],[807,711,804,708],[819,704,814,701,804,708],[806,901,804,905],[809,879,805,875],[805,954,805,947],[810,944,805,947],[805,914,805,910],[821,901,805,910],[809,955,805,954],[806,739,805,735],[820,738,811,732,805,735],[809,840,805,842],[810,926,805,928],[806,918,805,914],[810,912,805,914],[825,787,806,797],[807,922,806,918],[811,917,806,918],[815,741,806,739],[808,751,806,739],[806,967,809,955],[806,967,813,964,809,955],[816,892,806,901],[819,898,806,901],[819,704,807,711],[812,929,807,932],[810,926,807,922],[812,921,807,922],[809,758,808,751],[812,748,808,751],[808,849,817,841],[815,855,809,855],[813,837,809,829],[809,955,812,947],[813,781,809,774],[816,770,809,774],[816,801,809,805],[813,837,809,840],[816,770,809,759],[815,756,809,759],[812,929,810,926],[820,718,811,726],[815,756,812,748],[812,748,815,741],[821,949,812,929],[817,926,812,929],[820,880,813,885],[815,728,821,723],[821,753,815,741],[820,738,815,741],[815,855,815,850],[822,767,815,756],[821,753,815,756],[820,860,816,860],[816,833,816,829],[822,767,816,770],[820,831,816,833],[819,898,816,892],[822,888,816,892],[817,926,816,922],[823,917,816,922],[823,842,817,837],[817,841,817,837],[820,930,817,926],[823,923,817,926],[821,949,818,952],[820,709,819,704],[823,905,819,907],[820,798,816,798,819,794],[825,773,819,776],[821,901,819,898],[825,894,819,898],[824,727,819,730],[828,700,819,704],[820,714,820,709],[824,718,820,716],[825,946,820,933],[823,744,820,738],[824,736,820,738],[821,723,820,718],[820,821,823,817],[826,798,820,798],[828,810,820,798],[825,908,821,911],[825,946,821,949],[828,724,821,723],[827,764,821,753],[827,750,821,753],[823,905,821,901],[827,898,821,901],[825,894,822,888],[825,885,822,888],[822,968,826,969],[831,952,821,957,822,968],[825,773,822,767],[827,764,822,767],[825,908,823,905],[829,902,823,905],[827,750,823,744],[829,741,823,744],[830,934,823,923],[823,813,828,810],[826,850,824,843],[826,734,824,727],[828,724,824,727],[828,946,825,946],[830,770,825,773],[838,929,825,908],[831,905,825,908],[831,952,825,959],[825,838,828,834],[827,898,825,894],[828,887,825,894],[826,798,842,810,828,810],[830,795,826,798],[830,934,826,936],[826,969,832,968],[828,754,827,750],[832,747,827,750],[831,816,827,816],[830,770,827,764],[832,762,827,764],[829,902,827,898],[835,894,827,898],[833,735,828,724],[831,721,828,724],[835,954,828,963],[830,758,828,754],[832,752,828,754],[832,947,828,946],[836,937,828,946],[833,735,829,737],[834,833,829,836],[837,898,829,902],[841,857,830,865],[836,826,830,825],[834,833,830,825],[838,929,830,934],[832,762,830,758],[837,755,830,758],[840,956,831,966],[832,911,831,905],[842,899,831,905],[838,733,831,721],[835,719,831,721],[835,954,831,952],[835,915,832,911],[832,911,841,906],[839,867,833,870],[850,988,835,988,833,1004],[833,801,839,802,838,797],[843,848,838,851,834,846],[842,928,835,915],[848,907,835,915],[842,938,835,936],[843,959,835,973],[844,751,835,734],[840,956,835,954],[841,731,835,719],[840,718,835,719],[841,829,836,826],[841,857,836,857],[839,837,836,832],[841,829,836,832],[840,711,836,711],[841,731,838,733],[842,928,838,929],[844,837,839,837],[841,842,839,837],[843,881,839,871],[840,706,840,702],[843,848,840,843],[840,711,840,706],[858,704,840,706],[843,959,840,956],[858,704,856,711,840,711],[851,899,841,904],[850,838,841,829],[846,826,841,829],[854,971,857,967,850,963,841,970],[849,749,841,731],[849,727,841,731],[845,853,841,857],[848,856,841,857],[843,932,842,928],[851,923,842,928],[843,945,842,938],[855,931,842,938],[850,887,842,885],[847,881,843,881],[849,896,843,899],[856,958,843,959],[853,956,843,954],[843,954,844,945],[845,853,843,848],[863,922,843,932],[848,877,844,871],[847,866,840,865,844,871],[844,871,847,866],[850,842,845,843],[845,853,853,849,850,842],[849,896,847,892],[858,934,847,941],[850,887,847,881],[847,881,848,877],[852,875,848,877],[853,904,848,907],[856,805,848,791],[850,860,848,856],[854,853,848,856],[855,730,848,734],[849,727,849,721,854,724],[854,724,849,727],[851,864,850,860],[855,857,850,860],[854,943,850,946],[860,916,850,921],[853,893,850,887],[850,988,857,993],[869,994,861,987,850,988],[853,904,851,899],[871,887,859,881,851,864],[856,861,851,864],[856,805,852,807],[858,913,853,904],[856,948,854,943],[860,939,854,943],[862,760,854,764],[854,701,858,704],[858,809,856,805],[866,928,857,933],[862,905,857,894],[860,813,858,809],[862,808,858,809],[862,905,858,913],[858,850,854,831,859,834],[862,802,859,797],[869,930,859,938],[862,920,860,916],[866,912,860,916],[861,815,865,813,862,808],[866,740,862,730],[862,730,864,725],[865,729,862,730],[872,914,862,920],[866,806,862,808],[862,840,865,835],[866,912,862,905],[866,903,862,905],[868,959,863,947],[866,903,863,896],[865,944,863,940],[873,935,863,940],[870,816,864,820],[869,844,864,844],[866,928,864,924],[875,918,864,924],[869,844,865,835],[868,825,865,822],[873,842,861,824,865,822],[867,948,865,944],[872,944,865,944],[870,737,865,729],[874,856,865,860],[871,848,866,849],[866,854,872,852],[866,912,870,909,866,903],[872,765,866,768],[871,805,866,806],[869,952,867,948],[872,944,867,948],[875,837,868,825],[871,805,868,799],[877,963,868,959],[868,959,865,963,871,971],[871,956,868,959],[874,768,868,772],[871,848,869,844],[873,842,869,844],[881,990,869,994],[873,935,869,930],[873,925,869,930],[871,956,869,952],[879,946,869,952],[872,765,870,761],[879,835,870,816],[875,813,870,816],[872,852,871,848],[883,955,874,959,871,956],[881,951,871,956],[875,813,872,807],[876,805,872,807],[874,768,872,765],[874,856,872,852],[872,852,875,846],[876,942,872,944],[875,846,873,842],[876,942,873,935],[877,932,873,935],[877,932,873,925],[888,903,892,912,873,925],[888,775,874,782],[877,767,874,768],[881,853,874,856],[889,776,875,784],[887,807,875,813],[878,879,876,875],[876,875,874,872,881,869],[889,871,876,875],[879,946,876,942],[880,939,876,942],[881,853,876,841],[880,939,877,932],[881,930,877,932],[882,970,877,963],[891,781,877,788],[881,951,879,946],[887,942,879,946],[882,841,879,835],[882,848,880,842],[885,937,880,939],[882,970,880,962],[885,959,880,962],[882,705,881,700],[888,867,881,869],[888,887,881,883],[883,955,881,951],[895,942,881,951],[886,850,881,853],[881,834,879,824,883,822],[884,709,882,705],[882,705,897,699],[886,850,882,841],[885,959,883,955],[896,947,883,955],[891,722,884,709],[884,709,899,703],[891,981,884,972],[889,970,884,972],[893,855,884,835],[887,833,884,835],[890,893,885,894],[887,863,885,858],[890,857,885,858],[892,816,885,820],[888,963,885,959],[894,954,885,959],[890,857,886,850],[898,854,887,833],[887,833,885,825,894,821],[897,826,887,833],[888,867,887,863],[892,862,887,863],[890,890,888,887],[888,887,890,882],[892,772,888,775],[891,969,888,963],[896,958,888,963],[889,871,888,867],[891,781,889,776],[891,975,889,970],[891,875,889,871],[892,862,890,857],[893,855,890,857],[895,891,890,890],[902,905,897,906,890,893],[895,891,890,893],[893,785,890,787],[900,808,890,813],[896,767,891,770],[894,985,891,981],[891,981,891,975],[899,964,891,969],[893,785,891,781],[895,973,891,975],[899,773,892,772],[900,889,892,862],[897,860,892,862],[902,812,893,817],[898,792,893,785],[897,860,893,855],[898,854,893,855],[905,773,894,779],[897,895,895,891],[900,889,895,891],[901,969,895,973],[901,969,895,973],[905,954,900,956,896,947],[900,945,896,947],[899,773,896,767],[901,764,896,767],[920,981,902,992,896,983],[905,820,897,825],[902,905,897,895],[903,893,897,895],[900,798,897,792],[900,808,897,804],[902,852,898,854],[902,874,899,866],[904,770,899,773],[899,792,900,798],[909,823,899,829],[899,932,894,934,892,930,899,932],[905,954,900,945],[904,943,900,945],[902,812,900,808],[909,812,905,806,900,808],[902,892,900,889],[905,831,901,833],[910,739,901,716],[908,780,902,784],[906,851,899,840,902,852],[906,851,902,852],[907,913,902,905],[908,903,902,905],[905,815,902,812],[905,794,902,790],[909,890,902,892],[908,903,903,893],[908,871,903,864],[909,952,904,943],[912,938,904,943],[909,932,904,934],[912,963,905,954],[909,952,905,954],[909,823,905,820],[905,815,905,820],[909,812,905,815],[912,843,905,831],[909,829,905,831],[910,850,906,851],[909,890,906,884],[912,921,906,918],[906,918,907,913],[914,914,906,918],[912,910,907,913],[908,871,908,863],[912,910,908,903],[912,901,908,903],[917,798,909,802],[912,938,909,932],[912,958,909,952],[914,949,909,952],[916,888,909,875],[916,872,909,875],[909,823,909,812],[915,900,909,890],[916,888,909,890],[914,810,909,812],[913,837,909,829],[915,827,909,829],[919,773,910,752],[915,937,910,928],[916,872,911,862],[914,914,912,910],[916,908,912,910],[916,929,912,921],[916,918,912,921],[916,908,912,901],[912,963,912,958],[918,954,912,958],[916,918,914,914],[921,911,914,914],[918,977,914,971],[915,814,914,810],[914,810,912,806,919,802],[921,806,914,810],[917,830,915,827],[919,934,915,937],[916,826,915,820],[915,820,915,814],[920,819,915,820],[923,810,915,814],[919,906,916,908],[922,823,916,826],[919,906,916,900],[922,898,916,900],[923,885,916,872],[923,870,916,872],[922,898,916,888],[923,885,916,888],[919,934,916,929],[921,926,916,929],[919,923,916,918],[923,915,916,918],[934,864,917,830],[926,831,924,827,917,830],[920,981,918,977],[922,975,918,977],[926,862,918,844],[922,975,918,969],[921,926,919,923],[925,919,919,923],[921,911,919,906],[922,823,920,819],[925,979,920,981],[923,915,921,911],[924,932,921,927],[927,924,921,927],[924,902,922,898],[928,895,922,898],[926,973,922,975],[923,790,920,785,930,778],[925,919,923,915],[928,895,923,885],[930,883,923,885],[931,846,923,832],[926,936,924,932],[930,928,924,932],[924,909,924,902],[930,900,924,902],[925,914,924,909],[932,906,924,909],[926,973,925,966],[930,778,925,769],[935,762,925,744],[927,924,925,919],[931,916,925,919],[929,912,925,914],[932,932,926,936],[933,986,926,973],[929,943,927,939],[933,936,927,939],[930,928,927,924],[934,921,927,924],[930,900,928,895],[948,889,928,895],[931,946,929,943],[935,940,929,943],[931,916,929,912],[937,909,929,912],[932,932,930,928],[936,925,930,928],[942,880,930,883],[934,784,930,778],[932,906,930,900],[941,860,931,846],[936,862,931,846],[932,950,931,946],[937,943,931,946],[939,874,931,878],[934,921,931,916],[941,911,931,916]],"s2":[[765,987,744,976,750,966],[775,785,758,794],[762,989,765,987],[841,753,837,755,826,734,793,714,787,688,763,647],[775,843,778,840,771,825,771,815,764,806],[770,979,765,987],[802,790,783,800],[853,951,840,944,811,894,798,885],[862,966,857,972,836,969,812,947,805,928,794,922,791,900,798,885],[808,871,798,885],[823,825,802,790],[824,852,811,865],[822,781,816,770],[834,846,823,825],[823,825,830,819,834,797],[837,879,824,852],[834,846,824,852],[834,797,824,785],[853,951,861,942,832,889],[842,891,837,879,832,889],[868,799,860,785,834,797],[855,835,834,846],[849,772,841,753],[884,730,841,753],[852,781,849,772],[893,748,849,772],[862,966,853,951],[875,826,855,835],[868,799,856,805],[890,989,877,974,862,966],[879,793,868,799],[875,713,884,709],[882,726,918,708],[911,785,883,800],[933,827,886,850],[888,809,976,761],[890,742,926,723],[899,886,931,875,987,842],[907,973,870,909,880,902,888,903,957,881],[908,780,943,758,933,739],[923,716,918,708],[918,708,904,673,923,661],[926,723,923,716],[923,716,930,712],[931,735,926,723],[926,723,930,712],[929,821,988,785],[930,712,946,704]],"s3":[[779,793,736,713],[764,806,758,794],[870,774,774,593,770,553,762,539],[808,871,775,843],[811,865,805,842,781,797],[812,874,808,871],[811,865,808,871],[812,874,811,865],[867,898,832,889,812,874],[824,785,822,781],[921,967,884,993,835,1014],[947,845,911,785,854,675,843,643],[921,967,918,953,890,913,867,898],[917,863,875,881,867,898],[917,863,872,778],[962,954,917,863],[947,845,917,863],[928,988,921,967],[962,954,921,967],[928,988,932,999],[928,988,954,975,966,962]],"s4":[[779,793,747,810],[781,797,748,815],[759,829,775,843],[781,797,779,793],[813,781,779,793],[813,785,781,797],[813,781,821,784,813,785],[832,784,813,785],[831,781,813,781],[832,784,825,784,831,781],[863,778,831,781],[868,780,832,784],[870,774,863,778],[863,778,869,776,868,780],[872,778,868,780],[876,776,871,774],[892,758,871,774],[896,762,872,778],[892,758,903,750],[896,762,896,756,892,758],[896,762,907,754],[907,754,900,757,903,750],[903,750,951,719],[907,754,955,725]],"s5":[[805,992,724,944,702,894],[957,721,866,779,801,785,755,807],[958,722,865,781,800,786,756,808],[799,988,805,992]],"built":[[787,688,793,714,819,730],[808,871,791,900,794,922,805,928,812,947,832,968,858,971,862,966,853,951],[816,861,808,870],[812,874,829,864],[819,730,833,743],[823,825,830,820,834,797],[825,787,834,797],[834,797,848,791],[837,879,832,889,860,939],[843,753,849,749],[848,791,859,785],[850,985,856,985],[860,946,853,951],[860,946,853,951],[894,991,904,1002,869,1019,855,1034],[856,805,879,793],[856,985,864,986],[858,972,889,989],[860,939,860,946],[860,939,860,946],[951,862,949,850,926,814,862,690],[875,713,884,709],[886,992,875,996],[879,995,887,991],[887,991,885,990],[886,992,889,992],[893,994,887,991],[887,991,889,989],[889,989,892,990],[889,989,918,969],[890,989,894,991],[894,991,909,999,919,995],[907,973,917,993,921,993],[913,881,924,902,923,915,946,960],[915,794,976,761],[921,993,928,988],[923,993,926,992],[928,966,935,964],[928,988,930,988],[930,989,928,988],[928,990,930,990],[933,991,930,989],[930,988,931,989]],"creeks":[[527,1044,573,1014,614,946,676,846,771,862,738,895,794,948,791,963,876,985],[217,857,271,888,320,872,343,839,372,821,427,823,481,772,534,784,588,762,631,757,670,735,724,753,747,751,777,716,831,695,827,715,861,702,870,686,923,629,912,593,983,531,1012,555,1047,571,1081,580,1104,601,1102,568]]},"segs":[{"zone":"north","pts":[877,923,873,925,872,926,871,927,870,929,869,930,866,934,866,934,864,935,859,938,859,938,857,934,857,933,856,932,855,931,855,930,853,927,851,923,851,923,850,921,850,921,848,917,847,915,846,914,846,913,845,913,845,912,843,910,842,907,841,906,840,904,839,901,839,901,838,900,838,900,838,900,838,899,838,899,837,899,837,898,836,897,835,895,835,894,834,893,834,892,833,891,832,890,832,890,832,889,832,888,833,887,833,886,833,886,834,885,834,884,835,882,837,879,837,879]},{"zone":"delcurto","pts":[837,879,836,877,836,876,835,874,835,874,834,873,833,871,833,870,832,869,830,865,830,865,830,865,829,863]},{"zone":"south","pts":[829,863,828,862,827,860,825,857,824,854,823,854,823,853,823,853,824,852,824,852,824,851,826,850,828,849,833,847,834,846,834,846,834,845,832,842,832,842,831,841,830,839,829,836,828,834,825,830,825,829,823,826,823,825,827,822,828,821,829,821,829,821,829,821,830,820,830,820,830,819,830,819,831,816,831,814,831,813,831,813,832,811,832,809,832,807,832,806,833,802,833,801,833,799,833,798,833,797,833,797,834,797,832,796,832,796,831,796,831,795,830,795,830,795,829,794,829,794,829,794,829,793,828,792,826,789,826,788,825,787,825,787,825,786,824,785,824,785,824,784,822,781,822,781,821,780,821,780,821,780,819,776,817,772,816,771,816,771,816,770,816,770,818,769,822,767,827,764,829,763,830,762,831,762,832,762,832,762,832,762,832,761,832,761,830,758]}],"labels":[["S Lamar Blvd",874,926],["Bluebonnet Ln",869,887],["Del Curto Rd",796,871],["Clawson Rd",798,828],["Ben White / US 290",784,787],["St. Elmo Rd",861,761]],"pins":[{"id":"c-dc-n","name":"Del Curto & Bluebonnet Ln","kind":"lane","x":837,"y":879,"opts":[2],"detail":"North end of the short two-way protected bike lane on Del Curto (Bluebonnet to Cinnamon Path). Tight 28-ft width for ~400 ft."},{"id":"c-dc-half","name":"Del Curto & Bluebonnet (Half closure)","kind":"half","x":837,"y":879,"opts":[4],"detail":"No-lane alternative: half closure stops cut-through drivers on Del Curto without removing parking, shifting +800 cars/day to Thornton."},{"id":"c-dc-s","name":"Del Curto & Cinnamon Path","kind":"lane","x":830,"y":865,"opts":[2],"detail":"South end of the Del Curto protected lane; route continues south on shared residential blocks."},{"id":"c-val","name":"Clawson & Valleyridge Dr","kind":"half","x":829,"y":836,"opts":[2,4],"detail":"Recommended half closure: blocks northbound cut-through entry into Clawson while keeping full two-way neighborhood access."},{"id":"c-bw","name":"Banister & Ben White Blvd","kind":"built","x":822,"y":781,"opts":[0,1,2,3,4],"detail":"Planned Banister protected bike lanes carry riders safely beneath US 290 / Ben White."},{"id":"c-stelmo","name":"Mount Vernon & St. Elmo Cir","kind":"half","x":830,"y":758,"opts":[2,4],"detail":"Recommended half closure: blocks northbound entry into Mount Vernon; connects to the 1,300-ft missing path along St. Elmo & Vinson."}]}};
+  </script>
+  <script src="../bikeways/gestures.js"></script>
+  <script src="../bikeways/report.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>

@@ -134,12 +134,11 @@ first_in_order,street,from,to,miles,cost_musd,treatment,council_district,txdot_s
 133,Metric Blvd,end,Northern Walnut Creek Trl,0.206,1.234,path behind curb or rebuild,7,0.0,False,3301,,,35.045
 134,E Koenig Ln,Airport Blvd,Clayton Ln,0.296,0.178,road diet,4,1.0,False,747,,US 290 from Airport to US 183,35.223
 135,W Slaughter Ln,Vinemont Dr,Barstow Ave,0.374,0.224,road diet,8,0.0,False,4694,,Slaughter Ln. from FM 1826 to Vertex Rd.,35.447
-136,Guadalupe St,W 41st St,W Guadalupe St,0.415,0.249,road diet,9,0.0,False,1148,,,35.696
-137,Enfield Rd,Kent Ln,Forest Trl,0.133,0.08,road diet,10,0.0,False,1141,,,35.776
-138,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.372,0.223,narrower travel lanes,5,0.0,False,264,,,36.0
-139,Vargas Rd,Porter St,E Riverside Dr,0.439,0.264,use a parking lane,3,0.0,False,3870 3871,,,36.263
-140,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.395,0.237,road diet,8,0.0,False,1236,,Walsh Tarlton from HW360 to Bee Caves Rd.,36.5
-141,Jollyville Rd,Argonne Forest Trl,Barrington Way,0.375,0.225,road diet,10,0.0,False,3974,,,36.725
-142,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.604,1.759,use a parking lane + path behind curb or rebuild,10,0.0,False,1166 2258,,,38.484
-143,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,0.0,False,1237,,,38.585
-144,Northgate Blvd,Research Blvd,W Rundberg Ln,0.399,0.239,cannot tell,4,0.0,True,196,,,38.824
+136,Enfield Rd,Kent Ln,Forest Trl,0.133,0.08,road diet,10,0.0,False,1141,,,35.527
+137,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.372,0.223,narrower travel lanes,5,0.0,False,264,,,35.751
+138,Vargas Rd,Porter St,E Riverside Dr,0.439,0.264,use a parking lane,3,0.0,False,3870 3871,,,36.014
+139,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.395,0.237,road diet,8,0.0,False,1236,,Walsh Tarlton from HW360 to Bee Caves Rd.,36.251
+140,Jollyville Rd,Argonne Forest Trl,Barrington Way,0.375,0.225,road diet,10,0.0,False,3974,,,36.476
+141,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.604,1.759,use a parking lane + path behind curb or rebuild,10,0.0,False,1166 2258,,,38.235
+142,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,0.0,False,1237,,,38.336
+143,Northgate Blvd,Research Blvd,W Rundberg Ln,0.399,0.239,cannot tell,4,0.0,True,196,,,38.575

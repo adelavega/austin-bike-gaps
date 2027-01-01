@@ -6,17 +6,17 @@
 
 **Prioritize the first $15M of [`one_list.csv`](one_list.csv)**—a mix of **46 targeted protected-lane gap closures** and **3 high-impact Neighborhood Bikeways** (East 5th, South 5th, and Bluebonnet/Clawson).
 
-For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$38.8M on protected lanes alone** (roughly 10,200 commuters on the same metric).
+For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$38.6M on protected lanes alone** (roughly 9,900 commuters on the same metric).
 
 | Cumulative Budget | Total Projects | Protected Lanes | Neighborhood Bikeways | Miles | Comfort Gain Index | New Easy Commuters | Share of ≤ 5 mi Commutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Completed + under construction only | — | — | — | — | — | — | 25.1% |
 | **$5M** | 22 | 21 | 1 | 9 | 14,842 | 8,082 | 31% |
 | **$10M** | 32 | 29 | 3 | 17 | 19,953 | 10,468 | 33% |
-| **$15M (Recommended Phase 1)** | 49 | 46 | 3 | 25 | 24,671 | 13,010 | 35% |
-| **$25M** | 75 | 70 | 5 | 35 | 30,442 | 15,919 | 38% |
-| **$40M** | 98 | 90 | 8 | 58 | 36,457 | 18,440 | 40% |
-| **Full List ($67.8M)** | 155 | 144 | 11 | 93 | 40,991 | 20,478 | 41% |
+| **$15M (Recommended Phase 1)** | 49 | 46 | 3 | 25 | 24,553 | 12,755 | 35% |
+| **$25M** | 74 | 69 | 5 | 35 | 30,209 | 15,624 | 37% |
+| **$40M** | 97 | 89 | 8 | 58 | 36,224 | 18,143 | 39% |
+| **Full List ($67.6M)** | 154 | 143 | 11 | 92 | 40,754 | 20,183 | 41% |
 
 ### How This Metric Differs from the Bike Plan Evaluation
 
@@ -31,9 +31,9 @@ For $15M, this combined package gives roughly **13,000 additional Austin commute
 
 | Strategy | New Easy Commuters ($15M) | New Easy Commuters ($40M) | Comfort Index ($15M) | Comfort Index ($40M) |
 |---|---:|---:|---:|---:|
-| **Combined Priority Plan (`one_list.csv`)** | **13,000** | **18,400** | **24,671** | **36,457** |
+| **Combined Priority Plan (`one_list.csv`)** | **12,800** | **18,100** | **24,553** | **36,224** |
 | Protected lanes + Neighborhood Bikeways merged without new gaps | 10,800 | 14,400 | 21,799 | 30,040 |
-| Protected-lane $40M list in its own order | 6,000 | 10,200 | 14,352 | 23,237 |
+| Protected-lane $40M list in its own order | 6,000 | 9,900 | 14,352 | 22,982 |
 | Neighborhood Bikeways alone | 4,500 | 4,600 *(all 11 = $15.6M)* | 8,251 | 8,442 |
 
 Two factors drive the improvement:
@@ -51,14 +51,14 @@ Two factors drive the improvement:
 | 19 | East 5th | $4.7M | 6 of 6 |
 | 25 | South 5th | $7.0M | 5 of 6 |
 | 26 | Bluebonnet & Clawson | $8.2M | 6 of 6 |
-| 69 | East 2nd | $22.7M | 3 of 6 |
-| 74 | Woodhue | $24.5M | 3 of 6 |
-| 90 | Northwest Hills to Jefferson | $33.6M | 1 of 6 |
-| 92 | Medical Parkway to Woodrow | $34.5M | 2 of 6 |
-| 95 | Wilson | $38.7M | 0 of 6 |
-| 108 | Tisdale to Grover | $50.4M | 0 of 6 |
-| 116 | Merriwood & Lunar | $53.2M | 0 of 6 |
-| 118 | Monroe | $54.5M | 0 of 6 |
+| 68 | East 2nd | $22.5M | 3 of 6 |
+| 73 | Woodhue | $24.3M | 3 of 6 |
+| 90 | Medical Parkway to Woodrow | $31.6M | 2 of 6 |
+| 91 | Northwest Hills to Jefferson | $34.3M | 1 of 6 |
+| 94 | Wilson | $38.4M | 0 of 6 |
+| 107 | Tisdale to Grover | $50.1M | 0 of 6 |
+| 115 | Merriwood & Lunar | $52.9M | 0 of 6 |
+| 117 | Monroe | $54.2M | 0 of 6 |
 
 South 5th misses the top $20M in only one sensitivity test: if traffic diverters are omitted, it drops to roughly $22M down the list.
 
@@ -117,15 +117,15 @@ Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st 
 ## Ranking Method & Key Limitations
 
 ### How the Combined Order Was Built
-1. **Backward elimination (preserving linked pairs):** Start with all 155 candidate projects built, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
+1. **Backward elimination (preserving linked pairs):** Start with all 154 candidate projects built, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
 2. **Local sequence refinement:** Re-order adjacent complementary projects on a 25% trip sample so paired links appear consecutively.
-3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (142 segments from the $40M list plus 24 newly added segments form 144 protected-lane projects), and shared crossings or streets are budgeted only once.
+3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (141 segments from the $40M list plus 24 newly added segments form 143 protected-lane projects), and shared crossings or streets are budgeted only once.
 
 ### Limitations
 - **Field verification needed:** All 24 newly added segments and the top 18 projects were checked against City records (none shows a completed protected lane), but none has been walked or inspected in the field.
 - **Short gap sensitivity:** Several top-ranked items are gaps of a few hundred feet; if underlying map tags are inaccurate at one of those spots, its rank will shift.
 - **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail for South 5th and five additional corridors).
 - **Planning-level costs:** Budgets reflect typical per-mile planning rates rather than project-specific engineering estimates.
-- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted.
+- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview.
 
 To rebuild the combined ranking from local pipeline data, follow the commands documented at the top of `src/atx_bike/greenways/together.py`.

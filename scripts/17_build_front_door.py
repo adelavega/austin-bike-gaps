@@ -65,7 +65,7 @@ PACKAGE_JSON = ROOT / "data" / "outputs" / "packages" / "final_package.json"
 UNIT = 2.0             # coordinate grid, meters
 LEN_UNIT = 0.2         # edge length grid, meters
 MARGIN_M = 4828.03     # crop margin around the city: a full 3 miles, so homes at the edge are not cut short
-REACH_M = 4828.03      # "nearby" = within 3 miles by the most direct street route
+REACH_M = 4828.03      # "nearby" = within 3 miles by the most direct street route, unless the visitor picks another range
 DETOUR = pp.DETOUR_MAX
 SNAP_M = 300.0         # how far a pin may be from its nearest calm street
 FRAGMENT_M = 150.0     # calm scraps shorter than this in total are never used as a starting street
@@ -831,6 +831,11 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
 .from b { font-weight: 600; }
 .linkish { border: 0; background: none; padding: 6px 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; font-size: 0.875rem; }
 
+.range { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.9375rem; }
+.range div { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.range button { min-height: 44px; border: 0; border-right: 1px solid var(--border); background: var(--background); font-weight: 500; font-size: 0.9375rem; }
+.range button:last-child { border-right: 0; }
+.range button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .nets { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .nets button { border: 0; border-right: 1px solid var(--border); background: var(--background); padding: 8px 3px 9px; text-align: center; min-width: 0; }
 .nets button:last-child { border-right: 0; }
@@ -879,7 +884,7 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
   .icon-btn:hover { color: var(--foreground); background: var(--card); }
   .map-btns button:hover { background: var(--card); }
   .btn:hover { background: var(--card); }
-  .nets button:not([aria-pressed="true"]):hover { background: var(--card); }
+  .nets button:not([aria-pressed="true"]):hover, .range button:not([aria-pressed="true"]):hover { background: var(--card); }
   .cat:not([aria-pressed="true"]):hover { background: var(--card); }
   .card:not([aria-pressed="true"]):hover { background: var(--card); }
 }
@@ -911,21 +916,21 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
 <header>
   <a class="brand" href="index.html">Austin Bike Gaps</a>
   <nav class="wide" aria-label="Site sections">
-    <a href="index.html">Overview</a>
-    <a href="evaluation.html">Bike Plan &amp; Gaps</a>
-    <a href="map.html">Street Map</a>
+    <a href="index.html">Spending Map</a>
+    <a href="evaluation.html">Bike Plan</a>
+    <a href="map.html">Gap Map</a>
     <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
-    <a href="spending-plan.html">Spending Plan</a>
+    <a href="spending-plan.html">Spending Details</a>
   </nav>
   <details class="menu">
     <summary>Pages</summary>
     <nav aria-label="Site sections, phone">
-      <a href="index.html">Overview</a>
-      <a href="evaluation.html">Bike Plan &amp; Gaps</a>
-      <a href="map.html">Street Map</a>
+      <a href="index.html">Spending Map</a>
+      <a href="evaluation.html">Bike Plan</a>
+      <a href="map.html">Gap Map</a>
       <a href="front-door.html" aria-current="page">From Your Door</a>
       <a href="neighborhood-bikeways.html">Neighborhood Bikeways</a>
-      <a href="spending-plan.html">Spending Plan</a>
+      <a href="spending-plan.html">Spending Details</a>
     </nav>
   </details>
   <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch to dark mode">
@@ -965,6 +970,8 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
 
     <div id="result" hidden>
       <div class="from"><span id="fromText"></span><button type="button" class="linkish" id="changeBtn">Change</button></div>
+      <div class="range"><span id="rangeLbl">Look within</span><div role="group" aria-labelledby="rangeLbl" id="range"></div></div>
+      <p class="small muted" id="rangeNote" hidden>Our map stops 3 miles past the city limits, so near the edge of Austin some places within 5 miles are missing.</p>
       <div class="nets" role="group" aria-label="Which network?" id="nets"></div>
       <p id="netNote" class="muted"></p>
       <p class="answer" id="answer" aria-live="polite"></p>
@@ -990,7 +997,7 @@ section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--borde
       <summary>How this works, and what it leaves out</summary>
       <ul class="small">
         <li><strong>Calm</strong> means traffic stress level 1 or 2: slow neighborhood streets, trails, and streets with protected bike lanes. Speed, lanes, traffic counts and bike facilities come from City of Austin, TxDOT and OpenStreetMap data. It is a model, not a survey of how each street feels.</li>
-        <li><strong>Nearby</strong> means within 3 miles by the most direct street route. A place counts as a calm ride away when the calm route is less than 30% longer than the direct one, the same rule as the rest of this site.</li>
+        <li><strong>Nearby</strong> means within 3 miles by the most direct street route, or whatever distance you pick. A place counts as a calm ride away when the calm route is less than 30% longer than the direct one, the same rule as the rest of this site.</li>
         <li><strong>The percentage</strong> is the average of seven shares: jobs, groceries, schools, parks, libraries, clinics and frequent bus stops. Each kind counts equally.</li>
         <li><strong>Missing links</strong> are pieces of fast street about 0.3 miles long. Each is tested on its own by re-running the routes from your spot. Short turn lanes at its ends come with it.</li>
         <li><strong>Likely too generous:</strong> the model lets you cross a busy street at any corner, and treats driveways and parking lots as calm. Hills, heat, pavement, one-way streets and how safe a crossing feels are not included, so real reach is often smaller. A separate path beside a highway, such as the finished parts along I-35, also counts as calm.</li>
@@ -1145,7 +1152,10 @@ const toXY = (lon, lat) => { const u = (lon - P.c[0]) * 4, v = (lat - P.c[1]) * 
 const toLL = (x, y) => { const u = (x - P.s[0]) * P.s[2], v = (y - P.s[1]) * P.s[2]; return [P.c[0] + poly(P.lon, u, v), P.c[1] + poly(P.lat, u, v)]; };
 
 // ---------------------------------------------------------------- shortest paths (typed-array binary heap)
-const INF = 0x3fffffff, DMAX = Math.floor(M.reach / M.len), CMAX = Math.floor(M.detour * M.reach / M.len);
+const INF = 0x3fffffff, RANGES = [1, 2, 3, 5];
+let DMAX = 0, CMAX = 0;                                  // how far counts as nearby, and how far a calm way around may run
+const setReach = mi => { const m = mi === 3 ? M.reach : mi * 1609.344; DMAX = Math.floor(m / M.len); CMAX = Math.floor(M.detour * m / M.len); };
+setReach(3);
 const HD = new Int32Array(1 << 19), HN = new Int32Array(1 << 19);
 let hs = 0;
 function push(d, n) { let i = hs++; while (i > 0) { const p = (i - 1) >> 1; if (HD[p] <= d) break; HD[i] = HD[p]; HN[i] = HN[p]; i = p; } HD[i] = d; HN[i] = n; }
@@ -1214,7 +1224,7 @@ const H = { on: false };                       // home: x, y, start, any, distri
 const dirD = new Int32Array(N), calmD = NETS.map(() => new Int32Array(N));
 const okN = NETS.map(() => new Uint8Array(N)), okG = NETS.map(() => new Uint8Array(NG)), nearG = new Uint8Array(NG);
 const totals = new Float64Array(NC), counts = NETS.map(() => new Float64Array(NC));
-const S = { net: 0, want: -1, sel: null, why: null };
+const S = { net: 0, want: -1, sel: null, why: null, range: 3 };
 const isOk = (c, d) => d <= DMAX && c < INF && (c < M.detour * d || c === d);
 
 function solveDirect() {
@@ -1914,7 +1924,10 @@ function paint() {
   $("netNote").textContent = NOTES[s];
   const v = pct(c, w), what = w < 0 ? "of nearby places are" : w === 0 ? "of nearby jobs are" : `of nearby ${CAT[M.cats[w]][2]} are`;
   $("answer").textContent = `${P0(v)}% ${what} a calm ride away ${NETWORDS[s]}.`;
-  $("answerSub").textContent = "Out of everything within 3 miles by street. Tap a row to see those places and rank links by them.";
+  $("range").innerHTML = RANGES.map(m => `<button type="button" data-m="${m}" aria-pressed="${m === S.range}">${m} mi</button>`).join("");
+  for (const b of $("range").children) b.onclick = () => setRange(+b.dataset.m);
+  $("rangeNote").hidden = S.range < 5;
+  $("answerSub").textContent = `Out of everything within ${S.range} mile${S.range === 1 ? "" : "s"} by street. Tap a row to see those places and rank links by them.`;
   $("cats").innerHTML = M.cats.map((k, i) => {
     const t = totals[i], a = c[i], z = counts[0][i], pc = t ? 100 * a / t : 0;
     return `<button type="button" class="cat" data-i="${i}" aria-pressed="${w === i}"><span>${CAT[k][0]}</span><span class="bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i>${s && t ? `<b style="left:calc(${(100 * z / t).toFixed(1)}% - 1px)"></b>` : ""}</span><span class="val num">${t ? `${short(a)} <small>of ${short(t)}</small>` : `<small>none nearby</small>`}</span></button>`;
@@ -1923,6 +1936,16 @@ function paint() {
   $("result").hidden = false;
 }
 function setNet(i) { if (i === S.net && !S.sel && !S.why) return; S.net = i; S.sel = null; S.why = null; paint(); paintPlaces(); legend(); if (!cache[i] || !cache[i].done) { cache[i] = null; paintLinks(); redraw(true); testLinks(i); } else { paintLinks(); } saveHash(); }
+
+/** Pick how far counts as nearby, then work everything out again from the same spot. */
+function setRange(mi) {
+  if (mi === S.range) return;
+  S.range = mi; setReach(mi);
+  if (!H.on) return;
+  const y = $("panel").scrollTop, had = document.activeElement && document.activeElement.closest("#range");
+  setHome(H.x, H.y); $("panel").scrollTop = y;
+  if (had) $("range").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+}
 
 function districtOf(x, y) {
   for (const d of DIST) { let k = false; for (const r of d.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) k = !k; if (k) return d.d; }
@@ -1972,12 +1995,13 @@ function setHome(x, y, o) {
 }
 
 // ---------------------------------------------------------------- shareable address
-const hashText = () => { const [lon, lat] = toLL(H.x, H.y); return `#at=${lat.toFixed(3)},${lon.toFixed(3)}` + (S.net ? "&net=" + NETS[S.net] : "") + (S.want >= 0 ? "&want=" + M.cats[S.want] : ""); };
+const hashText = () => { const [lon, lat] = toLL(H.x, H.y); return `#at=${lat.toFixed(3)},${lon.toFixed(3)}` + (S.range !== 3 ? "&mi=" + S.range : "") + (S.net ? "&net=" + NETS[S.net] : "") + (S.want >= 0 ? "&want=" + M.cats[S.want] : ""); };
 function saveHash() { if (H.on) try { history.replaceState(null, "", hashText()); } catch (e) {} }
 function readHash() {
   const q = {}; for (const kv of location.hash.slice(1).split("&")) { const i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = kv.slice(i + 1); }
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.at || "");
   if (!m) return false;
+  S.range = RANGES.includes(+q.mi) ? +q.mi : 3; setReach(S.range);
   S.net = Math.max(0, NETS.indexOf(q.net)); S.want = M.cats.indexOf(q.want);
   const p = toXY(+m[2], +m[1]);
   if (!(p[0] > 0 && p[1] > 0 && p[0] < M.w && p[1] < M.h)) return false;
@@ -2061,7 +2085,7 @@ if (!readHash()) redraw(true);
 $("boot").hidden = true;
 timing.ready = performance.now();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redraw(true));
-window.FrontDoor = { M, H, S, U, NETS, counts, totals, cache, timing, setHome, toXY, toLL, NX, NY, okN, dirD, calmD, explain, tops, testLinks, pct, linkName, N, E, view: () => ({ x: V.x, y: V.y, k: V.s }), toScreen: (x, y) => [(x - V.x) * V.s + cw / 2, (V.y - y) * V.s + ch / 2] };
+window.FrontDoor = { M, H, S, U, NETS, counts, totals, cache, timing, setHome, setRange, toXY, toLL, NX, NY, okN, dirD, calmD, explain, tops, testLinks, pct, linkName, N, E, view: () => ({ x: V.x, y: V.y, k: V.s }), toScreen: (x, y) => [(x - V.x) * V.s + cw / 2, (V.y - y) * V.s + ch / 2] };
 
 })();
 </script>

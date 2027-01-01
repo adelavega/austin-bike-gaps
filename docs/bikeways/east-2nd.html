@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="East 2nd Neighborhood Bikeway: Waller St to Pleasant Valley Rd. Map, costs and what to build." />
+  <title>Austin Bike Gaps: East 2nd Neighborhood Bikeway</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
+    @media (max-width: 639px) {
+      .proj-table, .proj-table tbody { display: block; }
+      .proj-table thead { display: none; }
+      .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
+      .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
+      .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
+      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
+      .proj-table td[data-unit]::after { content: attr(data-unit); }
+      .proj-table td.total { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="../index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="../index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Map</span></a>
+        <a href="../evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Bike Plan</a>
+        <a href="../map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="../spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Details</span><span class="hidden md:inline">Spending Details</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 11 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 5 of 11</span>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+    <section class="space-y-8">
+      <div class="space-y-2.5 max-w-[70ch]">
+        <div class="text-[15px] font-semibold" style="color:var(--success)">Neighborhood Bikeway &middot; 1.3 miles &middot; Waller St to Pleasant Valley Rd (East Cesar Chavez, Holly)</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">East 2nd</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Slow 1.3 miles of street. No new crossings.</p>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">1.3 mi</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">1.3 miles to build</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$0.9M</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">New easy commutes</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">+340</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">If built on its own</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#68</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $40M. <a href="../index.html#p68" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
+          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
+            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+          </div>
+          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Needs slowing</span>
+        </div>
+      </div>
+
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Traffic and crossings</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>Estimated cars a day: E 2nd St 1,810.</li>
+            <li>Highest City or state count: E 2nd St 2,920 (2010).</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Know before building</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>East 2nd carried 2,900 cars a day in 2010. With traffic diverters, it would do about twice as much as a protected lane on Cesar Chavez beside it.</li>
+            <li>We have not modeled this street block by block yet. The price allows for about 3 traffic diverters. Where they go, and whether speed cushions alone would do, needs a closer look like the one on South 5th.</li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
+        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
+          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+        </summary>
+        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Half closure</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+          </div>
+        </div>
+      </details>
+
+    </section>
+
+    <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
+      <a href="../bikeways/bluebonnet-and-clawson.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline ">&larr; Bluebonnet and Clawson</a>
+      <a href="../bikeways/east-5th.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline text-right">East 5th &rarr;</a>
+    </nav>
+
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../index.html" class="hover:text-[var(--foreground)] nav-tr">Spending Map</a>
+        <a href="../evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+        <a href="../map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="../spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+const NB = {"key":"route","plan":null,"map":{"grid":{"bbox":[1002,885,1189,1014],"s1":[[992,917,1002,913],[995,920,1002,913],[1002,913,997,902],[1003,905,998,892],[998,892,1003,890],[1003,890,1001,886],[1001,886,1018,886],[1002,913,1007,913],[1003,905,1008,899],[1008,899,1004,891],[1004,891,1009,889],[1009,912,1004,907],[1004,907,1011,905],[1011,905,1009,901],[1009,901,1022,895],[1009,915,1015,912],[1018,886,1010,876],[1013,909,1011,905],[1011,892,1021,892],[1015,901,1024,897],[1024,897,1026,892,1018,886],[1021,892,1018,886],[1018,911,1024,904],[1018,945,1023,943],[1022,932,1025,936],[1028,900,1024,897],[1027,954,1031,952],[1028,941,1046,934],[1028,959,1032,957],[1028,935,1034,933],[1029,947,1031,952],[1029,964,1034,962],[1031,952,1032,957],[1032,969,1034,974],[1032,957,1034,962],[1032,957,1042,953],[1034,974,1035,979],[1034,974,1039,972],[1034,962,1039,972],[1034,962,1054,955],[1035,979,1037,984],[1035,979,1040,977],[1039,972,1040,977],[1039,972,1043,970],[1039,922,1047,924],[1039,922,1037,928,1046,930],[1043,999,1039,989],[1039,946,1047,943],[1040,977,1048,997],[1040,977,1045,975],[1041,950,1049,947],[1041,965,1043,970],[1041,1005,1047,1004,1049,1009],[1042,890,1047,882],[1043,955,1053,951],[1043,970,1045,975],[1043,970,1053,966],[1045,1010,1049,1009],[1045,975,1049,986],[1045,975,1055,971],[1046,930,1046,934],[1047,924,1046,930],[1046,934,1049,942],[1046,934,1081,921],[1047,943,1049,947],[1047,924,1052,923],[1048,885,1053,883],[1049,942,1051,946],[1053,995,1050,988],[1050,997,1051,1002],[1051,1002,1052,1007],[1051,1002,1058,999],[1051,961,1053,966],[1051,946,1053,951],[1051,946,1060,943],[1052,978,1057,976],[1052,1007,1053,1012],[1052,1007,1059,1005],[1053,951,1054,955],[1053,951,1062,947],[1053,966,1055,971],[1053,966,1058,965],[1053,1013,1060,1010],[1054,955,1056,959],[1054,955,1063,951],[1055,971,1057,976],[1055,971,1060,970],[1056,960,1058,965],[1057,994,1058,999],[1057,976,1062,974],[1058,965,1060,970],[1058,965,1067,961],[1058,999,1059,1005],[1058,999,1065,997],[1059,982,1063,992],[1059,1005,1060,1010],[1059,1005,1066,1002],[1059,941,1085,931],[1060,970,1062,974],[1060,970,1064,968],[1060,1010,1061,1015],[1060,1010,1067,1007],[1061,946,1087,936],[1062,974,1070,994],[1062,974,1066,973],[1063,951,1089,941],[1063,1014,1065,1018],[1064,908,1070,900],[1064,991,1065,997],[1064,916,1066,921],[1064,968,1066,973],[1064,968,1084,960],[1065,997,1066,1002],[1066,1002,1067,1007],[1066,1002,1072,999],[1072,988,1066,973],[1066,973,1076,969],[1067,996,1071,996],[1067,1007,1070,1016],[1068,915,1070,919],[1070,1006,1071,1011],[1070,1006,1074,1005],[1070,919,1078,916],[1072,999,1074,1005],[1074,1005,1076,1009],[1076,969,1098,960],[1076,911,1078,916],[1081,996,1077,998],[1079,1012,1078,1020],[1079,991,1084,989],[1079,916,1081,921],[1079,916,1086,913],[1081,921,1085,931],[1081,921,1088,918],[1082,955,1084,960],[1082,984,1084,989],[1082,998,1087,996],[1083,1007,1085,1013],[1083,972,1088,987],[1084,960,1093,956],[1084,908,1086,913],[1084,989,1086,994],[1084,989,1088,987],[1085,931,1087,936],[1085,931,1091,928],[1086,913,1088,918],[1086,913,1101,907],[1086,994,1090,992],[1087,936,1089,941],[1087,936,1093,933],[1088,999,1092,1009],[1088,918,1091,928],[1088,918,1101,913],[1088,897,1090,907],[1088,987,1090,992],[1089,941,1091,946],[1089,941,1095,938],[1089,946,1093,956],[1090,992,1094,1002],[1091,1015,1092,1009],[1091,928,1093,933],[1091,928,1104,923],[1093,956,1098,954],[1093,933,1095,938],[1093,933,1106,928],[1094,945,1098,954],[1094,1008,1096,1015],[1094,1008,1098,1007],[1095,938,1097,943],[1095,938,1108,934],[1096,921,1102,918],[1098,954,1103,953],[1098,1007,1101,1017],[1098,1007,1102,1005],[1098,960,1109,956],[1098,983,1104,982],[1099,943,1103,953],[1100,1000,1102,1005],[1100,988,1106,986],[1102,1005,1106,1017,1104,1029],[1102,992,1108,991],[1102,918,1104,923],[1103,953,1107,951],[1103,996,1109,993],[1104,998,1110,996],[1104,923,1106,928],[1104,982,1106,986],[1104,982,1110,980],[1106,1002,1111,1000],[1106,986,1108,991],[1106,986,1112,985],[1106,928,1108,934],[1106,928,1114,925],[1106,949,1111,947],[1107,1006,1113,1004],[1108,991,1114,989],[1108,952,1113,950],[1108,934,1114,947,1122,947],[1108,934,1116,930],[1108,1010,1115,1011],[1109,955,1114,953],[1110,996,1111,1000],[1110,996,1116,993],[1110,958,1115,956],[1110,980,1112,985],[1110,980,1118,978],[1111,1000,1113,1004],[1111,1000,1118,998],[1112,985,1114,989],[1112,985,1117,983],[1113,1004,1119,1002],[1113,950,1122,947],[1114,1007,1120,1007],[1114,925,1116,930],[1114,925,1119,923],[1114,953,1123,949],[1115,971,1130,971,1122,975],[1115,956,1124,952],[1116,993,1122,997],[1116,993,1118,998],[1117,988,1116,993],[1116,930,1118,935],[1116,930,1127,926],[1117,983,1117,988],[1117,919,1119,923],[1117,983,1122,986],[1118,978,1117,983],[1119,1012,1118,1020],[1118,998,1119,1002],[1118,978,1124,981],[1119,973,1118,978],[1119,990,1124,993],[1122,986,1119,990],[1119,918,1121,922],[1119,1002,1120,1007],[1120,1001,1124,1003],[1122,997,1120,1001],[1121,922,1125,921],[1122,986,1127,988],[1124,981,1122,986],[1122,947,1127,945],[1124,993,1122,997],[1123,949,1128,948],[1124,917,1125,921],[1124,981,1129,984],[1126,977,1124,981],[1124,952,1129,950],[1124,993,1130,996],[1127,988,1124,993],[1125,921,1127,926],[1125,921,1132,919],[1126,1004,1129,1006],[1127,944,1133,941],[1127,988,1132,991],[1129,984,1127,988],[1127,926,1133,941],[1127,926,1133,924],[1128,1000,1132,1002],[1128,1000,1124,1006,1128,1008],[1130,996,1128,1000],[1128,966,1144,960],[1129,949,1135,946],[1129,978,1135,976],[1129,984,1135,987],[1131,980,1129,984],[1130,996,1135,999],[1132,991,1130,996],[1132,919,1133,924],[1132,919,1139,918],[1132,991,1137,994],[1133,959,1142,955],[1133,941,1135,946],[1133,941,1151,934],[1133,924,1135,928],[1133,924,1140,922],[1135,987,1139,989],[1137,983,1135,987],[1135,946,1145,942],[1136,949,1146,944],[1136,967,1145,964],[1146,1000,1145,1008,1136,1007],[1136,1007,1136,1014,1148,1018],[1146,1000,1136,1007],[1139,975,1148,971],[1142,955,1144,960],[1144,960,1145,964],[1145,986,1159,981],[1145,964,1148,971],[1145,942,1152,939],[1153,1001,1146,1000],[1147,924,1151,934],[1148,971,1152,967],[1156,1012,1148,1018],[1151,1009,1149,1014],[1150,990,1160,984],[1151,934,1152,939],[1151,934,1155,933],[1151,1009,1156,1012],[1151,922,1155,933],[1152,1002,1156,1012],[1152,939,1155,944],[1152,939,1157,938],[1155,933,1157,938],[1155,933,1162,929],[1155,998,1160,1008],[1160,1008,1156,1012],[1157,938,1159,943],[1157,938,1166,932],[1159,966,1167,963],[1159,971,1169,968],[1159,981,1173,976],[1160,984,1162,988],[1164,1005,1160,1008],[1161,976,1171,972],[1163,994,1163,998],[1167,963,1169,968],[1167,963,1183,956],[1169,968,1171,972],[1169,968,1178,964],[1169,954,1181,950],[1170,985,1174,994],[1171,972,1173,976],[1171,972,1180,968],[1173,976,1182,973],[1173,926,1175,931],[1174,994,1177,1004],[1174,994,1178,992],[1174,983,1178,992],[1175,931,1180,947],[1175,931,1186,927],[1178,992,1180,997,1185,996],[1178,992,1183,990],[1180,947,1186,944],[1181,950,1183,956],[1181,984,1183,990],[1182,921,1209,913,1212,922],[1182,1003,1185,1010],[1183,990,1185,996],[1183,990,1188,989],[1185,933,1189,943],[1185,996,1198,990],[1186,944,1191,953],[1187,955,1191,966,1199,968,1191,953],[1187,955,1191,953],[1189,943,1194,941]],"s2":[[1017,907,1001,872],[1015,952,1019,964],[1016,938,1011,940,1015,952],[1015,952,1020,950],[1019,964,1014,966,1015,970],[1015,970,1020,969],[1016,938,1020,950],[1025,922,1016,938],[1019,964,1020,969],[1020,950,1021,954],[1020,950,1038,943],[1020,969,1025,967],[1035,921,1025,922],[1033,922,1038,943],[1035,985,1052,978],[1035,921,1049,914],[1037,990,1054,983],[1037,1007,1041,1005],[1038,995,1056,988],[1038,943,1052,978],[1038,943,1058,936],[1046,1021,1073,1011],[1049,914,1058,936],[1049,914,1064,908,1071,913],[1052,978,1054,983],[1054,983,1056,988],[1054,983,1073,976],[1056,988,1058,993],[1056,988,1075,981],[1058,936,1067,961],[1058,936,1067,932],[1063,922,1067,932],[1067,961,1073,976],[1067,961,1077,957],[1067,932,1077,957],[1067,932,1077,928],[1073,1011,1069,1034],[1071,913,1077,928],[1071,913,1089,907,1096,921],[1073,1011,1085,1013],[1073,1011,1085,1006],[1073,976,1075,981],[1073,976,1092,968],[1075,981,1085,1006],[1075,981,1095,974],[1077,957,1081,967],[1077,957,1087,953],[1077,928,1087,953],[1077,928,1096,921],[1085,1006,1104,998],[1085,1013,1111,1018],[1085,1013,1087,1037],[1087,953,1092,968],[1087,953,1106,946],[1092,968,1095,974],[1092,968,1111,961],[1095,974,1104,998],[1095,974,1113,966],[1096,921,1106,946],[1104,998,1111,1018],[1106,946,1111,961],[1106,946,1125,939],[1111,961,1130,954],[1111,961,1113,966],[1113,966,1132,959],[1113,966,1116,973],[1119,923,1125,939],[1120,973,1138,983],[1138,983,1137,994,1122,1020],[1125,939,1130,954],[1125,939,1162,921],[1130,971,1138,983],[1130,954,1141,982],[1130,954,1169,939],[1141,982,1153,991],[1153,991,1166,1009],[1153,991,1184,979],[1162,921,1169,939],[1166,1009,1179,1034],[1166,1009,1192,999],[1169,939,1184,979],[1169,939,1188,931],[1183,921,1188,931],[1184,979,1192,999],[1184,979,1201,973],[1188,931,1209,969],[1188,931,1212,922]],"s3":[[978,947,1010,911,1054,884,1093,820],[992,944,1005,977],[996,1008,1003,1006],[996,985,1002,983],[998,1013,1005,1011],[998,990,1003,989],[1000,996,1005,994],[1000,978,1002,983],[1000,978,1005,977],[1001,1001,1003,1006],[1001,1001,1007,999],[1002,983,1003,989],[1002,983,1007,982],[1003,1006,1005,1011],[1003,1006,1008,1004],[1003,989,1005,994],[1003,989,1009,987],[1005,1011,1006,1016],[1005,1011,1010,1009],[1005,994,1007,999],[1005,994,1010,992],[1005,977,1007,982],[1005,977,1016,973],[1007,999,1008,1004],[1007,999,1012,997],[1007,982,1009,987],[1008,1004,1010,1009],[1008,1004,1013,1003],[1009,987,1010,992],[1010,1009,1011,1015],[1010,1009,1015,1008],[1010,992,1012,997],[1010,992,1015,991],[1011,1015,1017,1013],[1012,997,1013,1003],[1012,997,1017,996],[1013,1003,1015,1008],[1013,1003,1019,1001],[1015,1008,1017,1013],[1015,1008,1020,1006],[1015,991,1017,996],[1015,991,1021,989],[1016,973,1019,984],[1016,973,1021,972],[1017,1013,1018,1018],[1017,1013,1022,1011],[1017,996,1019,1001],[1017,996,1022,994],[1019,1001,1020,1006],[1019,1001,1024,999],[1019,984,1021,989],[1019,984,1029,981],[1020,1006,1022,1011],[1020,1006,1025,1005],[1021,989,1022,994],[1021,989,1026,988],[1021,972,1022,977],[1021,972,1142,926],[1022,1011,1023,1017],[1022,1011,1027,1010],[1022,994,1024,999],[1022,994,1027,993],[1024,999,1025,1005],[1024,999,1029,998],[1025,1005,1027,1010],[1025,1005,1030,1003],[1026,988,1027,993],[1026,988,1031,986],[1027,1010,1028,1015],[1027,1010,1037,1007],[1027,993,1029,998],[1027,993,1032,991],[1028,1015,1039,1012],[1029,998,1030,1003],[1029,998,1038,995],[1030,1003,1096,979,1157,966],[1142,926,1135,894,1093,820],[1157,966,1163,991,1150,1004,1137,1035,1125,1044],[1142,926,1157,966],[1142,926,1161,919,1214,918],[1157,966,1223,923]],"s4":[[1028,920,1032,873,958,727],[1031,919,1036,872,964,725],[1026,930,1021,954,1030,984],[1026,930,1028,920],[1028,920,1026,930],[1029,927,1027,954,1034,982],[1031,919,1029,927],[1031,919,1029,927],[1030,984,1032,989],[1032,989,1038,1008],[1032,989,1036,987],[1034,982,1036,987],[1036,987,1042,1007],[1038,1008,1049,1044],[1042,1007,1053,1043]],"s5":[[1030,978,1024,950,1035,877,958,722],[959,722,1035,876,1024,950,1030,978],[960,722,1035,874,1025,955,1054,1055],[1030,978,1050,1042],[1030,978,1050,1042]],"built":[[1003,967,990,976],[992,992,1003,989],[996,945,1009,919],[1000,978,1003,989],[1003,967,1003,971],[1003,989,1005,994],[1003,989,1009,987],[1006,961,1004,963],[1005,966,1004,967],[1004,967,1006,967],[1005,994,1030,1074],[1005,964,1005,966],[1005,964,1005,966],[1005,964,1006,961],[1005,977,1009,987],[1006,967,1009,966],[1028,918,1011,936,1006,961],[1007,958,1006,960],[1009,966,1007,959],[1007,917,1010,918],[1009,987,1010,992],[1009,987,1010,992],[1009,919,1029,908],[1012,972,1009,966],[1010,992,1083,972],[1010,992,1036,1072],[1012,972,1011,974],[1026,985,1012,972],[1025,987,1024,983],[1026,988,1030,1003],[1026,985,1026,986],[1030,908,1028,917],[1031,917,1028,918],[1029,899,1029,908],[1029,908,1034,906],[1034,906,1031,917],[1032,918,1032,921],[1049,909,1032,917],[1034,906,1037,897],[1034,906,1059,892],[1036,904,1037,897],[1037,897,1041,896],[1049,914,1049,909],[1085,897,1077,896,1049,909],[1065,956,1049,914],[1059,892,1054,886],[1059,892,1076,884],[1066,889,1064,881],[1073,1011,1115,1019],[1083,972,1079,962],[1083,972,1092,968],[1114,914,1098,897,1088,893,1085,897],[1085,897,1092,909,1099,908],[1095,974,1096,979],[1099,987,1096,979],[1097,979,1098,982],[1098,983,1100,988],[1099,908,1105,917],[1105,917,1114,914],[1114,914,1129,913],[1117,873,1124,874,1130,888],[1119,923,1125,939],[1122,867,1132,887],[1125,938,1132,959],[1125,1014,1130,1020],[1129,913,1137,916],[1129,913,1134,912],[1130,888,1134,896],[1130,888,1132,887],[1132,887,1136,895],[1133,959,1141,982],[1137,900,1134,896],[1136,907,1136,905],[1137,916,1136,907],[1137,903,1137,900],[1137,895,1138,903],[1137,951,1223,917,1237,908,1244,895],[1137,916,1137,904],[1137,916,1138,918],[1138,1023,1133,1009,1147,995],[1141,905,1138,903],[1139,904,1140,918],[1139,918,1141,926],[1139,904,1141,905],[1140,918,1142,926],[1158,901,1155,907,1141,905],[1141,871,1152,882,1157,895],[1141,982,1149,989],[1142,863,1162,885,1163,894],[1149,989,1147,995],[1149,989,1159,995],[1153,953,1172,960],[1155,894,1157,895],[1157,895,1159,895],[1157,895,1158,901],[1160,895,1158,901],[1159,995,1179,1034,1219,1043,1248,1041],[1160,895,1161,894],[1162,894,1160,895],[1163,960,1167,963],[1166,895,1163,894],[1163,894,1166,895],[1166,895,1168,895],[1205,879,1201,891,1191,897,1178,899,1166,895],[1166,962,1177,958],[1177,958,1178,962],[1179,962,1190,966]],"creeks":[[1151,1053,1148,1020,1130,1010,1144,979,1166,982,1311,986,1370,981],[1086,1300,1082,1220,1068,1170,1037,1119,1040,1084,1039,1066,1030,993,1005,962]]},"segs":[{"zone":"build","pts":[1143,931,1124,938,1118,941,1100,948,1048,968]}],"labels":[["E 2nd St",1096,950],["E 7th St",1083,984],["E 5th St",1134,952],["N Interstate 35",1028,977],["Holly St",1065,933],["Comal St",1067,961],["Waller St",1044,958]],"pins":[]}};
+  </script>
+  <script src="../bikeways/gestures.js"></script>
+  <script src="../bikeways/report.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>

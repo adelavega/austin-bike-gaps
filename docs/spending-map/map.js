@@ -1,0 +1,188 @@
+/* The spending map on the landing page. Data comes from data.js (scripts/20_build_spending_map.py); streets.js adds detail when zoomed in. */
+(() => {
+"use strict";
+const $ = i => document.getElementById(i), NS = "http://www.w3.org/2000/svg";
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const num = n => n.toLocaleString("en-US"), usd = c => c < 0.995 ? `$${Math.round(c * 1000)}k` : `$${c.toFixed(1)}M`;
+const L = D.list, G = D.gaps, T = D.t, svg = $("map"), ALL = 999;
+let cap = 15, sel = null;                                   // sel: {k: "p" project or "g" gap, i: index}
+
+svg.innerHTML = `<path class="city" d="${D.city}"/><path class="lake" d="${D.lake}"/><path class="fw" transform="scale(.1)" d="${D.fw}"/><g class="tiles"></g>`
+  + `<g transform="scale(.1)">${G.map(g => `<path class="g" d="${g.p}"/>`).join("")}${L.map((r, i) => r.e ? `<path class="s q e" data-e="${i}" d="${r.e}"/>` : "").join("")}`
+  + `${L.map((r, i) => `<path id="s${i}" d="${r.p}"/>`).join("")}<path class="halo" id="halo"/><path class="sel" id="sel"/><path id="selTop"/></g>`
+  + Object.entries(D.at).map(([k, p]) => `<text class="pl" x="${p[0]}" y="${p[1]}">${esc(k)}</text>`).join("") + `<g id="streetNames"></g>`
+  + L.map(r => `<text class="nm${r.k === "q" ? " q" : ""}">${esc(r.s)}</text>`).join("") + `<text class="nm" id="gapName" style="fill:var(--sm-gap)"></text>`;
+
+// ---- the view: center x and y in map units (10 m each), and k map units per screen pixel. k0 shows the whole city
+const V = { x: D.w / 2, y: D.h / 2, k: 0 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const names = [...svg.querySelectorAll(".nm:not(#gapName)")], places = [...svg.querySelectorAll(".pl")], layer = svg.querySelector(".tiles"), byLength = L.map((r, i) => i).sort((a, b) => L[b].m - L[a].m);
+let tiles = [], W = 0, H = 0, k0 = 1, aim = null, frame = 0, soon = 0;
+const inside = v => { v.k = clamp(v.k, 0.4, k0); const f = 1 - v.k / k0, a = f * (D.w / 2 + W * v.k * 0.3), b = f * (D.h / 2 + H * v.k * 0.3); v.x = clamp(v.x, D.w / 2 - a, D.w / 2 + a); v.y = clamp(v.y, D.h / 2 - b, D.h / 2 + b); return v; };
+const pool = [];
+function paint() {
+  if (!W) return;
+  const { x, y, k } = V, near = k < k0 * 0.98;
+  svg.setAttribute("viewBox", [x - W * k / 2, y - H * k / 2, W * k, H * k].map(n => n.toFixed(2)).join(" "));
+  svg.classList.toggle("z", near);
+  $("zin").disabled = k <= 0.401; $("zout").disabled = !near;
+  if ($("whole")) $("whole").hidden = !near && !sel;
+  // closer in, detailed streets appear one 3 km tile at a time
+  const fine = tiles.length && k < k0 * 0.6, small = k < 2.6, seen = [];
+  tiles.forEach(t => {
+    const [a, b, c, d] = t.b, on = fine && c > x - W * k / 2 && a < x + W * k / 2 && d > y - H * k / 2 && b < y + H * k / 2;
+    if (on) {
+      seen.push(t);
+      if (!t.g) { t.g = document.createElementNS(NS, "g"); t.g.innerHTML = ["l", "m"].map(c => t[c] ? `<path class="${c}" transform="scale(${c === "l" ? 0.2 : 0.1})" d="${t[c]}"/>` : "").join(""); t.side = t.g.querySelector(".l"); layer.append(t.g); }
+      if (t.side) t.side.style.display = small ? "" : "none";
+    }
+    if (t.g) t.g.style.display = on ? "" : "none";
+  });
+  // names: the picked line, then places, then the list, then other streets, each only where it has room
+  const used = [[W - 66, 0, W, 112], [0, H - 22, 190, H]];
+  const fits = (cx, cy, n) => {
+    const w = n * 3.9 + 4; let px = (cx - x) / k; px = clamp(px + W / 2, 0, W) === px + W / 2 ? clamp(px + W / 2, w, Math.max(w, W - w)) : -1e4;
+    const py = (cy - y) / k + H / 2, b = [px - w, py - 15, px + w, py + 5];
+    if (px < 0 || b[1] < 0 || b[3] > H || used.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return null;
+    used.push(b); return x + (px - W / 2) * k;
+  };
+  const put = (t, at, ty) => { t.style.display = at == null ? "none" : ""; if (at != null) { t.setAttribute("font-size", 13 * k); t.setAttribute("x", at); t.setAttribute("y", ty); } };
+  const gn = $("gapName"); put(gn, null);
+  if (sel && sel.k === "g") { const g = G[sel.i], t = g.s.replace(/ \(.*/, ""); gn.textContent = t; put(gn, fits(g.o[0], g.o[1] - 11 * k, t.length), g.o[1] - 11 * k); }
+  const mine = sel && sel.k === "p" ? sel.i : -1;
+  if (mine >= 0) put(names[mine], fits(L[mine].o[0], L[mine].o[1] - 11 * k, L[mine].s.length), L[mine].o[1] - 11 * k);
+  places.forEach(t => { t.p = t.p || [+t.getAttribute("x"), +t.getAttribute("y")]; put(t, near && k < 1.4 ? null : near ? fits(...t.p, t.textContent.length) : t.p[0], t.p[1]); });
+  byLength.forEach(i => { if (i === mine) return; const o = L[i].o, ty = o[1] - 11 * k; put(names[i], k < k0 * 0.6 && L[i].r <= cap ? fits(o[0], ty, L[i].s.length) : null, ty); });
+  let n = 0; const listed = new Set(L.filter((r, i) => names[i].style.display === "").map(r => r.s));
+  if (fine && k < 3.4) for (const t of seen) for (const [s, a, b, big] of t.n) {
+    if (listed.has(s) || !big && k > 1) continue;
+    const at = fits(a, b - 3 * k, s.length); if (at == null) continue; listed.add(s);
+    const e = pool[n] || (pool[n] = $("streetNames").appendChild(document.createElementNS(NS, "text"))); n++;
+    e.setAttribute("class", "st"); if (e.textContent !== s) e.textContent = s; put(e, at, b - 3 * k);
+  }
+  for (; n < pool.length; n++) pool[n].style.display = "none";
+}
+window.addStreets = t => { tiles = t; paint(); };
+const paintSoon = () => { if (!soon) soon = requestAnimationFrame(() => { soon = 0; paint(); }); };
+const halt = () => { cancelAnimationFrame(frame); aim = null; };
+function go(x, y, k) {
+  halt(); const b = inside({ x, y, k }); if (still() || !W) { Object.assign(V, b); return paint(); }
+  const a = { ...V }, t0 = performance.now(); aim = b;
+  const step = t => { const q = clamp((t - t0) / 280, 0, 1), e = 1 - (1 - q) ** 3, k = a.k * (b.k / a.k) ** e, f = Math.abs(a.k - b.k) < 1e-6 ? e : (a.k - k) / (a.k - b.k); Object.assign(V, q < 1 ? { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, k } : b); paint(); if (q < 1) frame = requestAnimationFrame(step); else aim = null; };
+  frame = requestAnimationFrame(step);
+}
+/** The view that zooms by f and keeps the point px, py on the screen where it is. */
+const zoomed = (v, px, py, f) => { const k = clamp(v.k / f, 0.4, k0), d = v.k - k; return inside({ x: v.x + (px - W / 2) * d, y: v.y + (py - H / 2) * d, k }); };
+const zoomTo = (f, px = W / 2, py = H / 2) => { const v = zoomed(aim || V, px, py, f); go(v.x, v.y, v.k); };
+const city = () => go(D.w / 2, D.h / 2, k0);
+function size() { const all = !W || V.k > k0 * 0.98; W = svg.clientWidth; H = svg.clientHeight; if (!W) return; k0 = Math.max(D.w / W, D.h / H) * 1.03; if (all) V.k = k0; halt(); inside(V); paint(); }
+
+// ---- what is on the map at this budget, and the card under it
+const span = r => !r.a && !r.b ? "" : r.b === "end" || r.a === "end" ? `Near ${r.a === "end" ? r.b : r.a}` : r.a === r.b ? `Near ${r.a}` : `${r.a} to ${r.b}`;
+const WORK = { "posts or curb on existing lane": "posts or curb on the painted lane", "narrower travel lanes": "narrower car lanes to make room", "path behind curb or rebuild": "a path behind the curb, or a rebuild", "speed limit or calming": "a lower speed limit or traffic calming", "use a parking lane": "protected lanes in place of a parking lane", "cannot tell": "treatment not known yet, placeholder price" };
+const work = r => { const t = r.k === "q" ? r.t : r.t.split(" + ").map(x => WORK[x] || x).join(", "); return t[0].toUpperCase() + t.slice(1) + (/[.?]$/.test(t) ? "" : "."); };
+const REPORT = { "South 5th": "south-5th/" };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const stage = r => r.r <= 15 ? "In the first $15M" : r.r <= 40 ? "In the first $40M" : "Later, after the first $40M";
+const HEAD = { cost: "Costs too much for what it adds", little: "Adds too little on its own", rail: "Held back for light rail or I-35", building: "Already being built", noplan: "Not in the Bike Plan", bridge: "Has a better route beside it", missed: "Not on the list yet" };
+function card() {
+  const box = $("info"), whole = `<button type="button" class="smap-btn" id="whole">Whole city</button>`;
+  if (!sel) {
+    const key = (c, h, o, t) => `<span><i style="background:var(--sm-${c});height:${h}px;opacity:${o}"></i>${t}</span>`;
+    box.innerHTML = `<div class="smap-row"><div style="flex:1"><div class="smap-keys">${key("lane", 5, 1, "Protected lane")}${key("quiet", 5, 1, "Neighborhood Bikeway")}${cap < ALL ? key("lane", 2, 0.5, "On the list, but later") : ""}${key("gap", 2, 1, "Bad gap, not on the list")}</div><p class="soft" style="margin:10px 0 0">Tap any line to see why. Pinch or press + to zoom in.</p></div>${whole}</div>`;
+  } else if (sel.k === "p") {
+    const r = L[sel.i], n = r.n < 5 ? "" : ` It would give about ${num(r.n < 100 ? r.n : Math.round(r.n / 10) * 10)} more commuters an easy ride.`;
+    box.innerHTML = `<div class="smap-row"><h3>${sel.i + 1}. ${esc(r.s)}</h3>${whole}</div><p>${span(r) ? esc(span(r)) + ". " : ""}${r.k === "q" ? "Neighborhood Bikeway" : "Protected lane"}, ${r.m.toFixed(r.m < 1 ? 2 : 1)} miles, about ${usd(r.c)}.</p><p><b>${stage(r)}.</b>${n}</p><p class="soft">${esc(work(r))}${r.q && r.k === "l" ? ` Open question: ${esc(r.q)}` : ""}</p>`
+      + (r.k === "q" ? `<p><a href="${REPORT[r.s] || "bikeways/" + slug(r.s) + ".html"}">Read the ${esc(r.s)} report</a></p>` : "");
+  } else {
+    const g = G[sel.i];
+    box.innerHTML = `<div class="smap-row"><h3>${esc(g.s)}</h3>${whole}</div><p><b>${HEAD[g.st]}.</b> ${esc(g.w)}</p><p class="soft">Number ${g.n} of 1,219 on the <a href="map.html#${g.i}">gap map</a>, which ranks by need alone.</p>`;
+  }
+  $("whole").onclick = () => { pick(null); city(); };
+}
+function draw() {
+  L.forEach((r, i) => $("s" + i).setAttribute("class", "s" + (r.k === "q" ? " q" : "") + (r.r <= cap ? " on" : "")));
+  svg.querySelectorAll("[data-e]").forEach(e => e.classList.toggle("on", L[+e.dataset.e].r <= cap));
+  const d = !sel ? "" : sel.k === "p" ? L[sel.i].p : G[sel.i].p, top = $("selTop");
+  $("halo").setAttribute("d", d); $("sel").setAttribute("d", d); top.setAttribute("d", d);
+  top.setAttribute("class", !sel ? "" : sel.k === "g" ? "g" : "s on" + (L[sel.i].k === "q" ? " q" : "")); top.style.strokeWidth = 4;
+  const t = T.find(t => t[0] === cap), top2 = n => num(Math.round(n / 100) * 100);
+  $("fig").innerHTML = `<div><b style="color:var(--success)">+${top2(t[5])}</b><span>commuters with an easy ride</span></div><div><b>${t[6]}%</b><span>of commutes under 5 miles are easy, up from ${D.start}%</span></div><div><b>${t[4]} mi</b><span>${t[2]} lane projects, ${t[3]} Neighborhood ${t[3] === 1 ? "Bikeway" : "Bikeways"}</span></div>`;
+  document.querySelectorAll("#steps button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === cap));
+  card(); paint();
+}
+function pick(s, fly) {
+  sel = s;
+  if (s) {
+    const r = s.k === "p" ? L[s.i] : G[s.i], k = Math.max(r.o[2] * 1.5, 420) / Math.min(W, H);
+    if (s.k === "p" && r.r > cap) cap = T.find(t => r.r <= t[0])[0];
+    draw(); if (fly || V.k > k * 1.6) go(r.o[0], r.o[1], k);
+  } else draw();
+}
+$("steps").innerHTML = T.map(t => `<button type="button" data-v="${t[0]}">${t[0] === ALL ? "All" : "$" + t[0] + "M"}</button>`).join("");
+$("steps").onclick = e => { const b = e.target.closest("button"); if (!b) return; cap = +b.dataset.v; if (sel && sel.k === "p" && L[sel.i].r > cap) sel = null; draw(); };
+
+// ---- which line is under a point: every line as runs of points in map units
+const runs = d => d.split("M").slice(1).map(s => { const n = s.match(/-?\d+/g).map(Number), p = [n[0] / 10, n[1] / 10]; for (let i = 2, x = n[0], y = n[1]; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; p.push(x / 10, y / 10); } return p; });
+const LINES = [...L.map((r, i) => ({ k: "p", i, o: r.o, p: runs(r.p) })), ...G.map((g, i) => ({ k: "g", i, o: g.o, p: runs(g.p) }))];
+function under(px, py, reach) {
+  const x = V.x + (px - W / 2) * V.k, y = V.y + (py - H / 2) * V.k; let best = null, bd = reach * V.k;
+  for (const l of LINES) {
+    const on = l.k === "p" && L[l.i].r <= cap, extra = (on ? 0 : 5) * V.k;     // what this budget buys wins a close call
+    if (Math.hypot(x - l.o[0], y - l.o[1]) - l.o[2] > bd) continue;
+    for (const p of l.p) for (let i = 0; i + 3 < p.length; i += 2) {
+      const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1], t = clamp(((x - p[i]) * dx + (y - p[i + 1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(x - p[i] - t * dx, y - p[i + 1] - t * dy) + extra;
+      if (d < bd) { bd = d; best = l; }
+    }
+  }
+  return best && { k: best.k, i: best.i };
+}
+
+// ---- touch, mouse and keyboard. One finger scrolls the page at whole-city view and moves the map once zoomed in. Two fingers always zoom
+const ptr = new Map(); let from = null, moved = false, tapped = null;
+const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+svg.addEventListener("pointerdown", e => { if (e.button) return; halt(); from = at(e); if (!ptr.size) moved = false; ptr.set(e.pointerId, from); if (ptr.size > 1) moved = true; });
+svg.addEventListener("pointermove", e => {
+  const a = ptr.get(e.pointerId), q = at(e); if (!a) { if (e.pointerType === "mouse") svg.classList.toggle("over", !!under(q[0], q[1], 9)); return; }
+  if (ptr.size === 1) { if (V.k > k0 * 0.98 || !moved && Math.hypot(q[0] - from[0], q[1] - from[1]) < 7) return; if (!moved) { moved = true; svg.setPointerCapture(e.pointerId); } V.x -= (q[0] - a[0]) * V.k; V.y -= (q[1] - a[1]) * V.k; inside(V); }
+  else { const o = [...ptr].find(z => z[0] !== e.pointerId)[1], d0 = Math.hypot(a[0] - o[0], a[1] - o[1]), d1 = Math.hypot(q[0] - o[0], q[1] - o[1]); V.x -= (q[0] - a[0]) / 2 * V.k; V.y -= (q[1] - a[1]) / 2 * V.k; Object.assign(V, zoomed(V, (q[0] + o[0]) / 2, (q[1] + o[1]) / 2, d0 > 8 ? d1 / d0 : 1)); }
+  ptr.set(e.pointerId, q); paintSoon();
+});
+for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => ptr.delete(e.pointerId));
+svg.addEventListener("touchmove", e => { if (e.cancelable && (e.touches.length > 1 || svg.classList.contains("z"))) e.preventDefault(); }, { passive: false });
+svg.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); halt(); const q = at(e); Object.assign(V, zoomed(V, q[0], q[1], Math.exp(-clamp(e.deltaY, -60, 60) * 0.01))); paintSoon(); }, { passive: false });
+svg.addEventListener("keydown", e => { const v = aim || V, d = 70 * v.k, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key]; if (m && V.k < k0 * 0.98) go(v.x + m[0], v.y + m[1], v.k); else if (e.key === "+" || e.key === "=") zoomTo(1.7); else if (e.key === "-") zoomTo(1 / 1.7); else if (e.key === "Escape" && sel) pick(null); else return; e.preventDefault(); });
+svg.onclick = e => {
+  if (moved) return; const q = at(e), hit = under(q[0], q[1], 22), t = e.timeStamp;
+  if (hit) { tapped = null; return pick(hit); }
+  if (tapped && t - tapped[2] < 350 && Math.hypot(q[0] - tapped[0], q[1] - tapped[1]) < 30) { tapped = null; zoomTo(2, q[0], q[1]); } else tapped = [q[0], q[1], t];
+};
+$("zin").onclick = () => zoomTo(1.7); $("zout").onclick = () => zoomTo(1 / 1.7);
+
+// ---- where the worst gaps stand, as one bar
+const W2 = D.worst, n = (...k) => k.reduce((s, x) => s + (W2[x] || 0), 0);
+const SHARE = [
+  [n("first", "second"), "var(--sm-lane)", 1, "in the first $40M"],
+  [n("later"), "var(--sm-lane)", 0.45, "on the list, but later"],
+  [n("cost"), "var(--sm-gap)", 1, "cost too much for what they add, but would make the first $40M at a quick-build price"],
+  [n("little"), "var(--sm-gap)", 0.6, "add too little on their own, at any price"],
+  [n("rail", "building", "bridge"), "var(--chart-3)", 1, "held back for light rail or I-35, or already being built"],
+  [n("missed"), "var(--sm-gap)", 0.8, "not on the list yet"],
+  [n("noplan"), "var(--chart-5)", 1, "not in the Bike Plan"],
+].filter(x => x[0]);
+$("stack").innerHTML = SHARE.map(x => `<i style="flex:${x[0]};background:${x[1]};opacity:${x[2]}"></i>`).join("");
+$("stack").setAttribute("aria-label", "The 300 worst gaps: " + SHARE.map(x => `${x[0]} ${x[3]}`).join("; "));
+$("stackKey").innerHTML = SHARE.map(x => `<li><i style="background:${x[1]};opacity:${x[2]}"></i><b>${x[0]}</b><span>${x[3]}</span></li>`).join("");
+
+// ---- links like #p25 (place on the list) and #SEG-0378 (a gap) open that street, here or from another page
+function open(h) {
+  h = h.replace(/^#/, ""); const p = /^p(\d+)$/.exec(h), i = p ? +p[1] - 1 : G.findIndex(g => g.i === h);
+  if (i < 0 || p && i >= L.length) return false;
+  pick({ k: p ? "p" : "g", i }, true); svg.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); return true;
+}
+document.addEventListener("click", e => { const a = e.target.closest("a[data-show]"); if (a && open(a.dataset.show)) e.preventDefault(); });
+draw(); size(); new ResizeObserver(size).observe(svg);
+if (location.hash) open(location.hash);
+addEventListener("hashchange", () => open(location.hash));
+window.SpendingMap = { V, L, G, pick, open, under, state: () => ({ cap, sel, k0, W, H }) };
+setTimeout(() => document.head.append(Object.assign(document.createElement("script"), { src: "spending-map/streets.js" })), 300);   // the map works without this, so it loads last
+})();

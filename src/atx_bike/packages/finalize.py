@@ -53,6 +53,7 @@ def main() -> None:
     pk = json.loads((out / "opt_final" / "main.json").read_text())
     cost, mi, k = c["cost"].to_numpy(), P.units["miles"].to_numpy(), c["treatment_class"].to_numpy()
     strike = np.unique(P.edge_unit[np.isin(P.edge_id, [e for g in STRIKE for e in g])])
+    strike = np.union1d(strike, np.flatnonzero(cr.rebuilt(P.units)))   # the search ran before the rail extension north of W 40th was held back
     order = np.array([i for i in pk["order"] if i not in strike])
     full = np.array([i for i in pk["40"] if i not in strike])
     order = order[np.isin(order, full)]

@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Build docs/spending-plan.html and docs/neighborhood-bikeways.html from verified research outputs.
+"""Build the spending details page, the bikeways landing page and a report page for each bikeway.
+
+Run scripts/20_build_spending_map.py first: it writes research/greenways/route_parts.geojson.
 
 Inputs (tracked in git):
   - research/one_list.csv
   - research/first_40M_list.csv
   - research/greenways/routes.geojson
+  - research/greenways/route_parts.geojson
   - docs/map.html (optional lightweight Austin backdrop: lakes, freeways, arterials, built bikeways, landmarks)
   - docs/data/austin_street_segments_top300.geojson (for exact lon/lat -> Austin grid alignment)
 
 Outputs:
   - docs/spending-plan.html
   - docs/neighborhood-bikeways.html
+  - docs/bikeways/<route>.html (South 5th has its own page, built by scripts/18_build_south_5th_page.py)
   - docs/data/one_list.csv
   - docs/data/first_40M_list.csv
   - docs/data/neighborhood_bikeways.geojson
@@ -24,6 +28,7 @@ import math
 import re
 import shutil
 import subprocess
+from html import escape as esc
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +108,18 @@ SHARED_STYLES_AND_THEME = """  <link rel="icon" type="image/svg+xml" href="{favi
     details > summary::-webkit-details-marker {{ display: none; }}
     details[open] summary .chev {{ transform: rotate(90deg); }}
     .chev {{ transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }}
+    /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
+    @media (max-width: 639px) {{
+      .proj-table, .proj-table tbody {{ display: block; }}
+      .proj-table thead {{ display: none; }}
+      .proj-table tr {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }}
+      .proj-table td {{ display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }}
+      .proj-table td:nth-child(1) {{ position: absolute; left: .125rem; top: .875rem; }}
+      .proj-table td:nth-child(2), .proj-table td:nth-child(9) {{ flex: 1 0 100%; }}
+      .proj-table td .text-xs, .proj-table td.text-xs {{ font-size: .8125rem; }}
+      .proj-table td[data-unit]::after {{ content: attr(data-unit); }}
+      .proj-table td.total {{ display: none; }}
+    }}
     @media (prefers-reduced-motion: reduce) {{
       *, *::before, *::after {{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }}
     }}
@@ -141,30 +158,31 @@ SHARED_STYLES_AND_THEME = """  <link rel="icon" type="image/svg+xml" href="{favi
   </script>""".format(favicon=FAVICON)
 
 
-def make_header(active: str) -> str:
+def make_header(active: str, up: str = "") -> str:
+    """Site menu. ``up`` is "../" on pages one folder down."""
     items = [
-        ("index.html", "Overview", "Overview"),
-        ("evaluation.html", "Bike Plan", "Bike Plan &amp; Gaps"),
-        ("map.html", "Map", "Street Map"),
+        ("index.html", "Spending", "Spending Map"),
+        ("evaluation.html", "Bike Plan", "Bike Plan"),
+        ("map.html", "Gap Map", "Gap Map"),
         ("neighborhood-bikeways.html", "Bikeways", "Neighborhood Bikeways"),
-        ("spending-plan.html", "Spending", "Spending Plan"),
+        ("spending-plan.html", "Details", "Spending Details"),
     ]
     nav_links = []
     for href, short, full in items:
         label = full if short == full else f'<span class="md:hidden">{short}</span><span class="hidden md:inline">{full}</span>'
         if href == active:
             nav_links.append(
-                f'        <a href="{href}" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px">{label}</a>'
+                f'        <a href="{up}{href}" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px">{label}</a>'
             )
         else:
             nav_links.append(
-                f'        <a href="{href}" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">{label}</a>'
+                f'        <a href="{up}{href}" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">{label}</a>'
             )
     return (
         '  <!-- Unified Editorial Masthead -->\n'
         '  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">\n'
         '    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">\n'
-        '      <a href="index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">\n'
+        f'      <a href="{up}index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">\n'
         '        Austin Bike Gaps\n'
         '      </a>\n'
         '      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">\n'
@@ -192,7 +210,7 @@ def clean_term(text: str) -> str:
         ("full filters", "full traffic diverters"),
         ("full filter", "full traffic diverter"),
         ("Full filter", "Full traffic diverter"),
-        ("a bikeway", "a Neighborhood Bikeway"),
+        ("for a bikeway", "for a Neighborhood Bikeway"),
         ("speed humps", "speed cushions"),
     ]
     for old, new in replacements:
@@ -214,6 +232,17 @@ def clean_work_label(work: str, kind: str) -> str:
     if work in mapping:
         return mapping[work]
     return clean_term(work)
+
+
+BASELINE, COMMUTERS = 25.124, 127_703      # percent of commutes up to 5 miles that are easy once current construction is done, and how many there are
+# More easy commutes from other ways to spend $15M and $40M, on the same trips (atx_bike.greenways.together.curve)
+S5_NOTE = "; it drops to ~$22M only in the scenario that removes traffic diverters"
+RANK_CORRELATION = "0.91&ndash;0.97"
+OTHER_PLANS = {"merged": {15: 10_800, 40: 14_400}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 4_500, 40: 4_600}}
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower())
 
 
 def build_spending_plan() -> None:
@@ -264,16 +293,51 @@ def build_spending_plan() -> None:
                 }
             )
 
+    with (RESEARCH / "one_list_added.csv").open(encoding="utf-8") as fh:
+        n_new = sum(1 for _ in csv.DictReader(fh))
     data_json = json.dumps({"one": one_rows, "lane40": lane40_rows}, separators=(",", ":"))
     header = make_header("spending-plan.html")
+
+    # every count and total on the page comes from the list
+    upto = lambda b: [r for r in one_rows if r["cum"] <= b]
+    total, n_all = one_rows[-1]["cum"], len(one_rows)
+    n_nb = sum(r["nb"] for r in one_rows)
+    n_lane = n_all - n_nb
+    gain = lambda b: sum(r["comm"] for r in upto(b))
+    lanes_in = lambda b: sum(not r["nb"] for r in upto(b))
+    nbs = [r for r in one_rows if r["nb"]]
+    nb15 = [r for r in nbs if r["cum"] <= 15]
+    full = {"Bluebonnet and Clawson": "Bluebonnet &amp; Clawson"}
+    called = lambda r: full.get(r["name"], r["name"])
+    words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"]
+    joined = lambda q: ", ".join(q[:-1]) + f", and {q[-1]}" if len(q) > 2 else " and ".join(q)
+    tiers = {}
+    for key, budget, label in ((5, 5, "$5M"), (10, 10, "$10M"), (15, 15, "$15M (Recommended Phase 1)"), (25, 25, "$25M"), (40, 40, "$40M"), (999, 999, f"All ${total:.1f}M")):
+        q = upto(budget)
+        tiers[key] = {"label": label, "projs": len(q), "lanes": lanes_in(budget), "nb": sum(r["nb"] for r in q), "mi": round(sum(r["mi"] for r in q)), "comm": gain(budget),
+                      "share": f"{BASELINE + 100 * gain(budget) / COMMUTERS:.0f}%",
+                      "nbNames": [f"All {n_nb} Neighborhood Bikeways included"] if budget == 999 else [f"{r['name']} (#{r['rk']})" for r in q if r["nb"]]}
+    bar = lambda label, val, color, note: {"label": label, "val": round(val, -2), "color": f"var(--chart-{color})", "note": note}
+    compare = {
+        b: [
+            bar("Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", gain(b), 2, f"{lanes_in(b)} protected-lane gaps + {len(upto(b)) - lanes_in(b)} Neighborhood Bikeways"),
+            bar("Both earlier lists simply merged", OTHER_PLANS["merged"][b], 1, f"Without the {n_new} newly identified short gaps"),
+            bar("Protected-lane $40M list alone" + (f" (${lane40_rows[-1]['cum']:.1f}M)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "Beats random segments by ~18x, but trails the mixed plan"),
+            bar("Neighborhood Bikeways alone" if b == 15 else "All 11 Neighborhood Bikeways ($15.6M max)", OTHER_PLANS["bikeways"][b], 5, "Strongest when paired with arterial gap closures" if b == 15 else "All 11 corridors complete at $15.6M"),
+        ]
+        for b in (15, 40)
+    }
+    always = [r for r in one_rows if r["t20"] == 6]
+    s5 = next(r for r in one_rows if r["name"] == "South 5th")
+    report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "South 5th plan &rarr;" if r["name"] == "South 5th" else "Report &rarr;"} for r in nbs}
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Top-priority spending plan for Austin's bike network: 144 protected bike lane gaps and 11 Neighborhood Bikeways ranked together by commuters reached per dollar." />
-  <title>Austin Bike Gaps: Top-Priority Spending Plan</title>
+  <meta name="description" content="Top-priority spending plan for Austin's bike network: {n_lane} protected bike lane gaps and {n_nb} Neighborhood Bikeways ranked together by commuters reached per dollar." />
+  <title>Austin Bike Gaps: Spending Details</title>
 {SHARED_STYLES_AND_THEME}
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -287,10 +351,10 @@ def build_spending_plan() -> None:
       <div class="space-y-3 max-w-[66ch]">
         <div class="text-sm font-semibold" style="color:var(--chart-2)">Combined Investment Plan &middot; Protected Lanes + Neighborhood Bikeways</div>
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
-          Where Austin's next bike dollars go furthest
+          The spending plan in detail
         </h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>—beating $38.8M spent on protected lanes alone (~10,200 commuters).
+          Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">{round(gain(15), -3):,} more Austin commuters for $15M</strong>—beating ${lane40_rows[-1]['cum']:.1f}M spent on protected lanes alone (~{round(OTHER_PLANS['lanes'][40], -2):,} commuters). This is the full list behind the <a href="index.html" class="text-[var(--link)] underline underline-offset-2">spending map</a>.
         </p>
       </div>
 
@@ -302,7 +366,7 @@ def build_spending_plan() -> None:
         </div>
         <div>
           <div class="font-semibold text-[var(--foreground)]">First $15M is the sweet spot</div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">46 protected-lane gaps + 3 Neighborhood Bikeways (East 5th, South 5th, Bluebonnet &amp; Clawson) deliver nearly two-thirds of the $67.8M gain.</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">{lanes_in(15)} protected-lane gaps + {len(nb15)} Neighborhood Bikeways ({", ".join(called(r) for r in nb15)}) deliver {100 * gain(15) / gain(999):.0f}% of the ${total:.1f}M gain.</p>
         </div>
         <div>
           <div class="font-semibold text-[var(--foreground)]">Then finish whole neighborhoods</div>
@@ -321,12 +385,12 @@ def build_spending_plan() -> None:
           </p>
         </div>
         <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
-          <button type="button" data-tier="5" class="tier-btn px-3 py-1.5 font-medium nav-tr">$5M</button>
-          <button type="button" data-tier="10" class="tier-btn px-3 py-1.5 font-medium nav-tr">$10M</button>
-          <button type="button" data-tier="15" class="tier-btn px-3 py-1.5 font-medium nav-tr">$15M</button>
-          <button type="button" data-tier="25" class="tier-btn px-3 py-1.5 font-medium nav-tr">$25M</button>
-          <button type="button" data-tier="40" class="tier-btn px-3 py-1.5 font-medium nav-tr">$40M</button>
-          <button type="button" data-tier="68" class="tier-btn px-3 py-1.5 font-medium nav-tr">All $67.8M</button>
+          <button type="button" data-tier="5" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">$5M</button>
+          <button type="button" data-tier="10" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">$10M</button>
+          <button type="button" data-tier="15" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">$15M</button>
+          <button type="button" data-tier="25" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">$25M</button>
+          <button type="button" data-tier="40" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">$40M</button>
+          <button type="button" data-tier="999" class="tier-btn px-2.5 sm:px-3 py-2.5 sm:py-1.5 font-medium nav-tr">All<span class="hidden sm:inline"> ${total:.1f}M</span></button>
         </div>
       </div>
 
@@ -345,7 +409,7 @@ def build_spending_plan() -> None:
         </div>
         <div id="compareBars" class="space-y-3"></div>
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed max-w-[75ch]">
-          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list (used in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>) scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.4%, +11,338 commuters). All figures reflect modeled access rather than observed ridership.
+          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list (used in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>) scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.3%, +11,305 commuters). All figures reflect modeled access rather than observed ridership.
         </p>
       </div>
     </section>
@@ -356,7 +420,7 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[65ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where Neighborhood Bikeways land in the combined plan</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Three Neighborhood Bikeways—<strong class="text-[var(--foreground)]">East 5th</strong> (#19), <strong class="text-[var(--foreground)]">South 5th</strong> (#25), and <strong class="text-[var(--foreground)]">Bluebonnet &amp; Clawson</strong> (#26)—earn spots in the first $10M alongside Austin's highest-return arterial gap closures.
+            {words[len(nb15)]} Neighborhood Bikeways—{joined([f'<strong class="text-[var(--foreground)]">{called(r)}</strong> (#{r["rk"]})' for r in nb15])}—earn spots in the first ${10 if nb15[-1]["cum"] <= 10 else 15}M alongside Austin's highest-return arterial gap closures.
           </p>
         </div>
         <a href="neighborhood-bikeways.html" class="text-sm font-semibold text-[var(--link)] hover:underline shrink-0">Explore all 11 Neighborhood Bikeways &rarr;</a>
@@ -368,19 +432,19 @@ def build_spending_plan() -> None:
             <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
               <th class="py-2.5 pr-3 font-medium">Rank</th>
               <th class="py-2.5 px-3 font-medium">Neighborhood Bikeway</th>
-              <th class="py-2.5 px-3 text-right font-medium">Length</th>
+              <th class="hidden sm:table-cell py-2.5 px-3 text-right font-medium">Length</th>
               <th class="py-2.5 px-3 text-right font-medium">Est. cost</th>
-              <th class="py-2.5 px-3 text-right font-medium">Cumulative spend</th>
+              <th class="hidden sm:table-cell py-2.5 px-3 text-right font-medium">Cumulative spend</th>
               <th class="py-2.5 px-3 text-right font-medium">New commuters</th>
-              <th class="py-2.5 px-3 text-right font-medium">In top $20M (6 tests)</th>
-              <th class="py-2.5 pl-3 text-right font-medium">Deep dive</th>
+              <th class="hidden sm:table-cell py-2.5 px-3 text-right font-medium">In top $20M (6 tests)</th>
+              <th class="hidden sm:table-cell py-2.5 pl-3 text-right font-medium">Deep dive</th>
             </tr>
           </thead>
           <tbody id="nbLandBody" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
         </table>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        South 5th appears in the first $20M in 5 of 6 sensitivity tests; it drops to ~$22M only in the scenario that removes traffic diverters. Across all 155 projects, 44 projects totaling $10.1M appear in the first $20M under every sensitivity test (rank correlation 0.91&ndash;0.97).
+        South 5th appears in the first $20M in {s5["t20"]} of 6 sensitivity tests{S5_NOTE}. Across all {n_all} projects, {len(always)} projects totaling ${sum(r["cost"] for r in always):.1f}M appear in the first $20M under every sensitivity test (rank correlation {RANK_CORRELATION}).
       </p>
     </section>
 
@@ -394,8 +458,8 @@ def build_spending_plan() -> None:
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="List mode">
-          <button type="button" data-list="one" class="list-btn px-3 py-1.5 font-medium nav-tr">Combined plan (155)</button>
-          <button type="button" data-list="lane40" class="list-btn px-3 py-1.5 font-medium nav-tr">Protected lanes $40M (144)</button>
+          <button type="button" data-list="one" class="list-btn px-3 py-1.5 font-medium nav-tr">Combined plan ({n_all})</button>
+          <button type="button" data-list="lane40" class="list-btn px-3 py-1.5 font-medium nav-tr">Protected lanes $40M ({len(lane40_rows)})</button>
         </div>
       </div>
 
@@ -432,7 +496,7 @@ def build_spending_plan() -> None:
       </div>
 
       <div class="overflow-x-auto border-y border-[var(--border)]">
-        <table class="w-full text-sm border-collapse">
+        <table class="proj-table w-full text-sm border-collapse">
           <thead>
             <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] bg-[var(--card)]">
               <th class="py-2.5 pl-2 pr-2 font-medium">#</th>
@@ -478,21 +542,21 @@ def build_spending_plan() -> None:
             <thead>
               <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
                 <th class="py-2 pr-3 font-medium">Focus area (1.5-mi radius)</th>
-                <th class="py-2 px-3 text-right font-medium">Additional spend</th>
-                <th class="py-2 px-3 text-right font-medium">Easy trips inside area</th>
+                <th class="hidden sm:table-cell py-2 px-3 text-right font-medium">Additional spend</th>
+                <th class="hidden sm:table-cell py-2 px-3 text-right font-medium">Easy trips inside area</th>
                 <th class="py-2 px-3 text-right font-medium">+Commuters (area plan)</th>
                 <th class="py-2 pl-3 text-right font-medium">Same $ down citywide list</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border)] tabular-nums">
-              <tr><td class="py-2 pr-3 font-medium">Downtown &amp; UT</td><td class="py-2 px-3 text-right">$9.8M</td><td class="py-2 px-3 text-right">33% &rarr; <strong>69%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+7,800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,600</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Central East</td><td class="py-2 px-3 text-right">$12.8M</td><td class="py-2 px-3 text-right">43% &rarr; <strong>80%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+6,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Inner South</td><td class="py-2 px-3 text-right">$12.3M</td><td class="py-2 px-3 text-right">33% &rarr; <strong>59%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+4,600</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Hyde Park to Mueller</td><td class="py-2 px-3 text-right">$10.2M</td><td class="py-2 px-3 text-right">43% &rarr; <strong>64%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+3,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,700</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Crestview</td><td class="py-2 px-3 text-right">$11.1M</td><td class="py-2 px-3 text-right">51% &rarr; <strong>82%</strong></td><td class="py-2 px-3 text-right">+2,000</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,800</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Riverside &amp; Montopolis</td><td class="py-2 px-3 text-right">$17.4M</td><td class="py-2 px-3 text-right">28% &rarr; <strong>75%</strong></td><td class="py-2 px-3 text-right">+1,400</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,800</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">South Austin</td><td class="py-2 px-3 text-right">$12.1M</td><td class="py-2 px-3 text-right">15% &rarr; <strong>51%</strong></td><td class="py-2 px-3 text-right">+1,300</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,300</td></tr>
-              <tr><td class="py-2 pr-3 font-medium">Rundberg / Govalle / Northwest</td><td class="py-2 px-3 text-right">$12&ndash;$14M</td><td class="py-2 px-3 text-right">27&ndash;63% &rarr; <strong>72&ndash;87%</strong></td><td class="py-2 px-3 text-right">+700&ndash;800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400&ndash;3,600</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Downtown &amp; UT</td><td class="hidden sm:table-cell py-2 px-3 text-right">$9.8M</td><td class="hidden sm:table-cell py-2 px-3 text-right">33% &rarr; <strong>69%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+7,800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,600</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Central East</td><td class="hidden sm:table-cell py-2 px-3 text-right">$12.8M</td><td class="hidden sm:table-cell py-2 px-3 text-right">43% &rarr; <strong>80%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+6,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Inner South</td><td class="hidden sm:table-cell py-2 px-3 text-right">$12.3M</td><td class="hidden sm:table-cell py-2 px-3 text-right">33% &rarr; <strong>59%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+4,600</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Hyde Park to Mueller</td><td class="hidden sm:table-cell py-2 px-3 text-right">$10.2M</td><td class="hidden sm:table-cell py-2 px-3 text-right">43% &rarr; <strong>64%</strong></td><td class="py-2 px-3 text-right font-bold" style="color:var(--success)">+3,500</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,700</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Crestview</td><td class="hidden sm:table-cell py-2 px-3 text-right">$11.1M</td><td class="hidden sm:table-cell py-2 px-3 text-right">51% &rarr; <strong>82%</strong></td><td class="py-2 px-3 text-right">+2,000</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+2,800</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Riverside &amp; Montopolis</td><td class="hidden sm:table-cell py-2 px-3 text-right">$17.4M</td><td class="hidden sm:table-cell py-2 px-3 text-right">28% &rarr; <strong>75%</strong></td><td class="py-2 px-3 text-right">+1,400</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,800</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">South Austin</td><td class="hidden sm:table-cell py-2 px-3 text-right">$12.1M</td><td class="hidden sm:table-cell py-2 px-3 text-right">15% &rarr; <strong>51%</strong></td><td class="py-2 px-3 text-right">+1,300</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,300</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Rundberg / Govalle / Northwest</td><td class="hidden sm:table-cell py-2 px-3 text-right">$12&ndash;$14M</td><td class="hidden sm:table-cell py-2 px-3 text-right">27&ndash;63% &rarr; <strong>72&ndash;87%</strong></td><td class="py-2 px-3 text-right">+700&ndash;800</td><td class="py-2 pl-3 text-right text-[var(--muted-foreground)]">+3,400&ndash;3,600</td></tr>
             </tbody>
           </table>
         </div>
@@ -505,7 +569,7 @@ def build_spending_plan() -> None:
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
             Targeted half closures on South 5th (~$0.1M&ndash;$0.3M) unlock roughly 40% of the entire corridor's benefit (~590 commuters) at quick-build cost before any curb reconstruction.
           </p>
-          <a href="neighborhood-bikeways.html#south5th" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
+          <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
@@ -560,10 +624,10 @@ def build_spending_plan() -> None:
           <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-[var(--muted-foreground)] leading-relaxed">
             <ul class="list-disc pl-5 space-y-2">
               <li><strong class="text-[var(--foreground)]">Planning-level costs:</strong> Budgets use typical Austin per-mile unit costs rather than block-level engineering bids. Re-running the $40M list with high-end costs across every project still retains <strong>75%</strong> of the access gain; banning all road diets (building off-street paths instead) retains <strong>64%</strong>.</li>
-              <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all 24 newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
+              <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
             </ul>
             <ul class="list-disc pl-5 space-y-2">
-              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~15 miles slated for Project Connect light rail or I-35 reconstruction are omitted so near-term bike dollars are not torn up.</li>
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in.</li>
               <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
             </ul>
           </div>
@@ -574,9 +638,9 @@ def build_spending_plan() -> None:
     <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
       <span>Austin Bike Gaps &middot; Top-Priority Spending Plan (Dec 2026)</span>
       <div class="flex flex-wrap items-center gap-5">
-        <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
-        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan &amp; Gaps</a>
-        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
+        <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Spending Map</a>
+        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
         <a href="front-door.html" class="hover:text-[var(--foreground)] nav-tr">From Your Door</a>
         <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
       </div>
@@ -591,38 +655,9 @@ const SPEND_DATA = {data_json};
   (function () {{
     "use strict";
 
-    const TIERS = {{
-      5:  {{ label: "$5M",  projs: 22, lanes: 21, nb: 1, mi: 9,  comm: 8082,  share: "31%", nbNames: ["East 5th (#19)"] }},
-      10: {{ label: "$10M", projs: 32, lanes: 29, nb: 3, mi: 17, comm: 10468, share: "33%", nbNames: ["East 5th (#19)", "South 5th (#25)", "Bluebonnet & Clawson (#26)"] }},
-      15: {{ label: "$15M (Recommended Phase 1)", projs: 49, lanes: 46, nb: 3, mi: 25, comm: 13010, share: "35%", nbNames: ["East 5th (#19)", "South 5th (#25)", "Bluebonnet & Clawson (#26)"] }},
-      25: {{ label: "$25M", projs: 75, lanes: 70, nb: 5, mi: 35, comm: 15919, share: "38%", nbNames: ["East 5th", "South 5th", "Bluebonnet & Clawson", "East 2nd (#69)", "Woodhue (#74)"] }},
-      40: {{ label: "$40M", projs: 98, lanes: 90, nb: 8, mi: 58, comm: 18440, share: "40%", nbNames: ["East 5th", "South 5th", "Bluebonnet & Clawson", "East 2nd", "Woodhue", "NW Hills to Jefferson (#90)", "Medical Pkwy to Woodrow (#92)", "Wilson (#95)"] }},
-      68: {{ label: "All $67.8M", projs: 155, lanes: 144, nb: 11, mi: 93, comm: 20478, share: "41%", nbNames: ["All 11 Neighborhood Bikeways included"] }},
-    }};
-
-    const COMPARE = {{
-      15: [
-        {{ label: "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", val: 13000, color: "var(--chart-2)", note: "46 protected-lane gaps + 3 Neighborhood Bikeways" }},
-        {{ label: "Both earlier lists simply merged", val: 10800, color: "var(--chart-1)", note: "Without the 24 newly identified short gaps" }},
-        {{ label: "Protected-lane $40M list alone", val: 6000, color: "var(--chart-3)", note: "First $15M in its own order" }},
-        {{ label: "Neighborhood Bikeways alone", val: 4500, color: "var(--chart-5)", note: "Strongest when paired with arterial gap closures" }},
-      ],
-      40: [
-        {{ label: "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", val: 18400, color: "var(--chart-2)", note: "90 protected-lane gaps + 8 Neighborhood Bikeways" }},
-        {{ label: "Both earlier lists simply merged", val: 14400, color: "var(--chart-1)", note: "Without the 24 newly identified short gaps" }},
-        {{ label: "Protected-lane $40M list alone ($38.8M)", val: 10200, color: "var(--chart-3)", note: "Beats random segments by ~18x, but trails the mixed plan" }},
-        {{ label: "All 11 Neighborhood Bikeways ($15.6M max)", val: 4600, color: "var(--chart-5)", note: "All 11 corridors complete at $15.6M" }},
-      ],
-    }};
-
-    const NB_LINK = {{
-      "South 5th": {{ href: "neighborhood-bikeways.html#south5th", text: "South 5th map &rarr;" }},
-      "Tisdale to Grover": {{ href: "neighborhood-bikeways.html#grover", text: "Corridor map &rarr;" }},
-      "Bluebonnet and Clawson": {{ href: "neighborhood-bikeways.html#clawson", text: "Corridor map &rarr;" }},
-      "Wilson": {{ href: "neighborhood-bikeways.html#wilson", text: "Corridor map &rarr;" }},
-      "Woodhue": {{ href: "neighborhood-bikeways.html#woodhue", text: "Corridor map &rarr;" }},
-      "Merriwood and Lunar": {{ href: "neighborhood-bikeways.html#lunar", text: "Corridor map &rarr;" }},
-    }};
+    const TIERS = {json.dumps(tiers)};
+    const COMPARE = {json.dumps(compare)};
+    const NB_LINK = {json.dumps(report)};
 
     let activeTier = 15;
     let activeCb = 15;
@@ -693,13 +728,13 @@ const SPEND_DATA = {data_json};
         return `
           <tr class="hover:bg-[var(--card)] nav-tr">
             <td class="py-2.5 pr-3 font-semibold">#${{r.rk}}</td>
-            <td class="py-2.5 px-3 font-semibold text-[var(--foreground)]">${{esc(r.name)}}</td>
-            <td class="py-2.5 px-3 text-right">${{r.mi.toFixed(2)}} mi</td>
+            <td class="py-2.5 px-2 sm:px-3 font-semibold text-[var(--foreground)]"><span class="hidden sm:inline">${{esc(r.name)}}</span><a href="${{lk.href}}" class="sm:hidden text-[var(--link)] hover:underline">${{esc(r.name)}}</a></td>
+            <td class="hidden sm:table-cell py-2.5 px-3 text-right whitespace-nowrap">${{r.mi.toFixed(2)}} mi</td>
             <td class="py-2.5 px-3 text-right">${{fmtM(r.cost)}}</td>
-            <td class="py-2.5 px-3 text-right">${{fmtM(r.cum)}}</td>
+            <td class="hidden sm:table-cell py-2.5 px-3 text-right">${{fmtM(r.cum)}}</td>
             <td class="py-2.5 px-3 text-right font-semibold" style="color:var(--success)">+${{r.comm.toLocaleString()}}</td>
-            <td class="py-2.5 px-3 text-right">${{r.t20}} / 6</td>
-            <td class="py-2.5 pl-3 text-right whitespace-nowrap"><a href="${{lk.href}}" class="text-[var(--link)] hover:underline font-medium">${{lk.text}}</a></td>
+            <td class="hidden sm:table-cell py-2.5 px-3 text-right">${{r.t20}} / 6</td>
+            <td class="hidden sm:table-cell py-2.5 pl-3 text-right whitespace-nowrap"><a href="${{lk.href}}" class="text-[var(--link)] hover:underline font-medium">${{lk.text}}</a></td>
           </tr>`;
       }}).join("");
     }}
@@ -767,14 +802,14 @@ const SPEND_DATA = {data_json};
           <tr class="hover:bg-[var(--card)] nav-tr align-top">
             <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${{r.rk}}</td>
             <td class="py-2.5 px-2 min-w-[180px]">
-              <div class="font-semibold text-[var(--foreground)]">${{esc(r.name)}}</div>
+              <div class="font-semibold text-[var(--foreground)]">${{isOne ? `<a href="index.html#p${{r.rk}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${{esc(r.from)}} &rarr; ${{esc(r.to)}}</div>
             </td>
             <td class="py-2.5 px-2">${{badge}}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{r.mi.toFixed(2)}}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" mi">${{r.mi.toFixed(2)}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{fmtM(r.cost)}}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${{fmtM(r.cum)}}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{col7}}</td>
+            <td class="total py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${{fmtM(r.cum)}}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${{isOne ? ` data-unit=" commuters"` : ""}}>${{col7}}</td>
             <td class="py-2.5 px-2 tabular-nums whitespace-nowrap text-xs text-[var(--muted-foreground)]">${{r.dist ? "D" + esc(r.dist) : "&mdash;"}}</td>
             <td class="py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
               <div class="text-[var(--foreground)] font-medium">${{esc(r.work)}}${{linkHtml}}</div>
@@ -788,7 +823,7 @@ const SPEND_DATA = {data_json};
       activeTier = Number(b.dataset.tier);
       renderTier();
       const capEl = document.getElementById("capFilter");
-      capEl.value = activeTier === 68 ? "999" : String(activeTier);
+      capEl.value = String(activeTier);
       expanded = false;
       renderTable();
     }}));
@@ -977,9 +1012,211 @@ def _split_route_zones(raw_coords: list[list[float]], project: callable, zone_fn
     return segs
 
 
+# Pieces of the bikeways landing page and of the page for each route. The scripts are docs/bikeways/landing.js and report.js.
+BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+
+    <!-- Compact Framing Intro -->
+    <div class="space-y-3 max-w-[70ch]">
+      <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--foreground)]">
+        Calming Austin's residential streets into Neighborhood Bikeways
+      </h1>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+        We screened over 600 residential corridors to find Austin's 11 highest-impact Neighborhood Bikeways, then modeled traffic calming block by block on six of them—starting with our deepest interactive diverter model on <strong class="text-[var(--foreground)]">South 5th</strong>.
+      </p>
+      <p class="text-base leading-relaxed border-l-4 pl-4" style="border-color:#0072b2">
+        <strong>Start with South 5th.</strong> On its own it would give about @@TOP@@ more commuters an easy ride. The next best route would help @@NEXT@@. <a href="south-5th/" class="font-semibold text-[var(--link)] underline underline-offset-2">See the South 5th plan</a>
+      </p>
+    </div>
+
+    <!-- STAGE 3: ALL 11 CORRIDORS (CITYWIDE OVERVIEW MAP & FULL INDEX) -->
+    <section aria-label="All 11 routes" class="space-y-10">
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="space-y-1">
+            <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Citywide map: all 11 priority Neighborhood Bikeways (24.4 miles)</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Together, these 11 routes cost ~$15.6M at planning scale and open direct low-stress commutes for ~4,600 more riders—or up to ~13,000 when paired with arterial protected-lane gaps. Tap any route to see it, then open its report.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 relative rounded-md border border-[var(--border)] overflow-hidden bg-[var(--card)] self-start">
+            <canvas id="nbMap" class="w-full h-full block" style="height:min(125vw,560px);touch-action:pan-y" role="img" aria-label="Interactive citywide map of 11 Austin Neighborhood Bikeway corridors"></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="nbZin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="nbZout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="nbZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+            </div>
+          </div>
+          <div id="nbDetail" class="lg:col-span-5 border border-[var(--border)] rounded-md bg-[var(--background)] p-5 flex flex-col gap-5"></div>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#0072b2"></span>South 5th: full traffic simulator</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Block-level calming map (5 streets)</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#e69f00"></span>Citywide priority corridor (5 streets)</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-0.5 inline-block" style="background:#56b4e9"></span>Built AAA bikeways today</span>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold tracking-[-0.015em]">Complete index of the 11 Neighborhood Bikeways</h3>
+            <p class="text-sm text-[var(--muted-foreground)]">Tap any row to see it on the map, or open its report.</p>
+          </div>
+          <a href="data/neighborhood_bikeways.geojson" class="text-[13px] font-semibold text-[var(--link)] hover:underline">Download routes GeoJSON &darr;</a>
+        </div>
+
+        <div class="overflow-x-auto border-y border-[var(--border)]">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] bg-[var(--card)]">
+                <th class="py-2.5 pl-2 pr-2 font-medium">#</th>
+                <th class="py-2.5 px-2 font-medium">Corridor &amp; neighborhoods</th>
+                <th class="hidden sm:table-cell py-2.5 px-2 text-right font-medium">Miles (to build)</th>
+                <th class="hidden sm:table-cell py-2.5 px-2 text-right font-medium">Planning cost</th>
+                <th class="py-2.5 px-2 text-right font-medium">+Commuters</th>
+                <th class="hidden sm:table-cell py-2.5 px-2 text-right font-medium">Spending list rank</th>
+                <th class="hidden sm:table-cell py-2.5 pl-2 pr-2 text-right font-medium">Report</th>
+              </tr>
+            </thead>
+            <tbody id="nbIndexBody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4 text-sm text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">16-mile cross-town spine opportunity:</strong> Linking <em>Medical Parkway &amp; Woodrow</em>, the <em>Shoal Creek Trail</em>, the <em>Pfluger Bridge</em>, <em>Bluebonnet &amp; Clawson</em>, and <em>Merriwood &amp; Lunar</em> creates a continuous 16-mile north&ndash;south route from Crestview to Dittmar. Two-thirds already exists; finishing the remaining connectors beyond the 11 corridors adds roughly $1.3M.
+        </div>
+      </div>
+
+      <div class="border border-[var(--border)] rounded-md p-5 space-y-3 bg-[var(--background)]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">6 modeled corridors: miles over NACTO's 2,000 cars/day limit</h3>
+            <span id="yrCaption" class="text-[13px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px]" role="group" aria-label="Summary traffic year">
+            <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+            <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 est.</button>
+          </div>
+        </div>
+        <div id="overChart" class="space-y-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-sm">
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-[var(--foreground)]">Recommended phased rollout</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed text-[15px]">
+            <li><strong class="text-[var(--foreground)]">Count traffic for one full week first:</strong> 2015 City counts and 2023 TxDOT estimates differ sharply (4.5 mi over 2,000 in 2015 vs. 0.8 mi in 2023 across the five streets). Fresh counts show immediately whether speed cushions alone suffice.</li>
+            <li><strong class="text-[var(--foreground)]">Build cushions, 20 mph signage, short lanes, and beacons first:</strong> Low-controversy upgrades that deliver immediate safety gains.</li>
+            <li><strong class="text-[var(--foreground)]">Pilot half closures only on blocks still above 2,000 cars/day:</strong> Use modular planters and monitor side streets during a 6-month trial.</li>
+          </ol>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-[var(--foreground)]">Key caveats &amp; cost scales</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed text-[15px]">
+            <li><strong class="text-[var(--foreground)]">Why two cost scales appear:</strong> The 11-route table uses Austin's ~$600k/mi planning allowance (matching the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a>). The block-level plans use Austin's actual recent cushion/signage cost (~$210k/mi) plus ~$60k per diverter.</li>
+            <li><strong class="text-[var(--foreground)]">Signs alone lose ~80% of the gain:</strong> Without speed cushions, diverters, and safe arterial crossings, busy cut-through streets stay too stressful for most riders.</li>
+            <li><strong class="text-[var(--foreground)]">Field engineering required:</strong> Austin Fire Department clearance, CapMetro bus routes (such as Bus 105 on South 5th), drainage, and neighbor outreach must precede any pilot.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+
+"""
+
+REPORT_OPTIONS = r"""      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-[15px]" role="group" aria-label="Select calming option"></div>
+        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px] shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
+          <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 City counts</button>
+          <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 TxDOT est.</button>
+        </div>
+      </div>
+
+"""
+
+REPORT_MAP = r"""      <div class="space-y-3">
+        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
+          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
+            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+          </div>
+          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+        </div>
+
+"""
+
+REPORT_KEY = r"""        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--muted-foreground)]">
+          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
+          <span class="ml-auto italic">Tap any corner marker to inspect</span>
+        </div>
+"""
+
+SIMPLE_KEY = r"""        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Needs slowing</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#56b4e9"></span>Has bike lanes or is calm already</span>
+          <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-[2px] inline-block" style="background:#0072b2"></span>New crossing</span>
+        </div>
+"""
+
+REPORT_COMPARE = r"""      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
+
+      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
+          <span class="text-[13px] text-[var(--muted-foreground)]">Tap any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
+        </div>
+        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+"""
+
+REPORT_KIT = r"""      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
+        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
+          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+        </summary>
+        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Half closure</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+          </div>
+        </div>
+      </details>
+"""
+
+
 def build_neighborhood_bikeways() -> None:
     backdrop, project, extract_local_grid = extract_austin_backdrop()
     gj = json.loads((RESEARCH / "greenways/routes.geojson").read_text(encoding="utf-8"))
+    route_parts = json.loads((RESEARCH / "greenways/route_parts.geojson").read_text(encoding="utf-8"))
 
     one_rank = {}
     with (RESEARCH / "one_list.csv").open(encoding="utf-8") as fh:
@@ -1035,6 +1272,7 @@ def build_neighborhood_bikeways() -> None:
                 "spendCum": cum,
                 "t20": t20,
                 "detail": dk,
+                "href": "south-5th/" if dk == "south5th" else f"bikeways/{slug(p['name'])}.html",
                 "lines": proj_lines,
             }
         )
@@ -1359,1001 +1597,165 @@ def build_neighborhood_bikeways() -> None:
         },
     ]
 
+    def parts(name: str, what: str) -> list[dict]:
+        return [f for f in route_parts["features"] if f["properties"]["name"] == name and f["properties"]["what"] == what]
+
+    def simple_map(r: dict) -> dict:
+        """Map for a route we have not modeled block by block: what is new, what is there already, new crossings."""
+        segs = []
+        for what in ("there", "build"):
+            for f in parts(r["name"], what):
+                g = f["geometry"]
+                for ln in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
+                    segs.append({"zone": what, "pts": [v for lon, lat in ln for v in project(lon, lat)]})
+        pins = [pin(f"x{i}", name, "beacon", *f["geometry"]["coordinates"], [0], note) for i, (f, (name, note)) in enumerate(zip(parts(r["name"], "crossing"), new_crossings(r), strict=True))]
+        return {"grid": extract_local_grid(r["lines"], pad=46), "segs": segs, "labels": [lbl(f["properties"]["text"], *f["geometry"]["coordinates"]) for f in parts(r["name"], "label")], "pins": pins}
+
+    for p in calming_plans:
+        p["href"] = next(r["href"] for r in routes if r["detail"] == p["key"])
     nb_payload = json.dumps(
-        {"backdrop": backdrop, "routes": routes, "plans": calming_plans, "maps": corridor_maps},
+        {"backdrop": backdrop, "routes": routes, "plans": [{k: p[k] for k in ("key", "name", "miles", "over2015", "over2023", "overLabels", "href")} for p in calming_plans]},
         separators=(",", ":"),
     )
-    header = make_header("neighborhood-bikeways.html")
+    body = BIKEWAYS_LANDING.replace("@@TOP@@", f"{routes[0]['comm']:,}").replace("@@NEXT@@", f"{max(r['comm'] for r in routes[1:]):,}")
+    write_page(
+        "neighborhood-bikeways.html", "Austin Bike Gaps: Neighborhood Bikeways",
+        "Map of Austin's 11 highest-impact Neighborhood Bikeways, led by South 5th Street, with a report and map for each route.",
+        body, f"const NB_DATA = {nb_payload};", "landing.js",
+    )
+    plan_of = {p["key"]: p for p in calming_plans}
+    (DOCS / "bikeways").mkdir(exist_ok=True)
+    for i, r in enumerate(routes):
+        if r["detail"] == "south5th":
+            continue
+        plan = plan_of.get(r["detail"])
+        route_map = corridor_maps[r["detail"]] if plan else simple_map(r)
+        data = json.dumps({"key": r["detail"] or "route", "plan": plan, "map": route_map}, separators=(",", ":"))
+        write_page(
+            r["href"], f"Austin Bike Gaps: {r['name']} Neighborhood Bikeway",
+            f"{r['name']} Neighborhood Bikeway: {r['limits']}. Map, costs and what to build.",
+            route_report(r, plan, routes[i - 1], routes[(i + 1) % len(routes)]), f"const NB = {data};", "report.js",
+        )
+    shutil.copy2(RESEARCH / "greenways/routes.geojson", DOCS_DATA / "neighborhood_bikeways.geojson")
 
+
+def comma(t: str) -> str:
+    """2230 -> 2,230 in lists of counts, leaving years in brackets alone."""
+    return re.sub(r"(\d{1,3})(\d{3})(?= \(|;|$)", r"\1,\2", t)
+
+
+def new_crossings(r: dict) -> list[tuple[str, str]]:
+    """Name and note for each new crossing on a route, in the order of its points in route_parts.geojson."""
+    if r["name"] == "Northwest Hills to Jefferson":
+        return [("RM 2222 at Highland Hills Cir", "A 410-foot path along RM 2222 to the signal, instead of a new beacon."), ("Balcones Dr at Parkcrest Dr", "New crossing beacon, about $575,000.")]
+    return [(x.strip().split(" $")[0], "New crossing beacon, about $575,000.") for x in r["crossings"].split(";") if x.strip()]
+
+
+def write_page(path: str, title: str, about: str, body: str, data: str, script: str) -> None:
+    up = "../" * path.count("/")
+    footer = "\n".join(f'        <a href="{up}{h}" class="hover:text-[var(--foreground)] nav-tr">{t}</a>' for h, t in (
+        ("index.html", "Spending Map"), ("evaluation.html", "Bike Plan"), ("map.html", "Gap Map"), ("neighborhood-bikeways.html", "Neighborhood Bikeways"), ("spending-plan.html", "Spending Details")) if h != path)
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Austin Neighborhood Bikeways interactive corridor reports and diverter maps: South 5th Street (default full traffic simulator), five additional block-by-block calming plans, and all 11 citywide priority corridors." />
-  <title>Austin Bike Gaps: Neighborhood Bikeways</title>
+  <meta name="description" content="{esc(about)}" />
+  <title>{esc(title)}</title>
 {SHARED_STYLES_AND_THEME}
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 
-{header}
+{make_header("neighborhood-bikeways.html", up)}
 
-  <!-- Unified Corridor Switcher Bar -->
-  <div class="bg-[var(--card)] border-b border-[var(--border)]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center gap-2">
-      <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] mr-1 hidden sm:inline">Corridor:</span>
-      <div id="corridorTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Switch Neighborhood Bikeway corridor"></div>
-    </div>
-  </div>
-
-  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
-
-    <!-- Compact Framing Intro -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border)]">
-      <div class="space-y-1.5 max-w-[66ch]">
-        <div class="text-xs sm:text-sm font-semibold" style="color:var(--chart-3)">City of Austin Neighborhood Bikeways &middot; 6 Modeled Corridors + 11-Route Index</div>
-        <h1 class="text-[1.65rem] sm:text-[2.1rem] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--foreground)]">
-          Calming Austin's residential streets into Neighborhood Bikeways
-        </h1>
-        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          We screened over 600 residential corridors to find Austin's 11 highest-impact Neighborhood Bikeways, then modeled traffic calming block by block on six of them—starting with our deepest interactive diverter model on <strong class="text-[var(--foreground)]">South 5th</strong>. Switch corridors above to inspect each street's map and calming options.
-        </p>
-      </div>
-      <a href="spending-plan.html" class="text-xs sm:text-sm font-semibold text-[var(--link)] hover:underline whitespace-nowrap shrink-0">
-        Next: Spending Plan &rarr;
-      </a>
-    </div>
-
-    <!-- STAGE 1: SOUTH 5TH STREET (DEFAULT VIEW — EMBEDDED LIVE MODEL) -->
-    <section id="stageSouth5th" class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:#0072b2">Default &middot; Full Traffic Simulator</span>
-          <span class="text-[var(--muted-foreground)]">Test 12 preset diverter plans or place your own on the live curb-level map.</span>
-        </div>
-        <a href="south-5th/" class="font-semibold text-[var(--link)] hover:underline whitespace-nowrap">Open South 5th full-screen &nearr;</a>
-      </div>
-      <div class="rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-        <iframe
-          id="south5thFrame"
-          title="South 5th Street Neighborhood Bikeway Interactive Traffic Model"
-          class="w-full block border-0"
-          style="min-height:920px;height:2800px"
-          loading="eager"
-        ></iframe>
-      </div>
-    </section>
-
-    <!-- STAGE 2: FIVE OTHER MODELED CORRIDORS (SOUTH-5TH-STYLE REPORT+MAP) -->
-    <section id="stageCorridor" class="hidden space-y-8">
-      <div class="space-y-2.5 max-w-[70ch]">
-        <div id="corMeta" class="text-xs sm:text-sm font-semibold" style="color:var(--chart-2)"></div>
-        <h2 id="corTitle" class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]"></h2>
-        <p id="corSummary" class="text-base text-[var(--muted-foreground)] leading-relaxed"></p>
-      </div>
-
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm" role="group" aria-label="Select calming option"></div>
-        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
-          <button type="button" data-yr="2015" class="yr-btn px-3 py-1.5 font-medium nav-tr">2015 City counts</button>
-          <button type="button" data-yr="2023" class="yr-btn px-3 py-1.5 font-medium nav-tr">2023 TxDOT est.</button>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-          <canvas id="corMap" class="w-full block cursor-grab active:cursor-grabbing" style="height:490px;touch-action:none" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
-          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
-            <button type="button" id="corZin" class="w-9 h-9 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
-            <button type="button" id="corZout" class="w-9 h-9 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="corZfit" class="w-9 h-9 hover:bg-[var(--card)] text-xs font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
-          </div>
-          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-xs sm:text-sm shadow-md"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--muted-foreground)]">
-          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
-          <span class="ml-auto italic">Tap any corner marker to inspect</span>
-        </div>
-      </div>
-
-      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
-
-      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
-          <span class="text-xs text-[var(--muted-foreground)]">Click any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
-        </div>
-        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[var(--border)] text-sm">
-        <div class="space-y-2">
-          <h3 class="font-bold text-[var(--foreground)]">Where treatments go</h3>
-          <ul id="corClosures" class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed"></ul>
-        </div>
-        <div class="space-y-2">
-          <h3 class="font-bold text-[var(--foreground)]">Know before building</h3>
-          <ul id="corKnow" class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed"></ul>
-        </div>
-      </div>
-
-      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
-        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
-          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
-          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-        </summary>
-        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
-            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
-            <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
-          </div>
-          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
-            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
-            <div class="font-semibold text-[var(--foreground)]">Half closure</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
-          </div>
-          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
-            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
-            <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
-          </div>
-          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
-            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
-            <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- STAGE 3: ALL 11 CORRIDORS (CITYWIDE OVERVIEW MAP & FULL INDEX) -->
-    <section id="stageAll" class="hidden space-y-10">
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div class="space-y-1">
-            <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Citywide map: all 11 priority Neighborhood Bikeways (24.4 miles)</h2>
-            <p class="text-sm text-[var(--muted-foreground)]">
-              Together, these 11 routes cost ~$15.6M at planning scale and open direct low-stress commutes for ~4,600 more riders—or up to ~13,000 when paired with arterial protected-lane gaps. Click any route to inspect it.
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <button type="button" id="nbZin" class="w-8 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-bold" aria-label="Zoom in">+</button>
-            <button type="button" id="nbZout" class="w-8 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-bold" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="nbZfit" class="px-2.5 h-8 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-medium">Reset view</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div class="lg:col-span-7 relative rounded-md border border-[var(--border)] overflow-hidden bg-[var(--card)] min-h-[420px] sm:min-h-[470px]">
-            <canvas id="nbMap" class="w-full h-full block cursor-grab active:cursor-grabbing" style="height:470px;touch-action:none" role="img" aria-label="Interactive citywide map of 11 Austin Neighborhood Bikeway corridors"></canvas>
-            <div class="absolute left-3 bottom-3 bg-[var(--background)]/95 border border-[var(--border)] rounded px-3 py-2 text-xs space-y-1 shadow-sm">
-              <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#0072b2"></span><span>Full traffic simulator (South 5th)</span></div>
-              <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#009e73"></span><span>Block-level calming map (5 streets)</span></div>
-              <div class="flex items-center gap-2"><span class="w-4 h-1 rounded inline-block" style="background:#e69f00"></span><span>Citywide priority corridor (5 streets)</span></div>
-              <div class="flex items-center gap-2"><span class="w-4 h-0.5 inline-block opacity-60" style="background:#56b4e9"></span><span class="text-[var(--muted-foreground)]">Built AAA bikeways today</span></div>
-            </div>
-          </div>
-          <div id="nbDetail" class="lg:col-span-5 border border-[var(--border)] rounded-md bg-[var(--background)] p-5 flex flex-col justify-between gap-4"></div>
-        </div>
-      </div>
-
-      <div class="border border-[var(--border)] rounded-md p-5 space-y-3 bg-[var(--background)]">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-semibold text-[var(--foreground)]">6 modeled corridors: miles over NACTO's 2,000 cars/day limit</h3>
-            <span id="yrCaption" class="text-xs text-[var(--muted-foreground)]"></span>
-          </div>
-          <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs" role="group" aria-label="Summary traffic year">
-            <button type="button" data-yr="2015" class="yr-btn px-2.5 py-1 font-medium nav-tr">2015 counts</button>
-            <button type="button" data-yr="2023" class="yr-btn px-2.5 py-1 font-medium nav-tr">2023 est.</button>
-          </div>
-        </div>
-        <div id="overChart" class="space-y-2"></div>
-      </div>
-
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-bold tracking-[-0.015em]">Complete index of the 11 Neighborhood Bikeways</h3>
-            <p class="text-sm text-[var(--muted-foreground)]">Click any row to highlight it on the map above, or open its interactive street map where available.</p>
-          </div>
-          <a href="data/neighborhood_bikeways.geojson" class="text-xs font-semibold text-[var(--link)] hover:underline">Download routes GeoJSON &darr;</a>
-        </div>
-
-        <div class="overflow-x-auto border-y border-[var(--border)]">
-          <table class="w-full text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)] bg-[var(--card)]">
-                <th class="py-2.5 pl-2 pr-2 font-medium">#</th>
-                <th class="py-2.5 px-2 font-medium">Corridor &amp; neighborhoods</th>
-                <th class="py-2.5 px-2 text-right font-medium">Miles (to build)</th>
-                <th class="py-2.5 px-2 text-right font-medium">Planning cost</th>
-                <th class="py-2.5 px-2 text-right font-medium">+Commuters</th>
-                <th class="py-2.5 px-2 text-right font-medium">Spending Plan rank</th>
-                <th class="py-2.5 pl-2 pr-2 text-right font-medium">Corridor map</th>
-              </tr>
-            </thead>
-            <tbody id="nbIndexBody" class="divide-y divide-[var(--border)]"></tbody>
-          </table>
-        </div>
-
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4 text-sm text-[var(--muted-foreground)] leading-relaxed">
-          <strong class="text-[var(--foreground)]">16-mile cross-town spine opportunity:</strong> Linking <em>Medical Parkway &amp; Woodrow</em>, the <em>Shoal Creek Trail</em>, the <em>Pfluger Bridge</em>, <em>Bluebonnet &amp; Clawson</em>, and <em>Merriwood &amp; Lunar</em> creates a continuous 16-mile north&ndash;south route from Crestview to Dittmar. Two-thirds already exists; finishing the remaining connectors beyond the 11 corridors adds roughly $1.3M.
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-sm">
-        <div class="space-y-2.5">
-          <h3 class="font-bold text-[var(--foreground)]">Recommended phased rollout</h3>
-          <ol class="list-decimal pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li><strong class="text-[var(--foreground)]">Count traffic for one full week first:</strong> 2015 City counts and 2023 TxDOT estimates differ sharply (4.5 mi over 2,000 in 2015 vs. 0.8 mi in 2023 across the five streets). Fresh counts show immediately whether speed cushions alone suffice.</li>
-            <li><strong class="text-[var(--foreground)]">Build cushions, 20 mph signage, short lanes, and beacons first:</strong> Low-controversy upgrades that deliver immediate safety gains.</li>
-            <li><strong class="text-[var(--foreground)]">Pilot half closures only on blocks still above 2,000 cars/day:</strong> Use modular planters and monitor side streets during a 6-month trial.</li>
-          </ol>
-        </div>
-        <div class="space-y-2.5">
-          <h3 class="font-bold text-[var(--foreground)]">Key caveats &amp; cost scales</h3>
-          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li><strong class="text-[var(--foreground)]">Why two cost scales appear:</strong> The 11-route table uses Austin's ~$600k/mi planning allowance (matching the <a href="spending-plan.html" class="text-[var(--link)] hover:underline">Spending Plan</a>). The block-level plans use Austin's actual recent cushion/signage cost (~$210k/mi) plus ~$60k per diverter.</li>
-            <li><strong class="text-[var(--foreground)]">Signs alone lose ~80% of the gain:</strong> Without speed cushions, diverters, and safe arterial crossings, busy cut-through streets stay too stressful for most riders.</li>
-            <li><strong class="text-[var(--foreground)]">Field engineering required:</strong> Austin Fire Department clearance, CapMetro bus routes (such as Bus 105 on South 5th), drainage, and neighbor outreach must precede any pilot.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
+{body}
     <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
       <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="index.html" class="hover:text-[var(--foreground)] nav-tr">Overview</a>
-        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan &amp; Gaps</a>
-        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Street Map</a>
-        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Plan</a>
-        <a href="south-5th/" class="hover:text-[var(--foreground)] nav-tr">South 5th Full-Screen</a>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+{footer}
       </div>
     </footer>
 
   </main>
 
   <script>
-const NB_DATA = {nb_payload};
+{data}
   </script>
-  <script>
-  (function () {{
-    "use strict";
-
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({{ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }}[c]));
-    const ROUTES = NB_DATA.routes;
-    const BG = NB_DATA.backdrop;
-    const PLANS = NB_DATA.plans;
-    const MAPS = NB_DATA.maps;
-    const VALID_TABS = ["south5th", "grover", "clawson", "wilson", "woodhue", "lunar", "all"];
-
-    let activeTab = "south5th";
-    let activeYear = "2015";
-    let selectedOrder = 1;
-    let activeOptByCor = {{}};
-    let selectedPinId = null;
-    let s5Loaded = false;
-
-    PLANS.forEach((p) => {{ if (p.key !== "south5th") activeOptByCor[p.key] = p.defaultOpt || 0; }});
-
-    function currentTheme() {{
-      return document.documentElement.classList.contains("dark") ? "dark" : "light";
-    }}
-
-    const s5Frame = document.getElementById("south5thFrame");
-    function ensureSouth5thLoaded() {{
-      if (s5Loaded) return;
-      s5Loaded = true;
-      s5Frame.src = "south-5th/index.html?embed=1&theme=" + currentTheme();
-    }}
-    window.addEventListener("message", (ev) => {{
-      if (ev.data && ev.data.type === "atx-south5th-height" && typeof ev.data.height === "number") {{
-        s5Frame.style.height = Math.max(920, ev.data.height + 12) + "px";
-      }}
-    }});
-    window.addEventListener("themechange", () => {{
-      if (s5Loaded && s5Frame.contentWindow) {{
-        try {{ s5Frame.contentWindow.postMessage({{ type: "atx-theme", theme: currentTheme() }}, "*"); }} catch (e) {{}}
-      }}
-      drawCorMap();
-      drawCityMap();
-    }});
-
-    function renderTabs() {{
-      const tabs = [
-        ...PLANS.map((p) => ({{ key: p.key, label: p.short, star: p.key === "south5th" }})),
-        {{ key: "all", label: "All 11 Corridors", star: false }},
-      ];
-      document.getElementById("corridorTabs").innerHTML = tabs.map((t) => {{
-        const on = t.key === activeTab;
-        const cls = on
-          ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold shadow-sm"
-          : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)] font-medium";
-        return `<button type="button" role="tab" aria-selected="${{on ? "true" : "false"}}" data-tab="${{t.key}}" class="px-3 py-1.5 rounded-md border text-xs sm:text-[13px] nav-tr whitespace-nowrap ${{cls}}">${{esc(t.label)}}${{t.star ? ' <span class="opacity-80 text-[11px]">★</span>' : ""}}</button>`;
-      }}).join("");
-
-      document.querySelectorAll("#corridorTabs [data-tab]").forEach((btn) => {{
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab, true));
-      }});
-    }}
-
-    function switchTab(key, pushHash) {{
-      if (!VALID_TABS.includes(key)) key = "south5th";
-      activeTab = key;
-      selectedPinId = null;
-      if (pushHash) {{
-        try {{ history.replaceState(null, "", "#" + key); }} catch (e) {{}}
-      }}
-      renderTabs();
-      document.getElementById("stageSouth5th").classList.toggle("hidden", key !== "south5th");
-      document.getElementById("stageCorridor").classList.toggle("hidden", key === "south5th" || key === "all");
-      document.getElementById("stageAll").classList.toggle("hidden", key !== "all");
-
-      if (key === "south5th") {{
-        ensureSouth5thLoaded();
-      }} else if (key === "all") {{
-        renderOverChart();
-        renderDetail();
-        renderIndex();
-        requestAnimationFrame(resetCityView);
-      }} else {{
-        renderCorridorReport(key);
-        requestAnimationFrame(() => resetCorView(key));
-      }}
-    }}
-
-    const corCanvas = document.getElementById("corMap");
-    const corCtx = corCanvas.getContext("2d");
-    const corView = {{ cx: 0, cy: 0, scale: 1, key: null }};
-
-    const ZONE_COLOR = {{
-      high: "#c2410c",
-      med: "#e69f00",
-      calm: "#009e73",
-      lane: "#0072b2",
-    }};
-
-    function resetCorView(key) {{
-      const m = MAPS[key];
-      if (!m) return;
-      corView.key = key;
-      const rect = corCanvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 800), h = Math.max(320, rect.height || 490);
-      let rMinX = 1e9, rMaxX = -1e9, rMinY = 1e9, rMaxY = -1e9;
-      for (const s of m.segs) {{
-        for (let i = 0; i < s.pts.length; i += 2) {{
-          if (s.pts[i] < rMinX) rMinX = s.pts[i];
-          if (s.pts[i] > rMaxX) rMaxX = s.pts[i];
-          if (s.pts[i + 1] < rMinY) rMinY = s.pts[i + 1];
-          if (s.pts[i + 1] > rMaxY) rMaxY = s.pts[i + 1];
-        }}
-      }}
-      corView.cx = (rMinX + rMaxX) / 2;
-      corView.cy = (rMinY + rMaxY) / 2;
-      const spanX = Math.max(60, (rMaxX - rMinX) * 1.65);
-      const spanY = Math.max(60, (rMaxY - rMinY) * 1.35);
-      corView.scale = Math.min((w - 56) / spanX, (h - 56) / spanY);
-      drawCorMap();
-    }}
-
-    function corToScreen(x, y, w, h) {{
-      return [(x - corView.cx) * corView.scale + w / 2, (corView.cy - y) * corView.scale + h / 2];
-    }}
-
-    function getActivePins(key) {{
-      const m = MAPS[key];
-      if (!m) return [];
-      const oi = activeOptByCor[key] || 0;
-      return m.pins.filter((p) => p.opts.includes(oi));
-    }}
-
-    function drawCorMap() {{
-      if (activeTab === "south5th" || activeTab === "all") return;
-      const m = MAPS[activeTab];
-      const p = PLANS.find((x) => x.key === activeTab);
-      if (!m || !p) return;
-      const opt = p.options[activeOptByCor[activeTab] || 0] || p.options[0];
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = corCanvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 800), h = Math.max(320, rect.height || 490);
-      if (corCanvas.width !== Math.round(w * dpr) || corCanvas.height !== Math.round(h * dpr)) {{
-        corCanvas.width = Math.round(w * dpr);
-        corCanvas.height = Math.round(h * dpr);
-      }}
-      corCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const dark = document.documentElement.classList.contains("dark");
-      corCtx.fillStyle = dark ? "#11161d" : "#f7f6f0";
-      corCtx.fillRect(0, 0, w, h);
-
-      const g = m.grid;
-      function strokeLines(arr, color, lw) {{
-        if (!arr || !arr.length) return;
-        corCtx.strokeStyle = color;
-        corCtx.lineWidth = lw;
-        corCtx.lineCap = "round";
-        corCtx.lineJoin = "round";
-        corCtx.beginPath();
-        for (const ln of arr) {{
-          for (let i = 0; i < ln.length; i += 2) {{
-            const [sx, sy] = corToScreen(ln[i], ln[i + 1], w, h);
-            if (i === 0) corCtx.moveTo(sx, sy); else corCtx.lineTo(sx, sy);
-          }}
-        }}
-        corCtx.stroke();
-      }}
-
-      strokeLines(g.creeks, dark ? "rgba(86,180,233,0.22)" : "rgba(56,152,216,0.28)", 2.2);
-      strokeLines(g.s1, dark ? "rgba(148,163,184,0.22)" : "rgba(120,130,138,0.34)", Math.max(1, Math.min(2.2, corView.scale * 0.35)));
-      strokeLines(g.s2, dark ? "rgba(148,163,184,0.34)" : "rgba(100,112,122,0.45)", 2.0);
-      strokeLines(g.s3, dark ? "rgba(148,163,184,0.42)" : "rgba(85,98,110,0.52)", 2.6);
-      strokeLines(g.s4, dark ? "rgba(203,213,225,0.42)" : "rgba(71,85,105,0.52)", 3.8);
-      strokeLines(g.s5, dark ? "rgba(226,232,240,0.52)" : "rgba(51,65,85,0.62)", 5.4);
-      strokeLines(g.built, dark ? "rgba(86,180,233,0.48)" : "rgba(0,114,178,0.36)", 2.6);
-
-      for (const s of m.segs) {{
-        let state = (opt.zones && opt.zones[s.zone]) || "calm";
-        if (activeYear === "2023" && opt.over23 === "0 mi" && (state === "high" || state === "med")) state = "calm";
-        const col = ZONE_COLOR[state] || "#009e73";
-        strokeLines([s.pts], dark ? "#0d1117" : "#ffffff", 11.5);
-        strokeLines([s.pts], col, 6.8);
-      }}
-
-      corCtx.font = "600 11.5px 'IBM Plex Sans', sans-serif";
-      corCtx.textAlign = "center";
-      corCtx.textBaseline = "middle";
-      for (const [text, lx, ly] of m.labels) {{
-        const [sx, sy] = corToScreen(lx, ly, w, h);
-        if (sx < 36 || sx > w - 36 || sy < 18 || sy > h - 18) continue;
-        const tw = corCtx.measureText(text).width + 10;
-        corCtx.fillStyle = dark ? "rgba(13,17,23,0.82)" : "rgba(255,254,250,0.86)";
-        corCtx.fillRect(sx - tw / 2, sy - 9, tw, 18);
-        corCtx.fillStyle = dark ? "#cbd5e1" : "#334155";
-        corCtx.fillText(text, sx, sy + 0.5);
-      }}
-
-      const activePins = getActivePins(activeTab);
-      for (const pn of activePins) {{
-        const [sx, sy] = corToScreen(pn.x, pn.y, w, h);
-        if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
-        const isSel = pn.id === selectedPinId;
-        if (isSel) {{
-          corCtx.beginPath();
-          corCtx.arc(sx, sy, 16, 0, Math.PI * 2);
-          corCtx.fillStyle = dark ? "rgba(255,255,255,0.22)" : "rgba(17,22,27,0.16)";
-          corCtx.fill();
-        }}
-        corCtx.lineWidth = isSel ? 3 : 2.2;
-        corCtx.strokeStyle = dark ? "#0d1117" : "#ffffff";
-
-        if (pn.kind === "half") {{
-          corCtx.save();
-          corCtx.translate(sx, sy);
-          corCtx.rotate(Math.PI / 4);
-          corCtx.fillStyle = "#e2551f";
-          corCtx.fillRect(-7.5, -7.5, 15, 15);
-          corCtx.strokeRect(-7.5, -7.5, 15, 15);
-          corCtx.restore();
-        }} else if (pn.kind === "full") {{
-          corCtx.beginPath();
-          corCtx.arc(sx, sy, 9.5, 0, Math.PI * 2);
-          corCtx.fillStyle = "#991b1b";
-          corCtx.fill();
-          corCtx.stroke();
-          corCtx.strokeStyle = "#ffffff";
-          corCtx.lineWidth = 2.2;
-          corCtx.beginPath();
-          corCtx.moveTo(sx - 4.5, sy); corCtx.lineTo(sx + 4.5, sy);
-          corCtx.stroke();
-        }} else if (pn.kind === "beacon") {{
-          corCtx.fillStyle = "#0072b2";
-          corCtx.fillRect(sx - 8, sy - 8, 16, 16);
-          corCtx.strokeRect(sx - 8, sy - 8, 16, 16);
-          corCtx.fillStyle = "#ffffff";
-          corCtx.beginPath();
-          corCtx.arc(sx, sy, 3.2, 0, Math.PI * 2);
-          corCtx.fill();
-        }} else if (pn.kind === "lane") {{
-          corCtx.beginPath();
-          corCtx.arc(sx, sy, 8.5, 0, Math.PI * 2);
-          corCtx.fillStyle = "#0284c7";
-          corCtx.fill();
-          corCtx.stroke();
-        }} else {{
-          corCtx.beginPath();
-          corCtx.arc(sx, sy, 7.5, 0, Math.PI * 2);
-          corCtx.fillStyle = "#009e73";
-          corCtx.fill();
-          corCtx.stroke();
-        }}
-      }}
-    }}
-
-    function renderPinCard() {{
-      const el = document.getElementById("corPinCard");
-      const activePins = getActivePins(activeTab);
-      const pn = activePins.find((x) => x.id === selectedPinId);
-      if (!pn) {{
-        el.classList.add("hidden");
-        return;
-      }}
-      const kindLabel = {{
-        half: "Half closure (partial diverter)",
-        full: "Full traffic diverter",
-        beacon: "Arterial crossing beacon / signal",
-        lane: "Protected bike lane",
-        built: "Existing / planned bikeway link",
-      }}[pn.kind] || "Corner note";
-      el.classList.remove("hidden");
-      el.innerHTML = `
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--primary)]">${{esc(kindLabel)}}</div>
-            <div class="font-bold text-[var(--foreground)] mt-0.5">${{esc(pn.name)}}</div>
-            <p class="text-[var(--muted-foreground)] mt-1 leading-snug">${{esc(pn.detail)}}</p>
-          </div>
-          <button type="button" id="closePinBtn" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-base font-bold px-1" aria-label="Close corner note">&times;</button>
-        </div>`;
-      document.getElementById("closePinBtn").onclick = () => {{ selectedPinId = null; renderPinCard(); drawCorMap(); }};
-    }}
-
-    let corDrag = null, corMoved = false;
-    corCanvas.addEventListener("pointerdown", (e) => {{
-      corCanvas.setPointerCapture(e.pointerId);
-      corDrag = {{ x: e.clientX, y: e.clientY, cx: corView.cx, cy: corView.cy }};
-      corMoved = false;
-    }});
-    corCanvas.addEventListener("pointermove", (e) => {{
-      if (!corDrag) return;
-      const dx = e.clientX - corDrag.x, dy = e.clientY - corDrag.y;
-      if (Math.hypot(dx, dy) > 4) corMoved = true;
-      corView.cx = corDrag.cx - dx / corView.scale;
-      corView.cy = corDrag.cy + dy / corView.scale;
-      drawCorMap();
-    }});
-    corCanvas.addEventListener("pointerup", (e) => {{
-      const wasMoved = corMoved;
-      corDrag = null;
-      if (wasMoved) return;
-      const rect = corCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      const activePins = getActivePins(activeTab);
-      let best = null, bestD = 26;
-      for (const pn of activePins) {{
-        const [sx, sy] = corToScreen(pn.x, pn.y, rect.width, rect.height);
-        const d = Math.hypot(sx - px, sy - py);
-        if (d < bestD) {{ bestD = d; best = pn.id; }}
-      }}
-      selectedPinId = best;
-      renderPinCard();
-      drawCorMap();
-    }});
-    corCanvas.addEventListener("wheel", (e) => {{
-      e.preventDefault();
-      corView.scale = Math.max(0.8, Math.min(20, corView.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
-      drawCorMap();
-    }}, {{ passive: false }});
-    document.getElementById("corZin").onclick = () => {{ corView.scale = Math.min(20, corView.scale * 1.35); drawCorMap(); }};
-    document.getElementById("corZout").onclick = () => {{ corView.scale = Math.max(0.8, corView.scale / 1.35); drawCorMap(); }};
-    document.getElementById("corZfit").onclick = () => resetCorView(activeTab);
-    new ResizeObserver(drawCorMap).observe(corCanvas);
-
-    function renderCorridorReport(key) {{
-      const p = PLANS.find((x) => x.key === key);
-      if (!p) return;
-      const oi = activeOptByCor[key] || 0;
-      const opt = p.options[oi] || p.options[0];
-
-      document.getElementById("corMeta").textContent = `${{p.name}} Neighborhood Bikeway · ${{p.miles}} miles · ${{p.limits}} (${{p.hoods}})`;
-      document.getElementById("corTitle").textContent = p.headline;
-      document.getElementById("corSummary").textContent = p.summary;
-
-      document.getElementById("corOptBar").innerHTML = p.options.map((o, idx) => {{
-        const on = idx === oi;
-        const style = on
-          ? "background:var(--foreground);color:var(--background);border-color:var(--foreground)"
-          : "background:var(--background);color:var(--foreground);border-color:var(--border)";
-        return `<button type="button" data-oi="${{idx}}" aria-pressed="${{on ? "true" : "false"}}" style="${{style}}" class="px-3 py-1.5 rounded-md border font-semibold nav-tr whitespace-nowrap">${{esc(o.btn)}}</button>`;
-      }}).join("");
-      document.querySelectorAll("#corOptBar [data-oi]").forEach((b) => {{
-        b.addEventListener("click", () => {{
-          activeOptByCor[key] = Number(b.dataset.oi);
-          selectedPinId = null;
-          renderCorridorReport(key);
-          drawCorMap();
-        }});
-      }});
-
-      document.querySelectorAll(".yr-btn").forEach((b) => {{
-        const on = b.dataset.yr === activeYear;
-        b.style.background = on ? "var(--primary)" : "transparent";
-        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      }});
-
-      const overVal = activeYear === "2015" ? opt.over15 : opt.over23;
-      const isOk = opt.maxN <= 2000;
-      document.getElementById("corStats").innerHTML = `
-        <div>
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Average cars / day</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">${{esc(opt.avg)}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${{opt.maxN === 0 ? "Physically separated lane" : "Modeled on shared blocks"}}</div>
-        </div>
-        <div>
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Busiest shared block</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5" style="color:${{isOk ? "var(--success)" : "var(--error)"}}">${{esc(opt.max)}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${{isOk ? "Meets NACTO ≤ 2,000 limit" : "Above NACTO 2,000 limit"}}</div>
-        </div>
-        <div>
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Miles over 2,000 (${{activeYear}})</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5" style="color:${{overVal === "0 mi" ? "var(--success)" : "var(--foreground)"}}">${{esc(overVal)}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">2015: ${{esc(opt.over15)}} &middot; 2023 est: ${{esc(opt.over23)}}</div>
-        </div>
-        <div>
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Driver detour &amp; cost</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">${{esc(opt.cost)}}</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Max extra drive: ${{esc(opt.drive)}}</div>
-        </div>`;
-
-      const maxScale = Math.max(3500, ...p.options.map((o) => o.maxN || 0));
-      const limitPct = Math.min(95, (2000 / maxScale) * 100).toFixed(1);
-      document.getElementById("corCompare").innerHTML = p.options.map((o, idx) => {{
-        const on = idx === oi;
-        const pct = o.maxN === 0 ? 0 : Math.min(100, (o.maxN / maxScale) * 100).toFixed(1);
-        const barColor = o.maxN === 0 ? "#0072b2" : (o.maxN <= 2000 ? "#009e73" : "#c2410c");
-        return `
-          <button type="button" data-pickoi="${{idx}}" class="text-left rounded-md border p-4 space-y-2 nav-tr ${{on ? "border-[var(--primary)] bg-[var(--accent)]/60 ring-1 ring-[var(--primary)]" : "border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)]"}}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-semibold text-sm text-[var(--foreground)]">${{esc(o.name)}}</div>
-              <span class="text-xs font-bold tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">${{esc(o.cost)}}</span>
-            </div>
-            <div class="relative h-4 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-              ${{o.maxN === 0
-                ? `<div class="h-full w-full flex items-center pl-2 text-[10px] font-semibold text-white" style="background:#0072b2">Physically separated protected bike lane</div>`
-                : `<div class="h-full" style="width:${{pct}}%;background:${{barColor}}"></div>`}}
-              <div title="NACTO 2,000 cars/day limit" style="left:${{limitPct}}%" class="absolute top-0 bottom-0 w-0.5 border-l-2 border-dashed border-[var(--foreground)] opacity-75"></div>
-            </div>
-            <div class="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-[var(--muted-foreground)]">
-              <span>Peak: <strong class="text-[var(--foreground)]">${{esc(o.max)}}</strong> &middot; Avg: ${{esc(o.avg)}}</span>
-              <span>Spillover: ${{esc(o.gain)}}</span>
-            </div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-snug">${{esc(o.desc)}}</p>
-          </button>`;
-      }}).join("");
-
-      document.querySelectorAll("#corCompare [data-pickoi]").forEach((b) => {{
-        b.addEventListener("click", () => {{
-          activeOptByCor[key] = Number(b.dataset.pickoi);
-          selectedPinId = null;
-          renderCorridorReport(key);
-          drawCorMap();
-        }});
-      }});
-
-      document.getElementById("corClosures").innerHTML = p.closures.map((c) => `<li>${{esc(c)}}</li>`).join("");
-      document.getElementById("corKnow").innerHTML = p.know.map((k) => `<li>${{esc(k)}}</li>`).join("");
-      renderPinCard();
-    }}
-
-    const canvas = document.getElementById("nbMap");
-    const ctx = canvas.getContext("2d");
-    const [bx0, by0, bx1, by1] = BG.bbox;
-    const cx0 = (bx0 + bx1) / 2, cy0 = (by0 + by1) / 2;
-    const view = {{ cx: cx0, cy: cy0, scale: 1 }};
-
-    function resetCityView() {{
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 470);
-      view.cx = cx0;
-      view.cy = cy0;
-      view.scale = Math.min((w - 40) / (bx1 - bx0), (h - 40) / (by1 - by0));
-      drawCityMap();
-    }}
-
-    function focusRoute(r) {{
-      let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
-      for (const flat of r.lines) {{
-        for (let i = 0; i < flat.length; i += 2) {{
-          if (flat[i] < minx) minx = flat[i];
-          if (flat[i] > maxx) maxx = flat[i];
-          if (flat[i + 1] < miny) miny = flat[i + 1];
-          if (flat[i + 1] > maxy) maxy = flat[i + 1];
-        }}
-      }}
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 470);
-      view.cx = (minx + maxx) / 2;
-      view.cy = (miny + maxy) / 2;
-      const spanX = Math.max(120, (maxx - minx) * 1.9);
-      const spanY = Math.max(120, (maxy - miny) * 1.9);
-      view.scale = Math.min(4.2, Math.max(0.65, Math.min(w / spanX, h / spanY)));
-      drawCityMap();
-    }}
-
-    function toScreen(x, y, w, h) {{
-      return [(x - view.cx) * view.scale + w / 2, (view.cy - y) * view.scale + h / 2];
-    }}
-
-    function routeColor(r) {{
-      if (r.detail === "south5th") return "#0072b2";
-      if (r.detail) return "#009e73";
-      return "#e69f00";
-    }}
-
-    function drawCityMap() {{
-      if (activeTab !== "all") return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(300, rect.width || 560), h = Math.max(300, rect.height || 470);
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {{
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }}
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const dark = document.documentElement.classList.contains("dark");
-      ctx.fillStyle = dark ? "#11161d" : "#f5f7f9";
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = dark ? "#16324a" : "#d4e8f7";
-      for (const poly of BG.lakes) {{
-        if (poly.length < 6) continue;
-        ctx.beginPath();
-        for (let i = 0; i < poly.length; i += 2) {{
-          const [sx, sy] = toScreen(poly[i], poly[i + 1], w, h);
-          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-        }}
-        ctx.closePath();
-        ctx.fill();
-      }}
-
-      function strokeBg(arr, col, lw) {{
-        ctx.strokeStyle = col;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        for (const ln of arr) {{
-          for (let i = 0; i < ln.length; i += 2) {{
-            const [sx, sy] = toScreen(ln[i], ln[i + 1], w, h);
-            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-          }}
-        }}
-        ctx.stroke();
-      }}
-      strokeBg(BG.s4, dark ? "rgba(148,163,184,0.18)" : "rgba(100,116,139,0.22)", 1);
-      strokeBg(BG.s5, dark ? "rgba(148,163,184,0.34)" : "rgba(71,85,105,0.34)", 2);
-      strokeBg(BG.built, dark ? "rgba(86,180,233,0.30)" : "rgba(0,114,178,0.22)", 1.4);
-
-      ctx.font = "500 11px 'IBM Plex Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = dark ? "rgba(154,167,182,0.72)" : "rgba(75,85,99,0.72)";
-      for (const [name, x, y] of BG.lm) {{
-        const [sx, sy] = toScreen(x, y, w, h);
-        if (sx > 24 && sx < w - 24 && sy > 16 && sy < h - 16) ctx.fillText(name, sx, sy);
-      }}
-
-      const ordered = [...ROUTES].sort((a, b) => (a.order === selectedOrder ? 1 : b.order === selectedOrder ? -1 : 0));
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (const r of ordered) {{
-        const isSel = r.order === selectedOrder;
-        if (isSel) strokeBg(r.lines, dark ? "#ffffff" : "#11161b", 8.5);
-        ctx.globalAlpha = isSel ? 1 : 0.85;
-        strokeBg(r.lines, routeColor(r), isSel ? 5.2 : 3.2);
-        ctx.globalAlpha = 1;
-
-        const midLine = r.lines[Math.floor(r.lines.length / 2)];
-        const mi = Math.floor(midLine.length / 4) * 2;
-        const [mx, my] = toScreen(midLine[mi], midLine[mi + 1], w, h);
-        if (mx > 8 && mx < w - 8 && my > 8 && my < h - 8) {{
-          ctx.beginPath();
-          ctx.arc(mx, my, isSel ? 11 : 9, 0, Math.PI * 2);
-          ctx.fillStyle = routeColor(r);
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = dark ? "#0d1117" : "#ffffff";
-          ctx.stroke();
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 10.5px 'IBM Plex Sans', sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(String(r.order), mx, my + 0.5);
-          ctx.textBaseline = "alphabetic";
-        }}
-      }}
-    }}
-
-    let drag = null, moved = false;
-    canvas.addEventListener("pointerdown", (e) => {{
-      canvas.setPointerCapture(e.pointerId);
-      drag = {{ x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }};
-      moved = false;
-    }});
-    canvas.addEventListener("pointermove", (e) => {{
-      if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > 4) moved = true;
-      view.cx = drag.cx - dx / view.scale;
-      view.cy = drag.cy + dy / view.scale;
-      drawCityMap();
-    }});
-    canvas.addEventListener("pointerup", (e) => {{
-      const wasMoved = moved;
-      drag = null;
-      if (wasMoved) return;
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      let best = null, bestD = 24;
-      for (const r of ROUTES) {{
-        for (const ln of r.lines) {{
-          for (let i = 0; i < ln.length; i += 2) {{
-            const [sx, sy] = toScreen(ln[i], ln[i + 1], rect.width, rect.height);
-            const d = Math.hypot(sx - px, sy - py);
-            if (d < bestD) {{ bestD = d; best = r.order; }}
-          }}
-        }}
-      }}
-      if (best !== null) selectRoute(best, false);
-    }});
-    canvas.addEventListener("wheel", (e) => {{
-      e.preventDefault();
-      view.scale = Math.max(0.45, Math.min(8, view.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
-      drawCityMap();
-    }}, {{ passive: false }});
-    document.getElementById("nbZin").onclick = () => {{ view.scale = Math.min(8, view.scale * 1.4); drawCityMap(); }};
-    document.getElementById("nbZout").onclick = () => {{ view.scale = Math.max(0.45, view.scale / 1.4); drawCityMap(); }};
-    document.getElementById("nbZfit").onclick = resetCityView;
-    new ResizeObserver(drawCityMap).observe(canvas);
-
-    function renderDetail() {{
-      const r = ROUTES.find((x) => x.order === selectedOrder) || ROUTES[0];
-      const badge = r.detail === "south5th"
-        ? `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:#0072b2">Full traffic simulator</span>`
-        : r.detail
-        ? `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:#009e73">Block-level calming map</span>`
-        : `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold text-[#11161b]" style="background:#e69f00">Citywide priority corridor</span>`;
-      const actionBtn = r.detail
-        ? `<button type="button" id="openCorTabBtn" class="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 nav-tr">Open ${{esc(r.name)}} interactive report &amp; map &rarr;</button>`
-        : "";
-
-      document.getElementById("nbDetail").innerHTML = `
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Corridor #${{r.order}} of 11</span>
-            ${{badge}}
-          </div>
-          <div>
-            <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)]">${{esc(r.name)}}</h3>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${{esc(r.limits)}} &middot; ${{esc(r.hoods)}}</p>
-          </div>
-          <div class="grid grid-cols-3 gap-3 py-3 border-y border-[var(--border)] tabular-nums">
-            <div><div class="text-xs text-[var(--muted-foreground)]">Length</div><div class="font-bold text-base">${{r.mi.toFixed(1)}} mi</div><div class="text-[11px] text-[var(--muted-foreground)]">${{r.miWork.toFixed(1)}} to build</div></div>
-            <div><div class="text-xs text-[var(--muted-foreground)]">Planning cost</div><div class="font-bold text-base">$${{r.cost.toFixed(2)}}M</div><div class="text-[11px] text-[var(--muted-foreground)]">${{r.diverters}} diverter${{r.diverters === 1 ? "" : "s"}}</div></div>
-            <div><div class="text-xs text-[var(--muted-foreground)]">+Commuters</div><div class="font-bold text-base" style="color:var(--success)">+${{r.comm.toLocaleString()}}</div><div class="text-[11px] text-[var(--muted-foreground)]">Rank #${{r.spendRank}} overall</div></div>
-          </div>
-          <div class="space-y-2 text-sm">
-            <div><strong class="text-[var(--foreground)]">Recommended work:</strong> <span class="text-[var(--muted-foreground)]">${{esc(r.toBuild)}}</span></div>
-            <div><strong class="text-[var(--foreground)]">Traffic check:</strong> <span class="text-[var(--muted-foreground)]">${{esc(r.count || r.busiest)}}</span></div>
-            ${{r.crossings ? `<div><strong class="text-[var(--foreground)]">Major crossings:</strong> <span class="text-[var(--muted-foreground)]">${{esc(r.crossings)}}</span></div>` : ""}}
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded p-3 text-xs text-[var(--muted-foreground)] leading-relaxed"><strong class="text-[var(--foreground)]">Key consideration:</strong> ${{esc(r.catch)}}</div>
-          </div>
-        </div>
-        ${{actionBtn}}`;
-
-      const ob = document.getElementById("openCorTabBtn");
-      if (ob) ob.onclick = () => {{ switchTab(r.detail, true); window.scrollTo({{ top: 0, behavior: "smooth" }}); }};
-    }}
-
-    function renderIndex() {{
-      document.getElementById("nbIndexBody").innerHTML = ROUTES.map((r) => {{
-        const on = r.order === selectedOrder;
-        const depth = r.detail
-          ? `<button type="button" data-opentab="${{r.detail}}" class="text-[var(--link)] font-semibold hover:underline">${{r.detail === "south5th" ? "Open simulator" : "Open street map"}} &rarr;</button>`
-          : `<span class="text-xs text-[var(--muted-foreground)]">Citywide screen</span>`;
-        return `
-          <tr data-order="${{r.order}}" class="cursor-pointer nav-tr ${{on ? "bg-[var(--accent)]" : "hover:bg-[var(--card)]"}}">
-            <td class="py-2.5 pl-2 pr-2 tabular-nums font-bold" style="color:${{routeColor(r)}}">${{r.order}}</td>
-            <td class="py-2.5 px-2">
-              <div class="font-semibold text-[var(--foreground)]">${{esc(r.name)}}</div>
-              <div class="text-xs text-[var(--muted-foreground)]">${{esc(r.hoods)}} &middot; ${{esc(r.limits)}}</div>
-            </td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{r.mi.toFixed(2)}} <span class="text-xs text-[var(--muted-foreground)]">(${{r.miWork.toFixed(2)}})</span></td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">$${{r.cost.toFixed(2)}}M</td>
-            <td class="py-2.5 px-2 text-right tabular-nums font-semibold" style="color:var(--success)">+${{r.comm.toLocaleString()}}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums text-xs">#${{r.spendRank}} ($${{r.spendCum.toFixed(1)}}M)</td>
-            <td class="py-2.5 pl-2 pr-2 text-right whitespace-nowrap text-xs">${{depth}}</td>
-          </tr>`;
-      }}).join("");
-
-      document.querySelectorAll("#nbIndexBody tr[data-order]").forEach((tr) => {{
-        tr.addEventListener("click", () => selectRoute(Number(tr.dataset.order), true));
-      }});
-      document.querySelectorAll("[data-opentab]").forEach((btn) => {{
-        btn.addEventListener("click", (e) => {{
-          e.stopPropagation();
-          switchTab(btn.dataset.opentab, true);
-          window.scrollTo({{ top: 0, behavior: "smooth" }});
-        }});
-      }});
-    }}
-
-    function selectRoute(order, zoom) {{
-      selectedOrder = order;
-      const r = ROUTES.find((x) => x.order === order);
-      if (zoom && r) focusRoute(r); else drawCityMap();
-      renderDetail();
-      renderIndex();
-    }}
-
-    function renderOverChart() {{
-      document.querySelectorAll(".yr-btn").forEach((b) => {{
-        const on = b.dataset.yr === activeYear;
-        b.style.background = on ? "var(--primary)" : "transparent";
-        b.style.color = on ? "var(--primary-foreground)" : "var(--foreground)";
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      }});
-      const is15 = activeYear === "2015";
-      const totalToday = PLANS.reduce((s, p) => s + (is15 ? p.over2015[0] : p.over2023[0]), 0);
-      const totalMid = PLANS.reduce((s, p) => s + (is15 ? p.over2015[1] : p.over2023[1]), 0);
-      const totalPick = PLANS.reduce((s, p) => s + (is15 ? p.over2015[2] : p.over2023[2]), 0);
-      document.getElementById("yrCaption").textContent =
-        `Across 6 modeled routes: ${{totalToday.toFixed(2)}} mi today -> ${{totalMid.toFixed(2)}} mi starter/cushions -> ${{totalPick.toFixed(2)}} mi recommended`;
-
-      document.getElementById("overChart").innerHTML = PLANS.map((p) => {{
-        const vals = is15 ? p.over2015 : p.over2023;
-        const max = 2.0;
-        return `
-          <button type="button" data-picktab="${{p.key}}" class="w-full text-left p-2 rounded hover:bg-[var(--card)] nav-tr">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm mb-1">
-              <span class="font-semibold text-[var(--foreground)]">${{esc(p.name)}} <span class="font-normal text-[var(--muted-foreground)]">(${{p.miles}} mi)</span></span>
-              <span class="tabular-nums text-xs text-[var(--muted-foreground)]">Today <strong>${{vals[0]}} mi</strong> &rarr; ${{p.overLabels[1]}} <strong>${{vals[1]}} mi</strong> &rarr; Rec. <strong style="color:var(--success)">${{vals[2]}} mi</strong></span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="h-2.5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div style="width:${{Math.min(100, (vals[0] / max) * 100).toFixed(1)}}%;background:var(--chart-4)" class="h-full"></div></div>
-              <div class="h-2.5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div style="width:${{Math.min(100, (vals[1] / max) * 100).toFixed(1)}}%;background:var(--chart-3)" class="h-full"></div></div>
-              <div class="h-2.5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div style="width:${{Math.min(100, (vals[2] / max) * 100).toFixed(1)}}%;background:var(--chart-2)" class="h-full"></div></div>
-            </div>
-          </button>`;
-      }}).join("");
-
-      document.querySelectorAll("#overChart [data-picktab]").forEach((b) => {{
-        b.addEventListener("click", () => {{
-          switchTab(b.dataset.picktab, true);
-          window.scrollTo({{ top: 0, behavior: "smooth" }});
-        }});
-      }});
-    }}
-
-    document.querySelectorAll(".yr-btn").forEach((b) => b.addEventListener("click", () => {{
-      activeYear = b.dataset.yr;
-      if (activeTab === "all") renderOverChart();
-      else if (activeTab !== "south5th") {{ renderCorridorReport(activeTab); drawCorMap(); }}
-    }}));
-
-    function initFromHash() {{
-      const h = (location.hash || "").replace(/^#/, "").toLowerCase();
-      if (VALID_TABS.includes(h)) switchTab(h, false);
-      else switchTab("south5th", false);
-    }}
-    window.addEventListener("hashchange", initFromHash);
-    initFromHash();
-  }})();
-  </script>
+  <script src="{up}bikeways/gestures.js"></script>
+  <script src="{up}bikeways/{script}"></script>
   <script>document.addEventListener("DOMContentLoaded",function(){{if(window.syncThemeIcon)window.syncThemeIcon();}});</script>
 </body>
 </html>
 """
-    (DOCS / "neighborhood-bikeways.html").write_text(html, encoding="utf-8")
-    shutil.copy2(RESEARCH / "greenways/routes.geojson", DOCS_DATA / "neighborhood_bikeways.geojson")
-    print(f"[Build] Wrote docs/neighborhood-bikeways.html ({len(html) / 1024:.1f} KB)")
+    (DOCS / path).write_text(html, encoding="utf-8")
+    print(f"[Build] Wrote docs/{path} ({len(html) / 1024:.1f} KB)")
+
+
+def route_report(r: dict, plan: dict | None, before: dict, after: dict) -> str:
+    """The page of one bikeway: a modeled route with its options, or the plain facts for one we have not modeled yet."""
+    def box(name: str, big: str, small: str) -> str:
+        return (f'        <div>\n          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">{name}</div>\n'
+                f'          <div class="text-2xl font-extrabold tabular-nums mt-0.5">{big}</div>\n          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">{small}</div>\n        </div>')
+    first = "in the first $15M" if r["spendCum"] <= 15 else "in the first $40M" if r["spendCum"] <= 40 else "after the first $40M"
+    facts = "\n".join([
+        box("Length", f"{r['mi']:.1f} mi", f"{r['miWork']:.1f} miles to build".replace("1.0 miles", "1 mile")),
+        box("Planning cost", f"${r['cost']:.1f}M", "At the City's planning price"),
+        box("New easy commutes", f"+{r['comm']:,}", "If built on its own"),
+        box("Place on the spending list", f"#{r['spendRank']}", f'{first[0].upper() + first[1:]}. <a href="../index.html#p{r["spendRank"]}" class="text-[var(--link)] underline underline-offset-2">See the map</a>'),
+    ])
+    facts = f'      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">\n{facts}\n      </div>\n'
+    listing = lambda rows: "\n".join(f"            <li>{esc(x)}</li>" for x in rows)
+    section = lambda name, rows: (f'        <div class="space-y-2">\n          <h2 class="text-lg font-bold">{name}</h2>\n          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">\n{listing(rows)}\n          </ul>\n        </div>\n')
+    if plan:
+        meta = f"{plan['name']} Neighborhood Bikeway &middot; {plan['miles']} miles &middot; {esc(plan['limits'])} ({esc(plan['hoods'])})"
+        title, lead = plan["headline"], plan["summary"]
+        mid = REPORT_OPTIONS + REPORT_MAP + REPORT_KEY + "      </div>\n\n" + REPORT_COMPARE
+        notes = section("Where treatments go", plan["closures"]) + section("Know before building", plan["know"])
+        price = '      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The options above use what Austin recently paid for speed cushions, so they cost less than the City\'s planning price used on the spending list.</p>\n'
+        if plan["key"] == "clawson":
+            price = price.replace("used on the spending list.</p>", "used on the spending list. The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.</p>")
+        tail = facts + price + REPORT_KIT
+    else:
+        meta = f"Neighborhood Bikeway &middot; {r['mi']:.1f} miles &middot; {esc(r['limits'])} ({esc(r['hoods'])})"
+        title, lead = r["name"], r["toBuild"]
+        there, new = r["already"] >= 1, bool(new_crossings(r))
+        key = "".join(x for x in SIMPLE_KEY.splitlines(True) if (there or "calm already" not in x) and (new or "New crossing" not in x))
+        mid = facts + REPORT_MAP + key + "      </div>\n\n"
+        rows = [f"Estimated cars a day: {comma(r['busiest'])}."] if r["busiest"] else []
+        rows += [f"Highest City or state count: {comma(r['count'])}."] if r["count"] else []
+        rows += [f"About {r['already']}% of the route already has bike lanes or is calm enough to ride."] if r["already"] else []
+        rows += [f"{name}: {note[0].lower() + note[1:]}" for name, note in new_crossings(r)]
+        notes = section("Traffic and crossings", rows) + section("Know before building", [r["catch"], f"We have not modeled this street block by block yet. The price allows for about {r['diverters']} traffic diverter{'s' if r['diverters'] != 1 else ''}. {'Where it goes' if r['diverters'] == 1 else 'Where they go'}, and whether speed cushions alone would do, needs a closer look like the one on South 5th."])
+        tail = REPORT_KIT
+    link = lambda x, text, side: f'<a href="../{x["href"]}" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline {side}">{text}</a>'
+    return f"""  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 11 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route {r['order']} of 11</span>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+    <section class="space-y-8">
+      <div class="space-y-2.5 max-w-[70ch]">
+        <div class="text-[15px] font-semibold" style="color:var(--success)">{meta}</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">{esc(title)}</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">{esc(lead)}</p>
+      </div>
+
+{mid}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+{notes}      </div>
+
+{tail}
+    </section>
+
+    <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
+      {link(before, f"&larr; {esc(before['name'])}", "")}
+      {link(after, f"{esc(after['name'])} &rarr;", "text-right")}
+    </nav>
+
+"""
 
 
 def verify_inline_js(html_path: Path) -> None:
@@ -2370,8 +1772,10 @@ def main() -> None:
     build_spending_plan()
     build_neighborhood_bikeways()
     verify_inline_js(DOCS / "spending-plan.html")
-    verify_inline_js(DOCS / "neighborhood-bikeways.html")
-    print("[Build] Inline JS syntax verified cleanly for both pages.")
+    pages = [DOCS / "neighborhood-bikeways.html", *sorted((DOCS / "bikeways").glob("*.html"))]
+    for page in pages:
+        verify_inline_js(page)
+    print(f"[Build] Inline JS syntax verified cleanly for {len(pages) + 1} pages.")
 
 
 if __name__ == "__main__":

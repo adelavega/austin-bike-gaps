@@ -4,7 +4,7 @@
 
 ## Summary
 
-To maximize the number of Austin residents with a safe, direct bike route on a limited budget, the highest-impact protected-lane package is the **144 street segments in [`first_40M_list.csv`](first_40M_list.csv)**, built in priority order. Together they total **59.0 miles** at an estimated **$38.8M**. Counting only completed bikeways and projects already under construction as the starting baseline, this package gives **11,338 additional short-distance commuters** a calm, direct route—lifting coverage from **38,169 (49.6%) to 49,507 (64.4%)** out of 76,913 Austin commutes under 3 miles.
+To maximize the number of Austin residents with a safe, direct bike route on a limited budget, the highest-impact protected-lane package is the **143 street segments in [`first_40M_list.csv`](first_40M_list.csv)**, built in priority order. Together they total **58.6 miles** at an estimated **$38.6M**. Counting only completed bikeways and projects already under construction as the starting baseline, this package gives **11,305 additional short-distance commuters** a calm, direct route—lifting coverage from **38,169 (49.6%) to 49,474 (64.3%)** out of 76,913 Austin commutes under 3 miles.
 
 | Budget Tier | Miles | Segments | Short Commuters with a Calm Route | Share of ≤ 3 mi Commutes | Combined Access Score |
 |---|---:|---:|---:|---:|---:|
@@ -13,11 +13,11 @@ To maximize the number of Austin residents with a safe, direct bike route on a l
 | $10M | 18.2 | 44 | 44,580 | 58.0% | 55.8 |
 | $15M | 26.5 | 63 | 46,060 | 59.9% | 58.0 |
 | $25M | 42.7 | 98 | 47,826 | 62.2% | 60.6 |
-| $40M ($38.8M total) | 59.0 | 144 | 49,507 | 64.4% | 63.1 |
+| $40M ($38.6M total) | 58.6 | 143 | 49,474 | 64.3% | 63.0 |
 
 The **Combined Access Score** averages two measures: (1) the share of commutes under 3 miles and (2) the share of nearby everyday destinations within 3 miles reachable on a low-stress route no more than 30% longer than the direct street route. To avoid overfitting, projects were selected on one half of trips and scored on the held-out half. For scale, building the entire unfunded Bike Plan reaches a score of **90.8** at an estimated cost of roughly **$1.5 billion**.
 
-**For the combined priority plan that ranks both protected bike lanes and Neighborhood Bikeways together, see [`one_list.md`](one_list.md)** (also published interactively on the site's **Spending Plan** page).
+**For the combined priority plan that ranks both protected bike lanes and Neighborhood Bikeways together, see [`one_list.md`](one_list.md)** (also published interactively on the site's **Spending Map**, its landing page).
 
 ---
 
@@ -27,8 +27,8 @@ The City of Austin's project tracker labels many corridors as "Active," a catego
 
 - This stricter baseline removes 68 miles of high-stress arterials—including stretches of North Lamar, East Riverside, US 290, South Lamar, and South 1st—from the assumed starting network.
 - Baseline short-commute coverage shifts from **58.4%** (used in the site's Bike Plan evaluation, which counts Active City projects as part of the funded pipeline) down to **49.6%** (after resolving a handful of minor map-stitching links).
-- Thirty-three of the 144 priority segments (15.5 miles, $9.0M) overlap an Active City project; those are flagged in the `active_city_project` column of `first_40M_list.csv`.
-- Roughly 15 miles of corridors slated for full reconstruction under Project Connect light rail or the I-35 Capital Express program (such as East Riverside) are excluded from the candidate pool so near-term bike funds are not spent ahead of major highway or rail excavation.
+- Thirty-three of the 143 priority segments (15.5 miles, $9.0M) overlap an Active City project; those are flagged in the `active_city_project` column of `first_40M_list.csv`.
+- Roughly 18 miles of corridors slated for full reconstruction under Project Connect light rail or the I-35 Capital Express program (such as East Riverside) are excluded from the candidate pool so near-term bike funds are not spent ahead of major highway or rail excavation. That includes all of Guadalupe up to North Lamar, and North Lamar from there to Crestview, because that stretch is the first planned extension of the line. North Lamar south of Guadalupe stays in the pool.
 
 ---
 
@@ -66,14 +66,14 @@ Key caveats to keep in mind before moving to design:
 - **19 segments (7.0 miles, $3.8M)** carry open technical questions that require City confirmation (for example, parking relocation or coordination with transit construction). Excluding them leaves the $40M score at 61.3.
 - **18 segments ($4.1M)** use placeholder planning costs because street-width records were incomplete.
 - **Geographic balance:** Purely maximizing citywide access per dollar allocates roughly $1.0M to Council District 1 versus over $6M each in Districts 6 and 7. Real bond packages typically balance cost-effectiveness with geographic equity.
-- **Short gap projects:** 107 of the 144 segments are under half a mile long, reflecting how frequently a single short bottleneck disconnects otherwise calm neighborhood networks.
+- **Short gap projects:** 106 of the 143 segments are under half a mile long, reflecting how frequently a single short bottleneck disconnects otherwise calm neighborhood networks.
 
 ---
 
 ## Verification & Pipeline Accuracy Fixes
 
-- **Independent routing check:** Running an independent routing script (`python -m atx_bike.packages.recheck`) against the site's network files yields 11,305 additional short commuters (49.3% to 64.0%), matching the 11,338 figure above within 0.3%.
-- **Alternate commute year:** Re-scoring against 2022 Census LODES commutes produces virtually identical results (49.4% to 64.1%).
+- **Independent routing check:** Running an independent routing script (`python -m atx_bike.packages.recheck`) against the site's network files yields 11,272 additional short commuters (49.3% to 63.9%), matching the 11,305 figure above within 0.3%.
+- **Alternate commute year:** Re-scoring against 2022 Census LODES commutes produces virtually identical results (49.4% to 64.0%).
 - **City record screening:** Every selected segment was cross-checked against City bikeway maps, the Moped project tracker, posted speed limits, and traffic counts. Three entries were removed during screening (Escarpment south of SH 45 where buffered lanes were completed in January 2026, a completed section of Slaughter Lane, and a highway ramp). Field visits have not yet been conducted.
 
 ### Eight Data-Pipeline Fixes Applied Across the Site
@@ -108,6 +108,7 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | [`greenways/south_5th.md`](greenways/south_5th.md) | Block-by-block traffic model and diverter plan for South 5th Street (Barton Springs Rd to Banister Ln) |
 | [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for Grover, Clawson, Wilson, Woodhue, and Lunar |
 | `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
+| `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |
 | [`front_door.md`](front_door.md) | Methodology and 500-resident evaluation of the interactive "From Your Door" access tool |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent stress tests of the network model, City project status, costs, and legislative context |
 | `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Austin unit construction costs, bond timeline, and analysis of Texas SB 441 |

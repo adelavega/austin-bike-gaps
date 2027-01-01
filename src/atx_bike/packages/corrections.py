@@ -7,7 +7,8 @@ An independent street-by-street review found these (``research/red_team_built.md
   3. unnamed links under 100 m are map detail, not projects: passable from the start, except freeway ramps
   4. a few blocks with specific evidence are repriced, called calm, or taken off the menu
   5. streets that light rail or the I-35 rebuild will tear up are off the menu. They get no credit either: a rider still
-     finds them as they are today
+     finds them as they are today. For light rail that is the first phase plus its priority extension north: Guadalupe to
+     where it joins N Lamar, then N Lamar to Crestview. N Lamar south of there stays on the menu
 
 It also found finished projects, speed limits and bus counts the network had wrong. Those are now fixed in the network
 itself. What counts as already done is set in ``baseline``: finished or under construction, not "active".
@@ -31,6 +32,8 @@ FREEWAY = r"INTERSTATE|I-?H? ?35|MOPAC|FRNTG|SVRD|RESEARCH BLVD|US HWY|STATE HWY
 CALM_PIECES = (155142, 179728, 135330)   # Exposition at W 8th and Croftwood at Eskew: two lanes in City records, three in OpenStreetMap
 REBUILT = "Project Connect|Capital Express Central"   # City project names on streets light rail and I-35 will rebuild
 RAIL_BLOCKS = ("E Riverside Dr (S Congress Ave to Newning Ave)", "E Riverside Dr (Newning Ave to Alta Vista Ave)", "E Riverside Dr (Alta Vista Ave to S Interstate 35)")
+RAIL_NORTH = r"^(?:W )?Guadalupe St\b"            # all of Guadalupe, which ends where it joins N Lamar near W 47th
+RAIL_LAMAR = (3_354_450, 3_357_000)            # middles of N Lamar blocks, meters north: from that junction (the W 47th to W 51st block) to Airport Blvd, Crestview
 OFF_MENU = {"S Lamar Blvd (Toomey Rd to N Lamar Blvd)": "S Lamar bridge, next to the Pfluger bike bridge"}
 REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton St (Beanna St to Oldham St)": 0.6}   # $M a mile: parking has to move before posts can go in
 AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
@@ -62,8 +65,14 @@ def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
 
 def off_menu(u: pd.DataFrame) -> np.ndarray:
     """Units that light rail or I-35 will rebuild, and the bridge that has a better one beside it."""
+    return rebuilt(u) | u["label"].fillna("").isin(list(OFF_MENU)).to_numpy()
+
+
+def rebuilt(u: pd.DataFrame) -> np.ndarray:
+    """Units on the light rail route (first phase and the extension to Crestview) or in the I-35 rebuild."""
     lab = u["label"].fillna("")
-    return (u["active_project"].fillna("").str.contains(REBUILT) | lab.isin(RAIL_BLOCKS) | lab.isin(list(OFF_MENU))).to_numpy()
+    north = lab.str.startswith("N Lamar Blvd") & ~lab.str.contains("Service") & u["y"].between(*RAIL_LAMAR)
+    return (u["active_project"].fillna("").str.contains(REBUILT) | lab.isin(RAIL_BLOCKS) | lab.str.contains(RAIL_NORTH) | north).to_numpy()
 
 
 def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=None, keep_rail: bool = False) -> tuple[Problem, pd.DataFrame]:

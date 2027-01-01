@@ -24,11 +24,11 @@ OUT = ROOT / "docs/south-5th"
 FILES = ["streets.json", "plans.json", "ground.json", "model.json", "trips-2015.json", "trips-2023.json", "photo.json"]
 
 MENU = [
-    ("../index.html", "Overview", "Overview"),
-    ("../evaluation.html", "Bike Plan", "Bike Plan &amp; Gaps"),
-    ("../map.html", "Map", "Street Map"),
+    ("../index.html", "Spending", "Spending Map"),
+    ("../evaluation.html", "Bike Plan", "Bike Plan"),
+    ("../map.html", "Gap Map", "Gap Map"),
     ("../neighborhood-bikeways.html", "Bikeways", "Neighborhood Bikeways"),
-    ("../spending-plan.html", "Spending", "Spending Plan"),
+    ("../spending-plan.html", "Details", "Spending Details"),
 ]
 
 HEAD = """<style>
@@ -43,9 +43,9 @@ HEAD = """<style>
 .site button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--soft); cursor: pointer; }
 .site button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="dark"] .site .moon, :root[data-theme="light"] .site .sun { display: none; }
-.subcrumb { background: var(--tint); border-bottom: 1px solid var(--line); font-size: 13px; }
+.subcrumb { background: var(--tint); border-bottom: 1px solid var(--line); font-size: 15px; }
 .subcrumb > div { max-width: 1240px; margin: 0 auto; padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.subcrumb a { color: var(--soft); text-decoration: none; font-weight: 600; }
+.subcrumb a { color: var(--soft); text-decoration: none; font-weight: 600; padding: 6px 0; }
 .subcrumb a:hover { color: var(--ink); text-decoration: underline; }
 .subcrumb span { color: var(--soft); }
 :root[data-embed="1"] .site, :root[data-embed="1"] .subcrumb { display: none; }
@@ -114,8 +114,8 @@ def header() -> str:
         '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
         '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>\n</div></div>\n'
         '<div class="subcrumb"><div>'
-        '<a href="../neighborhood-bikeways.html">&larr; All 11 Neighborhood Bikeways &amp; Calming Plans</a>'
-        '<span>&middot;</span><span>South 5th Street Interactive Traffic Model</span>'
+        '<a href="../neighborhood-bikeways.html">&larr; All 11 bikeways</a>'
+        '<span>Route 1 of 11: the one that helps the most commuters</span>'
         '</div></div>\n'
     )
 
