@@ -4,7 +4,7 @@
 
 ## Summary
 
-South 5th Street (running 2.7 miles from Barton Springs Road to Banister Lane via Dawson, South 5th, Cumberland, Ray Wood, Barton Skyway, and Garden Villa) is already designated as a **Neighborhood Bikeway** in Austin's Bike Plan—and ranked **#1 out of 11 corridors** in our citywide Neighborhood Bikeways evaluation.
+South 5th Street (running 2.7 miles from Barton Springs Road to Banister Lane via Dawson, South 5th, Cumberland, Ray Wood, Barton Skyway, and Garden Villa) is already designated as a **Neighborhood Bikeway** in Austin's Bike Plan—and ranked **#1 out of 10 corridors** in our citywide Neighborhood Bikeways evaluation.
 
 Today, however, South 5th carries far too much cut-through car traffic to share safely with bikes: roughly **3,800 vehicles/day** on average in 2015 counts (peaking near 5,900–6,100 near Oltorf) and ~2,250/day in 2023 state estimates. NACTO's *Designing for All Ages & Abilities* guidance limits shared streets to **1,500 vehicles/day at 25 mph** or **2,000 vehicles/day at 20 mph**.
 

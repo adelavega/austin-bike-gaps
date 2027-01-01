@@ -4,6 +4,7 @@ Run with: PYTHONPATH=src python -m unittest discover tests
 """
 
 import csv
+import json
 import unittest
 from pathlib import Path
 
@@ -26,8 +27,16 @@ class OneList(unittest.TestCase):
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 
-    def test_all_eleven_quiet_routes_are_there(self):
-        self.assertEqual(sorted(int(r["place_in_own_list"]) for r in self.rows if r["kind"] == "quiet street"), list(range(1, 12)))
+    def test_every_kept_bikeway_is_there_and_no_dropped_one(self):
+        names = lambda f: {x["properties"]["name"] for x in json.loads((ROOT / "greenways" / f).read_text())["features"]}
+        have = {r["name"] for r in self.rows if r["kind"] == "quiet street"}
+        self.assertEqual(have, names("routes.geojson"))
+        self.assertFalse(have & names("dropped_routes.geojson"))
+
+    def test_kept_bikeways_pass_the_redundancy_check(self):
+        """A route beside a protected lane, like Grover beside Woodrow, must keep most of its benefit without the calm-street bonus."""
+        for r in read("greenways/route_checks.csv"):
+            self.assertEqual(r["listed"], r["passes"], r["name"])
 
     def test_ranks_and_running_cost(self):
         self.assertEqual([int(r["rank"]) for r in self.rows], list(range(1, len(self.rows) + 1)))

@@ -24,7 +24,7 @@ from atx_bike.greenways.diverter_net import FT, M, RAW, base, heading, trip_ends
 
 warnings.filterwarnings("ignore")
 HOME = RAW / "areas"
-ROUTES = "research/greenways/routes.geojson"
+ROUTES, DROPPED = "research/greenways/routes.geojson", "research/greenways/dropped_routes.geojson"
 OSM = RAW / "osm/osm_ways_austin.parquet"
 BIG = ["primary", "secondary", "motorway", "trunk", "motorway_link", "primary_link", "secondary_link"]
 DRIVE = ["residential", "primary", "secondary", "tertiary", "unclassified", "living_street", "secondary_link", "primary_link", "tertiary_link", "motorway_link"]
@@ -32,7 +32,7 @@ DRIVE = ["residential", "primary", "secondary", "tertiary", "unclassified", "liv
 AREAS = {
     "grover": dict(route="Tisdale to Grover"),
     "clawson": dict(route="Bluebonnet and Clawson", more=["Vinson Drive", "Emerald Forest Drive"]),
-    "wilson": dict(route="Wilson"),
+    "wilson": dict(route="Live Oak and Wilson"),
     "woodhue": dict(route="Woodhue", edge=["West Dittmar Road"]),
     "lunar": dict(route="Merriwood and Lunar", edge=["West Dittmar Road", "East Dittmar Road"]),
 }
@@ -40,7 +40,7 @@ AREAS = {
 
 def line_of(area):
     """The route as one line, in State Plane feet."""
-    g = gpd.read_file(ROUTES).to_crs(FT)
+    g = pd.concat([gpd.read_file(f).to_crs(FT) for f in (ROUTES, DROPPED)])
     return g[g.name == AREAS[area]["route"]].geometry.iloc[0]
 
 

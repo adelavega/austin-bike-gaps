@@ -47,10 +47,11 @@ OPTIONS = {
         "closure": dict(name="Three diverters, as drawn", lanes=MORROW, beacons=1,
                         close=[("full", "Grover Avenue", "Pasadena Drive", "Richcreek Road"), ("half", "Grover Avenue", "Houston Street", "N"), ("full", "Houston Street", "Sunshine Drive", "Mc Candless Street")]),
     },
+    # starts at South 5th: cars cannot be turned off West Mary, the only street across the railroad between Barton Springs Road and Oltorf
     W: {
-        "calm": dict(name="Cushions", beacons=2),
-        "two": dict(name="Cushions and two half closures", beacons=2, close=[("half", "Evergreen Avenue", None, "N"), ("half", "West Live Oak Street", "Wilson Street", "N")], pick=True),
-        "closure": dict(name="Cushions and two full filters", beacons=2, close=[("full", "Evergreen Avenue", None, None), ("full", "West Live Oak Street", "South 1st Street", "Wilson Street")]),
+        "calm": dict(name="Cushions", beacons=1),
+        "two": dict(name="Cushions and one half closure", beacons=1, close=[("half", "West Live Oak Street", "Wilson Street", "N")], pick=True),
+        "closure": dict(name="Cushions and one full filter", beacons=1, close=[("full", "West Live Oak Street", "South 1st Street", "Wilson Street")]),
     },
     "woodhue": {
         "calm": dict(name="Cushions"),

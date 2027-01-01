@@ -25,6 +25,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
+import pandas as pd
 from scipy.spatial import cKDTree
 
 from atx_bike.greenways import network as gn
@@ -49,6 +50,28 @@ def model(share=1.0, seed=0):
     m = se.Model(gn.build(), _load("trips"))
     if share < 1:
         m.t = se.thin(m.t, share, seed=seed)
+    return m
+
+
+def strict(m, paint=True):
+    """The same map, seen by a rider who likes a protected lane just as much as a calmed street. Used to find and to check routes.
+
+    The published scores make a calmed street feel 15% easier than a protected lane. That is fine for comparing a calmed street with a plain one, but
+    beside a street that already has protected lanes it counts riders changing streets as a gain. Grover beside Woodrow was the case that showed it.
+    ``paint``: a painted lane beside more than 3,000 cars a day counts no better than sharing a street that busy, so the finder stops leaning on it."""
+    p = m.n.piece
+    m.now, m.then = m.now.copy(), m.then.copy()
+    L = (p["len"] * p["hill"]).to_numpy()
+    lane = m.kind == gn.LANE
+    ok = lane & (m.now <= gn.NEW_LANE_F * L * 1.0001)
+    m.now[ok] *= gn.TREATED / gn.NEW_LANE_F
+    m.then[ok] = np.minimum(m.then, m.now)[ok]
+    m.then[m.kind == gn.BUSY] *= gn.TREATED / gn.NEW_LANE_F
+    if paint:
+        q = pd.read_parquet(OUT / "quiet_edges.parquet").drop_duplicates("edge_id").set_index("edge_id")["adt_est"]
+        cars = q.reindex(p["edge_id"]).fillna(0).to_numpy()
+        bad = lane & ~ok & (cars > gn.STUCK_CARS)
+        m.now[bad] = m.then[bad] = (L * np.interp(cars, [3000, 6000, 12000], [1.45, 2.2, 3.0]))[bad]
     return m
 
 
@@ -83,16 +106,16 @@ def main(step, *arg):
     elif step == "trips":
         _save(se.Model(gn.build()).t, "trips")
     elif step == "pool":
-        m = model()
+        m = strict(model())
         pool = rt.candidates(m, keep=200)
         if DRAWN.exists():
             d = rt.from_lines(m, gpd.read_parquet(DRAWN).to_crs(m.n.piece.crs).geometry)
             pool += [r | {"drawn": i} for i, r in enumerate(d) if r is not None and len(r["build"]) and r["mi"] >= 0.7]
         _save(pool, "pool")
     elif step == "screen":
-        _save(rt.screen(model(0.2, 1), _load("pool"), keep=999), "screened")
+        _save(rt.screen(strict(model(0.2, 1)), _load("pool"), keep=999), "screened")
     elif step == "select":
-        _save(rt.select(model(0.3, 2), _load("screened")[:80], lam=0.10, picks=24)[0], "chosen")
+        _save(rt.select(strict(model(0.3, 2)), _load("screened")[:80], lam=0.10, picks=24)[0], "chosen")
     elif step == "budgets":
         m = model()
         every, start = m.t, None

@@ -1,4 +1,4 @@
-/* The bikeways landing page: a map of all eleven routes, the picked route beside it, and the index. The page sets NB_DATA = {backdrop, routes, plans}. */
+/* The bikeways landing page: a map of all the routes, the picked route beside it, and the index. The page sets NB_DATA = {backdrop, routes, plans}. */
 (function () {
   "use strict";
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -10,6 +10,7 @@
   // Older links such as #grover go to that street's own page
   const old = ROUTES.find((r) => r.detail && "#" + r.detail === location.hash.toLowerCase());
   if (old) { location.replace(old.href); return; }
+  if (location.hash.toLowerCase() === "#grover") { location.replace("bikeways/tisdale-to-grover.html"); return; }
 
   let activeYear = "2015";
   let selectedOrder = 1;
@@ -193,7 +194,7 @@
     document.getElementById("nbDetail").innerHTML = `
       <div class="space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[13px] font-semibold text-[var(--muted-foreground)]">Corridor #${r.order} of 11</span>
+          <span class="text-[13px] font-semibold text-[var(--muted-foreground)]">Corridor #${r.order} of ${ROUTES.length}</span>
           ${badge}
         </div>
         ${r.detail === "south5th" ? `<p class="text-[15px] font-semibold" style="color:var(--success)">Highest leverage: it would help more commuters than any other route.</p>` : ""}
@@ -262,7 +263,7 @@
     const totalMid = PLANS.reduce((s, p) => s + (is15 ? p.over2015[1] : p.over2023[1]), 0);
     const totalPick = PLANS.reduce((s, p) => s + (is15 ? p.over2015[2] : p.over2023[2]), 0);
     document.getElementById("yrCaption").textContent =
-      `Across 6 modeled routes: ${totalToday.toFixed(2)} mi today -> ${totalMid.toFixed(2)} mi starter/cushions -> ${totalPick.toFixed(2)} mi recommended`;
+      `Across ${PLANS.length} modeled routes: ${totalToday.toFixed(2)} mi today -> ${totalMid.toFixed(2)} mi starter/cushions -> ${totalPick.toFixed(2)} mi recommended`;
 
     document.getElementById("overChart").innerHTML = PLANS.map((p) => {
       const vals = is15 ? p.over2015 : p.over2023;

@@ -153,11 +153,15 @@
           <div id="stepsLabel" class="text-[15px] font-semibold">Pick a budget to see what it buys</div>
           <div id="steps" class="smap-steps" role="group" aria-labelledby="stepsLabel"></div>
         </div>
+        <div>
+          <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show high-cost, high-impact projects</span></button>
+          <p id="highNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
       </div>
 
       <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 min-w-0">
         <div class="smap-frame">
-          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list and the worst bike gaps that are not on it. Arrow keys move, plus and minus zoom."></svg>
+          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. A switch adds high-cost, high-impact projects that are not on it. Arrow keys move, plus and minus zoom."></svg>
           <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
           <div class="smap-osm">&copy; OpenStreetMap contributors</div>
         </div>
@@ -167,7 +171,7 @@
       <div class="lg:col-span-5 space-y-4">
         <div id="fig" class="smap-figs" aria-live="polite"></div>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          This map counts what each project would cost to build. We weighed the Bike Plan's gaps and eleven Neighborhood Bikeways together, then ranked the ones worth building by how many trips each makes comfortable per dollar.
+          This map counts what each project would cost to build. We weighed the Bike Plan's gaps and ten Neighborhood Bikeways together, then ranked the ones worth building by how many trips each makes comfortable per dollar.
         </p>
         <a href="spending-plan.html" class="inline-flex items-center min-h-[44px] px-5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">
           See the full ranked list &rarr;
@@ -186,8 +190,9 @@
       <div id="stack" class="smap-stack" role="img"></div>
       <ul id="stackKey" class="smap-stack-key"></ul>
       <div class="max-w-[68ch] space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
-        <p></p>
-        <p>Thin gray lines on the map are the worst gaps that are not on the list. Tap any of them for the reason.</p>
+        <p><strong class="text-[var(--foreground)]">North Lamar from the Triangle to West 34th</strong> is a good example. Most of it carries about 34,000 cars a day and there is no spare width, so lanes would not fit. It needs a separate path behind the curb, at about $7.3M for 1.3 miles. That would give about 530 more commuters an easy ride, but the same money goes further elsewhere. <a href="#SEG-0378" data-show="SEG-0378" class="text-[var(--link)] underline underline-offset-2">See it on the map</a></p>
+        <p>The reason for each street is on the <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a>. Tap a street there to see where it stands and why.</p>
+        <p>Some streets we left off for their cost would still help a lot of people. <a href="#high" data-show="high" class="text-[var(--link)] underline underline-offset-2">Show the high-cost, high-impact projects</a> on the map, or see <a href="spending-plan.html#build-types" class="text-[var(--link)] underline underline-offset-2">how each project would be built and why prices differ</a>.</p>
       </div>
     </section>
 
@@ -256,13 +261,13 @@
             <span class="w-2 h-2 rounded-[2px]" style="background:var(--success)"></span>Part 3 &middot; Neighborhood Bikeways
           </div>
           <h3 class="text-[1.3rem] font-bold tracking-[-0.02em] leading-snug text-[var(--foreground)]">
-            Eleven quiet routes beside busy streets, led by South 5th
+            Ten quiet routes beside busy streets, led by South 5th
           </h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
             Calm residential streets running parallel to busy arterials can open safe routes for a fraction of arterial construction costs—if cut-through car traffic is slowed and diverted. <strong class="text-[var(--foreground)]">South 5th Street</strong> would help more commuters than any other route.
           </p>
           <div class="mt-auto flex flex-wrap gap-2.5">
-            <a href="neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">See all 11 routes &rarr;</a>
+            <a href="neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">See all 10 routes &rarr;</a>
             <a href="south-5th/" class="inline-flex items-center min-h-[44px] px-4 rounded-md border border-[var(--border)] text-[var(--foreground)] text-[15px] font-semibold hover:bg-[var(--card)] nav-tr">South 5th plan</a>
           </div>
         </article>
@@ -276,7 +281,7 @@
             The list behind this map: protected lanes &amp; Neighborhood Bikeways ranked together
           </h3>
           <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-            Building directly on the other parts, this spending plan weighs construction costs to rank arterial protected-lane gap closures alongside Neighborhood Bikeways on one list. Search all 154 projects, compare strategies, and read how it was done.
+            Building directly on the other parts, this spending plan weighs construction costs to rank arterial protected-lane gap closures alongside Neighborhood Bikeways on one list. Search all 160 projects, compare strategies, and read how it was done.
           </p>
           <a href="spending-plan.html" class="mt-auto self-start inline-flex items-center min-h-[44px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold hover:opacity-90 nav-tr">Explore the spending details &rarr;</a>
         </article>
@@ -303,7 +308,7 @@
           </div>
           <div class="space-y-1">
             <div class="font-semibold text-[var(--foreground)]">2. Two commute metrics (&le; 3 mi vs. &le; 5 mi)</div>
-            <p>The Bike Plan audit tests 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 94.2% full plan). The Neighborhood Bikeways and Spending Plan models test 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% baseline &rarr; 35% at $15M &rarr; 39% at $40M).</p>
+            <p>The Bike Plan audit tests 76,913 short commutes (&le; 3 mi) on a pass/fail calm route (46.5% today &rarr; 94.2% full plan). The Neighborhood Bikeways and Spending Plan models test 127,703 commutes (&le; 5 mi) factoring in hills, turns, and traffic volume (25.1% baseline &rarr; 35% at $15M &rarr; 40% at $40M).</p>
           </div>
           <div class="space-y-1">
             <div class="font-semibold text-[var(--foreground)]">3. Planning costs vs. corridor estimates</div>

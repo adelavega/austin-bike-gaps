@@ -40,7 +40,8 @@ ENDS = {"Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W R
         "Pond Springs Rd 29": ("Research Blvd, south end", "Research Blvd, north end"), "Jollyville Rd 35": ("Arboretum Blvd", "Taylor Draper Ln"), "W 6th St 55": ("Campbell St", "Congress Ave"),
         "S 1st St 72": ("W Dittmar Rd", "FM 1626"), "Lakeline Blvd 75": ("Staked Plains Dr", "Research Blvd"), "Rutherford Ln 83": ("Brettonwoods Ln", "Centre Creek Dr"),
         "Jollyville Rd 94": ("Secrest Dr", "Barrington Way"), "Rockwood Ln 113": ("W Anderson Ln", "Crosscreek Dr"), "E Cesar Chavez St 114": ("Comal St", "Robert T Martinez Jr St"),
-        "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way")}
+        "E William Cannon Dr 21": ("Rockridge Dr", "S Pleasant Valley Rd"), "W Gate Blvd 32": ("Cornish Cir", "Ranch Rd"), "Wheless Ln 51": ("Gaston Pl Dr", "Manor Rd"),
+        "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way")}
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 
 

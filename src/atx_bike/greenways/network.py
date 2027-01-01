@@ -43,6 +43,10 @@ GREENWAY_PER_M = SLOW_PER_M + BLOCKS_PER_MILE * BLOCK / MILE
 LANE_PER_M = 1_000_000 / MILE
 BEACON, SMALL_CROSSING = 575_000.0, 150_000.0
 PATH_PER_M = 1_000 / 0.3048                      # a paved side path
+# Cars can be turned off a street only if they have somewhere else to go. Over 3,000 cars a day (NACTO's limit for paint, twice its target for sharing),
+# a street the City counts as a through street (street level 2 or more) needs a bigger one running the same way within a quarter mile.
+# South 5th passes: a local street between South Lamar and South 1st. West Mary fails: about 4,700 cars a day and nothing closer than West Oltorf.
+STUCK_CARS, WAY_ROUND_M = 3_000, 402.0
 ON_GROUND = ["unmapped path", "existing footpath", "curb or map gap", "map gap"]       # there already, only missing from the map
 NO_GO = ["house lots", "golf course", "nature preserve", "airport"]        # links the main case leaves out
 
@@ -116,6 +120,40 @@ def _coming_trails(cfg, node_xy, near=45.0):
     return u[ok].geometry.to_numpy(), a[ok], b[ok], u.loc[ok, "SEGMENT_NAME"].fillna("City trail under construction").astype(str).to_numpy()
 
 
+def _along(g, step=25.0):
+    """Points every ``step`` metres along each line: which line, the point, and its direction."""
+    L = shapely.length(g)
+    n = np.maximum(1, (L // step).astype(int))
+    o = np.repeat(np.arange(len(g)), n)
+    s = (np.arange(len(o)) - np.repeat(np.cumsum(n) - n, n) + 0.5) * (L / n)[o]
+    a, b = (shapely.line_interpolate_point(g[o], np.clip(s + d, 0, L[o])) for d in (-15.0, 15.0))
+    return o, shapely.line_interpolate_point(g[o], s), np.arctan2(shapely.get_y(b) - shapely.get_y(a), shapely.get_x(b) - shapely.get_x(a)) % np.pi
+
+
+def way_round(e, rows, within=1_600.0) -> tuple[np.ndarray, np.ndarray]:
+    """Metres from each of these streets to the nearest bigger street (City level 3 or more) that runs the same way, and its name. Median along the street."""
+    g, name, level = e.geometry.to_numpy(), e["name"].map(str).to_numpy(), e["asmp_street_level"].fillna(1).to_numpy()
+    hw = e["highway"].map(str)
+    big = np.flatnonzero((level >= 3) & hw.isin(["primary", "secondary", "tertiary", "trunk", "unclassified", "residential"]).to_numpy())
+    (o, p, h), (o2, p2, h2) = _along(g[rows]), _along(g[big])
+    i, j = shapely.STRtree(p2).query(p, predicate="dwithin", distance=within)
+    turn = np.abs(h[i] - h2[j])
+    ok = (np.minimum(turn, np.pi - turn) < np.radians(35)) & (name[rows][o[i]] != name[big][o2[j]])
+    d = pd.DataFrame({"pt": i[ok], "row": o[i[ok]], "who": name[big][o2[j[ok]]], "m": shapely.distance(p[i[ok]], p2[j[ok]])}).sort_values("m").drop_duplicates("pt")
+    d = d.set_index("pt").reindex(range(len(p))).assign(row=o)
+    far = d["m"].fillna(np.inf).groupby(d["row"]).median().to_numpy()
+    who = d.groupby("row")["who"].agg(lambda x: x.value_counts().index[0] if x.notna().any() else "").to_numpy()
+    return far, who
+
+
+def cars_stuck(e, adt) -> np.ndarray:
+    """Busy through streets where drivers have no bigger street nearby to use instead, so the City could not turn cars away."""
+    out = np.zeros(len(e), bool)
+    rows = np.flatnonzero((np.nan_to_num(np.asarray(adt, float)) > STUCK_CARS) & (e["asmp_street_level"].fillna(1) >= 2).to_numpy())
+    out[rows] = way_round(e, rows)[0] > WAY_ROUND_M
+    return out
+
+
 def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off: np.ndarray):
     """Kind of each edge, its rider cost per metre as it is and once built, its price, and its cost with signs and humps but no car blocks."""
     hw = e["highway"].astype(str).to_numpy()
@@ -158,6 +196,8 @@ def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off:
         then[painted] = np.where(adt[painted] > 3000, now[painted], TREATED * np.interp(adt[painted], [500, 1500, 3000], [1.0, 1.05, 1.25]))    # slowing the cars would still help
         for out, cars in ((signs, adt), (then, adt * CARS_LEFT)):
             out[q] = np.where(cars[q] > 3000, now[q], TREATED * np.interp(cars[q], [500, 1500, 3000], [1.0, 1.05, 1.25]))
+        stuck = q & cars_stuck(e, adt)                                     # no way to take half the cars off: it needs its own lane
+        then[stuck], signs[stuck] = np.minimum(now, NEW_LANE_F)[stuck], now[stuck]
         shut = quiet["gated_private"].reindex(e["edge_id"]).fillna(False).to_numpy(bool)
         k[shut] = -1
     k[(k == QUIET) & (off == 1)] = -1                                     # nobody can promise a bike route on a private drive
@@ -167,6 +207,8 @@ def _classify(e: pd.DataFrame, t: pd.DataFrame, quiet: pd.DataFrame | None, off:
     price = np.zeros(len(e))
     L = e["length_m"].to_numpy()
     price[(k == QUIET) & ~done] = (GREENWAY_PER_M * L)[(k == QUIET) & ~done]
+    if quiet is not None:
+        price[stuck & (k == QUIET) & ~done] = (LANE_PER_M * L)[stuck & (k == QUIET) & ~done]
     price[(k == QUIET) & (then >= now)] = 0.0
     up = laned & (k == LANE) & (then < now)
     price[up] = (SLOW_PER_M * L)[up]

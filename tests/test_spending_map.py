@@ -71,6 +71,26 @@ class GapLabels(unittest.TestCase):
         self.assertEqual(shown, want)
 
 
+class HighCost(unittest.TestCase):
+    """The switch on the landing map: left off for their price alone, and worth a lot."""
+
+    def setUp(self):
+        self.high, self.gaps = read("high_cost_projects.csv"), {r["segment_id"]: r for r in read("gap_status.csv")}
+
+    def test_they_help_many_people_and_only_the_price_is_wrong(self):
+        self.assertGreater(len(self.high), 3)
+        for r in self.high:
+            self.assertGreaterEqual(float(r["commuters"]), 100, r["street"])
+            self.assertLess(float(r["adds_per_musd"]), float(r["adds_per_musd_quick"]), r["street"])
+
+    def test_none_is_on_the_list_or_held_back(self):
+        taken = {u for r in read("one_list.csv") for u in r["units"].split()}
+        for r in self.high:
+            self.assertFalse(taken & set(r["units"].split()), r["street"])
+            for g in r["segments"].split():
+                self.assertNotIn(self.gaps[g]["status"], ("rail", "building", "bridge", "noplan", "first", "second", "later"), g)
+
+
 class Pages(unittest.TestCase):
     def test_landing_map_has_every_project(self):
         js = (DOCS / "spending-map" / "data.js").read_text()
@@ -83,6 +103,30 @@ class Pages(unittest.TestCase):
         page = (DOCS / "index.html").read_text()
         first = [r for r in read("one_list.csv") if float(r["running_cost_musd"]) <= 15]
         self.assertIn(f"{round(sum(int(r['more_easy_commuters']) for r in first), -3):,} more Austin commuters for $15M", page)
+
+    def test_details_page_says_how_each_project_is_built(self):
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        d = json.loads(js[js.index("{"):js.rindex("}") + 1])
+        page = (DOCS / "spending-plan.html").read_text()
+        for r, x in zip(read("one_list.csv"), d["list"]):
+            self.assertIn(x["y"], ("in", "off", "nb"))
+            self.assertEqual(x["y"] == "nb", r["kind"] == "quiet street", r["name"])
+            if x["y"] == "off":
+                self.assertIn("behind", r["work"], r["name"])
+            self.assertTrue(x["h"])
+        self.assertIn('id="build-types"', page)
+        self.assertEqual(page.count("data-high="), len(d["high"]))
+
+    def test_high_prices_name_the_real_limit(self):
+        """Burnet is 40 feet wide with about 11,000 cars a day: width is the limit there, not traffic. An earlier version blamed traffic."""
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        high = {(h["s"], h["a"]): h for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]}
+        burnet = next(h for (s, _), h in high.items() if s == "Burnet Rd")
+        self.assertIn("40 feet wide", burnet["w"])
+        self.assertNotIn("too many to take out a lane", burnet["w"])
+        for h in high.values():
+            self.assertEqual("close call" in h["w"], bool(h["near"]), h["s"])
+            self.assertIn("separate path behind the curb", h["w"], h["s"])
 
     def test_every_bikeway_has_a_page(self):
         for r in read("one_list.csv"):
