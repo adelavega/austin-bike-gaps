@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Woodhue Neighborhood Bikeway: Speer Ln to Matthews Ln. Map, costs and what to build." />
+  <meta name="description" content="Woodhue Neighborhood Bikeway: Speer Ln to Matthews Ln across W William Cannon. Cars a day block by block, designs compared, costs and what to build." />
   <title>Austin Bike Gaps: Woodhue Neighborhood Bikeway</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -138,61 +138,84 @@
     </div>
   </header>
 
+  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
   <div class="bg-[var(--card)] border-b border-[var(--border)]">
     <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
-      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 10 bikeways</a>
-      <span class="text-[var(--muted-foreground)]">Route 9 of 10</span>
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 9 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 8 of 9</span>
     </div>
   </div>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
-        <div class="text-[15px] font-semibold" style="color:var(--success)">Woodhue Neighborhood Bikeway &middot; 0.7 miles &middot; Speer Ln to Matthews Ln across W William Cannon (Garrison Park, South Austin)</div>
+        <div class="text-[15px] font-semibold" style="color:var(--success)">Woodhue Neighborhood Bikeway &middot; Speer Ln to Matthews Ln across W William Cannon (Garrison Park, South Austin)</div>
         <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Two viable choices on a wide 40-foot street: one half closure ($0.2M) or a standalone protected lane ($0.5M)</h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400–3,200 cars/day in 2015 counts, but Woodhue&#x27;s generous 40-foot curb-to-curb width lets Austin choose between cheap traffic calming or physical separation that works at any traffic volume.</p>
       </div>
 
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-[15px]" role="group" aria-label="Select calming option"></div>
-        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px] shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
-          <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 City counts</button>
-          <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 TxDOT est.</button>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
-          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
-            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
-            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
           </div>
-          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--muted-foreground)]">
-          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
-          <span class="ml-auto italic">Tap any corner marker to inspect</span>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
         </div>
-      </div>
-
-      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
-
-      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
-          <span class="text-[13px] text-[var(--muted-foreground)]">Tap any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
         </div>
-        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
 
@@ -212,7 +235,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
           <div class="text-2xl font-extrabold tabular-nums mt-0.5">0.7 mi</div>
@@ -220,7 +244,7 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$0.5M</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$0.53M</div>
           <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
         </div>
         <div>
@@ -230,40 +254,84 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#76</div>
-          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $40M. <a href="../index.html#p76" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#75</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $40M. <a href="../index.html#p75" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
         </div>
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price speed cushions at what Austin recently paid for them, well under the City&#x27;s planning price used on the spending list.</p>
       </div>
-      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The options above use what Austin recently paid for speed cushions, so they cost less than the City's planning price used on the spending list.</p>
-      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
-        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
-          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
-          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-        </summary>
-        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+        <details id="designs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>All four designs compared</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>
+            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>
+          </div>
+        </details>
+        <details id="more-cars" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Which streets get more cars</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="gains" class="space-y-3"></div>
+          </div>
+        </details>
+        <details id="blocks-table" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Every block in numbers</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="blocks" class="overflow-x-auto text-[15px]"></div>
+          </div>
+        </details>
+        <details id="how-sure" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How sure we are</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.</p>
+            <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
+          </div>
+        </details>
+        <details id="toolkit" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>What cushions, half closures, diverters and short lanes look like</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Half closure</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Del Curto) without diverting cars onto side streets.</p>
           </div>
         </div>
-      </details>
-
+          </div>
+        </details>
+      </div>
     </section>
 
     <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
@@ -286,9 +354,9 @@
   </main>
 
   <script>
-const NB = {"key":"woodhue","plan":{"key":"woodhue","short":"Woodhue","name":"Woodhue","badge":"0.7 mi \u00b7 40 ft wide","limits":"Speer Ln to Matthews Ln across W William Cannon","hoods":"Garrison Park, South Austin","miles":0.7,"over2015":[0.7,0.3,0.0],"over2023":[0.2,0.2,0.0],"overLabels":["Today","Speed cushions only","1 half closure"],"headline":"Two viable choices on a wide 40-foot street: one half closure ($0.2M) or a standalone protected lane ($0.5M)","summary":"A 0.7-mile north\u2013south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400\u20133,200 cars/day in 2015 counts, but Woodhue's generous 40-foot curb-to-curb width lets Austin choose between cheap traffic calming or physical separation that works at any traffic volume.","defaultOpt":2,"options":[{"btn":"Today","name":"Today (baseline)","avg":"2,880","avgN":2880,"max":"3,230","maxN":3230,"over15":"0.7 mi","over23":"0.2 mi","gain":"None","drive":"0 s","cost":"\u2014","pick":false,"zones":{"main":"high"},"desc":"No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts."},{"btn":"Cushions only","name":"Speed cushions only","avg":"1,810","avgN":1810,"max":"2,160","maxN":2160,"over15":"0.3 mi","over23":"0.2 mi","gain":"Emerald Forest +490","drive":"6 s max","cost":"$0.15M","pick":false,"zones":{"main":"med"},"desc":"Gets within ~160 cars/day of NACTO's limit on the busiest blocks."},{"btn":"1 half closure","name":"Recommended (low cost): Cushions + 1 half closure","avg":"1,310","avgN":1310,"max":"1,980","maxN":1980,"over15":"0 mi","over23":"0 mi","gain":"Matthews +670, Cooper +460","drive":"27 s max","cost":"$0.2M","pick":true,"zones":{"main":"calm"},"desc":"Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court."},{"btn":"2 half closures","name":"Two half closures (Ivory Key & Armadillo)","avg":"690","avgN":690,"max":"1,230","maxN":1230,"over15":"0 mi","over23":"0 mi","gain":"Emerald Forest +1,340, Matthews +800","drive":"28 s max","cost":"$0.3M","pick":false,"zones":{"main":"calm"},"desc":"Bigger volume drop, but sends +1,340 cars/day onto Emerald Forest and raises Armadillo from 300 to 840."},{"btn":"Protected lane","name":"Alternative: Standalone two-way protected bike lane","avg":"Separated","avgN":0,"max":"Separated","maxN":0,"over15":"0 mi","over23":"0 mi","gain":"None","drive":"0 s","cost":"$0.5M","pick":false,"zones":{"main":"lane"},"desc":"Fits comfortably in Woodhue's 40-foot width (removes parking on one side). Zero traffic diversion and immune to future traffic growth."}],"closures":["Woodhue Dr at Ivory Key Ct (no entry toward William Cannon) \u2014 or skip closures completely and build a standalone protected bike lane in Woodhue's 40-foot width."],"know":["The single half closure leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.","Austin's 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway."],"href":"bikeways/woodhue.html"},"map":{"grid":{"bbox":[663,571,791,702],"s1":[[664,653,653,659],[669,609,655,614],[677,679,658,687],[663,623,658,627],[663,643,659,640],[663,623,660,619],[663,616,660,619],[666,640,661,630],[667,628,661,630],[682,694,661,703],[680,686,661,698],[664,586,661,580],[667,577,661,580],[677,684,662,693],[664,683,668,681,663,677],[668,646,663,643],[666,640,663,643],[670,614,663,616],[667,666,664,672],[667,628,665,624],[676,618,665,624],[682,694,682,701,666,709],[670,638,666,640],[671,577,668,571,667,577],[667,577,671,577],[670,638,667,628],[677,679,667,666],[670,664,667,666],[671,649,668,646],[673,642,668,646],[672,596,664,598,662,591,668,588],[676,610,669,609],[676,618,670,614],[680,677,670,664],[674,662,670,664],[673,642,670,638],[675,635,670,638],[673,631,670,626],[675,575,671,577],[678,639,673,642],[675,575,673,569],[675,635,673,631],[681,626,673,631],[676,610,673,604],[680,668,684,665,674,662],[674,662,680,668],[678,639,675,635],[696,624,675,635],[680,609,676,610],[686,598,676,602],[680,677,677,679],[691,632,678,639],[683,614,679,616],[680,668,680,677],[685,575,681,567],[681,567,682,576],[684,686,682,694],[686,700,692,686],[689,588,687,584],[687,584,688,580],[692,585,689,588],[692,686,690,683],[697,697,691,700],[697,697,692,686],[707,646,693,651],[703,655,694,660],[701,589,695,593],[707,699,695,704],[700,585,695,585],[699,630,696,624],[699,622,696,624],[713,658,697,666],[699,622,697,617],[697,617,697,610,697,617],[707,699,697,708],[700,585,697,578],[703,637,699,630],[699,630,699,622],[703,620,699,622],[707,586,700,585],[711,588,701,589],[715,614,701,589],[717,667,702,675],[707,646,703,637],[707,636,703,637],[706,624,703,620],[709,617,703,620],[708,628,706,624],[707,636,708,628],[707,636,711,634,708,628],[713,658,707,646],[711,644,707,646],[714,622,709,617],[715,614,709,617],[713,697,709,698],[714,688,710,691],[711,588,711,565],[717,587,711,588],[715,642,711,644],[717,667,713,658],[719,654,713,658],[723,678,713,685],[727,681,714,688],[720,620,714,622],[724,609,715,614],[724,588,717,587],[724,609,717,587],[717,587,718,565],[721,674,717,667],[717,667,724,663,719,654],[721,674,717,676],[720,620,719,616],[723,651,719,654],[724,621,720,620],[723,678,721,674],[731,668,721,674],[724,621,723,614],[732,588,724,588],[731,605,724,588],[732,588,732,572,725,572,724,588],[738,643,724,621],[727,648,724,643],[728,607,724,609],[727,681,725,677],[732,673,725,677],[739,662,735,664,727,648],[731,646,727,648],[727,681,735,677,732,673],[731,646,728,641],[732,614,729,610],[734,626,726,611,729,610],[732,673,731,668],[739,662,731,646],[734,645,731,646],[734,645,731,639],[734,617,732,614],[737,587,732,588],[737,624,734,626],[736,621,734,617],[743,612,739,614,734,604],[737,602,734,604],[743,660,734,645],[738,643,734,645],[737,624,736,621],[746,616,736,621],[740,634,736,628],[743,599,737,602],[748,620,737,624],[746,638,738,643],[743,612,739,605],[743,603,739,605],[743,660,739,662],[745,656,739,645],[743,643,739,645],[747,675,741,666],[743,677,738,668,741,666],[741,666,745,663],[746,658,743,660],[743,599,743,593],[749,596,743,599],[757,600,745,606,743,603],[755,596,743,603],[749,596,743,593],[745,646,743,643],[758,634,743,643],[760,672,747,680,743,677],[747,675,743,677],[746,616,743,612],[759,603,743,612],[750,673,745,663],[745,663,748,662],[747,651,745,646],[774,630,745,646],[749,654,745,656],[762,629,746,638],[748,620,746,616],[758,608,746,616],[748,662,746,658],[750,673,747,675],[749,654,747,651],[776,635,747,651],[749,624,748,620],[758,608,761,613,748,620],[758,678,748,684],[754,671,748,662],[753,593,749,596],[751,658,749,654],[763,647,749,654],[755,693,750,687],[754,671,750,673],[753,662,751,658],[764,651,751,658],[755,693,753,685],[759,681,753,685],[755,666,753,662],[767,655,753,662],[758,669,754,671],[760,700,755,693],[758,669,755,666],[768,658,755,666],[760,672,758,669],[783,653,758,669],[759,574,759,570],[764,680,759,681],[764,680,760,672],[764,670,760,672],[762,595,758,577,763,578],[765,593,762,595],[773,603,762,609],[767,627,762,629],[766,574,762,574],[763,578,762,574],[762,574,762,570],[765,593,763,578],[775,606,764,612],[771,689,764,680],[773,684,764,670],[769,668,764,670],[771,599,765,602],[769,591,765,593],[771,624,767,627],[774,652,771,654,767,645],[776,681,769,668],[786,660,769,668],[772,704,771,698],[777,695,771,698],[773,603,771,599],[771,599,771,595],[777,626,773,628],[773,684,774,689],[776,681,773,684],[775,606,773,603],[774,689,776,692],[781,649,776,644,774,652],[778,651,774,652],[775,566,776,572],[775,586,775,581],[775,581,781,575],[776,591,775,586],[781,584,775,586],[780,604,775,606],[776,711,779,700,786,698],[787,585,776,591],[781,678,776,681],[778,673,782,668,776,669],[784,632,777,626],[780,624,777,626],[781,649,778,651],[783,630,780,624],[784,622,780,624],[788,691,781,693],[791,644,781,649],[786,660,783,653],[787,651,783,653],[783,630,784,622],[783,681,786,677],[788,620,784,622],[791,644,784,632],[786,575,785,550],[786,677,787,672],[790,666,786,660],[791,657,786,660],[791,584,786,575],[790,573,786,575],[791,697,787,696],[792,648,787,651],[795,675,790,666],[793,578,790,573],[794,571,790,573],[792,648,791,644],[799,597,791,584],[803,578,791,584],[799,672,791,657],[793,652,791,657],[804,686,791,697],[791,697,798,695],[795,675,791,676]],"s2":[[678,651,665,651,644,640,631,623],[633,621,659,600,667,603,675,599],[702,676,684,686,661,673],[707,686,663,706],[754,584,753,547],[772,584,754,584],[779,638,753,593,754,584],[763,647,756,624],[841,753,837,755,826,734,793,714,787,688,763,647],[779,638,763,647],[781,570,772,573],[790,590,776,598],[813,621,779,638],[790,590,781,570],[797,604,790,590],[802,584,790,590]],"s3":[[736,713,715,700,697,666,690,627,648,549],[870,774,774,593,770,553,762,539]],"s4":[[550,735,572,706,688,644,764,622,806,598,866,578]],"s5":[],"built":[[690,627,654,560],[690,733,719,726,787,688],[787,688,763,647,756,624],[794,632,779,638],[787,688,793,714,819,730],[787,688,811,677]],"creeks":[]},"segs":[{"zone":"main","pts":[745,656,743,652,739,645,738,642,734,635,732,631,731,630,731,630,731,629,731,629,729,626,729,625,728,624,727,623,727,623,726,622,725,622,724,621,724,621,723,621,723,621,722,620,721,620,720,620,720,621,719,621,717,621,716,622,716,622,715,622,714,622,714,622,713,622,712,621,712,621,711,620,711,620,710,620,709,618,709,617]}],"labels":[["Speer Ln",747,658],["Armadillo Rd",751,644],["W William Cannon Dr",710,636],["Emerald Forest Dr",755,624],["Matthews Ln",715,612]],"pins":[{"id":"wd-arm","name":"Woodhue & Armadillo Rd","kind":"half","x":738,"y":642,"opts":[3],"detail":"Second half closure option: cuts Woodhue down to 1,230 cars/day peak, but sends +1,340 cars/day to Emerald Forest."},{"id":"wd-wc","name":"Woodhue & W William Cannon Dr","kind":"beacon","x":731,"y":630,"opts":[0,1,2,3,4],"detail":"Existing signalized crossing at W William Cannon Dr connecting north and south halves of Woodhue."},{"id":"wd-ik","name":"Woodhue & Ivory Key Ct","kind":"half","x":720,"y":621,"opts":[2,3],"detail":"Recommended half closure ($0.2M total): blocks entry toward William Cannon, bringing busiest block to 1,980 cars/day."},{"id":"wd-lane","name":"40-ft street cross-section","kind":"lane","x":726,"y":625,"opts":[4],"detail":"Alternative $0.5M standalone two-way protected bike lane: fits in Woodhue's 40-ft width with zero traffic diversion."}]}};
+const ROUTE = {"key":"woodhue","data":"../bikeways/data/woodhue/","today":"No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only","desc":"Gets within ~160 cars/day of NACTO's limit on the busiest blocks.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended (low cost): Cushions + 1 half closure","desc":"Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court.","pick":true,"main":true},{"key":"closure","btn":"2 half closures","name":"Two half closures (Ivory Key & Armadillo)","desc":"Bigger volume drop, but sends +1,340 cars/day onto Emerald Forest and raises Armadillo from 300 to 840."},{"key":"lane","btn":"Protected lane","name":"Alternative: Standalone two-way protected bike lane","desc":"Fits comfortably in Woodhue's 40-foot width (removes parking on one side). Zero traffic diversion and immune to future traffic growth.","main":true}]};
   </script>
-  <script src="../bikeways/gestures.js"></script>
+  <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

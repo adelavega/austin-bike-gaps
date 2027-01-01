@@ -96,4 +96,4 @@ At a half closure, cars cannot enter a block from one direction, can still exit 
 - **Sensitivity checks:** Across five of six alternative driver-routing and South 1st congestion scenarios, seven half closures keep South 5th at 630–1,100 vehicles/day (busiest block 1,400–2,450). Only an extreme test where drivers treat neighborhood streets identically to major arterials breaks the plan.
 - **Unmodeled factors:** School drop-off surges, delivery stops, parking searches, construction detours, and driveway-level geometry require site survey prior to installation.
 
-Code: `src/atx_bike/greenways/diverter_*.py`. Interactive page source: `src/atx_bike/greenways/south_5th_page/`.
+Code: `src/atx_bike/greenways/diverter_*.py`. The page: `docs/bikeways/*.js`, `reports.json` in this folder and `src/atx_bike/greenways/south_5th_details.html`, put together by `scripts/19_build_spending_and_bikeways.py`.

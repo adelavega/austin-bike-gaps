@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Monroe Neighborhood Bikeway: S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave. Map, costs and what to build." />
+  <meta name="description" content="Monroe Neighborhood Bikeway: S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave. Cars a day block by block, designs compared, costs and what to build." />
   <title>Austin Bike Gaps: Monroe Neighborhood Bikeway</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -138,22 +138,108 @@
     </div>
   </header>
 
+  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
   <div class="bg-[var(--card)] border-b border-[var(--border)]">
     <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
-      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 10 bikeways</a>
-      <span class="text-[var(--muted-foreground)]">Route 7 of 10</span>
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 9 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 6 of 9</span>
     </div>
   </div>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
-        <div class="text-[15px] font-semibold" style="color:var(--success)">Neighborhood Bikeway &middot; 1.6 miles &middot; S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave (Bouldin Creek, Travis Heights)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Monroe</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Slow 1.6 miles of street. No new crossings.</p>
+        <div class="text-[15px] font-semibold" style="color:var(--success)">Monroe Neighborhood Bikeway &middot; S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave (Bouldin Creek, Travis Heights)</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Monroe is close to calm already: cushions and 20 mph signs finish the job</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.7 miles from South 5th to East Riverside through Bouldin Creek and Travis Heights, crossing South 1st and South Congress at signals. Only one tenth of a mile tops 2,000 cars a day on 2015 counts, by about 30 cars, and nothing does on 2023 estimates.</p>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">
+      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
+          </div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
+        </div>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
+        </div>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
+        </div>
+      </div>
+
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Where treatments go</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>No closures in the recommended plan.</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Know before building</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>The signal at East Riverside and Kenwood is still under construction. Until it is on, the east end has no safe crossing.</li>
+            <li>West Monroe does not line up across South 1st. Riders go about 50 feet along South 1st between the two halves, at the signal. That corner needs clear markings or a short path.</li>
+            <li>It starts at South 5th, not South Lamar. West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there.</li>
+            <li>We tested this route by itself. If South 5th gets its half closures, recount West Monroe too, because drivers could shift there.</li>
+            <li>It has hills.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
           <div class="text-2xl font-extrabold tabular-nums mt-0.5">1.6 mi</div>
@@ -161,7 +247,7 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.2M</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.18M</div>
           <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
         </div>
         <div>
@@ -171,73 +257,84 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#122</div>
-          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">After the first $40M. <a href="../index.html#p122" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#121</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">After the first $40M. <a href="../index.html#p121" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
         </div>
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price speed cushions at what Austin recently paid for them, well under the City&#x27;s planning price used on the spending list.</p>
       </div>
-      <div class="space-y-3">
-        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
-          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
-            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
-            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+        <details id="designs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>All three designs compared</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>
+            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>
           </div>
-          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Needs slowing</span>
-        </div>
-      </div>
-
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
-        <div class="space-y-2">
-          <h2 class="text-lg font-bold">Traffic and crossings</h2>
-          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Estimated cars a day: E Monroe St 1,510; W Monroe St 1,240.</li>
-            <li>Highest City or state count: E Monroe St 1,611 (2015); W Monroe St 1,415 (2015).</li>
-          </ul>
-        </div>
-        <div class="space-y-2">
-          <h2 class="text-lg font-bold">Know before building</h2>
-          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>It starts at South 5th, not South Lamar: West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. The signal at East Riverside is still under construction. It has hills.</li>
-            <li>We have not modeled this street block by block yet. The price allows for about 3 traffic diverters. Where they go, and whether speed cushions alone would do, needs a closer look like the one on South 5th.</li>
-          </ul>
-        </div>
-      </div>
-
-      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
-        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
-          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
-          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-        </summary>
-        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        </details>
+        <details id="more-cars" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Which streets get more cars</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="gains" class="space-y-3"></div>
+          </div>
+        </details>
+        <details id="blocks-table" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Every block in numbers</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="blocks" class="overflow-x-auto text-[15px]"></div>
+          </div>
+        </details>
+        <details id="how-sure" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How sure we are</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, 0.2 to 0.4 miles stayed over 2,000 cars a day, and adding either closure did not fully fix that, so count again after the cushions go in.</p>
+            <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
+          </div>
+        </details>
+        <details id="toolkit" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>What cushions, half closures, diverters and short lanes look like</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Half closure</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Del Curto) without diverting cars onto side streets.</p>
           </div>
         </div>
-      </details>
-
+          </div>
+        </details>
+      </div>
     </section>
 
     <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
@@ -260,9 +357,9 @@
   </main>
 
   <script>
-const NB = {"key":"route","plan":null,"map":{"grid":{"bbox":[868,835,1073,960],"s1":[[871,887,859,881,851,864],[869,930,859,938],[872,914,862,920],[868,959,863,947],[873,935,863,940],[869,844,864,844],[875,918,864,924],[869,844,865,835],[873,842,861,824,865,822],[872,944,865,944],[874,856,865,860],[871,848,866,849],[866,854,872,852],[866,912,870,909,866,903],[869,952,867,948],[872,944,867,948],[875,837,868,825],[877,963,868,959],[868,959,865,963,871,971],[871,956,868,959],[871,848,869,844],[873,842,869,844],[873,935,869,930],[873,925,869,930],[871,956,869,952],[879,946,869,952],[879,835,870,816],[872,852,871,848],[883,955,874,959,871,956],[881,951,871,956],[874,856,872,852],[872,852,875,846],[876,942,872,944],[875,846,873,842],[876,942,873,935],[877,932,873,935],[877,932,873,925],[888,903,892,912,873,925],[881,853,874,856],[878,879,876,875],[876,875,874,872,881,869],[889,871,876,875],[879,946,876,942],[880,939,876,942],[881,853,876,841],[880,939,877,932],[881,930,877,932],[881,951,879,946],[887,942,879,946],[882,841,879,835],[882,848,880,842],[885,937,880,939],[885,959,880,962],[888,867,881,869],[888,887,881,883],[883,955,881,951],[895,942,881,951],[886,850,881,853],[886,850,882,841],[885,959,883,955],[896,947,883,955],[893,855,884,835],[887,833,884,835],[890,893,885,894],[887,863,885,858],[890,857,885,858],[888,963,885,959],[894,954,885,959],[890,857,886,850],[898,854,887,833],[888,867,887,863],[892,862,887,863],[890,890,888,887],[888,887,890,882],[896,958,888,963],[889,871,888,867],[891,875,889,871],[892,862,890,857],[893,855,890,857],[895,891,890,890],[902,905,897,906,890,893],[895,891,890,893],[900,889,892,862],[897,860,892,862],[897,860,893,855],[898,854,893,855],[897,895,895,891],[900,889,895,891],[905,954,900,956,896,947],[900,945,896,947],[902,905,897,895],[903,893,897,895],[902,852,898,854],[902,874,899,866],[899,932,894,934,892,930,899,932],[905,954,900,945],[904,943,900,945],[902,892,900,889],[906,851,899,840,902,852],[906,851,902,852],[907,913,902,905],[908,903,902,905],[909,890,902,892],[908,903,903,893],[908,871,903,864],[909,952,904,943],[912,938,904,943],[909,932,904,934],[912,963,905,954],[909,952,905,954],[912,843,905,831],[910,850,906,851],[909,890,906,884],[912,921,906,918],[906,918,907,913],[914,914,906,918],[912,910,907,913],[908,871,908,863],[912,910,908,903],[912,901,908,903],[912,938,909,932],[912,958,909,952],[914,949,909,952],[916,888,909,875],[916,872,909,875],[915,900,909,890],[916,888,909,890],[913,837,909,829],[915,937,910,928],[916,872,911,862],[914,914,912,910],[916,908,912,910],[916,929,912,921],[916,918,912,921],[916,908,912,901],[912,963,912,958],[918,954,912,958],[916,918,914,914],[921,911,914,914],[919,934,915,937],[919,906,916,908],[919,906,916,900],[922,898,916,900],[923,885,916,872],[923,870,916,872],[922,898,916,888],[923,885,916,888],[919,934,916,929],[921,926,916,929],[919,923,916,918],[923,915,916,918],[934,864,917,830],[926,862,918,844],[921,926,919,923],[925,919,919,923],[921,911,919,906],[923,915,921,911],[924,932,921,927],[927,924,921,927],[924,902,922,898],[928,895,922,898],[925,919,923,915],[928,895,923,885],[930,883,923,885],[931,846,923,832],[926,936,924,932],[930,928,924,932],[924,909,924,902],[930,900,924,902],[925,914,924,909],[932,906,924,909],[927,924,925,919],[931,916,925,919],[929,912,925,914],[932,932,926,936],[929,943,927,939],[933,936,927,939],[930,928,927,924],[934,921,927,924],[930,900,928,895],[948,889,928,895],[931,946,929,943],[935,940,929,943],[931,916,929,912],[937,909,929,912],[932,932,930,928],[936,925,930,928],[942,880,930,883],[932,906,930,900],[941,860,931,846],[936,862,931,846],[932,950,931,946],[937,943,931,946],[939,874,931,878],[934,921,931,916],[941,911,931,916],[932,955,932,950],[938,947,932,950],[938,905,932,906],[938,930,932,933],[933,959,932,955],[940,950,932,955],[935,970,933,959],[943,955,933,959],[934,937,938,930],[936,925,934,921],[942,916,934,921],[939,874,934,864],[937,943,935,940],[938,930,936,925],[941,860,936,862],[938,947,937,943],[946,901,938,904],[940,950,938,947],[953,905,939,907],[942,880,940,875],[944,873,940,875],[943,955,940,950],[944,948,940,950],[944,873,941,868],[948,871,941,860],[943,928,942,924],[946,961,943,955],[951,933,947,935,943,928],[947,926,943,928],[948,871,944,873],[949,863,944,856],[954,861,944,847],[946,901,944,895],[949,893,944,895],[947,952,944,948],[948,946,944,948],[948,889,945,879],[950,877,945,879],[951,899,946,901],[949,893,948,889],[953,888,948,889],[953,868,948,871],[951,899,949,894],[955,893,949,894],[953,888,950,877],[956,876,950,877],[957,860,950,851],[953,905,951,899],[956,898,951,899],[957,910,953,905],[958,903,953,905],[955,893,953,888],[954,871,960,868],[956,898,955,893],[955,893,966,889],[958,903,956,898],[956,898,967,894],[963,835,956,826],[960,916,957,910],[957,881,963,879],[960,909,958,903],[958,903,969,900],[960,868,958,865],[965,907,960,909],[966,951,960,949],[960,868,964,866],[966,921,960,916],[971,906,960,916],[964,866,961,858],[964,841,962,836],[966,889,963,879],[963,879,968,877],[964,851,969,849],[965,870,964,866],[964,866,968,864],[966,844,964,841],[965,907,971,905],[965,954,968,948],[967,860,965,856],[967,875,965,870],[965,870,970,867],[967,894,966,889],[966,889,971,888],[969,849,966,844],[969,900,967,894],[967,894,973,893],[971,888,968,877],[973,953,968,948],[968,948,976,943],[971,840,968,831],[968,864,974,861],[971,853,969,849],[971,905,969,900],[969,900,974,898,973,893],[975,891,970,874],[970,874,973,872],[974,861,970,854],[973,893,971,888],[971,906,978,900],[971,906,977,905],[973,872,971,868],[971,868,979,863],[975,925,971,919],[971,919,981,917],[973,844,971,840],[976,860,973,844],[976,876,973,872],[973,872,982,869],[978,900,975,891],[975,891,980,890],[980,890,976,876],[976,876,984,873],[979,863,976,860],[977,905,978,900],[979,838,977,832],[981,847,979,838],[984,948,979,952],[982,869,979,863],[984,898,980,890],[980,890,987,887],[986,853,981,847],[982,855,981,847],[981,917,981,910],[986,919,981,910],[981,910,981,900],[985,860,982,855],[982,855,986,853],[984,948,982,942],[984,873,982,869],[982,923,987,924],[982,923,983,929,987,924],[982,923,983,918],[983,949,987,958],[989,904,984,898],[987,887,984,873],[991,941,984,948],[988,865,985,860],[985,860,988,857],[988,857,986,853],[986,946,991,955],[987,924,986,919],[987,887,990,895,997,890],[988,873,987,867],[991,872,988,865],[988,865,991,862],[989,886,988,873],[988,857,993,859],[992,917,989,904],[989,904,997,902],[989,846,994,843],[996,887,989,886],[989,886,994,883],[992,928,989,923],[989,923,990,918],[994,843,991,837],[994,883,991,872],[991,872,995,870],[995,870,991,862],[991,862,993,859],[992,917,1002,913],[993,854,998,852],[997,849,994,843],[994,843,999,842],[996,887,994,883],[994,883,998,881],[998,881,995,870],[995,870,1004,865],[999,842,995,833],[995,920,1002,913],[1002,913,997,902],[997,849,1006,845],[1001,886,998,881],[998,881,1003,878],[1001,857,998,852],[1003,905,998,892],[998,892,1003,890],[999,842,1006,838],[1003,861,1001,857],[1001,857,1005,853,1008,856,1003,861],[1003,890,1001,886],[1001,886,1018,886],[1002,875,1010,876],[1002,913,1007,913],[1003,905,1008,899],[1008,899,1004,891],[1004,891,1009,889],[1006,870,1004,865],[1004,865,1014,859,1006,845],[1009,912,1004,907],[1004,907,1011,905],[1009,843,1006,838],[1006,838,1013,835],[1010,874,1007,869],[1009,843,1015,840],[1011,905,1009,901],[1009,901,1022,895],[1009,915,1015,912],[1010,876,1022,879],[1018,886,1010,876],[1010,874,1017,870],[1013,909,1011,905],[1011,892,1021,892],[1017,870,1015,865],[1015,901,1024,897],[1022,879,1017,870],[1024,897,1026,892,1018,886],[1021,892,1018,886],[1018,911,1024,904],[1018,945,1023,943],[1022,932,1025,936],[1026,876,1022,869],[1028,900,1024,897],[1026,876,1033,875],[1027,954,1031,952],[1028,941,1046,934],[1028,959,1032,957],[1028,935,1034,933],[1029,842,1028,836],[1028,836,1034,835],[1029,947,1031,952],[1031,845,1029,842],[1029,842,1034,835],[1031,952,1032,957],[1035,862,1031,857],[1031,857,1045,848,1038,836],[1035,849,1031,845],[1031,845,1038,836],[1032,957,1034,962],[1032,957,1042,953],[1034,835,1038,830],[1034,962,1054,955],[1039,869,1035,862],[1035,862,1039,860],[1035,871,1039,869],[1037,876,1042,873],[1039,860,1042,856],[1042,873,1039,869],[1039,869,1043,867],[1039,922,1047,924],[1039,922,1037,928,1046,930],[1039,946,1047,943],[1040,880,1044,878],[1043,867,1040,863],[1040,863,1042,856],[1041,950,1049,947],[1042,856,1047,855],[1042,890,1047,882],[1044,878,1042,873],[1053,872,1052,868,1042,873],[1043,955,1053,951],[1043,867,1049,864,1047,855],[1047,882,1044,878],[1044,878,1049,875],[1046,930,1046,934],[1047,924,1046,930],[1051,840,1046,832],[1046,832,1059,831,1061,835],[1046,934,1049,942],[1046,934,1081,921],[1047,943,1049,947],[1047,855,1051,853],[1047,924,1052,923],[1048,885,1053,883],[1053,883,1049,875],[1049,875,1053,872],[1049,942,1051,946],[1051,946,1053,951],[1051,946,1060,943],[1053,951,1054,955],[1053,951,1062,947],[1053,883,1055,877],[1055,877,1053,872],[1054,955,1056,959],[1054,955,1063,951],[1055,877,1060,876],[1056,960,1058,965],[1059,941,1085,931],[1061,946,1087,936],[1070,846,1063,834],[1063,951,1089,941],[1064,908,1070,900],[1064,916,1066,921],[1068,915,1070,919],[1070,919,1078,916]],"s2":[[933,827,886,850],[899,886,931,875,987,842],[907,973,870,909,880,902,888,903,957,881],[940,836,952,828],[953,888,1001,872],[1001,872,987,842],[987,842,1003,819],[1046,843,1002,768,1002,747,994,739],[1017,907,1001,872],[1001,872,1046,843],[1015,952,1019,964],[1016,938,1011,940,1015,952],[1015,952,1020,950],[1016,938,1020,950],[1025,922,1016,938],[1020,950,1021,954],[1020,950,1038,943],[1035,921,1025,922],[1033,922,1038,943],[1035,921,1049,914],[1038,943,1052,978],[1038,943,1058,936],[1069,874,1060,870,1046,843],[1046,843,1054,840],[1049,914,1058,936],[1049,914,1064,908,1071,913],[1062,858,1054,840],[1054,840,1067,831],[1057,880,1070,880],[1062,858,1058,865],[1058,936,1067,961],[1058,936,1067,932],[1068,863,1062,858],[1070,846,1062,858],[1063,922,1067,932],[1072,840,1067,831],[1067,932,1077,957],[1067,932,1077,928],[1070,880,1069,874],[1069,874,1075,866],[1069,874,1079,873],[1070,880,1081,880],[1078,862,1070,846],[1070,846,1072,840],[1070,860,1075,866],[1071,913,1077,928],[1071,913,1089,907,1096,921],[1078,837,1072,840]],"s3":[[947,845,911,785,854,675,843,643],[921,967,918,953,890,913,867,898],[917,863,875,881,867,898],[917,863,872,778],[962,954,917,863],[947,845,917,863],[962,954,921,967],[978,947,947,845],[947,845,1045,802,1071,784],[970,955,962,954],[970,955,966,962],[981,958,970,955],[978,947,970,955],[981,957,978,947],[978,947,1010,911,1054,884,1093,820],[981,957,992,944],[981,958,988,982],[992,944,1005,977],[992,944,987,937,992,944]],"s4":[[1028,920,1032,873,958,727],[966,962,962,954],[1031,919,1036,872,964,725],[1026,930,1021,954,1030,984],[1026,930,1028,920],[1028,920,1026,930],[1029,927,1027,954,1034,982],[1031,919,1029,927],[1031,919,1029,927]],"s5":[[1030,978,1024,950,1035,877,958,722],[959,722,1035,876,1024,950,1030,978],[960,722,1035,874,1025,955,1054,1055]],"built":[[951,862,949,850,926,814,862,690],[913,881,924,902,923,915,946,960],[935,964,946,960],[946,845,945,843],[945,842,947,844],[946,960,955,957],[947,847,946,846],[949,848,947,845],[955,957,958,955],[955,957,958,955],[958,955,962,954],[958,955,962,954],[962,954,961,952],[963,956,962,954],[962,954,966,961,970,955,963,954],[976,761,1020,848],[978,947,984,967],[979,863,982,860],[984,967,981,958],[984,963,982,957,984,967],[993,959,994,957],[993,959,994,957],[995,954,995,953],[995,954,995,953],[995,953,996,951],[995,953,996,951],[996,951,996,947],[996,951,996,947],[996,945,1009,919],[1028,918,1011,936,1006,961],[1007,958,1006,960],[1009,966,1007,959],[1007,917,1010,918],[1009,919,1029,908],[1029,856,1046,843,1027,810],[1030,908,1028,917],[1031,917,1028,918],[1029,899,1029,908],[1029,908,1034,906],[1034,906,1031,917],[1032,918,1032,921],[1049,909,1032,917],[1034,906,1037,897],[1034,906,1059,892],[1036,904,1037,897],[1037,897,1041,896],[1049,914,1049,909],[1085,897,1077,896,1049,909],[1065,956,1049,914],[1059,892,1054,886],[1088,880,1058,880],[1059,892,1076,884],[1079,873,1063,871],[1066,889,1064,881],[1067,831,1072,840],[1070,881,1085,883],[1072,840,1074,854]],"creeks":[]},"segs":[{"zone":"build","pts":[938,904,924,909,914,914]},{"zone":"build","pts":[938,904,949,900,953,899,970,894,972,893,975,891,984,888,988,886,994,883,998,881,1001,886,1006,884,1007,883,1008,883,1012,885,1017,886,1020,890,1021,894,1022,895,1024,896,1024,897,1027,899]}],"labels":[["W Monroe St",925,909],["E Monroe St",981,890],["Bonham Ter",1009,884],["S Interstate 35",1032,875],["W Mary St",941,885],["S Congress Ave",962,896],["S Lamar Blvd",899,925],["W Live Oak St",919,879]],"pins":[]}};
+const ROUTE = {"key":"monroe","data":"../bikeways/data/monroe/","today":"Alta Vista, Bonham and Kenwood are very quiet. Monroe carries about 900 to 2,000 cars a day from Bouldin Avenue to Alta Vista on 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Recommended: Speed cushions and 20 mph signs","desc":"The busiest block drops to about 1,700 cars a day on 2015 counts and 1,100 on 2023 estimates. West Mary gains about 400 a day.","pick":true,"main":true},{"key":"one","btn":"1 half closure","name":"Cushions + 1 half closure at South Congress","desc":"No driving east into Monroe from South Congress. The busiest block drops to about 1,300, but East Annie gains about 670 cars a day and Woodland about 440.","main":true},{"key":"closure","btn":"Full diverter","name":"Cushions + 1 full diverter between Newning and East Side","desc":"Brings every block under 1,000, but sends about 1,300 more cars a day to East Annie and 1,200 to Woodland."}]};
   </script>
-  <script src="../bikeways/gestures.js"></script>
+  <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

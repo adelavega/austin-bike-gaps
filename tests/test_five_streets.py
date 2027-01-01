@@ -1,6 +1,7 @@
-"""The five-street plans: closures work as drawn, nobody is cut off, and quick re-routing matches a full run."""
+"""The bikeway plans modeled block by block: closures work as drawn, nobody is cut off, and quick re-routing matches a full run."""
 import json
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -17,7 +18,7 @@ class FiveStreets(unittest.TestCase):
         from atx_bike.greenways.area_options import OPTIONS, setup
 
         cls.options, cls.setup_ = OPTIONS, staticmethod(setup)
-        cls.m = {a: model(a, draws=1) for a in ("woodhue", "lunar", "wilson")}
+        cls.m = {a: model(a, draws=1) for a in ("woodhue", "lunar", "wilson", "east2nd", "monroe")}
         cls.od = {a: np.load(HOME / a / "od_2015.npy").astype(float) for a in cls.m}
         cls.T = {a: Tester(m, cls.od[a]) for a, m in cls.m.items()}
 
@@ -62,6 +63,20 @@ class FiveStreets(unittest.TestCase):
             self.assertEqual(p["recent"]["grade"]["over_mi"], 0, a)
             self.assertLessEqual(p["2015"]["grade"]["over_mi"], 0.12 if a == "clawson" else 0, a)
             self.assertLessEqual(p["2015"]["longest"], 60, a)
+
+    def test_no_closures_where_drivers_have_no_other_street(self):
+        for a, o in self.options.items():
+            for k, x in o.items():
+                for c in x.get("close", ()):
+                    self.assertNotIn(c[1], ("West Mary Street", "Hancock Drive", "Jefferson Street", "Medical Parkway", "Woodrow Avenue"), f"{a} {k}")
+
+    def test_words_match_the_options(self):
+        """Every report describes each option once and marks the same pick."""
+        words = json.loads((Path(__file__).parents[1] / "research/greenways/reports.json").read_text())
+        for a in AREAS:
+            o = json.loads((HOME / a / "options.json").read_text())
+            self.assertEqual(sorted(x["key"] for x in words[a]["options"]), sorted(k for k in o if k != "today"), a)
+            self.assertEqual([x["key"] for x in words[a]["options"] if x.get("pick")], [k for k, x in o.items() if x.get("pick")], a)
 
 
 if __name__ == "__main__":

@@ -35,6 +35,10 @@ AREAS = {
     "wilson": dict(route="Live Oak and Wilson"),
     "woodhue": dict(route="Woodhue", edge=["West Dittmar Road"]),
     "lunar": dict(route="Merriwood and Lunar", edge=["West Dittmar Road", "East Dittmar Road"]),
+    "east2nd": dict(route="East 2nd"),
+    "nwhills": dict(route="Northwest Hills to Jefferson", edge=["Far West Boulevard", "Mesa Drive", "West 35th Street", "Exposition Boulevard", "Mount Bonnell Road"]),
+    "medical": dict(route="Medical Parkway to Woodrow"),
+    "monroe": dict(route="Monroe"),
 }
 
 

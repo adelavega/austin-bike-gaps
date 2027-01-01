@@ -1,262 +1,462 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Austin Bike Gaps: South 5th Street Neighborhood Bikeway Plan</title>
-<meta name="description" content="Block-by-block Neighborhood Bikeway plan for South 5th Street in Austin (Barton Springs Road to Banister Lane): traffic volumes against NACTO limits, seven half closures vs. a three-closure starter trial, zoomable curb-level map, drive times, spillover streets, twelve plans compared, and a build-your-own browser traffic model.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<style>
-.site { border-bottom: 1px solid var(--line); }
-.site > div { max-width: 1240px; margin: 0 auto; padding: 0 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; }
-.site a { color: var(--soft); text-decoration: none; font-weight: 500; white-space: nowrap; padding: 11px 0; }
-.site a:hover { color: var(--ink); }
-.site .home { color: var(--ink); font-weight: 700; font-size: 17px; }
-.site nav { order: 3; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-top: 1px solid var(--line); font-size: 13px; }
-.site nav [aria-current] { color: var(--ink); font-weight: 700; border-bottom: 2px solid var(--green); margin-bottom: -1px; }
-.site nav .w { display: none; }
-.site button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--soft); cursor: pointer; }
-.site button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-:root[data-theme="dark"] .site .moon, :root[data-theme="light"] .site .sun { display: none; }
-.subcrumb { background: var(--tint); border-bottom: 1px solid var(--line); font-size: 15px; }
-.subcrumb > div { max-width: 1240px; margin: 0 auto; padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.subcrumb a { color: var(--soft); text-decoration: none; font-weight: 600; padding: 6px 0; }
-.subcrumb a:hover { color: var(--ink); text-decoration: underline; }
-.subcrumb span { color: var(--soft); }
-:root[data-embed="1"] .site, :root[data-embed="1"] .subcrumb { display: none; }
-:root[data-embed="1"] body { overflow-x: hidden; background: var(--paper); }
-:root[data-embed="1"] main { max-width: none; padding: 22px 20px 40px; }
-@media (min-width: 640px) { .site nav { order: 2; flex-wrap: nowrap; width: auto; margin-left: auto; border: 0; gap: 20px; font-size: 14px; } .site nav a { padding: 16px 0; } .site button { order: 3; } }
-@media (min-width: 960px) { .site > div, .subcrumb > div { padding-left: 32px; padding-right: 32px; } .site nav .w { display: inline; } .site nav .n { display: none; } :root[data-embed="1"] main { padding: 26px 28px 44px; } }
-</style>
-<script>
-(function () {
-  var root = document.documentElement, saved = null;
-  var params = new URLSearchParams(location.search);
-  if (params.get("embed") === "1") root.dataset.embed = "1";
-  try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
-  root.dataset.theme = params.get("theme") || saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  window.toggleSiteTheme = function () {
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("atx-bike-theme", root.dataset.theme); } catch (e) {}
-  };
-  if (root.dataset.embed === "1") {
-    window.addEventListener("message", function (ev) {
-      if (ev.data && ev.data.type === "atx-theme" && (ev.data.theme === "dark" || ev.data.theme === "light")) {
-        root.dataset.theme = ev.data.theme;
-        window.dispatchEvent(new Event("resize"));
-      }
-    });
-    var lastH = 0;
-    function postH() {
-      if (!document.body) return;
-      var h = Math.ceil(document.documentElement.scrollHeight);
-      if (h > 200 && Math.abs(h - lastH) > 4) {
-        lastH = h;
-        try { window.parent.postMessage({ type: "atx-south5th-height", height: h }, "*"); } catch (e) {}
-      }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="South 5th Street Neighborhood Bikeway: Barton Springs Rd to Banister Ln. Cars a day block by block, designs compared, costs and what to build." />
+  <title>Austin Bike Gaps: South 5th Street Neighborhood Bikeway</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
     }
-    document.addEventListener("DOMContentLoaded", function () {
-      if (window.ResizeObserver) new ResizeObserver(postH).observe(document.body);
-      postH();
-      setTimeout(postH, 400);
-      setTimeout(postH, 1200);
-      setTimeout(postH, 2600);
-    });
-    window.addEventListener("load", postH);
-  }
-})();
-</script>
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
+    @media (max-width: 639px) {
+      .proj-table, .proj-table tbody { display: block; }
+      .proj-table thead { display: none; }
+      .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
+      .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
+      .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
+      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
+      .proj-table td[data-unit]::after { content: attr(data-unit); }
+      .proj-table td.total { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
 </head>
-<body>
-<div class="site"><div>
-<a class="home" href="../index.html">Austin Bike Gaps</a>
-<nav aria-label="Primary navigation"><a href="../index.html"><span class="n">Spending</span><span class="w">Spending Map</span></a><a href="../evaluation.html">Bike Plan</a><a href="../map.html">Gap Map</a><a href="../neighborhood-bikeways.html" aria-current="page"><span class="n">Bikeways</span><span class="w">Neighborhood Bikeways</span></a><a href="../spending-plan.html"><span class="n">Details</span><span class="w">Spending Details</span></a></nav>
-<button type="button" onclick="toggleSiteTheme()" aria-label="Switch between light and dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-</div></div>
-<div class="subcrumb"><div><a href="../neighborhood-bikeways.html">&larr; All 10 bikeways</a><span>Route 1 of 10: the one that helps the most commuters</span></div></div>
-<main>
-<header>
-<h1>South 5th carries too many cars to share safely with bikes</h1>
-<p class="lead">National guidance from NACTO allows bikes and cars to share a residential street up to 1,500 cars a day at 25 mph, or 2,000 cars a day at 20 mph. In 2015 counts, South 5th averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. Seven half closures bring the entire 2.7-mile corridor below that threshold—from Barton Springs Road to Banister Lane—without closing any street to local cars. A starter trial of three half closures on South 5th gets most of the way there.</p>
-<p>South 5th ranked #1 of 10 corridors in our citywide <a href="../neighborhood-bikeways.html">Neighborhood Bikeways analysis</a>. That citywide study assumed traffic diverters would halve cut-through volume; below, we model that block by block and let you test your own designs live.</p>
-</header>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 
-<figure id="profile" class="fig">
-<div class="ftop"><h2>Daily traffic, block by block</h2><div class="seg" role="group" aria-label="Traffic shown"><button type="button" data-view="today" aria-pressed="true">Today</button><button type="button" data-view="three" aria-pressed="false">With three</button><button type="button" data-view="half" aria-pressed="false">With seven</button></div></div>
-<p class="key"><span><i class="l1"></i>2,000: NACTO’s limit at 20 mph</span><span><i class="l2"></i>1,500: NACTO’s limit at 25 mph</span></p>
-<div class="plot"></div>
-<p class="read" aria-live="polite"></p>
-<figcaption>2015 traffic calibrated to City counts at four locations, with modeled volumes on blocks between. State 2023 estimates are lower (~2,250 cars/day average on South 5th), still above NACTO’s shared-street limit. NACTO is the National Association of City Transportation Officials. <details><summary>All block-by-block numbers</summary><table><thead><tr><th>Block</th><th>Today</th><th>Three</th><th>Seven</th></tr></thead><tbody></tbody></table></details></figcaption>
-</figure>
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="../index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="../index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Map</span></a>
+        <a href="../evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Bike Plan</a>
+        <a href="../map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="../spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Details</span><span class="hidden md:inline">Spending Details</span></a>
+      </nav>
+    </div>
+  </header>
 
-<section>
-<h2>The only continuous neighborhood corridor between Barton Springs and Banister</h2>
-<p>Riders traveling between Banister Lane and Barton Springs Road have only four unbroken north–south options. Three are major multi-lane arterials. The fourth is the South 5th corridor—continuing along Dawson Road at the north end and connecting via Cumberland, Ray Wood, and Garden Villa Lane at the south end. Every other neighborhood street here dead-ends or breaks into disconnected pieces.</p>
-<div class="wayhead" aria-hidden="true"><span>Barton Springs Rd</span><span>Banister Ln</span></div>
-<ul id="ways"></ul>
-<p>Those three parallel arterials recorded 124 fatal or serious-injury crashes along this stretch between 2016 and 2026: 48 on South Lamar, 47 on South Congress, and 29 on South 1st. The South 5th corridor recorded 4.</p>
-<p>Austin’s adopted Bicycle Plan already designates this entire route as a Neighborhood Bikeway. Today, however, it has no bike lanes—and part of South 5th appears on the City’s Bicycle High-Injury Network.</p>
-</section>
+  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 9 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 1 of 9</span>
+    </div>
+  </div>
 
-<section>
-<h2>At rush hour, a car passes every 16 seconds</h2>
-<p>In 2012, the City counted 382 northbound vehicles near Oltorf during the busiest morning hour. For someone riding at 10 mph alongside 25 mph traffic, that means roughly eight cars passing every two minutes.</p>
-<div class="passes" role="img" aria-label="Cars passing a rider in two minutes at rush hour. In 2012 near Oltorf: 8. With seven half closures, on a typical block: about 2. NACTO’s target: 1.">
-<div><b>2012 count, near Oltorf</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-<div><b>Seven half closures (modeled typical block)</b><span><i></i><i></i></span></div>
-<div><b>NACTO rush-hour target</b><span><i></i></span></div>
-</div>
-<p class="note">Cars passing a cyclist in two minutes during peak hour (middle row modeled).</p>
-<p>Above 3,000 vehicles a day, NACTO guidance calls for buffered or physically protected bike lanes. South 5th is ~28 feet wide curb-to-curb: two 10-foot motor lanes leave only 8 feet total—not enough for two-way protected bike lanes without eliminating parking and squeezing the roadway. Reducing cut-through car traffic is the realistic path to an All Ages &amp; Abilities bikeway.</p>
-<p>Much of that traffic is cut-through driving: our neighborhood model estimates that between one-third and three-fifths of vehicles on South 5th neither start nor end their trip in the surrounding blocks.</p>
-</section>
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+    <section class="space-y-8">
+      <div class="space-y-2.5 max-w-[70ch]">
+        <div class="text-[15px] font-semibold" style="color:var(--success)">South 5th Street Neighborhood Bikeway &middot; Barton Springs Rd to Banister Ln (Bouldin Creek, Dawson, Galindo)</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">South 5th carries too many cars to share safely with bikes</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">South 5th is the only neighborhood route that runs unbroken from Barton Springs Road to Banister Lane, so it is the main alternative to riding on South Lamar, South 1st or South Congress. In 2015 counts it averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. National guidance from NACTO allows bikes and cars to share a street up to 2,000. Seven half closures bring all 2.7 miles below that without closing any street to local cars. Three get most of the way there.</p>
+      </div>
 
-<section>
-<h2>How seven half closures bring every block under the limit</h2>
-<p>At a half closure (partial traffic diverter), cars cannot enter a block from one direction, can still exit freely, and bicycles ride both ways. Between Christopher and Live Oak, drivers cannot enter South 5th or Bouldin from either end. Between Live Oak and Juanita, drivers cannot enter South 5th from either end. A seventh half closure near Banister (at South Center Street) blocks southbound cut-through entry onto the final block of Garden Villa.</p>
-<p>Every home remains accessible by car from the opposite end of the block or a side street—the corridor simply stops working as a high-speed arterial bypass.</p>
-</section>
+      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
+          </div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
+        </div>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
+        </div>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+              <button type="button" id="photo" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Aerial photo</button>
+            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
+        </div>
+      </div>
 
-<section id="tool" aria-label="Interactive South 5th traffic map">
-<div class="bar1" id="plans" role="group" aria-label="Plan">
-<button type="button" data-plan="today">Today</button><button type="button" data-plan="three">Three half closures</button><button type="button" data-plan="half">Seven half closures</button><button type="button" data-plan="filters">Nine diverters</button><button type="button" data-plan="comox">One‑way</button>
-</div>
-<p id="other" hidden></p>
-<div class="stage">
-<div class="mapbox">
-<canvas id="map" tabindex="0" role="img" aria-label="Map of South 5th Street and surrounding neighborhood streets showing daily car volumes and diverter placements. The same figures appear in the tables below."></canvas>
-<div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="whole" aria-label="Show the whole corridor">⤢</button></div>
-<div id="run" hidden><i></i></div>
-</div>
-<div id="under">
-<div id="legend"></div>
-<div class="bar2">
-<div id="year" role="group" aria-label="Traffic dataset"><button type="button" data-year="2015">2015 counts</button><button type="button" data-year="recent">2023 estimates</button></div>
-<button type="button" id="change">Show change</button><button type="button" id="photo">Aerial photo</button><button type="button" id="ownbtn" data-plan="own">Build your own</button>
-</div>
-<p id="status" role="status"></p>
-<div id="stats" aria-live="polite"></div>
-</div>
-<div id="panel" aria-live="polite"></div>
-</div>
-</section>
+      <div class="border-l-4 pl-4 max-w-[70ch] space-y-1.5" style="border-color:var(--primary)">
+        <p class="text-base font-bold">Start with three, as a six-month trial.</p>
+        <p class="text-base leading-relaxed">They sit at two corners on South 5th, cost about $0.1M, and add less than a minute to any home’s average drive. All three are part of the seven, so nothing is wasted if Austin later builds the rest.</p>
+      </div>
 
-<section>
-<h2>Starter option: three half closures on South 5th</h2>
-<p>As a low-friction initial trial, Austin could install just three half closures—two at Live Oak and one at Juanita. They touch only two intersections on South 5th and no other streets, and add less than one minute to any resident’s average drive. Across every pair and 671 three-closure combinations tested, this layout cuts South 5th traffic the most.</p>
-<div class="wide"><table class="cmp"><thead><tr><th>2015 traffic (modeled)</th><th>Today</th><th>Three</th><th>Seven</th></tr></thead><tbody>
-<tr><td>South 5th average (cars/day)</td><td>3,800</td><td>1,250</td><td>920</td></tr>
-<tr><td>Busiest block on the 2.7-mile route</td><td>5,900</td><td>2,350</td><td>1,950</td></tr>
-<tr><td>Miles over 2,000 cars/day (of 2.7 mi)</td><td>1.8</td><td>0.35</td><td>0</td></tr>
-<tr><td>Bouldin Avenue average</td><td>1,550</td><td>1,550</td><td>1,300</td></tr>
-<tr><td>West Live Oak busiest block</td><td>850</td><td>2,050</td><td>1,900</td></tr>
-<tr><td>Homes adding &gt; 1 min to average drive</td><td>—</td><td>0</td><td>35</td></tr>
-<tr><td>Estimated diverter cost</td><td>—</td><td>$0.1M</td><td>$0.3M</td></tr>
-</tbody></table></div>
-<p><b>Remaining hot spots:</b> Three blocks stay slightly above 2,000 cars/day under 2015 counts—the first block of Dawson and the last block of Garden Villa (~2,350 each), and Annie to Mary (~2,150). Under 2023 state estimates, only part of that first Dawson block remains slightly over.</p>
-<p><b>Spillover streets:</b> Ten side streets gain more than 100 cars/day, led by West Elizabeth (~660 to 1,300) and the southern block of Bouldin (~210 to 1,100). West Live Oak needs speed cushions and upgraded crossings under either plan.</p>
-<p><b>Why not three full diverters?</b> Full traffic diverters near Mary, Live Oak, and Oltorf drop South 5th further (~870/day), but block local through access, add over a minute for ~100 homes, and send ~1,500 additional cars/day onto Mary Street.</p>
-<p>Because all three starter half closures are included in the seven-closure layout, nothing built in an initial trial is wasted if Austin later completes the full plan.</p>
-</section>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Where treatments go</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>The starter three: two half closures at Live Oak and one at Juanita, all on South 5th.</li>
+            <li>The other four: South 5th and Bouldin at Christopher, Bouldin at Live Oak, and Garden Villa at South Center.</li>
+            <li>At each one cars can’t drive in from one side. They can still drive out, and every home can be reached by car.</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Know before building</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>West Live Oak takes more local traffic, from about 850 to 1,900 cars a day on its busiest block. Speed cushions and safer crossings there belong in the same project.</li>
+            <li>South 2nd in front of Galindo Elementary goes from about 4,150 to 4,800 cars a day with seven closures, so its school crossings need an upgrade. If new counts on Garden Villa match the 2023 estimates, the closure that causes this may not be needed.</li>
+            <li>Annie to Mary and the first block of Dawson stay within the limit only if cars keep to 20 mph.</li>
+            <li>Austin Fire Department has to sign off, and CapMetro’s Route 105, four trips a weekday, needs an exemption or a new route.</li>
+            <li>The City counted cars here in 2022, 2024 and 2025 and has not posted the results. Ask for those first.</li>
+          </ul>
+        </div>
+      </div>
 
-<section>
-<h2>Trade-offs of the seven half-closure plan</h2>
-<ul class="why">
-<li><b>Meets NACTO’s daily volume standard everywhere:</b> No block from Barton Springs Road to Banister Lane exceeds 2,000 cars/day, and all but two fall below 1,500. South 5th’s average drops from 3,800 to 920.</li>
-<li><b>Minimal impact on resident drive times:</b> Only about 35 of 11,600 neighborhood homes add more than one minute to an average car trip (maximum ~66 seconds), compared with 340 homes and up to 3.5 minutes under nine full diverters. Specific individual trips can lengthen slightly more (for example, Annie–Mary to Ben White and back increases from 13.4 to 16.0 minutes).</li>
-<li><b>Calms surrounding neighborhood streets too:</b> Total driving on local streets around the corridor drops 13%, and Bouldin Avenue falls from 1,550 to 1,300 cars/day.</li>
-</ul>
-<p>Key trade-offs to manage:</p>
-<ul class="why">
-<li><b>West Live Oak carries more local access traffic:</b> Every low-friction plan shifts east–west access onto Live Oak (busiest block rises from ~850 to ~1,900/day). Speed cushions and safer crossings on Live Oak should be bundled into the same project.</li>
-<li><b>South 2nd near Galindo Elementary:</b> The South Center half closure raises the Banister/South 2nd curve from ~4,100 to ~5,900/day and South 2nd in front of Galindo Elementary from ~4,150 to ~4,800/day. Upgraded school crossings should accompany it—and if fresh traffic counts confirm 2023 estimates (~1,650/day on Garden Villa), the South Center closure may not be needed at all.</li>
-<li><b>Modest increases on side streets:</b> Fifteen side streets gain over 100 cars/day (compared with nine under full diverters), though all but two remain below ~1,000/day.</li>
-<li><b>Two blocks rely on 20 mph speeds:</b> Annie to Mary (~1,950/day) and the northern block of Dawson (~1,600/day) stay within NACTO limits only if speeds are held near 20 mph.</li>
-<li><b>Peak-hour volume remains above the strictest target:</b> Modeled rush-hour volume (~100 cars/hour in the busier direction) sits within NACTO’s updated 50–150/hour guidance range, though above the stricter 50/hour benchmark that only full diverters meet.</li>
-<li><b>Sign compliance:</b> If 20% of drivers ignore half-closure signs, South 5th averages ~1,500/day under seven closures (~1,750 under three), pushing Annie to Mary to ~2,400–2,600/day.</li>
-</ul>
-<p>Nine full traffic diverters remain the stronger fallback option—cutting South 5th to ~330 cars/day while closing nine blocks to through driving—to hold in reserve if half closures see heavy noncompliance.</p>
-</section>
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">2.7 mi</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">2.7 miles to build</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.95M</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">New easy commutes</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">+1,260</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">If built on its own</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#25</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $15M. <a href="../index.html#p25" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+        </div>
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price only the closures. The City&#x27;s planning price, used on the spending list, covers a full rebuild of the route.</p>
+      </div>
 
-<section>
-<h2>All twelve plans compared</h2>
-<p class="note">Daily motor vehicles: South 5th average and busiest block anywhere from Barton Springs to Banister. The vertical line marks NACTO’s 2,000-car limit. Select any plan to view it on the map above.</p>
-<ul id="compare"></ul>
-<p>Placement along South 5th matters substantially: continuous one-way blocks or diverters placed north of Mary push cut-through traffic onto Bouldin Avenue (raising Bouldin from ~1,550 to 2,300+ cars/day), whereas the three- and seven-closure layouts keep Bouldin at or below today’s volume.</p>
-</section>
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+        <details id="why" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Why South 5th, and not another street</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>Riders going between Banister Lane and Barton Springs Road have only four unbroken north&ndash;south streets. Three are major multi-lane roads. The fourth is South 5th, which continues as Dawson Road at the north end and by Cumberland, Ray Wood and Garden Villa at the south end. Every other neighborhood street here dead-ends or breaks into pieces.</p>
+            <div class="flex justify-between text-[14px]" aria-hidden="true"><span>Barton Springs Rd</span><span>Banister Ln</span></div>
+            <ul id="ways" class="space-y-3"></ul>
+            <p>Those three big streets had 124 fatal or serious-injury crashes along this stretch between 2016 and 2026: 48 on South Lamar, 47 on South Congress, and 29 on South 1st. The South 5th route had 4.</p>
+            <p>Austin's adopted Bicycle Plan already calls this whole route a Neighborhood Bikeway. Today it has no bike lanes, and part of South 5th is on the City's Bicycle High-Injury Network.</p>
+          </div>
+        </details>
+        <details id="rush" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>At rush hour, a car passes every 16 seconds</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>In 2012, the City counted 382 northbound vehicles near Oltorf during the busiest morning hour. For someone riding at 10 mph alongside 25 mph traffic, that means roughly eight cars passing every two minutes.</p>
+            <div class="grid sm:grid-cols-3 gap-4 text-[var(--foreground)]" role="img" aria-label="Cars passing a rider in two minutes at rush hour. In 2012 near Oltorf: 8. With seven half closures, on a typical block: about 2. NACTO's target: 1.">
+              <div class="space-y-1.5"><div class="text-[15px]">2012 count, near Oltorf</div><div class="flex gap-1.5" data-cars="8"></div><div class="text-[14px] text-[var(--muted-foreground)]">8 cars in two minutes</div></div>
+              <div class="space-y-1.5"><div class="text-[15px]">Seven half closures, modeled</div><div class="flex gap-1.5" data-cars="2"></div><div class="text-[14px] text-[var(--muted-foreground)]">About 2</div></div>
+              <div class="space-y-1.5"><div class="text-[15px]">NACTO's rush-hour target</div><div class="flex gap-1.5" data-cars="1"></div><div class="text-[14px] text-[var(--muted-foreground)]">1</div></div>
+            </div>
+            <p>Above 3,000 vehicles a day, NACTO guidance calls for buffered or physically protected bike lanes. South 5th is about 28 feet wide curb to curb. Two 10-foot car lanes leave only 8 feet, which is not enough for protected bike lanes both ways without taking out the parking and squeezing the road. Fewer cut-through cars is the realistic way to a street that works for all ages.</p>
+            <p>Much of the traffic is cutting through. Our model estimates that between one-third and three-fifths of the vehicles on South 5th neither start nor end their trip in the blocks around it.</p>
+          </div>
+        </details>
+        <details id="designs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>All twelve designs compared</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>
+            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>
+          </div>
+        </details>
+        <details id="more-cars" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Which streets get more cars</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="gains" class="space-y-3"></div>
+          </div>
+        </details>
+        <details id="look" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>What the closures look like on the street</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>South 5th measures about 28 feet curb to curb, so all three kinds fit without moving curbs or drains. At Live Oak, where the street narrows to about 23 feet, the planted island is slimmer.</p>
+            <div class="grid md:grid-cols-3 gap-6 text-[15px]">
+              <div class="space-y-2">
+                <h3 class="font-bold text-[var(--foreground)]">Half closure</h3>
+                <div class="flex h-12 rounded overflow-hidden text-[13px] font-semibold text-white" role="img" aria-label="Across a half closure: a 14 foot open lane for cars and bikes leaving, an 8.5 foot planted island, and a 5.5 foot bike gap."><span style="flex:14;background:#737c86" class="grid place-items-center">14 ft</span><span style="flex:8.5;background:#7c5a3c" class="grid place-items-center">8.5</span><span style="flex:5.5;background:#007a5a" class="grid place-items-center">5.5</span></div>
+                <p>An open lane for cars and bikes leaving, a planted island with a &ldquo;Do Not Enter, Except Bicycles&rdquo; sign, and a gap for bikes coming in.</p>
+                <div class="flex flex-wrap gap-2"><button type="button" class="px-3 min-h-[44px] rounded-md border border-[var(--border)] font-medium text-[var(--foreground)]" data-show="half" data-at="2">See it at Live Oak</button><button type="button" class="px-3 min-h-[44px] rounded-md border border-[var(--border)] font-medium text-[var(--foreground)]" data-show="half" data-at="0" data-photo="1">On the aerial photo</button></div>
+              </div>
+              <div class="space-y-2">
+                <h3 class="font-bold text-[var(--foreground)]">Full diverter</h3>
+                <div class="flex h-12 rounded overflow-hidden text-[13px] font-semibold text-white" role="img" aria-label="Across a full diverter: a 5.5 foot bike gap, a 2.5 foot planter, a 12 foot center opening with drop-down posts, a 2.5 foot planter and a 5.5 foot bike gap."><span style="flex:5.5;background:#007a5a" class="grid place-items-center">5.5</span><span style="flex:2.5;background:#7c5a3c"></span><span style="flex:12;background:#b45309" class="grid place-items-center">12 ft</span><span style="flex:2.5;background:#7c5a3c"></span><span style="flex:5.5;background:#007a5a" class="grid place-items-center">5.5</span></div>
+                <p>Bike gaps both ways, two planters, and a 12-foot opening for emergency vehicles with posts that fold down.</p>
+                <div class="flex flex-wrap gap-2"><button type="button" class="px-3 min-h-[44px] rounded-md border border-[var(--border)] font-medium text-[var(--foreground)]" data-show="filters" data-at="4">See it on South 5th</button></div>
+              </div>
+              <div class="space-y-2">
+                <h3 class="font-bold text-[var(--foreground)]">One-way block, like Comox Street</h3>
+                <div class="flex h-12 rounded overflow-hidden text-[13px] font-semibold text-white" role="img" aria-label="Across a one-way block: a 7.5 foot bike lane against the cars, a 3 foot curb, a 10.5 foot travel lane, and 7 feet of parking."><span style="flex:7.5;background:#007a5a" class="grid place-items-center">7.5</span><span style="flex:3;background:#9aa3ad"></span><span style="flex:10.5;background:#737c86" class="grid place-items-center">10.5 ft</span><span style="flex:7;background:#4b5563" class="grid place-items-center">7</span></div>
+                <p>A bike lane behind a curb for riders going against the cars, one lane shared by cars and bikes, and street parking.</p>
+                <div class="flex flex-wrap gap-2"><button type="button" class="px-3 min-h-[44px] rounded-md border border-[var(--border)] font-medium text-[var(--foreground)]" data-show="comox" data-at="xy">See it from Annie to Mary</button></div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details id="trial" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How to run the trial, and what to settle first</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <ol class="list-decimal pl-5 space-y-2">
+              <li><strong class="text-[var(--foreground)]">Publish recent City counts.</strong> Austin finished traffic studies on South 5th in 2022, 2024 and 2025 that are not posted yet (City data requests 652, 947, 1130, and 1190 for Mary and Bouldin). Also count the last block of Garden Villa for one week.</li>
+              <li><strong class="text-[var(--foreground)]">Agree on side-street limits up front.</strong> Set clear triggers with neighbors, above all for West Elizabeth and southern Bouldin.</li>
+              <li><strong class="text-[var(--foreground)]">Run a 6-month trial of the three starter half closures</strong> with movable planters and signs, along with speed cushions on West Live Oak.</li>
+              <li><strong class="text-[var(--foreground)]">Count again and add only what is needed.</strong> If South 5th or Dawson still tops 2,000 cars a day, add the Christopher and Bouldin closures together, and South Center if new Garden Villa counts top 2,000.</li>
+              <li><strong class="text-[var(--foreground)]">Keep an eighth closure at Mary in reserve.</strong> It lowers Annie to Mary to about 850 cars a day. Mary gains up to about 800.</li>
+              <li><strong class="text-[var(--foreground)]">Fall back on full diverters</strong> if drivers ignore the signs and South 5th stays above 1,500 a day on average.</li>
+            </ol>
+            <p class="font-bold text-[var(--foreground)]">Settle these before a trial</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong class="text-[var(--foreground)]">Fire and ambulance:</strong> half closures leave a 14-foot open lane, but Austin Fire Department still has to sign off.</li>
+              <li><strong class="text-[var(--foreground)]">CapMetro Route 105:</strong> four trips a weekday run along South 5th and Bouldin. The bus needs an exemption from the signs, or a move to South 1st.</li>
+              <li><strong class="text-[var(--foreground)]">South 1st:</strong> along its length it gains about 2,600 to 2,800 cars a day, or 10%. If that slows it by 10%, South 5th still averages about 1,100 a day with seven closures, though its busiest block goes back above 2,000 and more drivers try Lightsey and Del Curto.</li>
+              <li><strong class="text-[var(--foreground)]">Private cut-throughs:</strong> watch an alley just north of Live Oak, and a parking lot between Live Oak and South 4th. Neither is faster in our model, but check on the ground.</li>
+            </ul>
+          </div>
+        </details>
+        <details id="tradeoffs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Trade-offs of three closures and of seven</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p class="font-bold text-[var(--foreground)]">Three half closures</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li>Of every pair and all 671 sets of three we tested, this one cuts South 5th traffic the most.</li>
+              <li>Three blocks stay a little over 2,000 by 2015 counts: the first block of Dawson and the last of Garden Villa (about 2,350 each), and Annie to Mary (about 2,150). By 2023 estimates, only part of that first Dawson block does.</li>
+              <li>Ten side streets gain more than 100 cars a day, led by West Elizabeth (about 660 to 1,300) and the south end of Bouldin (about 210 to 1,100).</li>
+              <li>Three full diverters would cut South 5th further, to about 870 a day. But they block through trips for neighbors, add over a minute for about 100 homes, and send about 1,500 more cars a day to Mary.</li>
+            </ul>
+            <p class="font-bold text-[var(--foreground)]">Seven half closures</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li>All but two blocks fall below 1,500 cars a day.</li>
+              <li>About 35 of 11,600 homes add more than a minute to an average drive, at most 63 seconds. With nine full diverters it is 340 homes and up to 3.5 minutes. Some single trips grow more: from Annie and Mary to Ben White and back goes from 13.4 to 16.0 minutes.</li>
+              <li>Driving on local streets around the route drops 13%, and Bouldin falls from 1,550 to 1,300 cars a day.</li>
+              <li>Fifteen side streets gain over 100 cars a day, though all but two stay below about 1,000.</li>
+              <li>At rush hour about 100 cars an hour still go in the busier direction. That is inside NACTO's newer range of 50 to 150, but only full diverters meet the stricter mark of 50.</li>
+              <li>If one driver in five ignores the signs, South 5th averages about 1,500 a day with seven closures and 1,750 with three, and Annie to Mary goes to about 2,400 to 2,600.</li>
+            </ul>
+          </div>
+        </details>
+        <details id="blocks-table" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Every block in numbers</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="blocks" class="overflow-x-auto text-[15px]"></div>
+          </div>
+        </details>
+        <details id="how-sure" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How sure we are</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The model covers 879 street blocks and 11,600 homes between South Lamar, Ben White, South Congress and Barton Springs Road. Its trips are set to match City counts, with a typical error of 4% at 68 counted places from 2010 to 2015, and 6% at 177 places for 2023. That shows it matches today. It does not prove the forecast.</p>
+            <p>For a real-world check, Portland's 2016 trial on SE Clinton Street (two diverters, a one-way block and speed humps, for $215,000) cut daily traffic by 34% to 75%. Our model expects 67% here with three half closures and 76% with seven.</p>
+            <p>In five of six tests with other driver habits and South 1st speeds, seven half closures kept South 5th at 630 to 1,100 cars a day on average (busiest block 1,400 to 2,450), and three kept it at 870 to 1,450 (busiest 2,100 to 2,750). Only the extreme case, where drivers treat local streets just like big roads, broke both plans.</p>
+            <p>The model leaves out school drop-off, deliveries, people looking for parking, and construction. Treat single blocks as rough and the order of the plans as firmer. Exact planter spots need a survey of driveways.</p>
+          </div>
+        </details>
+        <details id="sources" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Sources</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>Limits for shared streets: NACTO's <a class="text-[var(--link)] underline underline-offset-2" href="https://www.littlerock.gov/media/3502/nacto_designing-for-all-ages-abilities.pdf">Designing for All Ages &amp; Abilities (2017)</a>, pages 4&ndash;6, and its newer <a class="text-[var(--link)] underline underline-offset-2" href="https://nacto.org/publication/urban-bikeway-design-guide/designing-bikeways-for-all-ages-and-abilities/design-controls-for-bicycle-facilities/">Urban Bikeway Design Guide</a>. NACTO is the National Association of City Transportation Officials.</p>
+            <p>Real streets: <a class="text-[var(--link)] underline underline-offset-2" href="https://www.portland.gov/transportation/news/2016/11/30/news-release-traffic-volumes-significantly-reduced-se-clinton-street">Portland's SE Clinton Street trial (2016)</a> and the <a class="text-[var(--link)] underline underline-offset-2" href="https://council.vancouver.ca/20121212/documents/ptec3.pdf">City of Vancouver's Comox Greenway report</a>.</p>
+            <p>Local data: City of Austin and TxDOT traffic counts (2010&ndash;2015) and TxDOT 2023 estimates; City crash records (Jan 2016&ndash;Dec 2026, within 70 feet of each street); the City's Bike Plan, High-Injury Network, curbs, widths, buildings, trees and addresses; 2020 Census homes and 2022 LODES jobs; &copy; OpenStreetMap contributors; CAPCOG 2022 aerial photos (CC0). Costs are planning estimates.</p>
+          </div>
+        </details>
+      </div>
+    </section>
 
-<section>
-<h2>Where diverted traffic goes</h2>
-<p><b id="payhead"></b>, using <span id="payyear"></span>. Each street’s most affected block, before and after. No car trips are assumed to disappear ("traffic evaporation" is set to zero), making these conservative upper-bound estimates.</p>
-<div id="payers"></div>
-</section>
+    <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
+      <a href="../bikeways/merriwood-and-lunar.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline ">&larr; Merriwood and Lunar</a>
+      <a href="../bikeways/northwest-hills-to-jefferson.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline text-right">Northwest Hills to Jefferson &rarr;</a>
+    </nav>
 
-<section>
-<h2>Street cross-sections: fitting within existing curbs</h2>
-<p>South 5th measures about 28 feet curb-to-curb, so all three diverter styles fit without relocating curbs or drainage inlets. At Live Oak, where curbs narrow to ~23 feet, the planted island is proportionally slimmer.</p>
-<figure>
-<h3>Half closure (partial diverter)</h3>
-<div class="xs" role="img" aria-label="Across a half closure: a 14 foot open lane for cars and bikes leaving, an 8.5 foot planted island, and a 5.5 foot bike gap."><span style="flex:14" class="ct2">14 ft</span><span style="flex:8.5" class="pl">8.5</span><span style="flex:5.5" class="g">5.5</span></div>
-<figcaption><span class="k ct2"></span>Open exit lane (cars &amp; bikes) <span class="k pl"></span>Planted island with “Do Not Enter — Except Bicycles” sign <span class="k g"></span>Contraflow bike entry gap</figcaption>
-<div class="row"><button type="button" class="btn" data-go="half" data-half="2">Zoom to Live Oak closures</button><button type="button" class="btn" data-go="half" data-half="0" data-photo="1">View on aerial photo</button><button type="button" class="btn" data-go="half" data-half="6">Zoom to South Center</button></div>
-</figure>
-<figure>
-<h3>Full traffic diverter</h3>
-<div class="xs" role="img" aria-label="Across a full traffic diverter: a 5.5 foot bike gap, a 2.5 foot planter, a 12 foot center opening with drop-down posts, a 2.5 foot planter and a 5.5 foot bike gap."><span style="flex:5.5" class="g">5.5</span><span style="flex:2.5" class="pl">2.5</span><span style="flex:12" class="ct">12 ft</span><span style="flex:2.5" class="pl">2.5</span><span style="flex:5.5" class="g">5.5</span></div>
-<figcaption><span class="k g"></span>Two-way bike gaps <span class="k pl"></span>Planters <span class="k ct"></span>12-foot emergency-vehicle opening with collapsible bollards</figcaption>
-<div class="row"><button type="button" class="btn" data-go="filters" data-spot="479">View on South 5th</button></div>
-</figure>
-<figure>
-<h3>Alternating one-way block (Vancouver Comox style)</h3>
-<div class="xs" role="img" aria-label="Across a one-way block: a 7.5 foot contraflow bike lane, a 3 foot curb buffer, a 10.5 foot travel lane, and 7 feet of parking."><span style="flex:7.5" class="g">7.5 ft</span><span style="flex:3" class="cu">3</span><span style="flex:10.5" class="ct2">10.5 ft</span><span style="flex:7" class="pk">7 ft</span></div>
-<figcaption><span class="k g"></span>Protected contraflow bike lane <span class="k cu"></span>Curb <span class="k ct2"></span>One-way cars + bikes <span class="k pk"></span>On-street parking</figcaption>
-<div class="row"><button type="button" class="btn" data-go="comox" data-x="0" data-y="-330" data-k="0.3">View Annie to Mary</button></div>
-</figure>
-</section>
 
-<section>
-<h2>Recommended pilot steps</h2>
-<ol>
-<li><b>Publish recent City counts:</b> Austin completed traffic studies on South 5th in 2022, 2024, and 2025 that have not yet been posted publicly (City data requests 652, 947, 1130, and 1190 for Mary/Bouldin), and collect a fresh 1-week count on the final block of Garden Villa.</li>
-<li><b>Agree on side-street volume thresholds up front:</b> Establish clear monitoring triggers with neighbors, particularly on West Elizabeth and southern Bouldin.</li>
-<li><b>Run a 6-month quick-build trial of the three starter half closures</b> on South 5th using modular planters and signs, paired with speed cushions on West Live Oak.</li>
-<li><b>Recount and expand only where needed:</b> If South 5th or Dawson blocks remain above 2,000 cars/day, add the Christopher and Bouldin half closures together (and South Center if fresh Garden Villa counts exceed 2,000).</li>
-<li><b>Optional eighth closure at Mary:</b> If Annie to Mary stays above 2,000 cars/day, adding one closure at Mary lowers that block to ~850/day (South 5th average ~810/day; Mary Street gains up to ~800/day).</li>
-<li><b>Fallback option:</b> If cut-through noncompliance keeps South 5th above 1,500/day on average, convert the half closures into full traffic diverters.</li>
-</ol>
-</section>
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../index.html" class="hover:text-[var(--foreground)] nav-tr">Spending Map</a>
+        <a href="../evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+        <a href="../map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="../spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
+      </div>
+    </footer>
 
-<section>
-<h2>Operational details to settle before a trial</h2>
-<ul class="why">
-<li><b>Fire &amp; EMS access:</b> Half closures leave a 14-foot open lane so emergency vehicles can pass freely, though formal Austin Fire Department sign-off is required.</li>
-<li><b>CapMetro Bus Route 105:</b> Operates four trips per weekday along South 5th and Bouldin and requires either a transit sign exemption or rerouting onto South 1st.</li>
-<li><b>South 1st Street congestion:</b> Diverted traffic adds ~2,600–2,800 cars/day to South 1st (+10%). If that slows South 1st by 10%, South 5th still averages ~1,100/day under seven closures, though its busiest block edges back above 2,000 and more drivers try Lightsey and Del Curto.</li>
-<li><b>Private cut-throughs:</b> Monitor an alley just north of Live Oak and a parking lot between Live Oak and South 4th during any trial; neither models as faster than adjacent streets, but field observation is worthwhile.</li>
-</ul>
-</section>
+  </main>
 
-<section>
-<h2>Model accuracy and limitations</h2>
-<p>This browser traffic model covers 879 street blocks and 11,600 homes bounded by South Lamar, Ben White, South Congress, and Barton Springs Road. Origin–destination trips are calibrated to real City counts (median error 4% across 68 counted locations from 2010–2015, and 6% across 177 TxDOT locations for 2023). Calibration measures fit to baseline counts rather than guaranteed forecast accuracy. For real-world context, Portland’s 2016 SE Clinton Street pilot (two diverters, a one-way block, and speed humps for $215,000) reduced daily motor vehicle traffic by 34%–75%; our model estimates 67% reduction here with three half closures and 76% with seven.</p>
-<p>Across five of six sensitivity tests varying driver route choice and South 1st travel speeds, seven half closures kept South 5th averaging 630–1,100 cars/day (busiest block 1,400–2,450) and three half closures averaged 870–1,450 (busiest block 2,100–2,750). Only an extreme scenario assuming drivers treat local streets identically to major arterials broke the plans.</p>
-<p>The model does not capture school drop-off surges, delivery stops, parking searches, or construction detours. Treat individual block numbers as approximate and the relative ranking of plans as firmer; exact planter positions require a driveway survey.</p>
-</section>
-
-<footer>
-<h2>Sources</h2>
-<p>Shared-street thresholds: NACTO’s <a href="https://www.littlerock.gov/media/3502/nacto_designing-for-all-ages-abilities.pdf">Designing for All Ages &amp; Abilities (2017)</a>, pages 4–6, and NACTO’s updated <a href="https://nacto.org/publication/urban-bikeway-design-guide/designing-bikeways-for-all-ages-and-abilities/design-controls-for-bicycle-facilities/">Urban Bikeway Design Guide design controls</a> (which lists 50–150 peak-hour vehicles/hour).</p>
-<p>Real-world benchmarks: <a href="https://www.portland.gov/transportation/news/2016/11/30/news-release-traffic-volumes-significantly-reduced-se-clinton-street">Portland SE Clinton Street pilot (2016)</a> and the <a href="https://council.vancouver.ca/20121212/documents/ptec3.pdf">City of Vancouver Comox Greenway council report</a>.</p>
-<p>Local data: City of Austin and TxDOT traffic counts (2010–2015) and TxDOT 2023 estimates; City of Austin crash records (Jan 2016–Dec 2026 within 70 ft of each corridor); City of Austin Bike Plan, High-Injury Network, curbs, widths, buildings, trees, and addresses; 2020 U.S. Census housing units and 2022 LODES jobs; © OpenStreetMap contributors; CAPCOG 2022 aerial imagery (CC0). Cost figures are planning estimates.</p>
-</footer>
-</main>
-<script src="engine.js"></script>
-<script src="case.js"></script>
-<script src="map.js"></script>
-<script src="page.js"></script>
+  <script>
+const ROUTE = {"key":"south5th","data":"../bikeways/data/south5th/","today":"Nothing on the route stops through traffic. It follows South 5th to Cumberland Road, then Ray Wood and Garden Villa to Banister Lane.","options":[{"key":"three","btn":"3 half closures","main":true,"cost":"$0.1M","name":"Three half closures, all on South 5th","desc":"The easiest to accept. Two at Live Oak and one at Juanita, with nothing on any other street. Three blocks of the route stay a little over the limit."},{"key":"half","btn":"7 half closures","main":true,"pick":true,"cost":"$0.3M","name":"Recommended: seven half closures","desc":"Meets NACTO’s daily limit on every block and closes no street. Cars can’t drive in where you see orange, but can still drive out that way. Bikes go both ways."},{"key":"half_mary","btn":"Seven, plus an eighth at Mary","cost":"$0.3M to $0.4M","name":"Seven, plus an eighth at Mary","desc":"Brings all but one block under 1,500. Mary gains more traffic."},{"key":"two","btn":"Two, at Live Oak only","cost":"$0.1M","name":"Two half closures at Live Oak only","desc":"South of Oltorf stays at about 3,000."},{"key":"filters","btn":"Nine full diverters","cost":"$0.5M","name":"Nine full diverters","desc":"The calmest streets for the money, but nobody can drive straight through. The spots form three lines, so there is no next street over to jump to."},{"key":"comox","btn":"One-way, Comox style","cost":"$0.7M to $1.1M","name":"One-way, like Vancouver’s Comox Street","desc":"Cars drive South 5th one way, and the direction flips at six corners so it never works as a shortcut. Riders going against the cars get a lane behind a curb. Nearly as calm as nine diverters, and costs more."},{"key":"filters_block","btn":"Nine diverters and a one-way block","cost":"$0.6M","name":"Nine full diverters, one one-way block","desc":"Also calms Annie to Mary. Mary gains more traffic."},{"key":"first","btn":"First seven diverters","cost":"$0.4M","name":"First seven full diverters","desc":"The lines at Christopher and Live Oak only. South of Oltorf stays busy."},{"key":"alone","btn":"Three full diverters on South 5th","cost":"$0.2M","name":"Three full diverters, on South 5th only","desc":"Cuts more than three half closures, but nobody can drive past them. Mary gains 1,500 cars a day."},{"key":"comox_alone","btn":"One-way South 5th only","cost":"$0.4M to $0.8M","name":"One-way South 5th, nothing on other streets","desc":"Moves the problem: Bouldin Avenue takes the cars."},{"key":"straight","btn":"One-way north, end to end","cost":"$0.4M to $0.5M","name":"One-way north, end to end","desc":"Still far too many cars. It stays a handy shortcut in one direction."},{"key":"light","btn":"Turn bans at both ends","cost":"$0.1M to $0.2M","name":"Turn bans at both ends","desc":"Too weak, and Gibson Street takes the detour."},{"key":"own","btn":"Build your own","name":"Your own design","desc":"Tap a street on the map, then add a half closure or a full diverter, or make the block one-way. The traffic model runs again each time."}],"average":"Average on South 5th"};
+  </script>
+  <script src="../bikeways/street-map.js"></script>
+  <script src="../bikeways/engine.js"></script>
+  <script src="../bikeways/south-5th.js"></script>
+  <script src="../bikeways/report.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>

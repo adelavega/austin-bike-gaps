@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Build the spending details page, the bikeways landing page and a report page for each bikeway.
 
-Run scripts/20_build_spending_map.py first: it writes research/greenways/route_parts.geojson.
+Run scripts/18_build_bikeway_data.py first: it puts the traffic model's numbers in docs/bikeways/data/.
 
 Inputs (tracked in git):
   - research/one_list.csv
   - research/first_40M_list.csv
   - research/greenways/routes.geojson
-  - research/greenways/route_parts.geojson
+  - research/greenways/reports.json (the words on each report page)
+  - docs/bikeways/data/<route>/plans.json
   - docs/map.html (optional lightweight Austin backdrop: lakes, freeways, arterials, built bikeways, landmarks)
   - docs/data/austin_street_segments_top300.geojson (for exact lon/lat -> Austin grid alignment)
 
 Outputs:
   - docs/spending-plan.html
   - docs/neighborhood-bikeways.html
-  - docs/bikeways/<route>.html (South 5th has its own page, built by scripts/18_build_south_5th_page.py)
+  - docs/bikeways/<route>.html and docs/south-5th/index.html
   - docs/data/one_list.csv
   - docs/data/first_40M_list.csv
   - docs/data/neighborhood_bikeways.geojson
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 DOCS_DATA = DOCS / "data"
 RESEARCH = ROOT / "research"
+SOUTH_5TH = ROOT / "src/atx_bike/greenways/south_5th_details.html"   # the extra sections on the South 5th page
 
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
@@ -238,7 +240,7 @@ BASELINE, COMMUTERS = 25.124, 127_703      # percent of commutes up to 5 miles t
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (atx_bike.greenways.together.curve)
 S5_NOTE = "; it drops to ~$29M only in the scenario that removes traffic diverters"
 RANK_CORRELATION = "0.90&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 10_546, 40: 13_813}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 4_110, 40: 4_110}}
+OTHER_PLANS = {"merged": {15: 10_411, 40: 13_637}, "lanes": {15: 5_960, 40: 9_910}, "bikeways": {15: 3_888, 40: 3_888}}
 
 
 MOVED = {"wilson.html": "live-oak-and-wilson.html"}                # old page -> new page
@@ -352,7 +354,7 @@ def build_spending_plan() -> None:
               <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+{round(h["n"], -1):,}</td>
             </tr>""" for i, h in enumerate(high, 1))
     s5 = next(r for r in one_rows if r["name"] == "South 5th")
-    report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "South 5th plan &rarr;" if r["name"] == "South 5th" else "Report &rarr;"} for r in nbs}
+    report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "Report &rarr;"} for r in nbs}
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1007,8 +1009,8 @@ def _solve_affine(rows: list[tuple[float, float, float]]) -> list[float]:
     return B
 
 
-def extract_austin_backdrop() -> tuple[dict, callable, callable]:
-    """Extract Austin citywide backdrop and a local block-level street clipper aligned to routes.geojson."""
+def extract_austin_backdrop() -> tuple[dict, callable]:
+    """The citywide background for the landing map, and a function that puts longitude and latitude on it."""
     md = json.loads(re.search(r"const MAP_DATA = (\{.*?\});\n", (DOCS / "map.html").read_text(encoding="utf-8")).group(1))
     gj = json.loads((DOCS_DATA / "austin_street_segments_top300.geojson").read_text(encoding="utf-8"))
     by_id = {s[0]: s for s in md["segs"]}
@@ -1070,46 +1072,7 @@ def extract_austin_backdrop() -> tuple[dict, callable, callable]:
         ][:28],
     }
 
-    def extract_local_grid(proj_lines: list[list[int]], pad: int = 58) -> dict:
-        xs = [ln[i] for ln in proj_lines for i in range(0, len(ln), 2)]
-        ys = [ln[i + 1] for ln in proj_lines for i in range(0, len(ln), 2)]
-        lx0, lx1 = min(xs) - pad, max(xs) + pad
-        ly0, ly1 = min(ys) - pad, max(ys) + pad
-        return {
-            "bbox": [lx0, ly0, lx1, ly1],
-            "s1": clip_layer(decoded["s1"], lx0, ly0, lx1, ly1, step=1),
-            "s2": clip_layer(decoded["s2"], lx0, ly0, lx1, ly1, step=1),
-            "s3": clip_layer(decoded["s3"], lx0, ly0, lx1, ly1, step=1),
-            "s4": clip_layer(decoded["s4"], lx0, ly0, lx1, ly1, step=1),
-            "s5": clip_layer(decoded["s5"], lx0, ly0, lx1, ly1, step=1),
-            "built": clip_layer(decoded["built"], lx0, ly0, lx1, ly1, step=1),
-            "creeks": clip_layer(decoded["creeks"], lx0, ly0, lx1, ly1, step=2),
-        }
-
-    return backdrop, project, extract_local_grid
-
-
-def _split_route_zones(raw_coords: list[list[float]], project: callable, zone_fn: callable) -> list[dict]:
-    """Split a continuous lon/lat LineString into overlapping projected polylines tagged by zone."""
-    if not raw_coords:
-        return []
-    segs: list[dict] = []
-    cur_zone = zone_fn(raw_coords[0][0], raw_coords[0][1])
-    cur_pts = list(project(raw_coords[0][0], raw_coords[0][1]))
-    for idx in range(1, len(raw_coords)):
-        lo, la = raw_coords[idx]
-        z = zone_fn(lo, la)
-        xy = project(lo, la)
-        if z != cur_zone:
-            cur_pts.extend(xy)
-            segs.append({"zone": cur_zone, "pts": cur_pts})
-            cur_zone = z
-            cur_pts = list(xy)
-        else:
-            cur_pts.extend(xy)
-    if len(cur_pts) >= 4:
-        segs.append({"zone": cur_zone, "pts": cur_pts})
-    return segs
+    return backdrop, project
 
 
 # Pieces of the bikeways landing page and of the page for each route. The scripts are docs/bikeways/landing.js and report.js.
@@ -1121,10 +1084,10 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
         Calming Austin's residential streets into Neighborhood Bikeways
       </h1>
       <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-        We screened over 600 residential corridors to find Austin's @@N@@ highest-impact Neighborhood Bikeways, then modeled traffic calming block by block on @@modeled@@ of them—starting with our deepest interactive diverter model on <strong class="text-[var(--foreground)]">South 5th</strong>.
+        We screened over 600 residential corridors to find Austin's @@N@@ highest-impact Neighborhood Bikeways, then modeled traffic calming block by block on all @@nine@@ of them. Each has a report with a traffic map, a few designs to compare and our pick.
       </p>
       <p class="text-base leading-relaxed border-l-4 pl-4" style="border-color:#0072b2">
-        <strong>Start with South 5th.</strong> On its own it would give about @@TOP@@ more commuters an easy ride. The next best route would help @@NEXT@@. <a href="south-5th/" class="font-semibold text-[var(--link)] underline underline-offset-2">See the South 5th plan</a>
+        <strong>Start with South 5th.</strong> On its own it would give about @@TOP@@ more commuters an easy ride. The next best route would help @@NEXT@@. <a href="south-5th/" class="font-semibold text-[var(--link)] underline underline-offset-2">See the South 5th report</a>
       </p>
     </div>
 
@@ -1152,9 +1115,8 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
           <div id="nbDetail" class="lg:col-span-5 border border-[var(--border)] rounded-md bg-[var(--background)] p-5 flex flex-col gap-5"></div>
         </div>
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#0072b2"></span>South 5th: full traffic simulator</span>
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Block-level calming map (@@PLANS@@ streets)</span>
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#e69f00"></span>Citywide priority corridor (@@REST@@ streets)</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#0072b2"></span>South 5th, the one to start with</span>
+          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>The other routes</span>
           <span class="inline-flex items-center gap-2"><span class="w-5 h-0.5 inline-block" style="background:#56b4e9"></span>Built AAA bikeways today</span>
         </div>
       </div>
@@ -1186,7 +1148,7 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-md p-4 text-sm text-[var(--muted-foreground)] leading-relaxed">
-          <strong class="text-[var(--foreground)]">16-mile cross-town spine opportunity:</strong> Linking <em>Medical Parkway &amp; Woodrow</em>, the <em>Shoal Creek Trail</em>, the <em>Pfluger Bridge</em>, <em>Bluebonnet &amp; Clawson</em>, and <em>Merriwood &amp; Lunar</em> creates a continuous 16-mile north&ndash;south route from Crestview to Dittmar. Two-thirds already exists; finishing the remaining connectors beyond the @@N@@ corridors adds roughly $1.3M.
+          <strong class="text-[var(--foreground)]">16-mile cross-town spine opportunity:</strong> Linking <em>Medical Parkway &amp; Woodrow</em>, the <em>Shoal Creek Trail</em>, the <em>Pfluger Bridge</em>, <em>Bluebonnet &amp; Clawson</em>, and <em>Merriwood &amp; Lunar</em> creates a continuous 16-mile north&ndash;south route from Crestview to Dittmar. More than half already exists; finishing the remaining connectors beyond the @@N@@ corridors adds roughly $1.3M.
         </div>
       </div>
 
@@ -1212,7 +1174,7 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
       <div class="border border-[var(--border)] rounded-md p-5 space-y-3 bg-[var(--background)]">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-semibold text-[var(--foreground)]">@@MODELED@@ modeled corridors: miles over NACTO's 2,000 cars/day limit</h3>
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">@@Nine@@ modeled corridors: miles over NACTO's 2,000 cars/day limit</h3>
             <span id="yrCaption" class="text-[13px] text-[var(--muted-foreground)]"></span>
           </div>
           <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px]" role="group" aria-label="Summary traffic year">
@@ -1227,7 +1189,7 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
         <div class="space-y-2.5">
           <h3 class="font-bold text-[var(--foreground)]">Recommended phased rollout</h3>
           <ol class="list-decimal pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed text-[15px]">
-            <li><strong class="text-[var(--foreground)]">Count traffic for one full week first:</strong> 2015 City counts and 2023 TxDOT estimates differ sharply (@@OVER15@@ mi over 2,000 in 2015 vs. @@OVER23@@ mi in 2023 across @@streets@@ streets). Fresh counts show immediately whether speed cushions alone suffice.</li>
+            <li><strong class="text-[var(--foreground)]">Count traffic for one full week first:</strong> 2015 City counts and 2023 TxDOT estimates differ sharply (@@OVER15@@ mi over 2,000 in 2015 vs. @@OVER23@@ mi in 2023 across the @@nine@@ routes). Fresh counts show immediately whether speed cushions alone suffice.</li>
             <li><strong class="text-[var(--foreground)]">Build cushions, 20 mph signage, short lanes, and beacons first:</strong> Low-controversy upgrades that deliver immediate safety gains.</li>
             <li><strong class="text-[var(--foreground)]">Pilot half closures only on blocks still above 2,000 cars/day:</strong> Use modular planters and monitor side streets during a 6-month trial.</li>
           </ol>
@@ -1246,97 +1208,105 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
 
 """
 
-REPORT_OPTIONS = r"""      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-[15px]" role="group" aria-label="Select calming option"></div>
-        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px] shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
-          <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 City counts</button>
-          <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 TxDOT est.</button>
-        </div>
-      </div>
-
+# The part of a report page that draws itself: designs, four numbers, chart and map. docs/bikeways/report.js fills it in.
+REPORT_STYLE = """  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
 """
 
-REPORT_MAP = r"""      <div class="space-y-3">
-        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
-          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
-            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
-            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+REPORT_TOOL = r"""      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
           </div>
-          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
         </div>
-
-"""
-
-REPORT_KEY = r"""        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--muted-foreground)]">
-          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
-          <span class="ml-auto italic">Tap any corner marker to inspect</span>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
         </div>
-"""
-
-SIMPLE_KEY = r"""        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#009e73"></span>Needs slowing</span>
-          <span class="inline-flex items-center gap-2"><span class="w-5 h-1.5 rounded inline-block" style="background:#56b4e9"></span>Has bike lanes or is calm already</span>
-          <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-[2px] inline-block" style="background:#0072b2"></span>New crossing</span>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+@@PHOTO@@            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
         </div>
-"""
-
-REPORT_COMPARE = r"""      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
-
-      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
-          <span class="text-[13px] text-[var(--muted-foreground)]">Tap any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
-        </div>
-        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
 """
 
-REPORT_KIT = r"""      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
-        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
-          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
-          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-        </summary>
-        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+REPORT_KIT = r"""        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Half closure</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Del Curto) without diverting cars onto side streets.</p>
           </div>
         </div>
-      </details>
 """
 
 
 def build_neighborhood_bikeways() -> None:
-    backdrop, project, extract_local_grid = extract_austin_backdrop()
+    backdrop, project = extract_austin_backdrop()
     gj = json.loads((RESEARCH / "greenways/routes.geojson").read_text(encoding="utf-8"))
     dropped = json.loads((RESEARCH / "greenways/dropped_routes.geojson").read_text(encoding="utf-8"))
-    route_parts = json.loads((RESEARCH / "greenways/route_parts.geojson").read_text(encoding="utf-8"))
 
     one_rank = {}
     with (RESEARCH / "one_list.csv").open(encoding="utf-8") as fh:
@@ -1344,18 +1314,10 @@ def build_neighborhood_bikeways() -> None:
             if r["kind"] == "quiet street":
                 one_rank[r["name"]] = (int(r["rank"]), float(r["running_cost_musd"]), int(r["in_first_20M_tests"]))
 
-    detail_key = {
-        "South 5th": "south5th",
-        "Tisdale to Grover": "grover",
-        "Bluebonnet and Clawson": "clawson",
-        "Live Oak and Wilson": "wilson",
-        "Woodhue": "woodhue",
-        "Merriwood and Lunar": "lunar",
-    }
+    reports = json.loads((RESEARCH / "greenways/reports.json").read_text(encoding="utf-8"))   # the words on each report page
+    detail_key = {w["route"]: key for key, w in reports.items()}
 
     routes = []
-    raw_by_key = {}
-    proj_by_key = {}
     for place, feat in enumerate([*gj["features"], *dropped["features"]], 1):
         listed = place <= len(gj["features"])
         p = feat["properties"]
@@ -1367,10 +1329,7 @@ def build_neighborhood_bikeways() -> None:
             for lon, lat in ln:
                 flat.extend(project(lon, lat))
             proj_lines.append(flat)
-        dk = detail_key.get(p["name"], "")
-        if dk:
-            raw_by_key[dk] = raw_lines[0]
-            proj_by_key[dk] = proj_lines
+        dk = detail_key[p["name"]]
         rk, cum, t20 = one_rank.get(p["name"], (None, None, 0))
         routes.append(
             {
@@ -1401,350 +1360,13 @@ def build_neighborhood_bikeways() -> None:
     off_list = [r for r in routes if r["order"] is None]
     routes = [r for r in routes if r["order"]]
 
-    def pin(pid: str, name: str, kind: str, lon: float, lat: float, opts: list[int], detail: str) -> dict:
-        x, y = project(lon, lat)
-        return {"id": pid, "name": name, "kind": kind, "x": x, "y": y, "opts": opts, "detail": detail}
-
-    def lbl(text: str, lon: float, lat: float) -> list:
-        x, y = project(lon, lat)
-        return [text, x, y]
-
-    corridor_maps = {
-        "grover": {
-            "grid": extract_local_grid(proj_by_key["grover"], pad=54),
-            "segs": _split_route_zones(
-                raw_by_key["grover"],
-                project,
-                lambda lo, la: "south" if la <= 30.3320 else ("mid" if la <= 30.3420 else "north"),
-            ),
-            "labels": [
-                lbl("US 183", -97.7175, 30.3618),
-                lbl("W Anderson Ln", -97.7285, 30.3522),
-                lbl("Tisdale Dr", -97.7152, 30.3445),
-                lbl("Romeria Dr", -97.7210, 30.3332),
-                lbl("Grover Ave", -97.7375, 30.3322),
-                lbl("North Loop Blvd", -97.7425, 30.3222),
-                lbl("N Lamar Blvd", -97.7220, 30.3248),
-            ],
-            "pins": [
-                pin("g-and", "Tisdale & W Anderson Ln", "beacon", -97.71929, 30.35066, [1, 2, 3],
-                    "Proposed Pedestrian Hybrid Beacon ($575k) to help riders cross busy 5-lane W Anderson Lane safely."),
-                pin("g-rom-lane", "Grover & Romeria Dr (Lane north end)", "lane", -97.72750, 30.33196, [2],
-                    "Recommended two-way protected bike lane begins here and runs 0.7 mi south to North Loop, avoiding any traffic diverters."),
-                pin("g-rom-div", "Grover & Romeria Dr (Half closure)", "half", -97.72750, 30.33196, [3],
-                    "Alternative diverter plan: half closure limits southbound cut-through traffic into Grover without removing curb parking."),
-                pin("g-hou", "Grover & Houston St (Full diverter)", "full", -97.73264, 30.32546, [3],
-                    "Alternative diverter plan: full traffic diverter blocks through cars while bikes pass freely (shifts +1,880 cars/day to North Loop)."),
-                pin("g-nloop", "Grover & North Loop (Built Feb 2026)", "built", -97.73400, 30.32329, [0, 1, 2, 3],
-                    "Connects directly into Austin's newly completed two-way protected bike lane on Grover (North Loop to 49th St)."),
-            ],
-        },
-        "clawson": {
-            "grid": extract_local_grid(proj_by_key["clawson"], pad=54),
-            "segs": _split_route_zones(
-                raw_by_key["clawson"],
-                project,
-                lambda lo, la: "north" if la > 30.2451 else ("delcurto" if la >= 30.2425 else "south"),
-            ),
-            "labels": [
-                lbl("S Lamar Blvd", -97.7685, 30.2535),
-                lbl("Bluebonnet Ln", -97.7695, 30.2465),
-                lbl("Del Curto Rd", -97.7848, 30.2438),
-                lbl("Clawson Rd", -97.7845, 30.2360),
-                lbl("Ben White / US 290", -97.7875, 30.2286),
-                lbl("St. Elmo Rd", -97.7715, 30.2238),
-            ],
-            "pins": [
-                pin("c-dc-n", "Del Curto & Bluebonnet Ln", "lane", -97.77620, 30.24504, [2],
-                    "North end of the short two-way protected bike lane on Del Curto (Bluebonnet to Cinnamon Path). Tight 28-ft width for ~400 ft."),
-                pin("c-dc-half", "Del Curto & Bluebonnet (Half closure)", "half", -97.77620, 30.24504, [4],
-                    "No-lane alternative: half closure stops cut-through drivers on Del Curto without removing parking, shifting +800 cars/day to Thornton."),
-                pin("c-dc-s", "Del Curto & Cinnamon Path", "lane", -97.77777, 30.24260, [2],
-                    "South end of the Del Curto protected lane; route continues south on shared residential blocks."),
-                pin("c-val", "Clawson & Valleyridge Dr", "half", -97.77806, 30.23734, [2, 4],
-                    "Recommended half closure: blocks northbound cut-through entry into Clawson while keeping full two-way neighborhood access."),
-                pin("c-bw", "Banister & Ben White Blvd", "built", -97.77966, 30.22741, [0, 1, 2, 3, 4],
-                    "Planned Banister protected bike lanes carry riders safely beneath US 290 / Ben White."),
-                pin("c-stelmo", "Mount Vernon & St. Elmo Cir", "half", -97.77790, 30.22331, [2, 4],
-                    "Recommended half closure: blocks northbound entry into Mount Vernon; connects to the 1,300-ft missing path along St. Elmo & Vinson."),
-            ],
-        },
-        "wilson": {
-            "grid": extract_local_grid(proj_by_key["wilson"], pad=54),
-            "segs": _split_route_zones(
-                raw_by_key["wilson"],
-                project,
-                lambda lo, la: "south" if la < 30.2432 else ("west" if lo < -97.7572 else "mid"),
-            ),
-            "labels": [
-                lbl("South 5th St", -97.7637, 30.2478),
-                lbl("W Mary St", -97.7605, 30.2487),
-                lbl("S 1st St", -97.7583, 30.2422),
-                lbl("W Live Oak St", -97.7600, 30.2462),
-                lbl("W Oltorf St", -97.7618, 30.2421),
-                lbl("Wilson St", -97.7585, 30.2370),
-                lbl("S Congress Ave", -97.7530, 30.2395),
-            ],
-            "pins": [
-                pin("w-lo-h", "W Live Oak & Wilson St", "half", -97.75548, 30.24328, [2],
-                    "Recommended half closure: blocks westbound entry into W Live Oak toward South 1st. Cuts the busiest block to about 780 cars/day."),
-                pin("w-lo-f", "W Live Oak & Wilson (Full diverter)", "full", -97.75548, 30.24328, [3],
-                    "Full diverter alternative: stops through cars at Wilson while bikes pass cleanly through curb gaps."),
-                pin("w-oltorf", "W Oltorf & Wilson St", "beacon", -97.75694, 30.24085, [1, 2, 3],
-                    "Proposed crossing beacon across W Oltorf St ($575k). The City previously declined a full signal here."),
-            ],
-        },
-        "woodhue": {
-            "grid": extract_local_grid(proj_by_key["woodhue"], pad=46),
-            "segs": _split_route_zones(
-                raw_by_key["woodhue"],
-                project,
-                lambda lo, la: "main",
-            ),
-            "labels": [
-                lbl("Speer Ln", -97.7955, 30.2054),
-                lbl("Armadillo Rd", -97.7946, 30.2028),
-                lbl("W William Cannon Dr", -97.8032, 30.2016),
-                lbl("Emerald Forest Dr", -97.7938, 30.1992),
-                lbl("Matthews Ln", -97.8022, 30.1972),
-            ],
-            "pins": [
-                pin("wd-arm", "Woodhue & Armadillo Rd", "half", -97.79738, 30.20261, [3],
-                    "Second half closure option: cuts Woodhue down to 1,230 cars/day peak, but sends +1,340 cars/day to Emerald Forest."),
-                pin("wd-wc", "Woodhue & W William Cannon Dr", "beacon", -97.79878, 30.20042, [0, 1, 2, 3, 4],
-                    "Existing signalized crossing at W William Cannon Dr connecting north and south halves of Woodhue."),
-                pin("wd-ik", "Woodhue & Ivory Key Ct", "half", -97.80121, 30.19870, [2, 3],
-                    "Recommended half closure ($0.2M total): blocks entry toward William Cannon, bringing busiest block to 1,980 cars/day."),
-                pin("wd-lane", "40-ft street cross-section", "lane", -97.79990, 30.19950, [4],
-                    "Alternative $0.5M standalone two-way protected bike lane: fits in Woodhue's 40-ft width with zero traffic diversion."),
-            ],
-        },
-        "lunar": {
-            "grid": extract_local_grid(proj_by_key["lunar"], pad=52),
-            "segs": _split_route_zones(
-                raw_by_key["lunar"],
-                project,
-                lambda lo, la: "north" if la > 30.1945 else "south",
-            ),
-            "labels": [
-                lbl("S Congress Ave", -97.7728, 30.2025),
-                lbl("Merriwood Dr", -97.7782, 30.1992),
-                lbl("W William Cannon Dr", -97.7885, 30.1956),
-                lbl("Lunar Dr", -97.7882, 30.1905),
-                lbl("W Dittmar Rd", -97.7848, 30.1822),
-            ],
-            "pins": [
-                pin("l-wc", "Lunar & W William Cannon Dr", "beacon", -97.78329, 30.19449, [0, 1, 2, 3, 4],
-                    "Arterial crossing at William Cannon. Everything north of here (Merriwood & Sunstrip) is already calm enough to share today."),
-                pin("l-cv", "Lunar & Cloudview Dr (Full diverter)", "full", -97.78476, 30.19116, [3],
-                    "Full diverter alternative: drops Lunar peak to 1,220 cars/day at the same $0.4M cost, but blocks end-to-end driving on Lunar."),
-                pin("l-ww", "Lunar & Wishing Well Dr", "half", -97.78519, 30.19050, [2],
-                    "Recommended half closure: blocks northbound cut-through toward William Cannon (peak 1,620 cars/day). Add only if post-cushion counts stay >2,000."),
-                pin("l-lane", "Protected bike lane on Lunar Dr", "lane", -97.78580, 30.18750, [4],
-                    "Protected lane alternative ($0.8M): physical separation south of William Cannon with zero traffic diverters (trades curb parking)."),
-            ],
-        },
-    }
-
-    calming_plans = [
-        {
-            "key": "south5th",
-            "short": "South 5th",
-            "name": "South 5th Street",
-            "badge": "Full simulator",
-            "limits": "Barton Springs Rd to Banister Ln",
-            "hoods": "Bouldin Creek, Dawson, Galindo",
-            "miles": 2.7,
-            "over2015": [1.8, 0.35, 0.0],
-            "over2023": [1.1, 0.08, 0.0],
-            "overLabels": ["Today", "3 half closures (starter)", "7 half closures (full)"],
-            "headline": "Seven half closures bring the entire 2.7-mile route under NACTO limits—or start with three",
-            "summary": "Austin's #1 Neighborhood Bikeway candidate. Carrying ~3,800 cars/day in 2015 on a 28-foot street, South 5th is too narrow for protected bike lanes and too busy for speed cushions alone.",
-            "defaultOpt": 2,
-            "options": [],
-            "closures": [],
-            "know": [],
-        },
-        {
-            "key": "grover",
-            "short": "Tisdale to Grover",
-            "name": "Tisdale to Grover",
-            "badge": "3.1 mi · 0 diverters",
-            "limits": "US 183 to North Loop / N Lamar",
-            "hoods": "Wooten, Crestview, Brentwood",
-            "miles": 3.1,
-            "over2015": [1.1, 0.5, 0.0],
-            "over2023": [0.05, 0.0, 0.0],
-            "overLabels": ["Today", "Speed cushions only", "Cushions + short lane"],
-            "headline": "Speed cushions north of Romeria, plus a short protected lane on Grover—no traffic diverters needed",
-            "summary": "Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through cars pile onto the southern blocks of Grover near North Lamar; extending Austin's newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.",
-            "defaultOpt": 2,
-            "options": [
-                {"btn": "Today", "name": "Today (baseline)", "avg": "1,890", "avgN": 1890, "max": "4,810", "maxN": 4810, "over15": "1.1 mi", "over23": "0.05 mi", "gain": "None", "drive": "0 s", "cost": "—", "pick": False, "zones": {"south": "high", "mid": "med", "north": "calm"}, "desc": "Busy on the southern blocks where drivers cut over to North Lamar."},
-                {"btn": "Cushions only", "name": "Speed cushions + Anderson beacon", "avg": "1,380", "avgN": 1380, "max": "3,370", "maxN": 3370, "over15": "0.5 mi", "over23": "0 mi", "gain": "North Loop +1,060", "drive": "10 s max", "cost": "$1.3M", "pick": False, "zones": {"south": "high", "mid": "calm", "north": "calm"}, "desc": "Cushions, 20 mph signs, and a crossing beacon at W Anderson & Tisdale. Enough on its own if 2023 traffic estimates hold."},
-                {"btn": "Cushions + short lane", "name": "Recommended: Cushions + short protected lane", "avg": "1,130", "avgN": 1130, "max": "1,890", "maxN": 1890, "over15": "0 mi", "over23": "0 mi", "gain": "Gault +370", "drive": "9 s max", "cost": "$1.6M", "pick": True, "zones": {"south": "lane", "mid": "calm", "north": "calm"}, "desc": "Extends Austin's Feb 2026 Grover two-way protected lane north to Romeria. Meets NACTO limits everywhere with zero traffic diverters."},
-                {"btn": "Full diverters", "name": "Two full diverters + one half closure", "avg": "950", "avgN": 950, "max": "1,830", "maxN": 1830, "over15": "0 mi", "over23": "0 mi", "gain": "North Loop +1,880, Woodrow +1,260", "drive": "46 s max", "cost": "$1.5M", "pick": False, "zones": {"south": "calm", "mid": "calm", "north": "calm"}, "desc": "Hits the same car limit without removing parking on Grover, but pushes heavier spillover onto North Loop and Woodrow."},
-            ],
-            "closures": [
-                "No traffic diverters needed under the recommended plan — extending the Grover protected lane 0.7 miles to Romeria handles the busy southern stretch.",
-                "Includes a $575k Pedestrian Hybrid Beacon at W Anderson Ln & Tisdale Dr.",
-            ],
-            "know": [
-                "Austin finished a two-way protected lane on Grover (North Loop to 49th St) in Feb 2026; extending it to Romeria removes on-street parking on at least one side for 0.7 miles.",
-                "If fresh 1-week counts confirm 2023 TxDOT estimates (only 0.05 mi over 2,000 today), speed cushions alone clear the entire corridor.",
-            ],
-        },
-        {
-            "key": "clawson",
-            "short": "Bluebonnet & Clawson",
-            "name": "Bluebonnet & Clawson",
-            "badge": "4.3 mi · 2 half closures",
-            "limits": "Collier St to Stassney Ln",
-            "hoods": "Zilker, South Lamar, South Manchaca",
-            "miles": 4.3,
-            "over2015": [1.5, 0.7, 0.1],
-            "over2023": [0.6, 0.2, 0.0],
-            "overLabels": ["Today", "Speed cushions only", "Lane + 2 half closures"],
-            "headline": "Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish it to Stassney",
-            "summary": "Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining work is calming shared blocks on Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.",
-            "defaultOpt": 2,
-            "options": [
-                {"btn": "Today", "name": "Today (baseline)", "avg": "2,600", "avgN": 2600, "max": "5,500", "maxN": 5500, "over15": "1.5 mi", "over23": "0.6 mi", "gain": "None", "drive": "0 s", "cost": "—", "pick": False, "zones": {"north": "calm", "delcurto": "high", "south": "high"}, "desc": "Del Curto and Casey carry 2,100–3,200+ cars/day in 2015 counts."},
-                {"btn": "Cushions only", "name": "Speed cushions + Banister lane + St. Elmo path", "avg": "1,870", "avgN": 1870, "max": "2,970", "maxN": 2970, "over15": "0.7 mi", "over23": "0.2 mi", "gain": "None > 100", "drive": "3 s max", "cost": "$1.6M", "pick": False, "zones": {"north": "calm", "delcurto": "high", "south": "med"}, "desc": "Adds cushions, planned Banister lanes, and the missing St. Elmo/Vinson path, but leaves 0.7 mi above 2,000 in 2015 counts."},
-                {"btn": "Del Curto lane + 2 closures", "name": "Recommended: Del Curto lane + 2 half closures", "avg": "1,400", "avgN": 1400, "max": "2,020", "maxN": 2020, "over15": "0.1 mi", "over23": "0 mi", "gain": "Redd +480, Mount Vernon +450", "drive": "26 s max", "cost": "$1.8M", "pick": True, "zones": {"north": "calm", "delcurto": "lane", "south": "calm"}, "desc": "Adds a short two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir."},
-                {"btn": "Kinney shift", "name": "Shift route to Kinney, South Oak & Dolphin", "avg": "930", "avgN": 930, "max": "2,900", "maxN": 2900, "over15": "0.3 mi", "over23": "0 mi", "gain": "None", "drive": "2 s max", "cost": "$1.7M", "pick": False, "zones": {"north": "calm", "delcurto": "med", "south": "med"}, "desc": "Avoids diverters and steep hills, but adds turns and 400 feet—cutting modeled bike benefit by 15%–27%."},
-                {"btn": "Closures only (no lane)", "name": "Half closures on Del Curto & Mount Vernon", "avg": "1,030", "avgN": 1030, "max": "1,950", "maxN": 1950, "over15": "0 mi", "over23": "0 mi", "gain": "Thornton +800, Waterloo Trail +670", "drive": "41 s max", "cost": "$1.7M", "pick": False, "zones": {"north": "calm", "delcurto": "calm", "south": "calm"}, "desc": "Clears every block without narrowing Del Curto, but pushes heavier spillover onto Thornton and Waterloo Trail."},
-            ],
-            "closures": [
-                "Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)",
-                "Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)",
-                "Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-ft St. Elmo/Vinson path.",
-            ],
-            "know": [
-                "Close call on sensitivity tests: under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.",
-                "Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing curb parking); the St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.",
-                "Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar.",
-            ],
-        },
-        {
-            "key": "wilson",
-            "short": "Live Oak & Wilson",
-            "name": "Live Oak & Wilson",
-            "badge": "1.5 mi · 1 half closure",
-            "limits": "South 5th to South Congress",
-            "hoods": "Bouldin Creek, Dawson",
-            "miles": 1.5,
-            "over2015": [0.2, 0.2, 0.0],
-            "over2023": [0.0, 0.0, 0.0],
-            "overLabels": ["Today", "Speed cushions only", "1 half closure"],
-            "headline": "Mostly calm already—one crossing beacon and one half closure handle the remaining pinch points",
-            "summary": "Runs 1.5 miles from South 5th to South Congress via West Live Oak and Wilson. South of Live Oak it already carries under 750 cars/day; only the block of Live Oak between South 1st and Wilson tops 2,000 cars/day on 2015 counts.",
-            "defaultOpt": 2,
-            "options": [
-                {"btn": "Today", "name": "Today (baseline)", "avg": "750", "avgN": 750, "max": "2,760", "maxN": 2760, "over15": "0.2 mi", "over23": "0 mi", "gain": "None", "drive": "0 s", "cost": "—", "pick": False, "zones": {"west": "calm", "mid": "high", "south": "calm"}, "desc": "Already calm apart from Live Oak between South 1st and Wilson."},
-                {"btn": "Cushions + beacon", "name": "Speed cushions + 1 crossing beacon", "avg": "640", "avgN": 640, "max": "2,280", "maxN": 2280, "over15": "0.2 mi", "over23": "0 mi", "gain": "W Mary +160", "drive": "3 s max", "cost": "$0.9M", "pick": False, "zones": {"west": "calm", "mid": "med", "south": "calm"}, "desc": "Meets NACTO thresholds everywhere under 2023 estimates; strong first step before adding a closure."},
-                {"btn": "1 half closure", "name": "Recommended: Cushions + 1 half closure + 1 beacon", "avg": "470", "avgN": 470, "max": "780", "maxN": 780, "over15": "0 mi", "over23": "0 mi", "gain": "W Mary +550, South 5th +120", "drive": "14 s max", "cost": "$1.0M", "pick": True, "zones": {"west": "calm", "mid": "calm", "south": "calm"}, "desc": "No shared block tops 780 cars/day under either count year; stayed under 2,000 in all five route-choice stress tests."},
-                {"btn": "1 full diverter", "name": "One full traffic diverter + 1 beacon", "avg": "390", "avgN": 390, "max": "720", "maxN": 720, "over15": "0 mi", "over23": "0 mi", "gain": "W Mary +770, South 5th +170", "drive": "17 s max", "cost": "$1.0M", "pick": False, "zones": {"west": "calm", "mid": "calm", "south": "calm"}, "desc": "Slightly quieter for the same budget, at the cost of blocking through driving on Live Oak."},
-            ],
-            "closures": [
-                "West Live Oak St at Wilson St (no westbound entry into Live Oak)",
-                "One crossing beacon: W Oltorf at Wilson St ($0.6M of the $1.0M budget).",
-            ],
-            "know": [
-                "It starts at South 5th, not South Lamar. West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. Riders would reach it from South 5th.",
-                "The half closure would send about 550 more cars a day to West Mary, on top of about 4,000. West Mary has painted bike lanes only. Protected lanes there are listed as a future City project.",
-                "The City turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more.",
-                "Because this route and South 5th share adjacent Bouldin Creek side streets, model both together if both move forward.",
-            ],
-        },
-        {
-            "key": "woodhue",
-            "short": "Woodhue",
-            "name": "Woodhue",
-            "badge": "0.7 mi · 40 ft wide",
-            "limits": "Speer Ln to Matthews Ln across W William Cannon",
-            "hoods": "Garrison Park, South Austin",
-            "miles": 0.7,
-            "over2015": [0.7, 0.3, 0.0],
-            "over2023": [0.2, 0.2, 0.0],
-            "overLabels": ["Today", "Speed cushions only", "1 half closure"],
-            "headline": "Two viable choices on a wide 40-foot street: one half closure ($0.2M) or a standalone protected lane ($0.5M)",
-            "summary": "A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400–3,200 cars/day in 2015 counts, but Woodhue's generous 40-foot curb-to-curb width lets Austin choose between cheap traffic calming or physical separation that works at any traffic volume.",
-            "defaultOpt": 2,
-            "options": [
-                {"btn": "Today", "name": "Today (baseline)", "avg": "2,880", "avgN": 2880, "max": "3,230", "maxN": 3230, "over15": "0.7 mi", "over23": "0.2 mi", "gain": "None", "drive": "0 s", "cost": "—", "pick": False, "zones": {"main": "high"}, "desc": "No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts."},
-                {"btn": "Cushions only", "name": "Speed cushions only", "avg": "1,810", "avgN": 1810, "max": "2,160", "maxN": 2160, "over15": "0.3 mi", "over23": "0.2 mi", "gain": "Emerald Forest +490", "drive": "6 s max", "cost": "$0.15M", "pick": False, "zones": {"main": "med"}, "desc": "Gets within ~160 cars/day of NACTO's limit on the busiest blocks."},
-                {"btn": "1 half closure", "name": "Recommended (low cost): Cushions + 1 half closure", "avg": "1,310", "avgN": 1310, "max": "1,980", "maxN": 1980, "over15": "0 mi", "over23": "0 mi", "gain": "Matthews +670, Cooper +460", "drive": "27 s max", "cost": "$0.2M", "pick": True, "zones": {"main": "calm"}, "desc": "Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court."},
-                {"btn": "2 half closures", "name": "Two half closures (Ivory Key & Armadillo)", "avg": "690", "avgN": 690, "max": "1,230", "maxN": 1230, "over15": "0 mi", "over23": "0 mi", "gain": "Emerald Forest +1,340, Matthews +800", "drive": "28 s max", "cost": "$0.3M", "pick": False, "zones": {"main": "calm"}, "desc": "Bigger volume drop, but sends +1,340 cars/day onto Emerald Forest and raises Armadillo from 300 to 840."},
-                {"btn": "Protected lane", "name": "Alternative: Standalone two-way protected bike lane", "avg": "Separated", "avgN": 0, "max": "Separated", "maxN": 0, "over15": "0 mi", "over23": "0 mi", "gain": "None", "drive": "0 s", "cost": "$0.5M", "pick": False, "zones": {"main": "lane"}, "desc": "Fits comfortably in Woodhue's 40-foot width (removes parking on one side). Zero traffic diversion and immune to future traffic growth."},
-            ],
-            "closures": [
-                "Woodhue Dr at Ivory Key Ct (no entry toward William Cannon) — or skip closures completely and build a standalone protected bike lane in Woodhue's 40-foot width.",
-            ],
-            "know": [
-                "The single half closure leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.",
-                "Austin's 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway.",
-            ],
-        },
-        {
-            "key": "lunar",
-            "short": "Merriwood & Lunar",
-            "name": "Merriwood & Lunar",
-            "badge": "1.8 mi · 0–1 closure",
-            "limits": "South Congress to West Dittmar Rd",
-            "hoods": "South Congress, Dittmar",
-            "miles": 1.8,
-            "over2015": [0.8, 0.1, 0.0],
-            "over2023": [0.0, 0.0, 0.0],
-            "overLabels": ["Today", "Speed cushions only", "1 half closure"],
-            "headline": "Already calm north of William Cannon—speed cushions alone may finish the job",
-            "summary": "Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon tops 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).",
-            "defaultOpt": 2,
-            "options": [
-                {"btn": "Today", "name": "Today (baseline)", "avg": "1,600", "avgN": 1600, "max": "3,180", "maxN": 3180, "over15": "0.8 mi", "over23": "0 mi", "gain": "None", "drive": "0 s", "cost": "—", "pick": False, "zones": {"north": "calm", "south": "high"}, "desc": "Quiet north of William Cannon; Lunar Drive carries 2,100–3,200 cars/day in 2015 counts."},
-                {"btn": "Cushions only", "name": "Speed cushions only (great starter step)", "avg": "1,170", "avgN": 1170, "max": "2,290", "maxN": 2290, "over15": "0.1 mi", "over23": "0 mi", "gain": "W Dittmar +280", "drive": "5 s max", "cost": "$0.4M", "pick": False, "zones": {"north": "calm", "south": "med"}, "desc": "Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts."},
-                {"btn": "1 half closure", "name": "Recommended: Cushions + 1 half closure on Lunar", "avg": "910", "avgN": 910, "max": "1,620", "maxN": 1620, "over15": "0 mi", "over23": "0 mi", "gain": "W Dittmar +570, Meadow Lea +270", "drive": "12 s max", "cost": "$0.4M", "pick": True, "zones": {"north": "calm", "south": "calm"}, "desc": "Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests."},
-                {"btn": "Full diverter", "name": "One full traffic diverter on Lunar", "avg": "750", "avgN": 750, "max": "1,220", "maxN": 1220, "over15": "0 mi", "over23": "0 mi", "gain": "W Dittmar +570, Meadow Lea +500", "drive": "30 s max", "cost": "$0.4M", "pick": False, "zones": {"north": "calm", "south": "calm"}, "desc": "Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},
-                {"btn": "Protected lane", "name": "Protected lane on Lunar + cushions north", "avg": "860", "avgN": 860, "max": "1,790", "maxN": 1790, "over15": "0 mi", "over23": "0 mi", "gain": "None", "drive": "5 s max", "cost": "$0.8M", "pick": False, "zones": {"north": "calm", "south": "lane"}, "desc": "No traffic diverters and works at any volume, at roughly double the cost and with curb parking removal on Lunar."},
-            ],
-            "closures": [
-                "Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon) — add only if post-cushion traffic counts stay above 2,000 cars/day.",
-            ],
-            "know": [
-                "Held under 2,000 cars/day in four of five route-choice sensitivity tests.",
-                "The City lists painted bike lanes on Merriwood & Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar's 2015 peak.",
-            ],
-        },
-    ]
-
-    def parts(name: str, what: str) -> list[dict]:
-        return [f for f in route_parts["features"] if f["properties"]["name"] == name and f["properties"]["what"] == what]
-
-    def simple_map(r: dict) -> dict:
-        """Map for a route we have not modeled block by block: what is new, what is there already, new crossings."""
-        segs = []
-        for what in ("there", "build"):
-            for f in parts(r["name"], what):
-                g = f["geometry"]
-                for ln in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
-                    segs.append({"zone": what, "pts": [v for lon, lat in ln for v in project(lon, lat)]})
-        pins = [pin(f"x{i}", name, "beacon", *f["geometry"]["coordinates"], [0], note) for i, (f, (name, note)) in enumerate(zip(parts(r["name"], "crossing"), new_crossings(r), strict=True))]
-        return {"grid": extract_local_grid(r["lines"], pad=46), "segs": segs, "labels": [lbl(f["properties"]["text"], *f["geometry"]["coordinates"]) for f in parts(r["name"], "label")], "pins": pins}
-
-    for p in calming_plans:
-        p["href"] = next(r["href"] for r in routes + off_list if r["detail"] == p["key"])
-    on_list = {r["detail"] for r in routes}
-    shown = [p for p in calming_plans if p["key"] in on_list]
-    nb_payload = json.dumps(
-        {"backdrop": backdrop, "routes": routes, "plans": [{k: p[k] for k in ("key", "name", "miles", "over2015", "over2023", "overLabels", "href")} for p in shown]},
-        separators=(",", ":"),
-    )
+    plans = [over_limit(r, reports[r["detail"]]) for r in routes]
+    nb_payload = json.dumps({"backdrop": backdrop, "routes": routes, "plans": plans}, separators=(",", ":"))
     with (RESEARCH / "one_list.csv").open(encoding="utf-8") as fh:
         paired = sum(float(r["more_easy_commuters"]) for r in csv.DictReader(fh) if float(r["running_cost_musd"]) <= 15)
-    rest = shown[1:]                                                # the modeled streets besides South 5th
     fill = {"TOP": f"{routes[0]['comm']:,}", "NEXT": f"{max(r['comm'] for r in routes[1:]):,}", "N": len(routes), "MILES": f"{sum(r['mi'] for r in routes):.1f}", "COST": f"{sum(r['cost'] for r in routes):.1f}",
-            "ALONE": f"{round(OTHER_PLANS['bikeways'][40], -2):,}", "PAIRED": f"{round(int(paired), -3):,}", "MODELED": len(shown), "modeled": WORDS[len(shown)].lower(), "PLANS": len(rest), "REST": len(routes) - len(shown),
-            "streets": WORDS[len(rest)].lower(), "OVER15": f"{sum(p['over2015'][0] for p in rest):.1f}", "OVER23": f"{sum(p['over2023'][0] for p in rest):.1f}"}
+            "ALONE": f"{round(OTHER_PLANS['bikeways'][40], -2):,}", "PAIRED": f"{round(int(paired), -3):,}", "nine": WORDS[len(routes)].lower(), "Nine": WORDS[len(routes)],
+            "OVER15": f"{sum(p['over2015'][0] for p in plans):.1f}", "OVER23": f"{sum(p['over2023'][0] for p in plans):.1f}"}
     body = BIKEWAYS_LANDING
     for k, v in fill.items():
         body = body.replace(f"@@{k}@@", str(v))
@@ -1752,20 +1374,18 @@ def build_neighborhood_bikeways() -> None:
     write_page(
         "neighborhood-bikeways.html", "Austin Bike Gaps: Neighborhood Bikeways",
         f"Map of Austin's {len(routes)} highest-impact Neighborhood Bikeways, led by South 5th Street, with a report and map for each route.",
-        body, f"const NB_DATA = {nb_payload};", "landing.js",
+        body, f"const NB_DATA = {nb_payload};", "gestures.js", "landing.js",
     )
-    plan_of = {p["key"]: p for p in calming_plans}
     (DOCS / "bikeways").mkdir(exist_ok=True)
     for i, r in enumerate(routes + off_list):
-        if r["detail"] == "south5th":
-            continue
-        plan = plan_of.get(r["detail"])
-        route_map = corridor_maps[r["detail"]] if plan else simple_map(r)
-        data = json.dumps({"key": r["detail"] or "route", "plan": plan, "map": route_map}, separators=(",", ":"))
+        w, up = reports[r["detail"]], "../"
+        page = {"key": r["detail"], "data": f"{up}bikeways/data/{r['detail']}/", "today": w["today"], "options": w["options"]} | ({"average": w["average"]} if "average" in w else {})
+        south = r["detail"] == "south5th"
         write_page(
-            r["href"], f"Austin Bike Gaps: {r['name']} Neighborhood Bikeway",
-            f"{r['name']} Neighborhood Bikeway: {r['limits']}. Map, costs and what to build.",
-            route_report(r, plan, routes[i - 1], routes[(i + 1) % len(routes)], len(routes)), f"const NB = {data};", "report.js",
+            r["href"] + ("index.html" if south else ""), f"Austin Bike Gaps: {w['name']} Neighborhood Bikeway",
+            f"{w['name']} Neighborhood Bikeway: {w['limits']}. Cars a day block by block, designs compared, costs and what to build.",
+            REPORT_STYLE + route_report(r, w, routes[i - 1], routes[(i + 1) % len(routes)], len(routes)), f"const ROUTE = {json.dumps(page, ensure_ascii=False, separators=(',', ':'))};",
+            "street-map.js", *(["engine.js", "south-5th.js"] if south else []), "report.js",
         )
     for f in (DOCS / "bikeways").glob("*.html"):                     # a renamed route leaves no old page behind
         if f"bikeways/{f.name}" not in {r["href"] for r in routes + off_list} | {f"bikeways/{old}" for old in MOVED}:
@@ -1777,22 +1397,20 @@ def build_neighborhood_bikeways() -> None:
     (DOCS_DATA / "neighborhood_bikeways.geojson").write_text(json.dumps(gj, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def comma(t: str) -> str:
-    """2230 -> 2,230 in lists of counts, leaving years in brackets alone."""
-    return re.sub(r"(\d{1,3})(\d{3})(?= \(|;|$)", r"\1,\2", t)
+def over_limit(r: dict, w: dict) -> dict:
+    """Miles of a route shared with more than 2,000 cars a day: today, with the simplest design and with the recommended one."""
+    _, *plans = json.loads((DOCS / "bikeways/data" / r["detail"] / "plans.json").read_text(encoding="utf-8"))
+    by = {p["key"]: p for p in plans}
+    first, pick = w["options"][0], next(o for o in w["options"] if o.get("pick"))
+    row = lambda y: [round(v, 2) for v in (by[first["key"]][y]["today"]["over_mi"], by[first["key"]][y]["grade"]["over_mi"], by[pick["key"]][y]["grade"]["over_mi"])]
+    return {"key": r["detail"], "name": w["name"], "miles": round(by[pick["key"]]["2015"]["grade"]["miles"], 1), "over2015": row("2015"), "over2023": row("recent"), "first": first["btn"], "href": r["href"]}
 
 
-def new_crossings(r: dict) -> list[tuple[str, str]]:
-    """Name and note for each new crossing on a route, in the order of its points in route_parts.geojson."""
-    if r["name"] == "Northwest Hills to Jefferson":
-        return [("RM 2222 at Highland Hills Cir", "A 410-foot path along RM 2222 to the signal, instead of a new beacon."), ("Balcones Dr at Parkcrest Dr", "New crossing beacon, about $575,000.")]
-    return [(x.strip().split(" $")[0], "New crossing beacon, about $575,000.") for x in r["crossings"].split(";") if x.strip()]
-
-
-def write_page(path: str, title: str, about: str, body: str, data: str, script: str) -> None:
+def write_page(path: str, title: str, about: str, body: str, data: str, *scripts: str) -> None:
     up = "../" * path.count("/")
     footer = "\n".join(f'        <a href="{up}{h}" class="hover:text-[var(--foreground)] nav-tr">{t}</a>' for h, t in (
         ("index.html", "Spending Map"), ("evaluation.html", "Bike Plan"), ("map.html", "Gap Map"), ("neighborhood-bikeways.html", "Neighborhood Bikeways"), ("spending-plan.html", "Spending Details")) if h != path)
+    tags = "\n".join(f'  <script src="{up}bikeways/{s}"></script>' for s in scripts)
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1819,8 +1437,7 @@ def write_page(path: str, title: str, about: str, body: str, data: str, script: 
   <script>
 {data}
   </script>
-  <script src="{up}bikeways/gestures.js"></script>
-  <script src="{up}bikeways/{script}"></script>
+{tags}
   <script>document.addEventListener("DOMContentLoaded",function(){{if(window.syncThemeIcon)window.syncThemeIcon();}});</script>
 </body>
 </html>
@@ -1829,50 +1446,69 @@ def write_page(path: str, title: str, about: str, body: str, data: str, script: 
     print(f"[Build] Wrote docs/{path} ({len(html) / 1024:.1f} KB)")
 
 
-def route_report(r: dict, plan: dict | None, before: dict, after: dict, n: int) -> str:
-    """The page of one bikeway: a modeled route with its options, or the plain facts for one we have not modeled yet."""
+def fold(name: str, inner: str, anchor: str = "") -> str:
+    """One closed section; a page's sections sit together in one frame."""
+    return f'''        <details{f' id="{anchor}"' if anchor else ""} class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>{name}</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+{inner}
+          </div>
+        </details>
+'''
+
+
+def route_report(r: dict, w: dict, before: dict, after: dict, n: int) -> str:
+    """The page of one bikeway. Words come from research/greenways/reports.json; docs/bikeways/report.js adds the modeled numbers."""
     def box(name: str, big: str, small: str) -> str:
         return (f'        <div>\n          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">{name}</div>\n'
                 f'          <div class="text-2xl font-extrabold tabular-nums mt-0.5">{big}</div>\n          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">{small}</div>\n        </div>')
-    on = r["order"] is not None                                     # False for a route we took off the list
+    on, south = r["order"] is not None, r["detail"] == "south5th"   # on is False for a route we took off the list
     first = "" if not on else "in the first $15M" if r["spendCum"] <= 15 else "in the first $40M" if r["spendCum"] <= 40 else "after the first $40M"
     facts = "\n".join([
         box("Length", f"{r['mi']:.1f} mi", f"{r['miWork']:.1f} miles to build".replace("1.0 miles", "1 mile")),
-        box("Planning cost", f"${r['cost']:.1f}M", "At the City's planning price"),
+        box("Planning cost", f"${r['cost']:.2f}M", "At the City's planning price"),
         box("New easy commutes", f"+{r['comm']:,}", "If built on its own" if on else "About half are riders who can now use Woodrow"),
         box("Place on the spending list", "None", "Taken off, see above") if not on else
         box("Place on the spending list", f"#{r['spendRank']}", f'{first[0].upper() + first[1:]}. <a href="../index.html#p{r["spendRank"]}" class="text-[var(--link)] underline underline-offset-2">See the map</a>'),
     ])
-    facts = f'      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">\n{facts}\n      </div>\n'
     listing = lambda rows: "\n".join(f"            <li>{esc(x)}</li>" for x in rows)
     section = lambda name, rows: (f'        <div class="space-y-2">\n          <h2 class="text-lg font-bold">{name}</h2>\n          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">\n{listing(rows)}\n          </ul>\n        </div>\n')
-    if plan:
-        meta = f"{plan['name']} Neighborhood Bikeway &middot; {plan['miles']} miles &middot; {esc(plan['limits'])} ({esc(plan['hoods'])})"
-        title, lead = plan["headline"], plan["summary"]
-        mid = REPORT_OPTIONS + REPORT_MAP + REPORT_KEY + "      </div>\n\n" + REPORT_COMPARE
-        notes = section("Where treatments go", plan["closures"]) + section("Know before building", plan["know"])
-        price = '      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The options above use what Austin recently paid for speed cushions, so they cost less than the City\'s planning price used on the spending list.</p>\n'
-        if plan["key"] == "clawson":
-            price = price.replace("used on the spending list.</p>", "used on the spending list. The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.</p>")
-        tail = facts + price + REPORT_KIT
-    else:
-        meta = f"Neighborhood Bikeway &middot; {r['mi']:.1f} miles &middot; {esc(r['limits'])} ({esc(r['hoods'])})"
-        title, lead = r["name"], r["toBuild"]
-        there, new = r["already"] >= 1, bool(new_crossings(r))
-        key = "".join(x for x in SIMPLE_KEY.splitlines(True) if (there or "calm already" not in x) and (new or "New crossing" not in x))
-        mid = facts + REPORT_MAP + key + "      </div>\n\n"
-        rows = [f"Estimated cars a day: {comma(r['busiest'])}."] if r["busiest"] else []
-        rows += [f"Highest City or state count: {comma(r['count'])}."] if r["count"] else []
-        rows += [f"About {r['already']}% of the route already has bike lanes or is calm enough to ride."] if r["already"] else []
-        rows += [f"{name}: {note[0].lower() + note[1:]}" for name, note in new_crossings(r)]
-        notes = section("Traffic and crossings", rows) + section("Know before building", [r["catch"], f"We have not modeled this street block by block yet. The price allows for about {r['diverters']} traffic diverter{'s' if r['diverters'] != 1 else ''}. {'Where it goes' if r['diverters'] == 1 else 'Where they go'}, and whether speed cushions alone would do, needs a closer look like the one on South 5th."])
-        tail = REPORT_KIT
+    price = "The designs price speed cushions at what Austin recently paid for them, well under the City's planning price used on the spending list." if not south else "The designs price only the closures. The City's planning price, used on the spending list, covers a full rebuild of the route."
+    price += w.get("price", "")
     banner = "" if on else f"""      <div class="border-l-4 pl-4 max-w-[70ch] space-y-1.5" style="border-color:var(--warning)">
         <p class="text-base font-bold">We took this route off the list.</p>
         <p class="text-base leading-relaxed">{esc(r["catch"])} The plan below still works, but the money would do more on <a href="../neighborhood-bikeways.html" class="text-[var(--link)] underline underline-offset-2">the routes we kept</a>.</p>
       </div>
 """
+    start = "" if "start" not in w else f"""      <div class="border-l-4 pl-4 max-w-[70ch] space-y-1.5" style="border-color:var(--primary)">
+        <p class="text-base font-bold">{esc(w["start"][0])}</p>
+        <p class="text-base leading-relaxed">{esc(w["start"][1])}</p>
+      </div>
+"""
+    more = dict(re.findall(r"<!-- (\w+): [^\n]* -->\n(.*?)(?=<!-- \w+: |\Z)", SOUTH_5TH.read_text(encoding="utf-8"), flags=re.S)) if south else {}
+    extra = lambda key, name: fold(name, more[key].rstrip(), key) if south else ""
+    tested = sum(o["key"] != "own" for o in w["options"])
+    sure = f"""            <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
+            <p>{esc(w.get("sure", ""))}</p>
+            <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>"""
+    folds = "".join([
+        extra("why", "Why South 5th, and not another street"),
+        extra("rush", "At rush hour, a car passes every 16 seconds"),
+        fold(f"All {WORDS[tested].lower()} designs compared", '            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>\n            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>', "designs"),
+        fold("Which streets get more cars", '            <div id="gains" class="space-y-3"></div>', "more-cars"),
+        extra("look", "What the closures look like on the street"),
+        extra("trial", "How to run the trial, and what to settle first"),
+        extra("tradeoffs", "Trade-offs of three closures and of seven"),
+        fold("Every block in numbers", '            <div id="blocks" class="overflow-x-auto text-[15px]"></div>', "blocks-table"),
+        fold("How sure we are", more["sure"].rstrip() if south else sure, "how-sure"),
+        "" if south else fold("What cushions, half closures, diverters and short lanes look like", REPORT_KIT.rstrip(), "toolkit"),
+        extra("sources", "Sources"),
+    ])
     link = lambda x, text, side: f'<a href="../{x["href"]}" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline {side}">{text}</a>'
+    photo = '              <button type="button" id="photo" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Aerial photo</button>\n' if south else ""
     return f"""  <div class="bg-[var(--card)] border-b border-[var(--border)]">
     <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
       <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All {n} bikeways</a>
@@ -1883,16 +1519,24 @@ def route_report(r: dict, plan: dict | None, before: dict, after: dict, n: int) 
   <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
-        <div class="text-[15px] font-semibold" style="color:var(--success)">{meta}</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">{esc(title)}</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">{esc(lead)}</p>
+        <div class="text-[15px] font-semibold" style="color:var(--success)">{esc(w["name"])} Neighborhood Bikeway &middot; {esc(w["limits"])} ({esc(w["hoods"])})</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">{esc(w["headline"])}</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">{esc(w["summary"])}</p>
       </div>
 {banner}
-{mid}
+{REPORT_TOOL.replace("@@PHOTO@@", photo)}{start}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
-{notes}      </div>
+{section("Where treatments go", w["closures"])}{section("Know before building", w["know"])}      </div>
 
-{tail}
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+{facts}
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">{esc(price)}</p>
+      </div>
+
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+{folds}      </div>
     </section>
 
     <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
@@ -1917,7 +1561,7 @@ def main() -> None:
     build_spending_plan()
     build_neighborhood_bikeways()
     verify_inline_js(DOCS / "spending-plan.html")
-    pages = [DOCS / "neighborhood-bikeways.html", *sorted((DOCS / "bikeways").glob("*.html"))]
+    pages = [DOCS / "neighborhood-bikeways.html", DOCS / "south-5th/index.html", *sorted((DOCS / "bikeways").glob("*.html"))]
     for page in pages:
         verify_inline_js(page)
     print(f"[Build] Inline JS syntax verified cleanly for {len(pages) + 1} pages.")

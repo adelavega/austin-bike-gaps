@@ -4,7 +4,6 @@ order,name,listed,keeps_beside_protected_lanes,passes,busy_blocks_without_a_way_
 3,Tisdale to Grover,False,0.5,False,,[]
 4,Bluebonnet and Clawson,True,1.19,True,"Banister Lane (4,900 cars, 920 ft)","[{""street"": ""Del Curto Road"", ""feet"": 460, ""cars"": 3100, ""level"": 2, ""paint"": false, ""bigger_street"": ""South Lamar Boulevard"", ""bigger_street_feet"": 900, ""way_round"": true}, {""street"": ""Banister Lane"", ""feet"": 920, ""cars"": 4900, ""level"": 3, ""paint"": false, ""bigger_street"": ""Menchaca Road"", ""bigger_street_feet"": 2800, ""way_round"": false}]"
 5,East 2nd,True,1.1,True,,[]
-6,East 5th,True,1.03,True,,[]
 7,Live Oak and Wilson,True,0.67,True,,[]
 8,Monroe,True,0.87,True,,[]
 9,Medical Parkway to Woodrow,True,0.87,True,,"[{""street"": ""Medical Parkway"", ""feet"": 4120, ""cars"": 5800, ""level"": 3, ""paint"": true, ""bigger_street"": ""Burnet Road"", ""bigger_street_feet"": 600, ""way_round"": true}]"

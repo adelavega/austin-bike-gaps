@@ -1,6 +1,6 @@
-"""What was tried on each of the five streets, from easy fixes to car filters, and the numbers for each.
+"""What was tried on each bikeway, from easy fixes to car filters, and the numbers for each.
 
-    python -m atx_bike.greenways.area_options grover          # every option, both traffic cases, about 20 seconds
+    python -m atx_bike.greenways.area_options grover          # every option, both traffic cases, 20 seconds to 2 minutes
     python -m atx_bike.greenways.area_options grover stress   # the pick again, with other driver habits
 
 Places are written with street names. ("half", street, cross, "N") is a half closure: cars may not drive into the street at that
@@ -25,14 +25,20 @@ C, G, W = "clawson", "grover", "wilson"
 SOUTH = [("Banister Lane", None, None, "protected"), ("Saint Elmo Circle", None, None, "path"), ("Saint Elmo Road West", None, None, "path"),
          ("West Saint Elmo Road", None, None, "path"), ("Vinson Drive", "West Saint Elmo Road", "Philco Drive", "path")]
 # Built already, by the City's project list, but missing or out of date on its bikeway map: protected lanes on Bluebonnet, Southridge (June 2024) and
-# Banister north of Ben White (January 2023), and a path along Vinson (project 1231, January 2025)
+# Banister north of Ben White (January 2023), a path along Vinson (project 1231, January 2025),
+# lanes on Woodrow north of Koenig (project 1836, fall 2026), and a two-way lane on Bull Creek from 45th to Hancock (project 1643, 2024)
 THERE = {
     C: [("Bluebonnet Lane", None, None, "protected"), ("Southridge Drive", None, None, "protected"), ("Banister Lane", "Southridge Drive", "West Ben White Boulevard", "protected"), ("Vinson Drive", "Philco Drive", "Emerald Forest Drive", "path")],
+    "medical": [("Woodrow Avenue", "Morrow Street", "West Koenig Lane", "protected")],
+    "nwhills": [("Bull Creek Road", "Perry Lane", "West 45th Street", "protected")],
 }
 PATH_BUILT = {C: 504}  # feet of the Vinson path that already run north of Philco Drive, inside a block we count as missing
 TOP = [("Del Curto Road", "Bluebonnet Lane", "Cinnamon Path", "protected")]
 CASEY = [("half", "Mount Vernon Drive", "Saint Elmo Circle", "N")]
 MORROW = [("Morrow Street", None, None, "protected")]
+HILL = [("Ranch Road 2222", None, None, "path")]
+GLEN = ["West 34th Street", "Glenview Avenue", "Mohle Drive", "Harris Boulevard", "Northwood Road", "Oakhurst Avenue", "Westover Road", "Wooldridge Drive"]
+WOODROW = [("Woodrow Avenue", "West Koenig Lane", "West 49th Street", "protected"), ("West 49th Street", "Woodrow Avenue", "Burnet Road", "protected")]
 OPTIONS = {
     C: {
         "calm": dict(name="Cushions", lanes=SOUTH),
@@ -65,6 +71,30 @@ OPTIONS = {
         "closure": dict(name="Cushions and one full filter", close=[("full", "Lunar Drive", "Cloudview Drive", "Wishing Well Drive")]),
         "lane": dict(name="A protected lane on Lunar", lanes=[("Lunar Drive", None, None, "protected")]),
     },
+    "east2nd": {
+        "calm": dict(name="Cushions", pick=True),
+        "one": dict(name="Cushions and one half closure", close=[("half", "East 2nd Street", "Chalmers Avenue", "S")]),
+        "closure": dict(name="Cushions and one full filter", close=[("full", "East 2nd Street", "Chalmers Avenue", "Salina Street")]),
+        "lane": dict(name="A protected lane east of Comal", lanes=[("East 2nd Street", "Comal Street", None, "protected")]),
+    },
+    "monroe": {
+        "calm": dict(name="Cushions", pick=True),
+        "one": dict(name="Cushions and one half closure", close=[("half", "East Monroe Street", "South Congress Avenue", "S")]),
+        "closure": dict(name="Cushions and one full filter", close=[("full", "East Monroe Street", "Newning Avenue", "East Side Drive")]),
+    },
+    # no closures on Hancock, Jefferson, Medical Parkway or Woodrow: drivers there have no bigger street close by
+    "nwhills": {
+        "calm": dict(name="Cushions, as drawn", lanes=HILL, beacons=1),
+        "shift": dict(name="Cushions, and move over to Glenview and Wooldridge", lanes=HILL + [("Harris Boulevard", None, None, "protected")], beacons=1, via=("West 34th Street", "Wooldridge Drive", GLEN), pick=True),
+        "closure": dict(name="Glenview, then one half closure on Harris", lanes=HILL, beacons=1, via=("West 34th Street", "West 30th Street", ["West 34th Street", "Glenview Avenue", "West 30th Street"]), close=[("half", "Harris Boulevard", "Westover Road", "S")]),
+        "full": dict(name="The same, with lanes or a path in place of paint", beacons=1, via=("West 34th Street", "Wooldridge Drive", GLEN),
+                     lanes=HILL + [(x, None, None, "protected") for x in ("Harris Boulevard", "Parkcrest Drive", "Balcones Drive", "Bull Creek Road", "Jefferson Street")] + [("Hancock Drive", "Balcones Drive", "Valley Oak Drive", "path")]),
+    },
+    "medical": {
+        "calm": dict(name="Cushions"),
+        "lane": dict(name="Cushions, and a protected lane on Woodrow", lanes=WOODROW, pick=True),
+        "full": dict(name="The same, with a path along Medical Parkway", lanes=WOODROW + [("Medical Parkway", "West 44th Street", "West 38th Street", "path")]),  # 30 feet wide: no room for a protected lane
+    },
 }
 
 
@@ -77,6 +107,9 @@ class Way:
         self.now = np.array([{"climb": "", "buffered": "protected"}.get(x, x) for x in m.lane[route.seg]], dtype=object)
         for x in there:
             self.now[self.span(*x[:3])] = x[3]
+        # big streets with no lane are not streets to share: a few steps where a side street does not line up are part of the crossing, and more is a gap
+        big = (self.now == "") & (m.rank[route.seg] >= 4)
+        self.now[big] = np.where(self.ft[big] < 100, "crossing", "gap")
         # a piece with no lane of its own, between two that have one, is a turn pocket or the middle of a crossing
         for i in range(1, len(self.now) - 1):
             if self.ft[i] < 150 and self.now[i] == "" and self.now[i - 1] and self.now[i + 1]:
@@ -184,7 +217,7 @@ def side(m, R, v0, v):
 
 def grade(v, kind, share, ft):
     """How a route does against the daily limits, by feet."""
-    over = (share & (v > SHARE)) | ((kind == "lane") & (v > PAINT))
+    over = (share & (v > SHARE)) | ((kind == "lane") & (v > PAINT)) | (kind == "gap")
     return dict(mean=round(float(np.average(v[share], weights=ft[share]))) if share.any() else 0, max=round(float(v[share].max())) if share.any() else 0, share_mi=round(float(ft[share].sum() / 5280), 2),
                 over_mi=round(float(ft[share & (v > SHARE)].sum() / 5280), 2), paint_mi=round(float(ft[(kind == "lane") & (v > PAINT)].sum() / 5280), 2), over1500_mi=round(float(ft[share & (v > 1500)].sum() / 5280), 2), rush_mi=round(float(ft[share & (v > RUSH)].sum() / 5280), 2),
                 fine=round(float(1 - ft[over].sum() / ft.sum()), 3), miles=round(float(ft.sum() / 5280), 2))

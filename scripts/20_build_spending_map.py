@@ -16,8 +16,8 @@ Outputs:
   - docs/spending-map/streets.js      detailed streets in 3 km tiles, loaded after the page is up
   - docs/map.html                     the ``SPEND_STATUS`` line: gap -> where it stands
   - docs/data/gap_status.csv
-  - research/greenways/route_parts.geojson   new and existing parts, street names and crossings for each bikeway's page
-                                             (read by scripts/19_build_spending_and_bikeways.py)
+  - research/greenways/route_parts.geojson   new and existing parts, street names and crossings of each bikeway
+                                             (atx_bike.greenways.area_page reads the crossings)
 
 The page itself is docs/index.html, with docs/spending-map/map.js and map.css. They are edited by hand.
 """
@@ -215,7 +215,7 @@ def projects(P, geo) -> list[dict]:
 
 
 def route_pages(P, geo) -> None:
-    """For the page of each bikeway: which part is new, which is there already, street names and new crossings."""
+    """For the block-by-block models: which part is new, which is there already, street names and new crossings."""
     routes = gpd.read_file(RESEARCH / "greenways/routes.geojson").set_index("name")
     links = gpd.read_parquet(CFG.outputs_dir / "greenways" / "links.parquet").to_crs(CFG.metric_crs).set_index("link_id")
     metric = routes.geometry.to_crs(CFG.metric_crs)

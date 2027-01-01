@@ -104,9 +104,9 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | File | Scope |
 |---|---|
 | [`one_list.md`](one_list.md), `one_list.csv`, `one_list_added.csv` | Combined priority ranking of protected lanes and Neighborhood Bikeways by impact per dollar, plus five strategic extensions |
-| [`greenways/README.md`](greenways/README.md) | Citywide evaluation of 10 Neighborhood Bikeway corridors and comparison with protected lanes |
+| [`greenways/README.md`](greenways/README.md) | Citywide evaluation of 9 Neighborhood Bikeway corridors and comparison with protected lanes |
 | [`greenways/south_5th.md`](greenways/south_5th.md) | Block-by-block traffic model and diverter plan for South 5th Street (Barton Springs Rd to Banister Ln) |
-| [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for Clawson, Live Oak & Wilson, Woodhue, and Lunar, plus the dropped Grover plan |
+| [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for the other eight Neighborhood Bikeways, plus the dropped Grover plan |
 | `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
 | `high_cost_projects.csv` | Left-out projects with a big impact that only their price keeps off the list (`python -m atx_bike.greenways.gaps big`) |
 | `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |

@@ -8,7 +8,7 @@
   const PLANS = NB_DATA.plans;
 
   // Older links such as #grover go to that street's own page
-  const old = ROUTES.find((r) => r.detail && "#" + r.detail === location.hash.toLowerCase());
+  const old = ROUTES.find((r) => "#" + r.detail === location.hash.toLowerCase());
   if (old) { location.replace(old.href); return; }
   if (location.hash.toLowerCase() === "#grover") { location.replace("bikeways/tisdale-to-grover.html"); return; }
 
@@ -59,9 +59,7 @@
   }
 
   function routeColor(r) {
-    if (r.detail === "south5th") return "#0072b2";
-    if (r.detail) return "#009e73";
-    return "#e69f00";
+    return r.detail === "south5th" ? "#0072b2" : "#009e73";
   }
 
   function drawCityMap() {
@@ -184,12 +182,8 @@
 
   function renderDetail() {
     const r = ROUTES.find((x) => x.order === selectedOrder) || ROUTES[0];
-    const badge = r.detail === "south5th"
-      ? `<span class="inline-block px-2 py-0.5 rounded text-[13px] font-semibold text-white" style="background:#0072b2">Full traffic simulator</span>`
-      : r.detail
-      ? `<span class="inline-block px-2 py-0.5 rounded text-[13px] font-semibold text-white" style="background:#009e73">Block-level calming map</span>`
-      : `<span class="inline-block px-2 py-0.5 rounded text-[13px] font-semibold text-[#11161b]" style="background:#e69f00">Citywide priority corridor</span>`;
-    const actionBtn = `<a href="${r.href}" class="inline-flex items-center justify-center w-full min-h-[46px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold text-center hover:opacity-90 nav-tr">${r.detail === "south5th" ? "Open the South 5th plan &amp; simulator" : r.detail ? `Open ${esc(r.name)} interactive report &amp; map` : `Open the ${esc(r.name)} report`} &rarr;</a>`;
+    const badge = r.detail === "south5th" ? `<span class="inline-block px-2 py-0.5 rounded text-[13px] font-semibold text-white" style="background:#0072b2">Start here</span>` : "";
+    const actionBtn = `<a href="${r.href}" class="inline-flex items-center justify-center w-full min-h-[46px] px-4 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[15px] font-semibold text-center hover:opacity-90 nav-tr">Open the ${esc(r.name)} report &rarr;</a>`;
 
     document.getElementById("nbDetail").innerHTML = `
       <div class="space-y-3.5">
@@ -220,7 +214,7 @@
   function renderIndex() {
     document.getElementById("nbIndexBody").innerHTML = ROUTES.map((r) => {
       const on = r.order === selectedOrder;
-      const depth = `<a href="${r.href}" class="inline-flex items-center min-h-[44px] text-[var(--link)] font-semibold hover:underline">${r.detail === "south5th" ? "Plan &amp; simulator" : r.detail ? "Report &amp; map" : "Report"} &rarr;</a>`;
+      const depth = `<a href="${r.href}" class="inline-flex items-center min-h-[44px] text-[var(--link)] font-semibold hover:underline">Report &rarr;</a>`;
       return `
         <tr data-order="${r.order}" class="cursor-pointer nav-tr ${on ? "bg-[var(--accent)]" : "hover:bg-[var(--card)]"}">
           <td class="py-2.5 pl-2 pr-2 tabular-nums font-bold" style="color:${routeColor(r)}">${r.order}</td>
@@ -263,16 +257,16 @@
     const totalMid = PLANS.reduce((s, p) => s + (is15 ? p.over2015[1] : p.over2023[1]), 0);
     const totalPick = PLANS.reduce((s, p) => s + (is15 ? p.over2015[2] : p.over2023[2]), 0);
     document.getElementById("yrCaption").textContent =
-      `Across ${PLANS.length} modeled routes: ${totalToday.toFixed(2)} mi today -> ${totalMid.toFixed(2)} mi starter/cushions -> ${totalPick.toFixed(2)} mi recommended`;
+      `Across all ${PLANS.length} routes: ${totalToday.toFixed(1)} mi today, ${totalMid.toFixed(1)} with the simplest design, ${totalPick.toFixed(1)} with the one we recommend`;
 
     document.getElementById("overChart").innerHTML = PLANS.map((p) => {
       const vals = is15 ? p.over2015 : p.over2023;
-      const max = 2.0;
+      const max = Math.max(...PLANS.flatMap((q) => [...q.over2015, ...q.over2023]));
       return `
         <a href="${p.href}" class="block p-2 rounded hover:bg-[var(--card)] nav-tr">
           <div class="flex flex-wrap items-baseline justify-between gap-2 text-[15px] mb-1">
             <span class="font-semibold text-[var(--foreground)]">${esc(p.name)} <span class="font-normal text-[var(--muted-foreground)]">(${p.miles} mi)</span></span>
-            <span class="tabular-nums text-[13px] text-[var(--muted-foreground)]">Today <strong>${vals[0]} mi</strong> &rarr; ${p.overLabels[1]} <strong>${vals[1]} mi</strong> &rarr; Rec. <strong style="color:var(--success)">${vals[2]} mi</strong></span>
+            <span class="tabular-nums text-[13px] text-[var(--muted-foreground)]">Today <strong>${vals[0]} mi</strong> &rarr; ${esc(p.first)} <strong>${vals[1]} mi</strong> &rarr; Rec. <strong style="color:var(--success)">${vals[2]} mi</strong></span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div class="h-2.5 rounded-[2px] bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div style="width:${Math.min(100, (vals[0] / max) * 100).toFixed(1)}%;background:var(--chart-4)" class="h-full"></div></div>

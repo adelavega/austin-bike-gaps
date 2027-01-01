@@ -8,8 +8,8 @@ The HTML pages under ``docs/`` are tracked directly in git as the canonical temp
   - docs/map.html         — Interactive street-level gap & bypass map
   - docs/ride-roles.html  — Long rides vs. local connectivity analysis
   - docs/dashboard.html   — Searchable segment & corridor-project data tables
-  - docs/spending-plan.html, docs/neighborhood-bikeways.html, docs/bikeways/ — built by script 19
-  - docs/south-5th/       — built by script 18
+  - docs/spending-plan.html, docs/neighborhood-bikeways.html, docs/bikeways/*.html, docs/south-5th/ — built by script 19
+  - docs/bikeways/data/   — traffic data for each bikeway report, built by script 18
   - docs/data/            — Curated downloadable CSV & GeoJSON datasets
 
 Running this script is idempotent and portable (no external artifact directories required):

@@ -1,24 +1,26 @@
-"""Data files for the five-street page: streets, options and curb-level ground for each area.
+"""Data files for the bikeway pages: streets, options and curb-level ground for each area.
 
     python -m atx_bike.greenways.area_page grover     # after area_options grover
-    python -m atx_bike.greenways.area_page page       # copy the hand-written files from five_streets_page/ next to the data
 
 Each map is turned so its route runs as straight up the screen as it can, north end first. Units are feet.
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import geopandas as gpd
 import numpy as np
 import shapely
 
 from atx_bike.greenways.area_model import CASES, HOME, Route, model
+from atx_bike.greenways.area_net import AREAS
 from atx_bike.greenways.area_options import OPTIONS, setup
+from atx_bike.greenways.diverter_net import FT
 from atx_bike.greenways.diverter_page import Frame, curbs, ground, ints, rows
 
 OUT = Path("data/outputs/greenways/five_streets")
+CROSSINGS = {"wilson": ["W Oltorf at Wilson"], "nwhills": ["RM 2222 at Highland Hills Cir", "Balcones at Parkcrest"]}  # in the order of route_parts.geojson
 
 
 def lean(line):
@@ -44,6 +46,15 @@ def corners(m, R):
     return out
 
 
+def marks(area, F):
+    """New big-street crossings on the route: where they are on the page, and a name for each."""
+    g = gpd.read_file("research/greenways/route_parts.geojson").to_crs(FT)
+    g = g[(g["what"] == "crossing") & (g["name"] == AREAS[area]["route"])]
+    names = CROSSINGS.get(area, [])
+    assert len(g) == len(names), f"{area}: {len(g)} crossings on the map, {len(names)} named here"
+    return [[round(q.x), round(q.y), name] for q, name in zip((F.geom(x) for x in g.geometry), names)]
+
+
 def write(area):
     m = model(area)
     s = m.s
@@ -55,9 +66,12 @@ def write(area):
     F = Frame(None, o=base.centroid.coords[0], turn=lean(base))
     routes = {k: setup(m, o)[0] for k, o in OPTIONS[area].items()}
     every = shapely.union_all([line(R) for R in [R0, *routes.values()]])
-    w = F.geom(every.buffer(850))
     P = SimpleNamespace(m=m)
-    g = ground(P, F, w, HOME / area, out)
+    for reach in (850, 700, 600):  # feet of detail on each side; less on the long routes, to keep the file small for phones
+        w = F.geom(every.buffer(reach))
+        g = ground(P, F, w, HOME / area, out)
+        if (out / "ground.json").stat().st_size < 1.2e6:
+            break
     on = sorted({int(b) for R in [R0, *routes.values()] for b in R.blocks} | {x["block"] for k in routes for x in got[k]["spots"] if x["kind"] == "full"})
     cb = curbs(P, F, g[g.k == "r"].geometry, on, w=w, most=56)
     units = np.round(m.z.units.values).astype(int)
@@ -74,7 +88,7 @@ def write(area):
         recs.append(rec)
     rows(out / "streets.json", recs)
     b = F.geom(base).bounds
-    lines = [{"area": area, "turn": round(np.degrees(np.arctan2(-F.R[0, 1], F.R[0, 0]))), "box": [round(v) for v in b], "homes": [int(x) for x in m.homes], "today": {c: got["today"][c]["v"] for c in CASES}}]
+    lines = [{"area": area, "marks": marks(area, F), "turn": round(np.degrees(np.arctan2(-F.R[0, 1], F.R[0, 0]))), "box": [round(v) for v in b], "homes": [int(x) for x in m.homes], "today": {c: got["today"][c]["v"] for c in CASES}}]
     for k, R in routes.items():
         o = got[k]
         rec = {"key": k, **{q: o[q] for q in ("name", "pick", "spots", "plan", "cost", "seg", "fwd", "at", "kind", "now")}, "cross": corners(m, R)}
@@ -85,19 +99,5 @@ def write(area):
     print(area, "turn", lines[0]["turn"], "box", lines[0]["box"], "blocks with curbs", len(cb), "of", len(on))
 
 
-def five():
-    """Miles too busy to share on each street: today, with cushions only, and with the pick."""
-    out = {}
-    for a in OPTIONS:
-        o = json.loads((HOME / a / "options.json").read_text())
-        pick = next(v for v in o.values() if v.get("pick"))
-        out[a] = {"miles": pick["2015"]["grade"]["miles"], "cost": round(sum(pick["cost"].values()), 2), "over": {c: [o["calm"][c]["today"]["over_mi"], o["calm"][c]["grade"]["over_mi"], pick[c]["grade"]["over_mi"]] for c in CASES}}
-    rows(OUT / "five.json", [out])
-
-
 if __name__ == "__main__":
-    if sys.argv[1] == "page":
-        shutil.copytree(Path(__file__).parent / "five_streets_page", OUT, dirs_exist_ok=True)
-        five()
-    else:
-        write(sys.argv[1])
+    write(sys.argv[1])

@@ -1,22 +1,22 @@
 # Combined Spending Plan: Protected Bike Lanes and Neighborhood Bikeways
 
-*Updated December 2026. This analysis ranks the [$40M protected-lane priority list](README.md) and the [10 Neighborhood Bikeways](greenways/README.md) on a single cost-effectiveness scale. All figures measure modeled riding comfort and access rather than observed ridership.*
+*Updated January 2027. This analysis ranks the [$40M protected-lane priority list](README.md) and the [9 Neighborhood Bikeways](greenways/README.md) on a single cost-effectiveness scale. All figures measure modeled riding comfort and access rather than observed ridership.*
 
 ## Core Recommendation
 
-**Prioritize the first $15M of [`one_list.csv`](one_list.csv)**—a mix of **46 targeted protected-lane gap closures** and **3 high-impact Neighborhood Bikeways** (East 5th, South 5th, and Bluebonnet/Clawson).
+**Prioritize the first $15M of [`one_list.csv`](one_list.csv)**—a mix of **43 targeted protected-lane gap closures** and **3 high-impact Neighborhood Bikeways** (South 5th, Bluebonnet/Clawson, and East 2nd).
 
 For $15M, this combined package gives roughly **13,000 additional Austin commuters** a comfortable, direct bike route—outperforming spending **$38.6M on protected lanes alone** (roughly 9,900 commuters on the same metric).
 
 | Cumulative Budget | Total Projects | Protected Lanes | Neighborhood Bikeways | Miles | Comfort Gain Index | New Easy Commuters | Share of ≤ 5 mi Commutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Completed + under construction only | — | — | — | — | — | — | 25.1% |
-| **$5M** | 22 | 21 | 1 | 9 | 14,842 | 8,082 | 31% |
-| **$10M** | 33 | 30 | 3 | 17 | 20,403 | 10,784 | 34% |
-| **$15M (Recommended Phase 1)** | 49 | 46 | 3 | 25 | 24,702 | 12,826 | 35% |
-| **$25M** | 76 | 71 | 5 | 35 | 30,854 | 16,080 | 38% |
-| **$40M** | 99 | 91 | 8 | 57 | 37,110 | 18,655 | 40% |
-| **Full List ($66.2M)** | 160 | 150 | 10 | 90 | 41,593 | 20,470 | 41% |
+| **$5M** | 24 | 24 | 0 | 8 | 14,361 | 7,862 | 31% |
+| **$10M** | 32 | 30 | 2 | 17 | 19,682 | 10,460 | 33% |
+| **$15M (Recommended Phase 1)** | 46 | 43 | 3 | 24 | 24,474 | 12,763 | 35% |
+| **$25M** | 76 | 72 | 4 | 35 | 30,549 | 15,919 | 38% |
+| **$40M** | 100 | 93 | 7 | 58 | 36,894 | 18,568 | 40% |
+| **Full List ($65.8M)** | 159 | 150 | 9 | 90 | 41,111 | 20,275 | 41% |
 
 ### How This Metric Differs from the Bike Plan Evaluation
 
@@ -31,10 +31,10 @@ For $15M, this combined package gives roughly **13,000 additional Austin commute
 
 | Strategy | New Easy Commuters ($15M) | New Easy Commuters ($40M) | Comfort Index ($15M) | Comfort Index ($40M) |
 |---|---:|---:|---:|---:|
-| **Combined Priority Plan (`one_list.csv`)** | **12,800** | **18,700** | **24,702** | **37,110** |
-| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,500 | 13,800 | 21,672 | 29,465 |
+| **Combined Priority Plan (`one_list.csv`)** | **12,800** | **18,600** | **24,474** | **36,894** |
+| Protected lanes + Neighborhood Bikeways merged without new gaps | 10,400 | 13,600 | 21,426 | 29,112 |
 | Protected-lane $40M list in its own order | 6,000 | 9,900 | 14,352 | 22,982 |
-| Neighborhood Bikeways alone | 4,100 | 4,100 *(all 10 = $12.4M)* | 7,776 | 7,776 |
+| Neighborhood Bikeways alone | 3,900 | 3,900 *(all 9 = $12.0M)* | 7,344 | 7,344 |
 
 Two factors drive the improvement:
 1. **Each tool works where it fits best:** Protected lanes close irreplaceable arterial bottlenecks (bridges, highway crossings, short commercial gaps), while Neighborhood Bikeways open long parallel residential corridors at a fraction of arterial construction cost.
@@ -44,24 +44,25 @@ Two factors drive the improvement:
 
 ---
 
-## Where the 10 Neighborhood Bikeways Land
+## Where the 9 Neighborhood Bikeways Land
 
 | Combined Rank | Neighborhood Bikeway | Cumulative Spend | Appears in First $20M Across 6 Sensitivity Tests |
 |---:|---|---:|---:|
-| 19 | East 5th | $4.7M | 6 of 6 |
-| 25 | South 5th | $7.0M | 5 of 6 |
-| 26 | Bluebonnet & Clawson | $8.2M | 6 of 6 |
-| 56 | East 2nd | $17.3M | 4 of 6 |
-| 76 | Woodhue | $24.8M | 3 of 6 |
-| 84 | Live Oak & Wilson | $29.9M | 2 of 6 |
-| 95 | Northwest Hills to Jefferson | $36.9M | 0 of 6 |
-| 97 | Medical Parkway to Woodrow | $37.8M | 2 of 6 |
-| 121 | Merriwood & Lunar | $51.3M | 0 of 6 |
-| 122 | Monroe | $52.5M | 0 of 6 |
+| 25 | South 5th | $6.7M | 5 of 6 |
+| 26 | Bluebonnet & Clawson | $7.8M | 5 of 6 |
+| 42 | East 2nd | $13.9M | 5 of 6 |
+| 75 | Woodhue | $24.4M | 3 of 6 |
+| 83 | Live Oak & Wilson | $29.5M | 2 of 6 |
+| 94 | Northwest Hills to Jefferson | $36.5M | 0 of 6 |
+| 96 | Medical Parkway to Woodrow | $37.4M | 2 of 6 |
+| 120 | Merriwood & Lunar | $50.9M | 0 of 6 |
+| 121 | Monroe | $52.1M | 0 of 6 |
+
+East 5th came off the list in January 2027. It is part of the Lance Armstrong Bikeway, which has its own plans.
 
 South 5th misses the top $20M in only one sensitivity test: if traffic diverters are omitted, it drops to roughly $29M down the list.
 
-Across six sensitivity tests—the baseline model plus variants removing traffic diverters, favoring Neighborhood Bikeways, reducing protected-lane comfort, doubling protected-lane costs, and doubling Neighborhood Bikeway costs—the overall ordering stays highly consistent (Spearman rank correlation 0.90 to 0.97), and **45 projects totaling $10.8M appear in the first $20M under every single scenario**.
+Across six sensitivity tests—the baseline model plus variants removing traffic diverters, favoring Neighborhood Bikeways, reducing protected-lane comfort, doubling protected-lane costs, and doubling Neighborhood Bikeway costs—the overall ordering stays highly consistent (Spearman rank correlation 0.90 to 0.97), and **43 projects totaling $9.3M appear in the first $20M under every single scenario**.
 
 ### Left off for their price alone
 [`high_cost_projects.csv`](high_cost_projects.csv) lists 22 projects that are not on the list but would help at least 100 commuters each, and would make the first $40M if they fit inside the street. They need a separate path behind the curb (about $6M a mile, against about $0.6M for lanes in the street). The landing map shows them with a switch. To find them, the left-out gaps on one street are joined into whole projects and measured together on top of the first $15M (`python -m atx_bike.greenways.gaps big`).
@@ -95,10 +96,10 @@ Spending an additional ~$10M–$17M to finish a continuous network inside a sing
 | Govalle | $14.2M | 63% → 87% | 800 | 3,600 |
 | Northwest | $12.1M | 27% → 80% | 700 | 3,400 |
 
-*(Citywide figures estimated on a 15% trip sample. Hyde Park to Mueller lifts commuter counts strongly, though everyday non-commute trips gain slightly less than continuing down the citywide list.)*
+*(Citywide figures estimated on a 15% trip sample, with the December 2026 list, before East 5th came off. Hyde Park to Mueller lifts commuter counts strongly, though everyday non-commute trips gain slightly less than continuing down the citywide list.)*
 
 ### 2. Pilot Traffic Diverters on South 5th First
-Targeted traffic diverters (~$0.1M–$0.3M) deliver roughly 40% of the South 5th corridor's total benefit (~590 commuters) before full corridor reconstruction. Detailed block-by-block plans are available in [`greenways/south_5th.md`](greenways/south_5th.md) (recommending seven half closures, or a three-closure starter trial) and [`greenways/five_streets.md`](greenways/five_streets.md) (where speed cushions should come first on five other corridors).
+Targeted traffic diverters (~$0.1M–$0.3M) deliver roughly 40% of the South 5th corridor's total benefit (~590 commuters) before full corridor reconstruction. Detailed block-by-block plans are available in [`greenways/south_5th.md`](greenways/south_5th.md) (recommending seven half closures, or a three-closure starter trial) and [`greenways/five_streets.md`](greenways/five_streets.md) (where speed cushions should come first on the other eight corridors).
 
 ### 3. Coordinate Bike Lanes with Scheduled Street Repaving
 City resurfacing schedules for FY 2025–2027 cover roughly **30 miles** of high-stress Bike Plan streets that currently lack protected lanes. The FY 2027 paving plan (subject to change) overlaps major listed stretches of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Federal Highway Administration (FHWA) case studies indicate that installing bike facilities during scheduled resurfacing can cut standalone installation costs dramatically.
@@ -126,15 +127,16 @@ Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st 
 ## Ranking Method & Key Limitations
 
 ### How the Combined Order Was Built
-1. **Backward elimination (preserving linked pairs):** Start with all 160 candidate projects built, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
+1. **Backward elimination (preserving linked pairs):** Start with all 159 candidate projects built, then iteratively drop whichever project reduces comfort gain per dollar the least. The last projects remaining rank first—preserving complementary pairs that only unlock trips when built together.
 2. **Local sequence refinement:** Re-order adjacent complementary projects on a 25% trip sample so paired links appear consecutively.
 3. **Full-sample scoring:** Score every project sequentially across all trips. Contiguous stretches of the same street are combined into single projects (141 segments from the $40M list plus 35 newly added segments form 150 protected-lane projects), and shared crossings or streets are budgeted only once.
 
 ### Limitations
 - **Field verification needed:** All 35 newly added segments and the top 18 projects were checked against City records (none shows a completed protected lane), but none has been walked or inspected in the field.
 - **Short gap sensitivity:** Several top-ranked items are gaps of a few hundred feet; if underlying map tags are inaccurate at one of those spots, its rank will shift.
-- **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail for South 5th and five additional corridors).
+- **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail, one route at a time, for all nine corridors).
 - **Planning-level costs:** Budgets reflect typical per-mile planning rates rather than project-specific engineering estimates.
+- **One route priced low:** Medical Parkway to Woodrow is scored as if Woodrow south of Koenig already had painted lanes, as our citywide data says. The City's bikeway map shows none there. The 0.9 miles of protected lane it needs would add about $0.65M.
 - **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview.
 
 To rebuild the combined ranking from local pipeline data, follow the commands documented at the top of `src/atx_bike/greenways/together.py`.

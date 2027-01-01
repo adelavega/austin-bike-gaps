@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Merriwood and Lunar Neighborhood Bikeway: S Congress Ave at Ainsworth St to W Dittmar Rd. Map, costs and what to build." />
-  <title>Austin Bike Gaps: Merriwood and Lunar Neighborhood Bikeway</title>
+  <meta name="description" content="Merriwood &amp; Lunar Neighborhood Bikeway: South Congress to West Dittmar Rd. Cars a day block by block, designs compared, costs and what to build." />
+  <title>Austin Bike Gaps: Merriwood &amp; Lunar Neighborhood Bikeway</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -138,61 +138,84 @@
     </div>
   </header>
 
+  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
   <div class="bg-[var(--card)] border-b border-[var(--border)]">
     <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
-      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 10 bikeways</a>
-      <span class="text-[var(--muted-foreground)]">Route 10 of 10</span>
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 9 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 9 of 9</span>
     </div>
   </div>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
-        <div class="text-[15px] font-semibold" style="color:var(--success)">Merriwood & Lunar Neighborhood Bikeway &middot; 1.8 miles &middot; South Congress to West Dittmar Rd (South Congress, Dittmar)</div>
+        <div class="text-[15px] font-semibold" style="color:var(--success)">Merriwood &amp; Lunar Neighborhood Bikeway &middot; South Congress to West Dittmar Rd (South Congress, Dittmar)</div>
         <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Already calm north of William Cannon—speed cushions alone may finish the job</h1>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon tops 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).</p>
       </div>
 
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div id="corOptBar" class="flex flex-wrap items-center gap-1.5 text-[15px]" role="group" aria-label="Select calming option"></div>
-        <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[13px] shrink-0 self-start md:self-auto" role="group" aria-label="Traffic count baseline">
-          <button type="button" data-yr="2015" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2015 City counts</button>
-          <button type="button" data-yr="2023" class="yr-btn px-3 min-h-[44px] font-medium nav-tr">2023 TxDOT est.</button>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-          <canvas id="corMap" class="w-full block" style="height:min(118vw,520px);touch-action:pan-y" role="img" aria-label="Zoomed interactive street map for selected Neighborhood Bikeway"></canvas>
-          <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)]/95 overflow-hidden shadow-sm text-sm">
-            <button type="button" id="corZin" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
-            <button type="button" id="corZout" class="w-11 h-11 hover:bg-[var(--card)] font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
-            <button type="button" id="corZfit" class="w-11 h-11 hover:bg-[var(--card)] text-[13px] font-semibold" title="Reset view" aria-label="Reset map view">&#8634;</button>
+      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
           </div>
-          <div id="corPinCard" class="hidden absolute left-3 right-14 bottom-3 sm:max-w-md rounded-md border border-[var(--border)] bg-[var(--background)]/95 backdrop-blur px-3.5 py-2.5 text-[15px] shadow-md"></div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--muted-foreground)]">
-          <span class="font-semibold text-[var(--foreground)]">Map key:</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#009e73"></span>Calm shared street (&le; 2,000 cars/day)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#e69f00"></span>Tight / needs 20 mph calming</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#c2410c"></span>Over 2,000 cars/day</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-1.5 rounded inline-block" style="background:#0072b2"></span>Short protected bike lane</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:#e2551f"></span>Half closure</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#991b1b"></span>Full diverter</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[2px] inline-block" style="background:#0072b2"></span>Crossing beacon</span>
-          <span class="ml-auto italic">Tap any corner marker to inspect</span>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
         </div>
-      </div>
-
-      <div id="corStats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]"></div>
-
-      <div class="space-y-4 pt-6 border-t border-[var(--border)]">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-lg font-bold tracking-[-0.015em]">All options compared</h3>
-          <span class="text-[13px] text-[var(--muted-foreground)]">Tap any plan to preview it on the map above &middot; dashed line = NACTO 2,000 cars/day limit</span>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
         </div>
-        <div id="corCompare" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
 
@@ -212,7 +235,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-[var(--border)]">
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
           <div class="text-2xl font-extrabold tabular-nums mt-0.5">1.8 mi</div>
@@ -220,7 +244,7 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.3M</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$1.30M</div>
           <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
         </div>
         <div>
@@ -230,40 +254,84 @@
         </div>
         <div>
           <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
-          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#121</div>
-          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">After the first $40M. <a href="../index.html#p121" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#120</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">After the first $40M. <a href="../index.html#p120" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
         </div>
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price speed cushions at what Austin recently paid for them, well under the City&#x27;s planning price used on the spending list.</p>
       </div>
-      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The options above use what Austin recently paid for speed cushions, so they cost less than the City's planning price used on the spending list.</p>
-      <details class="border border-[var(--border)] rounded-md bg-[var(--card)]/40">
-        <summary class="px-5 py-3.5 flex items-center justify-between gap-3 text-sm font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
-          <span>Traffic-calming toolkit: what speed cushions, half closures, full diverters, and short lanes look like</span>
-          <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
-        </summary>
-        <div class="px-5 pb-5 pt-3 border-t border-[var(--border)] bg-[var(--background)] rounded-b-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+        <details id="designs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>All four designs compared</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>
+            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>
+          </div>
+        </details>
+        <details id="more-cars" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Which streets get more cars</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="gains" class="space-y-3"></div>
+          </div>
+        </details>
+        <details id="blocks-table" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Every block in numbers</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="blocks" class="overflow-x-auto text-[15px]"></div>
+          </div>
+        </details>
+        <details id="how-sure" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How sure we are</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in four of five runs. In the other, where drivers mind local streets less, 0.4 miles stayed over 2,000 cars a day.</p>
+            <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
+          </div>
+        </details>
+        <details id="toolkit" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>What cushions, half closures, diverters and short lanes look like</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Half closure</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
           </div>
           <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
             <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
             <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
-            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Grover or Del Curto) without diverting cars onto side streets.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Del Curto) without diverting cars onto side streets.</p>
           </div>
         </div>
-      </details>
-
+          </div>
+        </details>
+      </div>
     </section>
 
     <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
@@ -286,9 +354,9 @@
   </main>
 
   <script>
-const NB = {"key":"lunar","plan":{"key":"lunar","short":"Merriwood & Lunar","name":"Merriwood & Lunar","badge":"1.8 mi \u00b7 0\u20131 closure","limits":"South Congress to West Dittmar Rd","hoods":"South Congress, Dittmar","miles":1.8,"over2015":[0.8,0.1,0.0],"over2023":[0.0,0.0,0.0],"overLabels":["Today","Speed cushions only","1 half closure"],"headline":"Already calm north of William Cannon\u2014speed cushions alone may finish the job","summary":"Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon tops 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).","defaultOpt":2,"options":[{"btn":"Today","name":"Today (baseline)","avg":"1,600","avgN":1600,"max":"3,180","maxN":3180,"over15":"0.8 mi","over23":"0 mi","gain":"None","drive":"0 s","cost":"\u2014","pick":false,"zones":{"north":"calm","south":"high"},"desc":"Quiet north of William Cannon; Lunar Drive carries 2,100\u20133,200 cars/day in 2015 counts."},{"btn":"Cushions only","name":"Speed cushions only (great starter step)","avg":"1,170","avgN":1170,"max":"2,290","maxN":2290,"over15":"0.1 mi","over23":"0 mi","gain":"W Dittmar +280","drive":"5 s max","cost":"$0.4M","pick":false,"zones":{"north":"calm","south":"med"},"desc":"Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts."},{"btn":"1 half closure","name":"Recommended: Cushions + 1 half closure on Lunar","avg":"910","avgN":910,"max":"1,620","maxN":1620,"over15":"0 mi","over23":"0 mi","gain":"W Dittmar +570, Meadow Lea +270","drive":"12 s max","cost":"$0.4M","pick":true,"zones":{"north":"calm","south":"calm"},"desc":"Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests."},{"btn":"Full diverter","name":"One full traffic diverter on Lunar","avg":"750","avgN":750,"max":"1,220","maxN":1220,"over15":"0 mi","over23":"0 mi","gain":"W Dittmar +570, Meadow Lea +500","drive":"30 s max","cost":"$0.4M","pick":false,"zones":{"north":"calm","south":"calm"},"desc":"Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},{"btn":"Protected lane","name":"Protected lane on Lunar + cushions north","avg":"860","avgN":860,"max":"1,790","maxN":1790,"over15":"0 mi","over23":"0 mi","gain":"None","drive":"5 s max","cost":"$0.8M","pick":false,"zones":{"north":"calm","south":"lane"},"desc":"No traffic diverters and works at any volume, at roughly double the cost and with curb parking removal on Lunar."}],"closures":["Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon) \u2014 add only if post-cushion traffic counts stay above 2,000 cars/day."],"know":["Held under 2,000 cars/day in four of five route-choice sensitivity tests.","The City lists painted bike lanes on Merriwood & Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar's 2015 peak."],"href":"bikeways/merriwood-and-lunar.html"},"map":{"grid":{"bbox":[737,484,894,704],"s1":[[738,643,724,621],[737,515,732,506,724,508],[739,662,735,664,727,648],[737,551,731,552],[739,662,731,646],[737,587,732,588],[737,515,732,515],[739,537,733,535],[737,624,734,626],[738,545,734,545],[743,612,739,614,734,604],[737,602,734,604],[743,660,734,645],[738,643,734,645],[742,515,735,499],[737,624,736,621],[746,616,736,621],[740,634,736,628],[742,515,737,515],[743,599,737,602],[748,620,737,624],[744,545,738,545],[738,545,739,537],[746,638,738,643],[744,545,739,537],[743,612,739,605],[743,603,739,605],[743,660,739,662],[745,656,739,645],[743,643,739,645],[747,675,741,666],[743,677,738,668,741,666],[741,666,745,663],[746,514,742,515],[746,658,743,660],[743,599,743,593],[749,596,743,599],[757,600,745,606,743,603],[755,596,743,603],[749,596,743,593],[745,646,743,643],[758,634,743,643],[760,672,747,680,743,677],[747,675,743,677],[746,616,743,612],[759,603,743,612],[750,673,745,663],[745,663,748,662],[747,651,745,646],[774,630,745,646],[749,654,745,656],[762,629,746,638],[748,620,746,616],[758,608,746,616],[748,662,746,658],[750,673,747,675],[749,654,747,651],[776,635,747,651],[752,533,747,526],[747,526,740,528,752,533],[756,521,747,526],[749,624,748,620],[758,608,761,613,748,620],[758,678,748,684],[754,671,748,662],[753,593,749,596],[751,658,749,654],[763,647,749,654],[755,693,750,687],[754,671,750,673],[753,496,751,482],[753,662,751,658],[764,651,751,658],[755,518,752,517],[755,693,753,685],[759,681,753,685],[761,531,753,536],[755,666,753,662],[767,655,753,662],[758,669,754,671],[760,700,755,693],[755,518,757,514],[758,669,755,666],[768,658,755,666],[759,521,756,521],[757,514,758,509],[760,672,758,669],[783,653,758,669],[766,509,758,509],[759,574,759,570],[764,680,759,681],[760,525,759,521],[759,521,762,516],[770,520,759,521],[761,531,760,525],[764,680,760,672],[764,670,760,672],[775,528,761,531],[762,595,758,577,763,578],[765,593,762,595],[773,603,762,609],[767,627,762,629],[766,574,762,574],[763,578,762,574],[762,574,762,570],[762,516,766,509],[765,593,763,578],[775,606,764,612],[771,689,764,680],[773,684,764,670],[769,668,764,670],[771,599,765,602],[769,591,765,593],[770,509,766,509],[771,624,767,627],[774,652,771,654,767,645],[770,540,768,536],[776,681,769,668],[786,660,769,668],[776,518,770,509],[774,543,770,540],[774,543,770,544,770,540],[772,704,771,698],[777,695,771,698],[773,603,771,599],[771,599,771,595],[771,710,762,707,772,704],[771,710,772,704],[771,558,776,551],[777,626,773,628],[773,684,774,689],[776,681,773,684],[775,606,773,603],[773,519,775,523],[776,551,774,543],[774,689,776,692],[781,649,776,644,774,652],[778,651,774,652],[775,566,776,572],[779,558,775,566],[775,566,779,564],[784,533,775,523],[775,523,775,528],[779,533,775,528],[775,586,775,581],[775,581,781,575],[776,591,775,586],[781,584,775,586],[780,604,775,606],[784,512,776,518],[776,711,779,700,786,698],[787,585,776,591],[781,678,776,681],[778,673,782,668,776,669],[784,632,777,626],[780,624,777,626],[781,649,778,651],[779,564,779,558],[785,550,779,558],[781,496,780,486],[783,630,780,624],[784,622,780,624],[784,512,781,508],[788,691,781,693],[791,644,781,649],[781,496,785,496,784,485],[782,503,782,499],[782,503,775,504,774,500,782,499],[782,505,789,515,784,512],[786,660,783,653],[787,651,783,653],[783,630,784,622],[783,681,786,677],[788,620,784,622],[791,644,784,632],[786,575,785,550],[785,550,786,544],[794,550,785,550],[786,677,787,672],[795,703,786,708],[790,666,786,660],[791,657,786,660],[791,584,786,575],[790,573,786,575],[791,697,787,696],[792,648,787,651],[791,532,788,528],[795,675,790,666],[793,578,790,573],[794,571,790,573],[792,648,791,644],[799,597,791,584],[803,578,791,584],[799,672,791,657],[793,652,791,657],[804,686,791,697],[791,697,798,695],[795,675,791,676],[796,565,792,568],[799,657,793,652],[794,648,793,652],[794,550,794,544],[794,544,796,535],[799,543,794,544],[796,565,794,550],[800,563,799,550,794,550],[807,648,794,648],[798,681,795,675],[795,600,799,597],[800,563,796,565],[797,576,801,574],[799,597,798,585],[799,699,798,695],[801,660,799,657],[803,679,799,672],[815,636,800,642],[803,561,800,563],[804,686,800,680],[802,567,801,574],[801,574,804,572],[801,694,804,686],[812,691,801,694],[804,572,802,567],[805,565,802,567],[805,542,802,543],[802,543,805,542],[805,565,803,561],[807,559,803,561],[809,588,803,578],[807,576,803,578],[803,627,804,617],[819,704,814,701,804,708],[809,624,804,617],[804,572,805,565],[809,588,805,591],[812,542,807,542],[819,704,807,711],[814,665,807,648],[807,648,806,644,821,639],[811,646,807,648],[813,586,807,576],[821,568,807,576],[819,559,808,565],[817,596,809,588],[813,586,809,588],[814,665,810,666],[818,664,811,646],[815,645,811,646],[816,691,812,691],[816,615,812,602],[815,602,812,602],[816,615,812,619],[815,636,813,633],[813,633,810,628,826,615],[818,554,813,556],[816,583,813,586],[818,664,814,665],[820,635,815,636],[823,664,815,645],[820,644,815,645],[820,613,815,602],[820,600,815,602],[828,689,816,691],[820,613,816,615],[816,583,814,577,823,573],[824,580,816,583],[822,625,818,627],[823,664,818,664],[820,709,819,704],[828,700,819,704],[831,680,819,684],[827,662,820,644],[824,643,820,644],[824,612,820,613],[824,612,820,600],[824,598,820,600],[831,680,820,689],[826,643,822,625],[826,623,822,625],[824,598,822,593],[827,662,823,664],[828,611,824,598],[830,660,824,643],[828,611,824,612],[827,627,826,623],[831,622,826,623],[830,660,827,662],[834,641,827,627],[830,643,827,627],[832,675,827,668],[830,648,828,643],[840,702,828,689],[835,687,828,689],[831,652,830,648],[830,648,834,641],[834,641,830,643],[834,658,830,660],[833,657,831,652],[844,647,831,652],[836,681,832,675],[839,670,832,675],[835,687,833,682],[844,651,833,657],[839,670,835,663],[843,676,836,681],[842,686,837,687],[843,676,839,670],[849,663,839,670],[844,702,840,702],[840,706,840,702],[858,704,840,706],[858,704,856,711,840,711],[844,702,842,686],[846,681,843,676],[843,676,857,667],[848,702,844,702],[848,697,845,685],[856,678,845,685],[857,667,848,660],[848,697,854,701],[848,702,848,697],[854,701,848,702],[866,616,852,612],[854,701,858,704],[862,690,865,684,857,667],[872,523,877,521],[873,660,877,663,881,656],[874,669,870,662,873,660],[873,660,881,656],[874,492,883,491],[874,528,878,528],[874,533,878,528],[879,679,874,669],[874,669,879,667],[878,528,877,521],[877,521,884,519],[879,667,881,672,885,668],[879,667,885,664],[879,683,879,679],[880,689,874,684,879,679],[879,679,891,672],[879,687,879,683],[879,683,893,676],[879,687,895,680],[880,560,885,559,885,551,897,546],[880,691,888,690],[881,700,880,696],[880,696,884,695],[882,705,881,700],[881,700,890,697],[881,656,886,654],[883,491,883,486],[883,491,889,488],[884,540,884,536],[884,540,885,545,894,540],[884,540,892,537],[884,524,884,519],[885,531,884,524],[885,668,885,664],[885,668,890,668],[885,510,890,509],[885,664,886,654],[885,664,892,663],[886,654,890,651],[892,537,887,529],[887,529,894,525],[890,697,888,690],[888,690,897,683],[889,484,895,478,902,479],[889,488,897,484],[890,509,924,498,925,502],[891,660,890,651],[890,651,898,649,891,660],[890,697,894,695],[893,676,891,672],[891,672,896,670],[894,540,892,537],[892,537,899,532],[896,670,892,663],[892,500,904,491],[893,489,904,491],[895,680,893,676],[897,546,894,540],[894,540,901,536],[894,589,898,590],[897,699,894,695],[894,695,892,691,899,687],[900,554,889,557,899,550]],"s2":[[759,485,758,470,739,440,722,436],[759,485,732,484],[754,584,753,547],[772,584,754,584],[779,638,753,593,754,584],[763,647,756,624],[770,486,759,485],[788,535,762,539],[841,753,837,755,826,734,793,714,787,688,763,647],[779,638,763,647],[788,535,788,528,773,506,770,486],[798,479,770,486],[781,570,772,573],[790,590,776,598],[813,621,779,638],[790,590,781,570],[792,568,781,570],[793,536,788,535],[797,604,790,590],[802,584,790,590],[802,584,792,568],[792,568,793,536],[821,537,793,536],[813,621,802,584],[821,537,809,515],[822,644,813,621],[829,566,838,611,813,621],[826,555,821,537],[829,566,826,555],[826,555,847,544],[829,566,853,555],[837,619,852,612,861,597,863,579],[859,557,878,546],[872,506,901,498],[876,539,907,523],[884,595,894,589,881,570]],"s3":[[648,549,750,548,762,539],[762,539,721,464,724,424],[870,774,774,593,770,553,762,539],[777,486,768,425,780,419],[843,643,798,479],[809,515,826,508],[947,845,911,785,854,675,843,643],[843,643,892,616],[881,570,872,518,879,468,874,411,886,366]],"s4":[[550,735,572,706,688,644,764,622,806,598,866,578],[896,622,820,673,736,713],[866,578,790,446],[870,575,800,446],[896,622,866,578],[957,712,870,575],[870,575,923,556,983,517,1032,446,1085,428]],"s5":[],"built":[[690,733,719,726,787,688],[719,549,749,548,779,533,796,535],[787,688,763,647,756,624],[794,632,779,638],[787,688,793,714,819,730],[787,688,811,677],[796,535,788,534],[794,632,820,616,836,613],[810,678,811,677],[811,677,816,674],[811,677,816,674],[816,674,846,657],[836,516,900,620],[897,622,839,530],[843,643,846,656],[844,658,846,657],[846,657,852,670],[846,657,849,656],[951,862,949,850,926,814,862,690],[877,457,872,518,881,570],[881,570,884,576],[881,570,883,574]],"creeks":[[217,857,271,888,320,872,343,839,372,821,427,823,481,772,534,784,588,762,631,757,670,735,724,753,747,751,777,716,831,695,827,715,861,702,870,686,923,629,912,593,983,531,1012,555,1047,571,1081,580,1104,601,1102,568]]},"segs":[{"zone":"north","pts":[842,647,842,648,841,648,841,648,840,648,840,648,839,648,832,652,831,652,830,648,828,643,827,643,826,643,823,643,822,644,822,643,821,639,820,635,818,628,818,628,816,625,816,625,816,624,815,624,815,623,814,622,813,622,813,621,813,621,813,621,811,619,807,610,807,609,807,609,806,609,806,608,807,608,807,608,807,607,808,605,808,604,808,604,808,603,808,603,808,602,807,601,807,599,806,599,806,598]},{"zone":"south","pts":[806,598,806,598,805,596,805,595,805,595,805,595,805,594,805,594,805,594,805,593,805,593,805,592,805,592,805,591,805,591,805,591,805,590,805,590,805,590,804,589,801,584,801,583,799,580,799,580,799,579,797,576,797,576,797,575,797,575,796,575,796,574,795,574,795,573,795,573,794,571,794,571,792,568,792,568,792,567,790,564,790,563,790,563,790,562,790,562,790,562,789,561,789,550,789,550,789,549,789,543,789,542,790,542,790,541,790,541,790,540,790,540,792,539,792,538,792,538,792,537,792,536,793,536,793,536]}],"labels":[["S Congress Ave",856,643],["Merriwood Dr",830,624],["W William Cannon Dr",781,604],["Lunar Dr",783,576],["W Dittmar Rd",800,530]],"pins":[{"id":"l-wc","name":"Lunar & W William Cannon Dr","kind":"beacon","x":806,"y":598,"opts":[0,1,2,3,4],"detail":"Arterial crossing at William Cannon. Everything north of here (Merriwood & Sunstrip) is already calm enough to share today."},{"id":"l-cv","name":"Lunar & Cloudview Dr (Full diverter)","kind":"full","x":799,"y":580,"opts":[3],"detail":"Full diverter alternative: drops Lunar peak to 1,220 cars/day at the same $0.4M cost, but blocks end-to-end driving on Lunar."},{"id":"l-ww","name":"Lunar & Wishing Well Dr","kind":"half","x":797,"y":576,"opts":[2],"detail":"Recommended half closure: blocks northbound cut-through toward William Cannon (peak 1,620 cars/day). Add only if post-cushion counts stay >2,000."},{"id":"l-lane","name":"Protected bike lane on Lunar Dr","kind":"lane","x":794,"y":559,"opts":[4],"detail":"Protected lane alternative ($0.8M): physical separation south of William Cannon with zero traffic diverters (trades curb parking)."}]}};
+const ROUTE = {"key":"lunar","data":"../bikeways/data/lunar/","today":"Quiet north of William Cannon; Lunar Drive carries 2,100–3,200 cars/day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only (great starter step)","desc":"Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended: Cushions + 1 half closure on Lunar","desc":"Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests.","pick":true,"main":true},{"key":"closure","btn":"Full diverter","name":"One full traffic diverter on Lunar","desc":"Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},{"key":"lane","btn":"Protected lane","name":"Protected lane on Lunar + cushions north","desc":"No traffic diverters and works at any volume, at roughly double the cost and with curb parking removal on Lunar."}]};
   </script>
-  <script src="../bikeways/gestures.js"></script>
+  <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

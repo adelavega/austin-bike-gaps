@@ -1,11 +1,10 @@
 """Data files for the South 5th page: streets, plans, curb-level ground map, aerial tiles and the traffic model.
 
 The page is turned so South 5th runs straight up the screen. Units are feet from Mary Street.
-Run in parts: python -m atx_bike.greenways.diverter_page page|trim|ground|streets|aerial|plans|model
-"page" copies the hand-written files from south_5th_page/ next to the data.
+Run in parts: python -m atx_bike.greenways.diverter_page trim|ground|streets|aerial|plans|model
+scripts/18_build_bikeway_data.py then copies the data to the site.
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -272,9 +271,6 @@ def aerial(P, F, size=1024):
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    if what == "page":
-        shutil.copytree(Path(__file__).parent / "south_5th_page", OUT, dirs_exist_ok=True)
-        sys.exit()
     if what == "trim":
         trim("2015"), trim("recent")
         sys.exit()
