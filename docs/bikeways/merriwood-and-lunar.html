@@ -173,8 +173,8 @@
     <section class="space-y-8">
       <div class="space-y-2.5 max-w-[70ch]">
         <div class="text-[15px] font-semibold" style="color:var(--success)">Merriwood &amp; Lunar Neighborhood Bikeway &middot; South Congress to West Dittmar Rd (South Congress, Dittmar)</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Already calm north of William Cannon—speed cushions alone may finish the job</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon tops 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).</p>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Already calm north of William Cannon; speed cushions alone may finish the job</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today. Only Lunar Drive south of William Cannon tops 2,000 cars a day in 2015 counts (and peaks at 1,750 in 2023 estimates).</p>
       </div>
 
       <div id="plan" class="space-y-6 scroll-mt-28">
@@ -227,14 +227,14 @@
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Where treatments go</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon) — add only if post-cushion traffic counts stay above 2,000 cars/day.</li>
+            <li>Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon), added only if post-cushion traffic counts stay above 2,000 cars a day.</li>
           </ul>
         </div>
         <div class="space-y-2">
           <h2 class="text-lg font-bold">Know before building</h2>
           <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
-            <li>Held under 2,000 cars/day in four of five route-choice sensitivity tests.</li>
-            <li>The City lists painted bike lanes on Merriwood &amp; Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar&#x27;s 2015 peak.</li>
+            <li>Held under 2,000 cars a day in four of five traffic-model tests.</li>
+            <li>The City lists painted bike lanes on Merriwood &amp; Lunar as a potential project. NACTO accepts unbuffered paint only up to 3,000 cars a day, close to Lunar&#x27;s 2015 peak.</li>
           </ul>
         </div>
       </div>
@@ -301,7 +301,7 @@
           </summary>
           <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
-            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in four of five runs. In the other, where drivers mind local streets less, 0.4 miles stayed over 2,000 cars a day.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The recommended plan held in four of five runs. In the other, where drivers are more willing to cut through local streets, 0.4 miles stayed over 2,000 cars a day.</p>
             <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
           </div>
         </details>
@@ -358,7 +358,7 @@
   </main>
 
   <script>
-const ROUTE = {"key":"lunar","data":"../bikeways/data/lunar/","today":"Quiet north of William Cannon; Lunar Drive carries 2,100–3,200 cars/day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only (great starter step)","desc":"Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended: Cushions + 1 half closure on Lunar","desc":"Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests.","pick":true,"main":true},{"key":"closure","btn":"Full diverter","name":"One full traffic diverter on Lunar","desc":"Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},{"key":"lane","btn":"Protected lane","name":"Protected lane on Lunar + cushions north","desc":"No traffic diverters and works at any volume, at roughly double the cost and with curb parking removal on Lunar."}]};
+const ROUTE = {"key":"lunar","data":"../bikeways/data/lunar/","today":"Quiet north of William Cannon; Lunar Drive carries 2,100 to 3,200 cars a day in 2015 counts.","options":[{"key":"calm","btn":"Cushions only","name":"Speed cushions only (good first step)","desc":"Clears the entire route under 2023 estimates and leaves just about 500 feet slightly over under 2015 counts.","main":true},{"key":"one","btn":"1 half closure","name":"Recommended: Cushions + 1 half closure on Lunar","desc":"Blocks northbound cut-through entry past Wishing Well Dr. Holds up well across traffic-model tests.","pick":true,"main":true},{"key":"closure","btn":"Full diverter","name":"One full traffic diverter on Lunar","desc":"Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."},{"key":"lane","btn":"Protected lane","name":"Protected lane on Lunar + cushions north","desc":"No traffic diverters and works at any volume, at roughly double the cost and with curb parking removed on Lunar."}]};
   </script>
   <script src="../bikeways/street-map.js"></script>
   <script src="../bikeways/report.js"></script>

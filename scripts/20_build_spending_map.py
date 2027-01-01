@@ -133,7 +133,10 @@ def off_street(units: pd.DataFrame) -> str:
                 limit = stay * (A.diet_4u if s["nT"] <= 4 and not (s["nC"] or s["med"] or s["one_way"]) else A.diet_other)
                 if room < need:
                     size, kind = r.pavement_width_ft, "width"
-                    say = f"The street is {size:.0f} feet wide. Taking it from {NUMBER[s['nT']]} car lanes to {NUMBER[stay]}{' and a turn lane' if turn else ''} would leave about {room:.0f} feet for bikes, and protected lanes need about {need}. So {path_}"
+                    if stay == s["nT"]:
+                        say = f"The street is {size:.0f} feet wide. Keeping {NUMBER[stay]} car lanes{' and a turn lane' if turn else ''} leaves about {room:.0f} feet for bikes, and protected lanes need about {need}. So {path_}"
+                    else:
+                        say = f"The street is {size:.0f} feet wide. Taking it from {NUMBER[s['nT']]} car lanes to {NUMBER[stay]}{' and a turn lane' if turn else ''} would leave about {room:.0f} feet for bikes, and protected lanes need about {need}. So {path_}"
                 elif cars > limit:
                     say = f"It has no spare width, and about {round(cars, -2 if cars < limit + 1000 else -3):,.0f} cars a day is {'just ' if cars < limit + 2500 else ''}over our limit of {limit:,.0f} for taking out a lane here. So {path_}"
         rows.append((kind, size, r.miles, say))
