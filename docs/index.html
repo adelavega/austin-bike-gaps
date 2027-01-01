@@ -179,6 +179,29 @@
       </div>
     </section>
 
+    <!-- From your door: opens front-door.html at the corner or location the visitor gives. The picture and its two numbers are that page's own example. -->
+    <section id="your-door" aria-labelledby="doorH" class="rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch scroll-mt-20">
+      <div class="lg:col-span-6 p-5 sm:p-8 space-y-4 self-center">
+        <h2 id="doorH" class="text-[1.45rem] font-bold tracking-[-0.02em]">Find the gaps from your door</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+          Pick your corner. You will see which jobs, schools and shops are a calm ride away today, and which missing link would open up the most for you.
+        </p>
+        <form id="door" action="front-door.html" class="door-form">
+          <label for="corner" class="text-[15px] font-semibold">Your nearest corner</label>
+          <div><input id="corner" type="text" autocomplete="off" spellcheck="false" placeholder="Burnet &amp; 45th"><button type="submit">Show my gaps</button></div>
+        </form>
+        <p class="text-[15px] text-[var(--muted-foreground)]">
+          <a href="front-door.html#here" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">Use my location instead</a><br>
+          Your location stays on your device.
+        </p>
+      </div>
+      <a href="front-door.html#at=30.248,-97.745" class="door-pic lg:col-span-6" aria-label="Open the example from Travis Heights">
+        <img class="door-light" src="spending-map/door-light.webp" width="1120" height="760" loading="lazy" alt="Map of the calm streets you can reach from a corner in Travis Heights, in blue, with the three most useful missing links numbered.">
+        <img class="door-dark" src="spending-map/door-dark.webp" width="1120" height="760" loading="lazy" alt="Map of the calm streets you can reach from a corner in Travis Heights, in blue, with the three most useful missing links numbered.">
+        <span><strong>Example: Travis Heights.</strong> 69% of nearby places are a calm ride away today. Fixing link 1, a short stretch of East Riverside, would make it 87%.</span>
+      </a>
+    </section>
+
     <!-- Need against cost: what happened to the 300 worst gaps -->
     <section id="missing" class="smap pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
       <div class="space-y-3 max-w-[68ch]">
@@ -204,9 +227,6 @@
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[64ch]">
           Austin's 2023 Bicycle Plan lays out an ambitious citywide vision, yet more than half of short commutes still lack a safe, direct bike route today. Using public Census, City of Austin, and TxDOT data, this project maps <strong class="text-[var(--foreground)]">where the biggest gaps sit</strong>, tests <strong class="text-[var(--foreground)]">how quiet Neighborhood Bikeways can safely share space with local traffic</strong>, and builds a <strong class="text-[var(--foreground)]">cost-ranked spending plan</strong> combining both.
         </p>
-        <a href="front-door.html" class="inline-flex items-center min-h-[44px] px-4 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-[15px] font-semibold hover:border-[var(--primary)] nav-tr">
-          Check calm access from your door
-        </a>
       </div>
       <aside aria-label="Short commutes blocked today" class="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-8">
         <div class="text-[2rem] font-bold tabular-nums tracking-[-0.02em] leading-none">53.5%</div>
@@ -331,6 +351,7 @@
   </main>
   <script src="spending-map/data.js"></script>
   <script src="spending-map/map.js"></script>
+  <script>document.getElementById("door").addEventListener("submit", e => { e.preventDefault(); const c = document.getElementById("corner").value.trim(); location.href = "front-door.html" + (c ? "#corner=" + encodeURIComponent(c) : ""); });</script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>
 </html>

@@ -113,7 +113,7 @@
   };
   const chip = (attr, text) => `<button type="button" ${attr} class="px-3 min-h-[44px] rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-medium nav-tr">${text}</button>`;
   const fresh = (o, j) => (o.kind[j] === "protected" || o.kind[j] === "path") && o.kind[j] !== o.now[j]; // a lane or path this design adds
-  const places = (o) => { const by = new Map(); o.spots.forEach((s, i) => { const t = s.label || `${short(s.street)}${s.a ? ` at ${short(s.a)}` : ""}`; by.has(t) ? by.get(t).push(i) : by.set(t, [i]); }); if (o.key === "today") return by; (P.marks || []).forEach((m, i) => by.set(m[2], ["m" + i]));
+  const places = (o) => { const by = new Map(); o.spots.forEach((s, i) => { const t = s.label || `${short(s.street)}${s.a ? ` at ${short(s.a)}` : ""}`; by.has(t) ? by.get(t).push(i) : by.set(t, [i]); }); (P.have || []).forEach((h, i) => { if (h[3] === "beacon") by.set(`Beacon today: ${h[4]}`, ["h" + i]); }); if (o.key === "today") return by; (P.marks || []).forEach((m, i) => by.set(m[2], ["m" + i]));
     o.seg.forEach((i, j) => { const k = o.kind[j]; if (!fresh(o, j) || !S[i].n) return; const t = `${k === "path" ? "Path on" : "Lane on"} ${short(S[i].n)}`; by.has(t) ? by.get(t).push("s" + i) : by.set(t, ["s" + i]); }); return by; };
   const around = () => {
     const o = opt(), heat = map.HEAT, sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, t = o.key === "today";
@@ -121,7 +121,8 @@
       + '<span><i class="band"></i>the route</span>' + (laned(o) ? '<span><i class="lane"></i>its own lane or path</span>' : "")
       + (o.plan.enter.length ? '<span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="13" y="6" width="12" height="6" rx="2" fill="#e2551f"/><path d="M6 15l5-8H1z" fill="#fff" stroke="#13251f" stroke-width="1.4"/></svg>half closure: cars can still drive out</span>' : "") + (o.plan.cut.length ? '<span><svg width="24" height="10" viewBox="0 0 26 10" aria-hidden="true"><rect width="26" height="8" y="1" rx="2" fill="#e2551f"/></svg>full diverter: only bikes pass</span>' : "")
       + (!t && (P.marks || []).length ? '<span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="#0072b2"/><path d="M9 5.5v7M5.5 9h7" stroke="#fff" stroke-width="2"/></svg>new crossing</span>' : "")
-      + ((P.have || []).length ? `<span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><rect x="2" y="1" width="8" height="16" rx="3" fill="#13251f" stroke="#fff"/><g fill="#fff"><circle cx="6" cy="4.6" r="1.5"/><circle cx="6" cy="9" r="1.5"/><circle cx="6" cy="13.4" r="1.5"/></g></svg>${P.have.some((h) => h[3] === "beacon") ? "signal or beacon" : "signal"} today</span>` : "");
+      + ((P.have || []).some((h) => h[3] === "beacon") ? '<span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4.5" fill="#13251f" stroke="#fff"/><circle cx="6.2" cy="7" r="2.9" fill="#ff5a4f"/><circle cx="13.8" cy="7" r="2.9" fill="#ff5a4f"/><circle cx="10" cy="14" r="2.9" fill="#ffc933"/></svg>pedestrian beacon (PHB) here today</span>' : "")
+      + ((P.have || []).some((h) => h[3] !== "beacon") ? `<span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><rect x="2" y="1" width="8" height="16" rx="3" fill="#13251f" stroke="#fff"/><g fill="#fff"><circle cx="6" cy="4.6" r="1.5"/><circle cx="6" cy="9" r="1.5"/><circle cx="6" cy="13.4" r="1.5"/></g></svg>signal today</span>` : "");
     const spots = places(o); $("spots").innerHTML = st.o === "own" ? window.ROUTE_EXTRAS.tools() : spots.size ? `<span class="self-center text-[var(--muted-foreground)]">Zoom to</span>${[...spots].map(([n, l]) => chip(`data-spot="${l.join()}"`, esc(n))).join("")}` : "";
     for (const [id, on, off] of [["change", st.change, t], ["photo", st.photo, false]]) { const b = $(id); if (!b) continue; b.setAttribute("aria-pressed", on && !off); b.disabled = off; b.style.cssText = on && !off ? ON : OFF + (off ? ";opacity:.45" : ""); }
   };
@@ -177,7 +178,7 @@
   };
   const toMap = () => { const r = $("map").getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight + 40) $("mapBox").scrollIntoView({ block: "start", behavior: gentle() }); };
   const zoomTo = (ids) => {
-    const o = opt(), pts = ids.flatMap((i) => { if (i[0] === "s") { const l = S[+i.slice(1)].pts; return [l[0], l[l.length - 1]]; } if (i[0] === "m") return [P.marks[+i.slice(1)]]; const s = o.spots[+i]; return [s.kind === "half" ? map.atHalf(s.e) : map.at(s.block)]; });
+    const o = opt(), pts = ids.flatMap((i) => { if (i[0] === "s") { const l = S[+i.slice(1)].pts; return [l[0], l[l.length - 1]]; } if (i[0] === "m") return [P.marks[+i.slice(1)]]; if (i[0] === "h") return [P.have[+i.slice(1)]]; const s = o.spots[+i]; return [s.kind === "half" ? map.atHalf(s.e) : map.at(s.block)]; });
     const q = [0, 1].map((a) => pts.reduce((n, p) => n + p[a], 0) / pts.length), far = Math.max(0, ...pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1])));
     map.go(q[0], q[1], Math.max(0.32, (far * 2.6) / Math.min(map.now().W, map.now().H))); toMap();
   };

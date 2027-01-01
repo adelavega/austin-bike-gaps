@@ -2078,10 +2078,21 @@ $("zfit").onclick = () => { if (H.on) fitHome(); else fitCity(); redraw(true); }
 let rz = 0;
 new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const w = cw, h = ch; resize(); if (w !== cw || h !== ch) redraw(true); }); }).observe($("mapWrap"));
 
+/** The home page can hand over a start: #here asks for the location, #corner=Burnet%20%26%2045th looks up a corner. Both stay on this device. */
+function startFrom(h) {
+  if (h === "#here") { $("locBtn").click(); return; }
+  if (!h.startsWith("#corner=")) return;
+  try { q.value = decodeURIComponent(h.slice(8)); } catch (e) { return; }
+  look();
+  if (found.length && !found[0].s) take(0);
+  else if (found.length) { q.focus(); toast("Now pick your street and a cross street."); }
+  else toast("We could not find that corner. Try a street and a cross street, like Burnet & 45th, or tap the map.");
+}
+
 // ---------------------------------------------------------------- go
 icon(); resize(); legend();
 timing.decode = performance.now() - T0;
-if (!readHash()) redraw(true);
+if (!readHash()) { redraw(true); startFrom(location.hash); }
 $("boot").hidden = true;
 timing.ready = performance.now();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redraw(true));

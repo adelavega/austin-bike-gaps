@@ -482,7 +482,7 @@
   "limits": "Wabash Ave at W 31st St to Morrow St",
   "hoods": "Rosedale, Brentwood, Crestview",
   "headline": "One missing link on Woodrow needs a protected lane; the rest of the shared streets are already quiet",
-  "summary": "Runs 3.9 miles from West 31st Street to Morrow Street through Rosedale, Brentwood and Crestview. Woodrow north of Koenig got protected lanes in fall 2026, but the 0.9 miles south of Koenig have no bike lane at all and carry 2,500 to 4,200 cars a day on 2015 counts. Woodrow is about 40 feet wide there, so the lanes can simply continue.",
+  "summary": "Runs 3.9 miles from West 31st Street to Morrow Street through Rosedale, Brentwood and Crestview. Woodrow north of Koenig got protected lanes in fall 2026, but the 0.9 miles south of Koenig have no bike lane at all and carry 2,500 to 4,200 cars a day on 2015 counts. Woodrow is about 40 feet wide there, so the lanes can simply continue. The route crosses West 45th at the pedestrian beacon (PHB) that already stands at Ramsey, so it needs no new crossing there.",
   "today": "Protected lanes on Woodrow north of Koenig, none south of it, and painted lanes on Medical Parkway. Ramsey, West 44th and Wabash are already quiet.",
   "options": [
    {
@@ -510,7 +510,7 @@
   "closures": [
    "No closures. Drivers on Woodrow and Medical Parkway have no bigger street close by, so the City could not turn cars away.",
    "Protected lanes on Woodrow Ave from Koenig Ln to W 49th St, and on the short block of W 49th to Burnet Rd.",
-   "No new crossing at West 45th. A pedestrian beacon at Ramsey, where the route crosses, has stopped cars there since January 2020."
+   "West 45th is already taken care of. The route crosses at Ramsey, where a pedestrian beacon (PHB) has stopped cars since January 2020. Riders push the button to cross."
   ],
   "know": [
    "The City's bikeway map shows no bike lane on Woodrow from Koenig to West 49th, only a wide outside lane. It recommends buffered lanes there.",

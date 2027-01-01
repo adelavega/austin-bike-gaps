@@ -51,3 +51,15 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-stack-key li{display:grid;grid-template-columns:14px 2.1em minmax(0,1fr);gap:8px;align-items:baseline}
 .smap-stack-key i{width:14px;height:14px;border-radius:3px;align-self:start;margin-top:.24em}.smap-stack-key b{text-align:right;font-variant-numeric:tabular-nums}
 @media (forced-colors:active){.smap .s,.smap .g,.smap svg.sm .h{stroke:CanvasText}.smap-switch i{border:2px solid ButtonText}}
+.door-form>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.door-form input{flex:1 1 200px;min-width:0;min-height:48px;padding:0 14px;font-size:16px;border:1px solid var(--muted-foreground);border-radius:6px;background:var(--background);color:var(--foreground)}
+.door-form button{flex:0 0 auto;min-height:48px;padding:0 20px;font-size:16px;font-weight:600;border-radius:6px;background:var(--primary);color:var(--primary-foreground)}
+.door-form button:hover{opacity:.9}
+.door-form input:focus-visible,.door-form button:focus-visible,.door-pic:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.door-pic{display:flex;flex-direction:column;color:var(--foreground);border-top:1px solid var(--border)}
+.door-pic img{width:100%;flex:1 1 auto;min-height:0;aspect-ratio:1120/760;object-fit:cover}
+.door-pic span{padding:12px 20px;font-size:15px;line-height:1.45;border-top:1px solid var(--border);background:var(--background)}
+.door-pic:hover span{color:var(--link)}
+.door-dark,html.dark .door-light{display:none!important}
+html.dark .door-dark{display:block!important}
+@media(min-width:1024px){.door-pic{border-top:0;border-left:1px solid var(--border)}}

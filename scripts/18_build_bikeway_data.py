@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -109,8 +110,16 @@ def south_5th() -> tuple[list, list]:
     return streets, out
 
 
+def brief(street: str) -> str:
+    """West 45th Street -> W 45th, for labels on the map."""
+    s = re.sub(r" (Street|Avenue|Drive|Road|Lane|Boulevard)$", "", street)
+    return re.sub(r"^(North|South|East|West) ", lambda m: m[1][0] + " ", s)
+
+
 def signals_today(name: str, streets: list[dict], plans: list[dict], net, lights, routes) -> list[list]:
-    """Signals and pedestrian beacons that already stand where the route crosses a bigger street: [x, y, street, kind]."""
+    """Signals and pedestrian beacons that already stand where the route crosses a bigger street: [x, y, street, kind].
+
+    A beacon also gets a label for the map, and the month it was turned on."""
     g, out = routes[name], []
     near = net[net.intersects(g)]
     own = set(net[net.within(g.buffer(6)) & (net.length > 30)]["name"].astype(str))
@@ -122,10 +131,16 @@ def signals_today(name: str, streets: list[dict], plans: list[dict], net, lights
             d = lights.distance(p.centroid)
             if d.min() > 40:                                                       # meters
                 continue
-            kind = "beacon" if lights.loc[d.idxmin(), "SIGNAL_TYPE"] == "PHB" else "signal"
+            light = lights.loc[d.idxmin()]
+            kind = "beacon" if light["SIGNAL_TYPE"] == "PHB" else "signal"
             for q in (q for s in streets if s["n"] == street for q in ends(s)):
                 if q in on and all(math.dist(q, o[:2]) > 200 for o in out):
-                    out.append([*q, street, kind])
+                    more = []
+                    if kind == "beacon":
+                        ours = next((streets[i]["n"] for i in plans[1]["seg"] if q in ends(streets[i]) and streets[i]["n"] not in ("", street)), "")
+                        since = pd.to_datetime(light["TURN_ON_DATE"], unit="ms")
+                        more = [" & ".join(filter(None, (brief(street), brief(ours)))), "" if pd.isna(since) else f"{since:%B %Y}"]
+                    out.append([*q, street, kind, *more])
     return out
 
 
