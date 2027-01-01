@@ -132,11 +132,13 @@ class Model:
         return route(n.indptr, n.arc_to, add, n.arc_cross, np.repeat(piece_cost[self.cp], 2), self.head, n.out_ptr, n.out_state, t.src, t.ptr, t.b, t.w,
                      t.direct * WORTH if dmax is None else dmax, len(piece_cost), len(cross_cost), self.cp, flow, THREADS)
 
-    def trips(self) -> Trips:
-        """Commutes up to 5 miles and everyday trips up to 3, each weighted to the same total, on ~300 m cells."""
+    def trips(self, beyond=False) -> Trips:
+        """Commutes up to 5 miles and everyday trips up to 3, each weighted to the same total, on ~300 m cells.
+
+        ``beyond`` adds the commutes with an end outside the city, at the same weight per commuter."""
         cfg = load_config()
         n, p = self.n, self.n.piece
-        good = np.isin(p["kind"], [gn.QUIET, gn.PATH, gn.LANE]) & p["austin"].to_numpy()
+        good = np.isin(p["kind"], [gn.QUIET, gn.PATH, gn.LANE]) & (p["austin"].to_numpy() | beyond)
         # the connected calm map, ignoring crossings, so nobody starts on a stranded scrap
         from scipy.sparse import coo_matrix
         from scipy.sparse.csgraph import connected_components
@@ -149,7 +151,9 @@ class Model:
         from atx_bike.spatial import load_austin_boundary
         city = load_austin_boundary(cfg, include_limited_purpose=False).geometry.iloc[0]
         shapely.prepare(city)
-        L = L[shapely.contains_xy(city, L["h_x"], L["h_y"]) & shapely.contains_xy(city, L["w_x"], L["w_y"])]
+        inside = shapely.contains_xy(city, L["h_x"], L["h_y"]) & shapely.contains_xy(city, L["w_x"], L["w_y"])
+        in_city = L["total_jobs"].to_numpy(float)[inside].sum()
+        L = L[inside | beyond]
         from atx_bike.packages import corrections as cr
         P, _ = cr.load()
         ev = P.trips["everyday"]
@@ -157,7 +161,7 @@ class Model:
         B = np.vstack([L[["w_x", "w_y"]].to_numpy(), P.node_xy[ev.dst]])
         w = np.concatenate([L["total_jobs"].to_numpy(float), ev.w])
         k = np.repeat([0, 1], [len(L), len(ev.w)])
-        w[k == 0] *= 1e5 / w[k == 0].sum(); w[k == 1] *= 1e5 / w[k == 1].sum()
+        w[k == 0] *= 1e5 / in_city; w[k == 1] *= 1e5 / w[k == 1].sum()
 
         def snap(xy):
             """Nearest calm corner, then the busiest such corner in the same cell."""

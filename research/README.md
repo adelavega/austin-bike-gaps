@@ -114,6 +114,7 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
 | `high_cost_projects.csv` | Left-out projects with a big impact that only their price keeps off the list (`python -m atx_bike.greenways.gaps big`) |
 | `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |
+| [`city_projects.md`](city_projects.md), `city_project_facts.csv` | How much each finished, funded or planned City bikeway adds for its cost, scored two ways, and what was not ranked |
 | [`front_door.md`](front_door.md) | Methodology and 500-resident evaluation of the interactive "From Your Door" access tool |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent stress tests of the network model, City project status, costs, and legislative context |
 | `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Austin unit construction costs, bond timeline, and analysis of Texas SB 441 |

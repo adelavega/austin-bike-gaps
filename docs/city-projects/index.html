@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Map and scores for Austin's bike projects, finished since 2015 or on the way: which ones add the most for their cost, which add the least, and what we could not rank." />
+  <title>Austin Bike Gaps: City Bike Projects</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --sidebar: #f5f7f9;
+      --border: #dde2e7;
+      --card-border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --placeholder: #6b7280;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --secondary-foreground: #11161b;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --sidebar: #11161d;
+      --border: #26303d;
+      --card-border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --placeholder: #6e7d8f;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --secondary-foreground: #eef2f6;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    svg text { font-family: inherit; }
+  </style>
+  <style>
+    #mapbox, .scores { --good: var(--chart-1); --weak: var(--error); --mid: #7f8c97; --on: #ffffff; --land: #ffffff; --lake: #bcd6e6; --road: #d9dfe4; }
+    html.dark #mapbox, html.dark .scores { --on: #0d1117; --land: #151b23; --lake: #16324a; --road: #2b3644; }
+    .scores p { margin: 0; }
+    .small { font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+    .scroll-t { scroll-margin-top: 72px; }
+    #mapbox { position: relative; height: clamp(420px, 66vh, 640px); background: var(--card); border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; }
+    #map { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+    .zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+    .zoom button { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--background); font-size: 20px; line-height: 1; font-weight: 600; }
+    .zoom #fit { font-size: 14px; }
+    #pick { min-height: 92px; padding: 10px 0 12px; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5; color: var(--muted-foreground); }
+    #pick b { display: block; font-size: 17px; line-height: 1.35; color: var(--foreground); }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 14px; color: var(--muted-foreground); }
+    .key i { display: inline-block; width: 22px; height: 5px; margin-right: 7px; vertical-align: middle; background: var(--c); }
+    .key .dash { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
+    .strip { display: flex; gap: 2px; height: 44px; margin-top: 8px; }
+    .strip i { display: grid; place-items: center; min-width: 30px; font-style: normal; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .strip .hi { background: var(--good); color: var(--on); } .strip .mi { background: var(--secondary); color: var(--foreground); } .strip .lo { background: var(--weak); color: var(--on); }
+    .scores ol > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; padding: 12px 0 14px; border-top: 1px solid var(--border); }
+    .tag { display: grid; place-items: center; width: 28px; height: 28px; margin-top: 8px; border-radius: 50%; border: 2px solid var(--weak); background: var(--weak); color: var(--on); font-weight: 700; font-size: 14px; }
+    .tag.open { background: var(--background); color: var(--weak); }
+    .go { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; text-align: left; font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--foreground); text-decoration: underline; text-decoration-color: var(--muted-foreground); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .go:hover { color: var(--link); }
+    .bars { display: grid; grid-template-columns: auto minmax(0, 1fr) 46px; gap: 3px 10px; align-items: center; margin: 8px 0 6px; font-size: 14px; line-height: 1.4; }
+    .bars b { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar { height: 8px; background: var(--secondary); } .bar i { display: block; height: 100%; min-width: 2px; background: var(--weak); } .ok .bar i { background: var(--good); }
+    .nums { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); } .nums b { color: var(--foreground); }
+    .why { margin-top: 5px !important; font-size: 15px; line-height: 1.5; color: var(--muted-foreground); }
+    #money .row { display: grid; gap: 4px 24px; } 
+    .paid { height: 20px; background: color-mix(in srgb, var(--weak) 28%, var(--background)); } .paid i { display: block; height: 100%; background: var(--weak); border-right: 2px solid var(--background); }
+    #strong > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0 12px; border-top: 1px solid var(--border); } #strong strong { font-size: 1.5rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .unranked > div { display: grid; gap: 2px 32px; padding: 12px 0 14px; border-top: 1px solid var(--border); } .unranked dt { font-weight: 600; line-height: 1.4; } .unranked dt span { display: block; font-weight: 400; font-size: 15px; color: var(--muted-foreground); }
+    .unranked dd { margin: 0; line-height: 1.6; color: var(--muted-foreground); max-width: 65ch; }
+    summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; } summary::before { content: "+"; width: 24px; font-size: 22px; } details[open] > summary::before { content: "–"; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; } .seg button { min-height: 44px; padding: 0 14px; font-size: 15px; border-right: 1px solid var(--border); } .seg button:last-child { border-right: 0; } .seg .seg-on { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+    .wide { overflow-x: auto; } .wide table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; } .wide th, .wide td { padding: 8px 10px; text-align: right; vertical-align: top; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .wide th button { min-height: 44px; font-weight: 600; text-align: right; text-decoration: underline; text-underline-offset: 3px; } .wide th[aria-sort] button { text-decoration-thickness: 3px; } .wide .name { text-align: left; padding-left: 0; } .wide td.name span { display: block; font-size: 13px; color: var(--muted-foreground); }
+    @media (max-width: 600px) { .wide .name { position: sticky; left: 0; width: 44vw; background: var(--background); } .wide table { min-width: 720px; } }
+    @media (min-width: 760px) { .unranked > div { grid-template-columns: 270px minmax(0, 1fr); } #money .row { grid-template-columns: 250px minmax(0, 1fr); align-items: center; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="../" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="scores max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
+
+    <header class="space-y-7">
+      <div class="space-y-4 max-w-[65ch]">
+        <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.1]">Most of Austin’s bike plan is good. Here’s where it’s weakest.</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">We scored 179 City bike projects, finished since 2015 or on the way. <strong class="text-[var(--foreground)]">146 beat the bar</strong> for our own <a href="../spending-plan.html" class="text-[var(--link)] hover:underline">$40 million list</a> on at least one of our two scores. Only 17 fall below half of it on both. This page goes looking for the exceptions, so it makes the plan look worse than it is.</p>
+      </div>
+      <div>
+        <div id="mapbox" class="scroll-t">
+          <canvas id="map" role="img" aria-label="Map of Austin’s scored bike projects. Most are blue, meaning they beat our bar. The weak ones are orange and numbered or lettered, and are listed below."></canvas>
+          <div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="fit" aria-label="Show the whole map">All</button></div>
+        </div>
+        <ul class="key"><li style="--c:var(--good)"><i></i>Beats our bar</li><li style="--c:var(--mid)"><i></i>In between</li><li style="--c:var(--weak)"><i></i>Weak, finished</li><li style="--c:var(--weak)"><i class="dash"></i>Weak, on the way</li></ul>
+        <div id="pick" aria-live="polite"><b>Tap any line or number</b>See what it cost and how it scores. The names in the lists below also zoom the map.</div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
+        <div><p class="text-[15px] leading-snug"><strong class="text-[var(--foreground)]">Easier riding:</strong> how much easier trips get, compared with the street as it was</p><div class="strip" id="easier"><i class="hi" style="flex:130">130</i><i class="mi" style="flex:25">25</i><i class="lo" style="flex:24">24</i></div></div>
+        <div><p class="text-[15px] leading-snug"><strong class="text-[var(--foreground)]">Connections:</strong> how much harder trips would be without it, as if every street had been busy before</p><div class="strip" id="connections"><i class="hi" style="flex:146">146</i><i class="mi" style="flex:16">16</i><i class="lo" style="flex:17">17</i></div></div>
+        <p class="small md:col-span-2">Blue beats our bar for benefit per dollar. Gray reaches at least half of it. Orange falls below half.</p>
+      </div>
+    </header>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="weakH">
+      <h2 id="weakH" class="text-[1.375rem] font-bold tracking-[-0.02em]">Weak on both scores</h2>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">These 17 projects reach less than half our bar either way, weakest first. A full bar means a project is as good a buy as the last ones to make our $40 million list. “Gain” is commuters who get an easy, calm ride because of it, and “use it” is commuters whose easiest route includes it. Costs marked “est.” are ours; the rest come from City bond records.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+        <div><h3 class="font-semibold text-[17px] mb-3">Already finished</h3><ol id="done"></ol></div>
+        <div><h3 class="font-semibold text-[17px] mb-3">Under construction, funded or in the 2026 plan</h3><ol id="soon"></ol></div>
+      </div>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="quietH">
+      <h2 id="quietH" class="text-[1.375rem] font-bold tracking-[-0.02em]">Quiet streets that earn their place</h2>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Our first score barely credits lanes on a street that was already calm. The connections score asks a different question: if this street weren’t comfortable, how much worse would people’s trips get? Seven projects that looked weak on the first score look better on the second.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-6" id="turned"></div>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Across the whole list, 16 more projects now beat our bar outright. The biggest jumps are East 5th from Chicon to Pedernales (76% to 622%), Southridge Drive (66% to 477%) and Pack Saddle Pass (48% to 369%). All four quiet-street projects around Buffalo Pass, Berkley and Pack Saddle in the 2026 plan beat it too, so we’d keep them.</p>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="airportH">
+      <h2 id="airportH" class="text-[1.375rem] font-bold tracking-[-0.02em]">Airport Boulevard is where the most money buys the least</h2>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Most weak projects are cheap. By dollars, a few big road projects matter far more. The whole bar is what the City is paying, or our estimate of the bike part. The solid part is what the same benefit would cost on our list, using whichever score is kinder.</p>
+      <div id="money" class="space-y-4"></div>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Airport’s paths aren’t useless: together they would help hundreds of commuters. They just cost a lot for what they add. Taken as one five-mile route from North Lamar to US 183, Airport reaches at best about a quarter of our bar. At the price of a plain path it would still reach only about half.</p>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="missH">
+      <h2 id="missH" class="text-[1.375rem] font-bold tracking-[-0.02em]">What neither score sees</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6 text-base text-[var(--muted-foreground)] leading-relaxed">
+        <div><h3 class="font-semibold text-[var(--foreground)] mb-1">Safety</h3><p>Since 2021, seven people walking, biking or scootering were killed or seriously hurt along Airport from MLK to the MoKan Trail bridge, and four on North Lamar from Parmer to Howard. That alone could justify a project.</p></div>
+        <div><h3 class="font-semibold text-[var(--foreground)] mb-1">Walking, fun rides and some errands</h3><p>We count commutes up to five miles and everyday errands. Errands outside the city don’t count, which hurts Ross Road most.</p></div>
+        <div><h3 class="font-semibold text-[var(--foreground)] mb-1">Lanes that came with repaving</h3><p>The City’s tracker ties the Furness and Zach Scott lanes to street repaving. New paint and posts on a street being repaved can cost far less than our estimate.</p></div>
+      </div>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="strongH">
+      <h2 id="strongH" class="text-[1.375rem] font-bold tracking-[-0.02em]">What a strong project looks like</h2>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">These are the best scores among projects costing $1 million or more. They lead where many people already want to go. Each figure is benefit per dollar compared with our bar, for easier riding. South 5th’s score assumes the street is truly calmed; the 2026 plan only lists signs and markings there, so <a href="../south-5th/" class="text-[var(--link)] hover:underline">our South 5th report</a> shows what it would take.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10" id="strong"></div>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="leftH">
+      <h2 id="leftH" class="text-[1.375rem] font-bold tracking-[-0.02em]">What we didn’t rank</h2>
+      <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Leaving a project out doesn’t mean it’s weak. Either our trip model can’t judge it fairly or building it wasn’t the City’s call. <a href="../data/city_projects_not_ranked.csv" class="text-[var(--link)] hover:underline">Download the full list (CSV)</a>.</p>
+      <dl class="unranked">
+        <div><dt>Off-street trails<span>24 projects</span></dt><dd>Shoal Creek, Northern Walnut Creek, Country Club Creek, Onion Creek, Waller Creek and the Austin to Manor trail. They’re mostly for recreation and long rides, which we don’t count.</dd></div>
+        <div><dt>Walking paths to schools<span>17 projects</span></dt><dd>Paths by Davis, Summitt, Galindo, Doss and Winn elementary schools and Murchison Middle School. They’re wide sidewalks for kids, not commuter routes.</dd></div>
+        <div><dt>State, toll road, county and other agency projects<span>27 projects</span></dt><dd>The paths along I-35, US 183 South, Oak Hill Parkway and SH 45, and the Wells Branch path.</dd></div>
+        <div><dt>Built by private developers<span>39 projects</span></dt><dd>Mueller Boulevard, Tilley Street and Berkman south of 51st in Mueller, plus Easton Park, The Grove, Goodnight Ranch and the Lance Armstrong Bikeway at Plaza Saltillo.</dd></div>
+        <div><dt>City pieces under a quarter mile<span>80 projects</span></dt><dd>The Wishbone Bridge at Longhorn Dam, the 7th and Springdale intersection, Chicon from 4th to 9th, Sunshine Drive and Live Oak from Schriber to Oltorf. Small links can matter a lot, but they’re too short to score per mile.</dd></div>
+        <div><dt>Plain and buffered painted lanes<span>about 100 miles since 2015</span></dt><dd>Duval from San Jacinto to 53rd, Guadalupe and Lavaca downtown, and Davis Lane. We only scored protected lanes, neighborhood bikeways and shared paths.</dd></div>
+        <div><dt>Upgrades to lanes that already existed<span>2 projects</span></dt><dd>Raised paths on Berkman from 51st to US 290, and McNeil from San Felipe to Oak Knoll. They may well be safer, but our model sees no new route.</dd></div>
+        <div><dt>Anything without money or a date</dt><dd>The rest of the City’s Bike Plan, plus projects finished before 2015, such as the older parts of the Southern Walnut Creek Trail.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pt-10 border-t border-[var(--border)] space-y-5" aria-labelledby="allH">
+      <h2 id="allH" class="text-[1.375rem] font-bold tracking-[-0.02em]">All 179 projects</h2>
+      <details class="border-y border-[var(--border)]">
+        <summary>Show the full table</summary>
+        <div class="pb-5 space-y-3">
+          <div class="seg" id="which" role="group" aria-label="Which projects"><button type="button" data-show="" aria-pressed="true" class="seg-on">All</button><button type="button" data-show="1" aria-pressed="false">Finished</button><button type="button" data-show="0" aria-pressed="false">On the way</button></div>
+          <div class="wide"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+          <p class="small">Both scores are shown as a share of our bar. “Hurt” is people walking, biking or scootering who were killed or seriously injured within about 100 feet since 2021. It isn’t part of either score.</p>
+        </div>
+      </details>
+      <p class="text-[15px]"><a href="../data/city_projects.csv" class="text-[var(--link)] hover:underline">Download these scores (CSV)</a></p>
+      <details class="border-y border-[var(--border)]" id="how">
+        <summary>How we scored them</summary>
+        <div class="pb-5 space-y-4">
+          <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">We removed each project from the map and measured how much harder people’s trips became, then divided by its cost. For easier riding, the street goes back to how it was, with no bike lanes at all. For connections, it goes back to a busy street with no bike lanes, even if it was quiet. That way only its place in the network matters. A milder “busy” street barely changed the order of the quiet streets, though Great Northern’s connections score fell by about half in that test.</p>
+          <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">We tested each project in three settings, including a finished Bike Plan, and kept its best result. Our bar is the last few projects to make our $40 million list. Traffic counts are estimates.</p>
+          <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">Where the City’s cost record was missing or unclear, we used $0.6M a mile for lanes, $0.25M for neighborhood bikeways and $2.5M for paths. For full road rebuilds we counted only the bike part: Ross Road’s whole rebuild costs about $38M.</p>
+        </div>
+      </details>
+      <p class="small max-w-[75ch]">Sources: the City’s <a href="https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/InfrastructureProjectsBond/FeatureServer/0" class="text-[var(--link)] hover:underline">bond project records</a> and public bike project tracker, the <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] hover:underline">2026 Local Mobility Annual Plan</a>, and project pages for <a href="https://www.speakupaustin.org/l87260" class="text-[var(--link)] hover:underline">Airport Boulevard</a>, <a href="https://publicinput.com/w04613" class="text-[var(--link)] hover:underline">Ross Road</a> and <a href="https://publicinput.com/g86347" class="text-[var(--link)] hover:underline">Slaughter Lane</a>.</p>
+    </section>
+
+    <footer class="pt-4 text-sm text-[var(--muted-foreground)]">Austin Bike Gaps &middot; Alejandro de la Vega (with Gemini &amp; Claude)</footer>
+
+  </main>
+  <script src="data.js"></script>
+  <script src="../bikeways/gestures.js"></script>
+  <script src="page.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>
