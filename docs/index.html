@@ -140,12 +140,12 @@
     <!-- The spending map. Its data and code are in spending-map/ (built by scripts/20_build_spending_map.py) -->
     <section id="spending-map" aria-label="Spending map" class="smap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-5 items-start">
       <div class="lg:col-span-5 space-y-4">
-        <div class="text-sm text-[var(--muted-foreground)]">
-          By <strong class="text-[var(--foreground)] font-semibold">Alejandro de la Vega</strong>, Bicycle Advisory Council Member <span class="text-[12px] italic">(developed with Gemini and Claude for ideation and analysis)</span>
-        </div>
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
           Where Austin's next bike dollars go furthest
         </h1>
+        <p class="text-sm text-[var(--muted-foreground)] !mt-2.5 text-left">
+          By <strong class="text-[var(--foreground)] font-semibold">Alejandro de la Vega</strong>, Bicycle Advisory Council Member<a href="#ai-note" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="Note on AI tools used"><sup>*</sup></a>
+        </p>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
           Pairing <strong class="text-[var(--foreground)]">protected bike lane gap closures</strong> with <strong class="text-[var(--foreground)]">Neighborhood Bikeways</strong> reaches roughly <strong class="text-[var(--foreground)]">13,000 more Austin commuters for $15M</strong>, beating $35.2M spent on protected lanes alone (about 10,000 commuters).
         </p>
@@ -341,14 +341,17 @@
       </details>
     </section>
 
-    <footer class="pt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
-      <span>Austin Bike Gaps &middot; Alejandro de la Vega (with Gemini &amp; Claude)</span>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
-        <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
-        <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
-        <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
-        <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data Tables</a>
+    <footer class="pt-4 space-y-2.5 text-sm text-[var(--muted-foreground)]">
+      <p id="ai-note" class="text-xs italic scroll-mt-20"><sup>*</sup> Developed with Gemini and Claude for ideation and analysis.</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span>Austin Bike Gaps &middot; Alejandro de la Vega</span>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+          <a href="map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
+          <a href="neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+          <a href="spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
+          <a href="dashboard.html" class="hover:text-[var(--foreground)] nav-tr">Data Tables</a>
+        </div>
       </div>
     </footer>
 
