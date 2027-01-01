@@ -20,8 +20,8 @@ import pandas as pd
 import shapely
 from scipy.spatial import cKDTree
 
-from atx_bike.config import StudyConfig
-from atx_bike.network.graphs import NetworkBundle
+from atx_bike.config import StudyConfig, is_current
+from atx_bike.network.graphs import NetworkBundle, calm_edges
 from atx_bike.spatial import load_austin_boundary
 
 
@@ -172,7 +172,8 @@ def run_latent_flow_analysis(
     out_dir.mkdir(parents=True, exist_ok=True)
     edges_out = out_dir / "austin_edges_with_latent_flow.parquet"
 
-    if edges_out.exists() and not force:
+    routed_from = ("austin_network_edges.parquet", "austin_destinations.parquet", "lodes_short_od_austin.parquet")
+    if not force and is_current(edges_out, *(cfg.processed_dir / f for f in routed_from)):
         print(f"\n[Module 3] Reusing cached routed flows from {edges_out.name} (pass force=True to recompute)...")
         edges = gpd.read_parquet(edges_out)
     else:
@@ -182,7 +183,7 @@ def run_latent_flow_analysis(
         shapely.prepare(austin_geom)
 
         mat_c, pair_to_eid_c = bundle.build_csr_matrix(bundle.edges["is_traversable_ideal"])
-        mat_b, _ = bundle.build_csr_matrix(bundle.edges["lts_planned"] <= 2)
+        mat_b, _ = bundle.build_csr_matrix(calm_edges(bundle.edges, "lts_planned"))
         n_master_edges = len(bundle.edges)
 
         # --- 1. LODES8 2024 Short Commutes ---

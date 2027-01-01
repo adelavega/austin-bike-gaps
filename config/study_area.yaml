@@ -32,10 +32,18 @@ datasets:
       service: "Bike_Level_of_Comfort_CTN"
       layer_id: 0
       description: "Comprehensive Transportation Network with Bike Level of Comfort & street attributes"
+    ctn_speed_limits:
+      service: "Comprehensive_Transportation_Network_Maint_Speed_Limitview"
+      layer_id: 0
+      description: "City posted speed limits, used where the comfort layer, TxDOT and OpenStreetMap have none"
     aaa_moped_lines:
       service: "All_Ages_and_Abilities_Bicycle_Network_(Moped)"
       layer_id: 1
       description: "Live Moped AAA bicycle network project components with exact built/construction/design phase (updated daily)"
+    moped_built_lines:
+      service: "Moped_Project_Components_Complete_and_Construction_(Public_view)"
+      layer_id: 1
+      description: "All finished and under-construction mobility project components, including bikeways missing from the AAA project layer"
     aaa_unfunded_priority_2026:
       service: "AAA_Bicycle_Priority_Network_Prioritization"
       layer_id: 53
@@ -155,3 +163,12 @@ datasets:
 
   transit:
     capmetro_gtfs_url: "https://data.texas.gov/download/r4v4-vz24/application%2Fzip"
+
+# Projects the City tracker lists as Active that are only a study, on hold or cancelled (checked December 2026).
+# Their Active parts are treated as unfunded.
+moped_active_but_not_funded:
+  2278: "SL360 from MoPac S. to 183 N. (corridor study)"
+  2294: "Brodie Ln. from FM 1626 to Slaughter Ln. (held)"
+  1724: "YBC Trail PER (preliminary engineering report)"
+  2107: "Menchaca from S Lamar to FM 1626 (preliminary engineering report)"
+  2264: "William Cannon Dr. from Southwest Parkway to McKinney Falls Parkway (held)"

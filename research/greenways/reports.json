@@ -1,0 +1,576 @@
+{
+ "south5th": {
+  "route": "South 5th",
+  "name": "South 5th Street",
+  "limits": "Barton Springs Rd to Banister Ln",
+  "hoods": "Bouldin Creek, Dawson, Galindo",
+  "headline": "South 5th carries too many cars to share safely with bikes",
+  "summary": "South 5th is the only neighborhood route that runs unbroken from Barton Springs Road to Banister Lane, so it is the main alternative to riding on South Lamar, South 1st or South Congress. It is on the City's 2026 mobility plan, but with no design for the traffic. In 2015 counts it averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. National guidance from NACTO allows bikes and cars to share a street up to 2,000. Seven half closures bring all 2.7 miles below that without closing any street to local cars. Three get most of the way there.",
+  "average": "Average on South 5th",
+  "today": "Nothing on the route stops through traffic. It follows South 5th to Cumberland Road, then Ray Wood and Garden Villa to Banister Lane.",
+  "options": [
+   {
+    "key": "three",
+    "btn": "3 half closures",
+    "main": true,
+    "cost": "$0.1M",
+    "name": "Three half closures, all on South 5th",
+    "desc": "The easiest to accept. Two at Live Oak and one at Juanita, with nothing on any other street. Three blocks of the route stay a little over the limit."
+   },
+   {
+    "key": "half",
+    "btn": "7 half closures",
+    "main": true,
+    "pick": true,
+    "cost": "$0.3M",
+    "name": "Recommended: seven half closures",
+    "desc": "Meets NACTO’s daily limit on every block and closes no street. Cars can’t drive in where you see orange, but can still drive out that way. Bikes go both ways."
+   },
+   {
+    "key": "half_mary",
+    "btn": "Seven, plus an eighth at Mary",
+    "cost": "$0.3M to $0.4M",
+    "name": "Seven, plus an eighth at Mary",
+    "desc": "Brings all but one block under 1,500. Mary gains more traffic."
+   },
+   {
+    "key": "two",
+    "btn": "Two, at Live Oak only",
+    "cost": "$0.1M",
+    "name": "Two half closures at Live Oak only",
+    "desc": "South of Oltorf stays at about 3,000."
+   },
+   {
+    "key": "filters",
+    "btn": "Nine full diverters",
+    "cost": "$0.5M",
+    "name": "Nine full diverters",
+    "desc": "The calmest streets for the money, but nobody can drive straight through. The spots form three lines, so there is no next street over to jump to."
+   },
+   {
+    "key": "comox",
+    "btn": "One-way, Comox style",
+    "cost": "$0.7M to $1.1M",
+    "name": "One-way, like Vancouver’s Comox Street",
+    "desc": "Cars drive South 5th one way, and the direction flips at six corners so it never works as a shortcut. Riders going against the cars get a lane behind a curb. Nearly as calm as nine diverters, and costs more."
+   },
+   {
+    "key": "filters_block",
+    "btn": "Nine diverters and a one-way block",
+    "cost": "$0.6M",
+    "name": "Nine full diverters, one one-way block",
+    "desc": "Also calms Annie to Mary. Mary gains more traffic."
+   },
+   {
+    "key": "first",
+    "btn": "First seven diverters",
+    "cost": "$0.4M",
+    "name": "First seven full diverters",
+    "desc": "The lines at Christopher and Live Oak only. South of Oltorf stays busy."
+   },
+   {
+    "key": "alone",
+    "btn": "Three full diverters on South 5th",
+    "cost": "$0.2M",
+    "name": "Three full diverters, on South 5th only",
+    "desc": "Cuts more than three half closures, but nobody can drive past them. Mary gains 1,500 cars a day."
+   },
+   {
+    "key": "comox_alone",
+    "btn": "One-way South 5th only",
+    "cost": "$0.4M to $0.8M",
+    "name": "One-way South 5th, nothing on other streets",
+    "desc": "Moves the problem: Bouldin Avenue takes the cars."
+   },
+   {
+    "key": "straight",
+    "btn": "One-way north, end to end",
+    "cost": "$0.4M to $0.5M",
+    "name": "One-way north, end to end",
+    "desc": "Still far too many cars. It stays a handy shortcut in one direction."
+   },
+   {
+    "key": "light",
+    "btn": "Turn bans at both ends",
+    "cost": "$0.1M to $0.2M",
+    "name": "Turn bans at both ends",
+    "desc": "Too weak, and Gibson Street takes the detour."
+   },
+   {
+    "key": "own",
+    "btn": "Build your own",
+    "name": "Your own design",
+    "desc": "Tap a street on the map, then add a half closure or a full diverter, or make the block one-way. The traffic model runs again each time."
+   }
+  ],
+  "start": [
+   "Start with three, as a six-month trial.",
+   "They sit at two corners on South 5th, cost about $0.1M, and add less than a minute to any home’s average drive. All three are part of the seven, so nothing is wasted if Austin later builds the rest."
+  ],
+  "closures": [
+   "The starter three: two half closures at Live Oak and one at Juanita, all on South 5th.",
+   "The other four: South 5th and Bouldin at Christopher, Bouldin at Live Oak, and Garden Villa at South Center.",
+   "At each one cars can’t drive in from one side. They can still drive out, and every home can be reached by car."
+  ],
+  "know": [
+   "West Live Oak takes more local traffic, from about 850 to 1,900 cars a day on its busiest block. Speed cushions and safer crossings there belong in the same project.",
+   "South 2nd in front of Galindo Elementary goes from about 4,150 to 4,800 cars a day with seven closures, so its school crossings need an upgrade. If new counts on Garden Villa match the 2023 estimates, the closure that causes this may not be needed.",
+   "Annie to Mary and the first block of Dawson stay within the limit only if cars keep to 20 mph.",
+   "Austin Fire Department has to sign off, and CapMetro’s Route 105, four trips a weekday, needs an exemption or a new route.",
+   "The City counted cars here in 2022, 2024 and 2025 and has not posted the results. Ask for those first."
+  ],
+  "city": [
+   "Already on the City's 2026 plan, end to end.",
+   "Its 2026 Local Mobility Annual Plan lists this same route, Barton Springs Road to Banister Lane, as a bicycle boulevard. It has been on the plan since at least 2024. The City's notes prefer South 5th to Bouldin because it lines up with the route through Butler Park and is close to the Pfluger Bridge. But they only call for signs and markings, and the City's tracker says public outreach is still needed. Signs alone will not bring up to 6,000 cars a day under 2,000. Half closures could."
+  ]
+ },
+ "grover": {
+  "route": "Tisdale to Grover",
+  "name": "Tisdale to Grover",
+  "limits": "US 183 to North Loop / N Lamar",
+  "hoods": "Wooten, Crestview, Brentwood",
+  "headline": "Speed cushions north of Romeria, plus a short protected lane on Grover—no traffic diverters needed",
+  "summary": "Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through cars pile onto the southern blocks of Grover near North Lamar; extending Austin's newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.",
+  "today": "Busy on the southern blocks where drivers cut over to North Lamar.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Speed cushions + Anderson beacon",
+    "desc": "Cushions, 20 mph signs, and a crossing beacon at W Anderson & Tisdale. Enough on its own if 2023 traffic estimates hold.",
+    "main": true
+   },
+   {
+    "key": "lane",
+    "btn": "Cushions + short lane",
+    "name": "Recommended: Cushions + short protected lane",
+    "desc": "Extends Austin's Feb 2026 Grover two-way protected lane north to Romeria. Meets NACTO limits everywhere with zero traffic diverters.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "Full diverters",
+    "name": "Two full diverters + one half closure",
+    "desc": "Hits the same car limit without removing parking on Grover, but pushes heavier spillover onto North Loop and Woodrow."
+   }
+  ],
+  "closures": [
+   "No traffic diverters needed under the recommended plan — extending the Grover protected lane 0.7 miles to Romeria handles the busy southern stretch.",
+   "Includes a $575k Pedestrian Hybrid Beacon at W Anderson Ln & Tisdale Dr."
+  ],
+  "know": [
+   "Austin finished a two-way protected lane on Grover (North Loop to 49th St) in Feb 2026; extending it to Romeria removes on-street parking on at least one side for 0.7 miles.",
+   "If fresh 1-week counts confirm 2023 TxDOT estimates (only 0.05 mi over 2,000 today), speed cushions alone clear the entire corridor."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in three of five runs. In the other two, 0.1 to 0.4 miles stayed over 2,000 cars a day."
+ },
+ "clawson": {
+  "route": "Bluebonnet and Clawson",
+  "name": "Bluebonnet & Clawson",
+  "limits": "Collier St to Stassney Ln",
+  "hoods": "Zilker, South Lamar, South Manchaca",
+  "headline": "Half of this South Austin spine is already built; a short Del Curto lane and two half closures finish it to Stassney",
+  "summary": "Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths; the remaining work is calming shared blocks on Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.",
+  "today": "Del Curto and Casey carry 2,100–3,200+ cars/day in 2015 counts.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Speed cushions + Banister lane + St. Elmo path",
+    "desc": "Adds cushions, planned Banister lanes, and the missing St. Elmo/Vinson path, but leaves 0.7 mi above 2,000 in 2015 counts.",
+    "main": true
+   },
+   {
+    "key": "two",
+    "btn": "Del Curto lane + 2 closures",
+    "name": "Recommended: Del Curto lane + 2 half closures",
+    "desc": "Adds a short two-way protected lane on Del Curto (Bluebonnet to Cinnamon Path) and two half closures at Clawson/Valleyridge and Mount Vernon/St. Elmo Cir.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "shift",
+    "btn": "Kinney shift",
+    "name": "Shift route to Kinney, South Oak & Dolphin",
+    "desc": "Avoids diverters and steep hills, but adds turns and 400 feet—cutting modeled bike benefit by 15%–27%."
+   },
+   {
+    "key": "closure",
+    "btn": "Closures only (no lane)",
+    "name": "Half closures on Del Curto & Mount Vernon",
+    "desc": "Clears every block without narrowing Del Curto, but pushes heavier spillover onto Thornton and Waterloo Trail."
+   }
+  ],
+  "closures": [
+   "Clawson Rd at Valleyridge Dr (no northbound entry into Clawson)",
+   "Mount Vernon Dr at St. Elmo Cir (no northbound entry into Mount Vernon)",
+   "Short protected bike lane on Del Curto (Bluebonnet Ln to Cinnamon Path) plus the 1,300-ft St. Elmo/Vinson path."
+  ],
+  "know": [
+   "Close call on sensitivity tests: under alternative route-choice assumptions, up to 0.9 miles edge back above 2,000 cars/day.",
+   "Del Curto narrows to 28 feet for ~400 feet (tight for a two-way lane without removing curb parking); the St. Elmo/Vinson path accounts for ~$1.1M of the $1.8M budget.",
+   "Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar."
+  ],
+  "price": " The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.",
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. This one is a close call. In three of five runs, 0.6 to 0.9 miles stayed over 2,000 cars a day, so count again after the lane and cushions go in.",
+  "city": [
+   "One key piece is on the City's 2026 plan.",
+   "The plan has buffered lanes on Banister where it crosses Ben White, from Morgan Lane to Casey Street. The City's notes say TxDOT has approved the concept, and they call Banister part of a neighborhood bikeway. The rest of the route is not on the plan."
+  ]
+ },
+ "wilson": {
+  "route": "Live Oak and Wilson",
+  "name": "Live Oak & Wilson",
+  "limits": "South 5th to South Congress",
+  "hoods": "Bouldin Creek, Dawson",
+  "headline": "Mostly calm already—one crossing beacon and one half closure handle the remaining pinch points",
+  "summary": "Runs 1.5 miles from South 5th to South Congress via West Live Oak and Wilson. South of Live Oak it already carries under 750 cars/day; only the block of Live Oak between South 1st and Wilson tops 2,000 cars/day on 2015 counts.",
+  "today": "Already calm apart from Live Oak between South 1st and Wilson.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions + beacon",
+    "name": "Speed cushions + 1 crossing beacon",
+    "desc": "Meets NACTO thresholds everywhere under 2023 estimates; strong first step before adding a closure.",
+    "main": true
+   },
+   {
+    "key": "two",
+    "btn": "1 half closure",
+    "name": "Recommended: Cushions + 1 half closure + 1 beacon",
+    "desc": "No shared block tops 780 cars/day under either count year; stayed under 2,000 in all five route-choice stress tests.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "1 full diverter",
+    "name": "One full traffic diverter + 1 beacon",
+    "desc": "Slightly quieter for the same budget, at the cost of blocking through driving on Live Oak."
+   }
+  ],
+  "closures": [
+   "West Live Oak St at Wilson St (no westbound entry into Live Oak)",
+   "One crossing beacon: W Oltorf at Wilson St ($0.6M of the $1.0M budget)."
+  ],
+  "know": [
+   "It starts at South 5th, not South Lamar. West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. Riders would reach it from South 5th.",
+   "The half closure would send about 550 more cars a day to West Mary, on top of about 4,000. West Mary has painted bike lanes only. Protected lanes there are listed as a future City project.",
+   "The City turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more.",
+   "Because this route and South 5th share adjacent Bouldin Creek side streets, model both together if both move forward."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker lists about half of this route as an unfunded neighborhood bikeway for Travis Heights Elementary."
+  ]
+ },
+ "woodhue": {
+  "route": "Woodhue",
+  "name": "Woodhue",
+  "limits": "Speer Ln to Matthews Ln across W William Cannon",
+  "hoods": "Garrison Park, South Austin",
+  "headline": "Two viable choices on a wide 40-foot street: one half closure ($0.2M) or a standalone protected lane ($0.5M)",
+  "summary": "A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400–3,200 cars/day in 2015 counts, but Woodhue's generous 40-foot curb-to-curb width lets Austin choose between cheap traffic calming or physical separation that works at any traffic volume.",
+  "today": "No bike lanes; entire 0.7-mile stretch exceeds 2,000 cars/day in 2015 counts.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Speed cushions only",
+    "desc": "Gets within ~160 cars/day of NACTO's limit on the busiest blocks.",
+    "main": true
+   },
+   {
+    "key": "one",
+    "btn": "1 half closure",
+    "name": "Recommended (low cost): Cushions + 1 half closure",
+    "desc": "Brings every block just under 2,000 cars/day with a single half closure at Ivory Key Court.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "2 half closures",
+    "name": "Two half closures (Ivory Key & Armadillo)",
+    "desc": "Bigger volume drop, but sends +1,340 cars/day onto Emerald Forest and raises Armadillo from 300 to 840."
+   },
+   {
+    "key": "lane",
+    "btn": "Protected lane",
+    "name": "Alternative: Standalone two-way protected bike lane",
+    "desc": "Fits comfortably in Woodhue's 40-foot width (removes parking on one side). Zero traffic diversion and immune to future traffic growth.",
+    "main": true
+   }
+  ],
+  "closures": [
+   "Woodhue Dr at Ivory Key Ct (no entry toward William Cannon) — or skip closures completely and build a standalone protected bike lane in Woodhue's 40-foot width."
+  ],
+  "know": [
+   "The single half closure leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.",
+   "Austin's 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.",
+  "city": [
+   "It would extend a route on the City's 2026 plan.",
+   "The plan has a neighborhood bikeway on Matthews, Aldea, Mimosa and Twisted Oak that starts at Woodhue. It is in planning or design. Woodhue itself is not on the plan."
+  ]
+ },
+ "lunar": {
+  "route": "Merriwood and Lunar",
+  "name": "Merriwood & Lunar",
+  "limits": "South Congress to West Dittmar Rd",
+  "hoods": "South Congress, Dittmar",
+  "headline": "Already calm north of William Cannon—speed cushions alone may finish the job",
+  "summary": "Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today; only Lunar Drive south of William Cannon tops 2,000 cars/day in 2015 counts (and peaks at 1,750 in 2023 estimates).",
+  "today": "Quiet north of William Cannon; Lunar Drive carries 2,100–3,200 cars/day in 2015 counts.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Speed cushions only (great starter step)",
+    "desc": "Clears 100% of the route under 2023 estimates and leaves just ~500 feet slightly over under 2015 counts.",
+    "main": true
+   },
+   {
+    "key": "one",
+    "btn": "1 half closure",
+    "name": "Recommended: Cushions + 1 half closure on Lunar",
+    "desc": "Blocks northbound cut-through entry past Wishing Well Dr. One of the sturdier picks across sensitivity tests.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "Full diverter",
+    "name": "One full traffic diverter on Lunar",
+    "desc": "Lowest traffic on Lunar for the same cost, but prevents end-to-end driving on Lunar."
+   },
+   {
+    "key": "lane",
+    "btn": "Protected lane",
+    "name": "Protected lane on Lunar + cushions north",
+    "desc": "No traffic diverters and works at any volume, at roughly double the cost and with curb parking removal on Lunar."
+   }
+  ],
+  "closures": [
+   "Lunar Dr at Wishing Well Dr (no northbound entry toward William Cannon) — add only if post-cushion traffic counts stay above 2,000 cars/day."
+  ],
+  "know": [
+   "Held under 2,000 cars/day in four of five route-choice sensitivity tests.",
+   "The City lists painted bike lanes on Merriwood & Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar's 2015 peak."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in four of five runs. In the other, where drivers mind local streets less, 0.4 miles stayed over 2,000 cars a day.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker lists bike lanes on about two thirds of this route for Pleasant Hill Elementary, with no funding."
+  ]
+ },
+ "east2nd": {
+  "route": "East 2nd",
+  "name": "East 2nd",
+  "limits": "Waller St to Pleasant Valley Rd",
+  "hoods": "East Cesar Chavez, Holly",
+  "headline": "Speed cushions alone bring all of East 2nd under the 2,000-car limit, with no closures and no lost parking",
+  "summary": "Runs 1.3 miles from Waller Street to Pleasant Valley Road through East Cesar Chavez and Holly. By 2015 counts, the three blocks from Comal to Chicon carry 2,500 to 2,800 cars a day; by 2023 estimates every block is already just under 2,000. Cesar Chavez runs alongside and can take the through traffic, so cushions and 20 mph signs are enough to start.",
+  "today": "No bike lanes. A quarter mile between Comal and Chicon is over 2,000 cars a day on 2015 counts, and a full mile is over 1,500.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Recommended: Speed cushions and 20 mph signs",
+    "desc": "The busiest block drops from about 2,770 to 1,660 cars a day on 2015 counts, and to 1,350 on 2023 estimates. Chicon gains about 500 a day.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "one",
+    "btn": "1 half closure",
+    "name": "Cushions + 1 half closure at Chalmers",
+    "desc": "The next step if a new count is still over the limit. It brings every block under 1,500 and adds 11 seconds at most to an average drive.",
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "Full diverter",
+    "name": "Cushions + 1 full diverter between Chalmers and Salina",
+    "desc": "The calmest shared street of the four, but nobody can drive straight through, and Chicon gains about 850 cars a day."
+   },
+   {
+    "key": "lane",
+    "btn": "Protected lane",
+    "name": "Protected lane from Comal to Pleasant Valley",
+    "desc": "The street is about 42 feet wide here, so a lane fits if parking goes from at least one side. It works at any traffic level but costs three times as much."
+   }
+  ],
+  "closures": [
+   "No closures in the recommended plan.",
+   "If a count after the cushions is still over 2,000, add a half closure on East 2nd at Chalmers, so cars can’t drive in heading east."
+  ],
+  "know": [
+   "The City counted 2,100 to 2,500 cars a day at three spots in 2015, and 2,500 to 2,900 in 2010. Count again before and after the cushions go in.",
+   "Cushions alone are not a sure thing. If a new count is still high, the half closure at Chalmers is the cheap next step, and the protected lane is the sturdiest one.",
+   "Chicon takes most of the cars that leave, about 500 a day on top of 5,500.",
+   "At rush hour most blocks would still have more than 50 cars an hour in one direction, which is NACTO's stricter target."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, up to 0.8 miles stayed over 2,000 cars a day; adding the half closure held in four of five, and the protected lane in all five.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "Holly Street, about a third of a mile south, was added to the plan in 2026 with a protected lane. Work has not started. Our model already counts Holly as comfortable, so building it would not change East 2nd's numbers."
+  ]
+ },
+ "nwhills": {
+  "route": "Northwest Hills to Jefferson",
+  "name": "Northwest Hills to Jefferson",
+  "limits": "N Hills Dr at E Hill Dr to Gaston Ave at Wooldridge Dr",
+  "hoods": "Northwest Hills, Highland Park, Rosedale, Windsor Road",
+  "headline": "Moving the south end one street over, to Glenview and Wooldridge, clears every shared block with no closures",
+  "summary": "Runs 4.9 miles from North Hills Drive to Gaston Avenue, and nearly half of it already has bike lanes. The blocks too busy to share are Jefferson from West 34th to West 30th, which has no bike lane and carries about 5,300 cars a day on 2015 counts, and Harris Boulevard. Quiet parallel streets avoid both, and the route stays the same length.",
+  "today": "Quiet north of RM 2222 and along West Frances and Perry. Jefferson and Harris are too busy to share on either year's numbers, and RM 2222 has no safe link.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Cushions on the route as first drawn",
+    "desc": "Adds the 410-foot path along RM 2222 and a beacon on Balcones, but Jefferson and Harris stay over the limit for half a mile. Jefferson already has cushions.",
+    "main": true
+   },
+   {
+    "key": "shift",
+    "btn": "Glenview shift",
+    "name": "Recommended: Cushions, and move over to Glenview and Wooldridge",
+    "desc": "Leaves Jefferson at West 34th for Glenview and Mohle, then takes Northwood, Oakhurst, Westover and Wooldridge. Only one block of Harris is left, and it gets a protected lane.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "Half closure on Harris",
+    "name": "Glenview, then Harris with 1 half closure",
+    "desc": "Keeps the straighter line down Harris by stopping southbound cars at Westover. Jefferson gains about 1,200 cars a day, and Ethridge about 700."
+   },
+   {
+    "key": "full",
+    "btn": "Lanes instead of paint",
+    "name": "The recommended plan, with lanes or a path in place of paint",
+    "desc": "Also rebuilds the mile of painted lanes on Parkcrest, Balcones, Hancock, Bull Creek and Jefferson. It is the only version that meets NACTO's limits from end to end, for twice the cost."
+   }
+  ],
+  "closures": [
+   "No closures in the recommended plan.",
+   "One block of protected lane on Harris Blvd, from Mohle Dr to Northwood Rd.",
+   "A 410-foot path along RM 2222 from Highland Hills Cir to the signal at Parkcrest, and a crossing beacon on Balcones at Parkcrest."
+  ],
+  "know": [
+   "About a mile of painted lanes on Parkcrest, Balcones, Hancock, Bull Creek and Jefferson sits beside more than 3,000 cars a day, NACTO's limit for paint. The recommended plan does not fix that. Drivers there have no bigger street close by, so the City could not turn cars away. Those lanes need protection in time.",
+   "The recommended line has about six more turns than Jefferson and Harris, so it needs clear signs.",
+   "RM 2222 is a state road, so the state must agree to the path. The City recommends a signal on Balcones but has no money for it.",
+   "The route climbs about 200 feet, so riders who avoid hills gain little from it.",
+   "The traffic model is weakest on Balcones and Hancock near Fairview, where the 2015 version shows more cars than nearby counts support. Bikes have lanes there, so no shared block depends on it."
+  ],
+  "price": " The list prices the route as first drawn, along Jefferson and Harris.",
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs. No shared block went over about 1,900 cars a day.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "Some of it is already built: parts of Bull Creek Road and The Grove have protected lanes or a path."
+  ]
+ },
+ "medical": {
+  "route": "Medical Parkway to Woodrow",
+  "name": "Medical Parkway to Woodrow",
+  "limits": "Wabash Ave at W 31st St to Morrow St",
+  "hoods": "Rosedale, Brentwood, Crestview",
+  "headline": "One missing link on Woodrow needs a protected lane; the rest of the shared streets are already quiet",
+  "summary": "Runs 3.9 miles from West 31st Street to Morrow Street through Rosedale, Brentwood and Crestview. Woodrow north of Koenig got protected lanes in fall 2026, but the 0.9 miles south of Koenig have no bike lane at all and carry 2,500 to 4,200 cars a day on 2015 counts. Woodrow is about 40 feet wide there, so the lanes can simply continue. The route crosses West 45th at the pedestrian beacon (PHB) that already stands at Ramsey, so it needs no new crossing there.",
+  "today": "Protected lanes on Woodrow north of Koenig, none south of it, and painted lanes on Medical Parkway. Ramsey, West 44th and Wabash are already quiet.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Speed cushions only",
+    "desc": "Enough if traffic is as low as the 2023 estimates say. On 2015 counts Woodrow stays over the limit for 0.8 miles, with up to 3,400 cars a day.",
+    "main": true
+   },
+   {
+    "key": "lane",
+    "btn": "Woodrow lane",
+    "name": "Recommended: Cushions + protected lane on Woodrow",
+    "desc": "Carries the new protected lanes from Koenig south to West 49th and Burnet. No shared block is over about 1,700 cars a day, and no traffic moves to other streets.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "full",
+    "btn": "Medical Pkwy path",
+    "name": "The same, plus a path along Medical Parkway",
+    "desc": "Also replaces the painted lanes from West 44th to West 38th. Medical Parkway is only about 30 feet wide, so this means a path behind the curb, at about $2.7M."
+   }
+  ],
+  "closures": [
+   "No closures. Drivers on Woodrow and Medical Parkway have no bigger street close by, so the City could not turn cars away.",
+   "Protected lanes on Woodrow Ave from Koenig Ln to W 49th St, and on the short block of W 49th to Burnet Rd.",
+   "West 45th is already taken care of. The route crosses at Ramsey, where a pedestrian beacon (PHB) has stopped cars since January 2020. Riders push the button to cross."
+  ],
+  "know": [
+   "The City's bikeway map shows no bike lane on Woodrow from Koenig to West 49th, only a wide outside lane. It recommends buffered lanes there.",
+   "Count Woodrow first. The 2023 estimates are half the 2015 numbers or less. If the low numbers are right, cushions could do the job for $0.4M.",
+   "Protected lanes on both sides of Woodrow would take most or all of the street parking on those 0.9 miles.",
+   "Medical Parkway's painted lanes sit beside 7,700 to 9,400 cars a day on 2015 counts, and about 5,000 on 2023 estimates. NACTO's limit for paint is 3,000. The recommended plan leaves 0.6 miles like that.",
+   "West 34th has painted crosswalks but no signal where the route crosses. It is a 25 mph street with about 5,800 cars a day. Check whether riders can cross it easily at rush hour."
+  ],
+  "price": " The list price leaves out the protected lane on Woodrow, because our citywide data showed a painted lane there already.",
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs, because the busy stretch no longer depends on how many cars use it.",
+  "city": [
+   "The City is building this route from the north.",
+   "Woodrow from Koenig to Mullen was on the City's 2026 plan, and its protected lanes were finished in September 2026. Koenig to West 49th is not on the plan yet. The City's tracker lists a two-way protected lane there as a possible project, so our plan goes the way the City is already heading."
+  ]
+ },
+ "monroe": {
+  "route": "Monroe",
+  "name": "Monroe",
+  "limits": "S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave",
+  "hoods": "Bouldin Creek, Travis Heights",
+  "headline": "Monroe is close to calm already: cushions and 20 mph signs finish the job",
+  "summary": "Runs 1.7 miles from South 5th to East Riverside through Bouldin Creek and Travis Heights, crossing South 1st and South Congress at signals. Only one tenth of a mile tops 2,000 cars a day on 2015 counts, by about 30 cars, and nothing does on 2023 estimates.",
+  "today": "Alta Vista, Bonham and Kenwood are very quiet. Monroe carries about 900 to 2,000 cars a day from Bouldin Avenue to Alta Vista on 2015 counts.",
+  "options": [
+   {
+    "key": "calm",
+    "btn": "Cushions only",
+    "name": "Recommended: Speed cushions and 20 mph signs",
+    "desc": "The busiest block drops to about 1,700 cars a day on 2015 counts and 1,100 on 2023 estimates. West Mary gains about 400 a day.",
+    "pick": true,
+    "main": true
+   },
+   {
+    "key": "one",
+    "btn": "1 half closure",
+    "name": "Cushions + 1 half closure at South Congress",
+    "desc": "No driving east into Monroe from South Congress. The busiest block drops to about 1,300, but East Annie gains about 670 cars a day and Woodland about 440.",
+    "main": true
+   },
+   {
+    "key": "closure",
+    "btn": "Full diverter",
+    "name": "Cushions + 1 full diverter between Newning and East Side",
+    "desc": "Brings every block under 1,000, but sends about 1,300 more cars a day to East Annie and 1,200 to Woodland."
+   }
+  ],
+  "closures": [
+   "No closures in the recommended plan."
+  ],
+  "know": [
+   "The signal at East Riverside and Kenwood is still under construction. Until it is on, the east end has no safe crossing.",
+   "West Monroe does not line up across South 1st. Riders go about 50 feet along South 1st between the two halves, at the signal. That corner needs clear markings or a short path.",
+   "It starts at South 5th, not South Lamar. West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there.",
+   "We tested this route by itself. If South 5th gets its half closures, recount West Monroe too, because drivers could shift there.",
+   "It has hills."
+  ],
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, 0.2 to 0.4 miles stayed over 2,000 cars a day, and adding either closure did not fully fix that, so count again after the cushions go in.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker shows no bikeway project on Monroe."
+  ]
+ }
+}

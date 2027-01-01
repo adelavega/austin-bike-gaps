@@ -21,7 +21,7 @@ from shapely.geometry import LineString, Point
 from sklearn.cluster import DBSCAN
 
 from atx_bike.config import StudyConfig
-from atx_bike.network.graphs import NetworkBundle
+from atx_bike.network.graphs import NetworkBundle, calm_edges
 from atx_bike.spatial import load_austin_boundary
 
 
@@ -171,8 +171,8 @@ def run_barrier_circuity_analysis(
 
     from scipy.sparse.csgraph import dijkstra
 
-    mat_a, _ = bundle.build_csr_matrix(bundle.edges["lts_existing"] <= 2)
-    mat_b, _ = bundle.build_csr_matrix(bundle.edges["lts_planned"] <= 2)
+    mat_a, _ = bundle.build_csr_matrix(calm_edges(bundle.edges, "lts_existing"))
+    mat_b, _ = bundle.build_csr_matrix(calm_edges(bundle.edges, "lts_planned"))
     mat_c, _ = bundle.build_csr_matrix(bundle.edges["is_traversable_ideal"])
 
     n_idx_arr = nodes_act["node_idx"].to_numpy()

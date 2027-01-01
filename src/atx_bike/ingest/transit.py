@@ -10,6 +10,31 @@ import httpx
 import pandas as pd
 
 
+def typical_wednesday_services(calendar: pd.DataFrame | None, calendar_dates: pd.DataFrame | None) -> set[str]:
+    """Service ids that run on an ordinary Wednesday.
+
+    A schedule feed covers several months, with a separate set of trips for each season and for holidays. Adding up every
+    weekday service counts the same bus many times. This lists what runs on each Wednesday in the feed and returns the
+    set of services that comes up most often (the latest one if there is a tie).
+    """
+    runs: dict[str, set[str]] = {}
+    if calendar is not None and not calendar.empty:
+        for r in calendar.itertuples():
+            if str(r.wednesday) == "1":
+                for d in pd.date_range(str(r.start_date), str(r.end_date), freq="W-WED"):
+                    runs.setdefault(d.strftime("%Y%m%d"), set()).add(r.service_id)
+    if calendar_dates is not None and not calendar_dates.empty:
+        cd = calendar_dates[pd.to_datetime(calendar_dates["date"], format="%Y%m%d").dt.day_name() == "Wednesday"]
+        for r in cd.itertuples():
+            day = runs.setdefault(str(r.date), set())
+            day.add(r.service_id) if str(r.exception_type) == "1" else day.discard(r.service_id)
+    sets = pd.Series({d: tuple(sorted(s)) for d, s in runs.items() if s}).sort_index()
+    if sets.empty:
+        return set()
+    n = sets.map(sets.value_counts())
+    return set(sets[n == n.max()].iloc[-1])
+
+
 def download_capmetro_gtfs(
     out_dir: Path,
     *,
@@ -38,15 +63,14 @@ def download_capmetro_gtfs(
         stop_times = pd.read_csv(zf.open("stop_times.txt"), usecols=["trip_id", "stop_id"], dtype=str)
         trips = pd.read_csv(zf.open("trips.txt"), usecols=["trip_id", "route_id", "service_id"], dtype=str)
         routes = pd.read_csv(zf.open("routes.txt"), usecols=["route_id", "route_short_name", "route_type"], dtype=str)
-        has_cal = "calendar.txt" in zf.namelist()
-        calendar = pd.read_csv(zf.open("calendar.txt"), dtype={"service_id": str}) if has_cal else None
+        names = zf.namelist()
+        calendar = pd.read_csv(zf.open("calendar.txt"), dtype=str) if "calendar.txt" in names else None
+        calendar_dates = pd.read_csv(zf.open("calendar_dates.txt"), dtype=str) if "calendar_dates.txt" in names else None
 
-    # Prefer typical weekday service_ids when calendar.txt is present
-    if calendar is not None and not calendar.empty and "wednesday" in calendar.columns:
-        weekday_services = set(calendar.loc[calendar["wednesday"] == 1, "service_id"])
-        trips_filtered = trips[trips["service_id"].isin(weekday_services)] if weekday_services else trips
-    else:
-        trips_filtered = trips
+    services = typical_wednesday_services(calendar, calendar_dates)
+    if not services:
+        raise ValueError("The CapMetro feed lists no Wednesday service, so weekday departures cannot be counted")
+    trips_filtered = trips[trips["service_id"].isin(services)]
 
     st = stop_times.merge(trips_filtered, on="trip_id", how="inner").merge(routes, on="route_id", how="left")
     freq = (
@@ -54,7 +78,7 @@ def download_capmetro_gtfs(
         .agg(
             weekday_departures=("trip_id", "nunique"),
             n_routes=("route_id", "nunique"),
-            has_rail=("route_type", lambda s: int((s.astype(str) == "2").any())),
+            has_rail=("route_type", lambda s: int(s.astype(str).isin({"0", "1", "2"}).any())),
         )
     )
     merged = stops.merge(freq, on="stop_id", how="left")

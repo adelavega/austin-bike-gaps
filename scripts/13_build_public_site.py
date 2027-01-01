@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Refresh and validate the public GitHub Pages site under docs/.
 
-The five HTML pages under ``docs/`` are tracked directly in git as the canonical templates:
-  - docs/index.html       — Editorial overview & scoring methodology
+The HTML pages under ``docs/`` are tracked directly in git as the canonical templates:
+  - docs/index.html       — The spending map, then an overview of every part (map data built by script 20)
+  - docs/front-door.html  — What is a calm ride from your home, and which link is missing (built by script 17)
   - docs/evaluation.html  — Empirical Bike Plan & AAA Network evaluation
   - docs/map.html         — Interactive street-level gap & bypass map
   - docs/ride-roles.html  — Long rides vs. local connectivity analysis
   - docs/dashboard.html   — Searchable segment & corridor-project data tables
+  - docs/spending-plan.html, docs/neighborhood-bikeways.html, docs/bikeways/*.html, docs/south-5th/ — built by script 19
+  - docs/bikeways/data/   — traffic data for each bikeway report, built by script 18
   - docs/data/            — Curated downloadable CSV & GeoJSON datasets
 
 Running this script is idempotent and portable (no external artifact directories required):
@@ -14,7 +17,7 @@ Running this script is idempotent and portable (no external artifact directories
   2. Refreshes all embedded JSON payloads (``MAP_DATA``, ``SEG_DATA``, ``SCATTER_DATA``, ``ROLE_DATA``)
      from the latest outputs via ``14_refresh_site_data``.
   3. Copies all available curated CSV and GeoJSON exports from ``data/outputs/`` into ``docs/data/``.
-  4. Validates inline JavaScript syntax (``node --check``) across all five ``docs/*.html`` pages.
+  4. Validates inline JavaScript syntax (``node --check``) across every page.
 """
 
 from __future__ import annotations
@@ -31,8 +34,13 @@ SITE_PAGES = [
     "index.html",
     "evaluation.html",
     "map.html",
+    "front-door.html",
     "ride-roles.html",
     "dashboard.html",
+    "spending-plan.html",
+    "neighborhood-bikeways.html",
+    "south-5th/index.html",
+    *sorted(f"bikeways/{p.name}" for p in (DOCS / "bikeways").glob("*.html")),
 ]
 
 

@@ -1,0 +1,15 @@
+intervention,low,central,high,unit,dollar_year,source_url,is_austin_specific
+quick_build_protected_lane,200000,600000,1300000,per_mile_street,2023,https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/2023_Bicycle_Plan_Final_Draft/FeatureServer/0,true
+concrete_curb_protected_lane_derived,500000,1000000,1800000,per_mile_street,2026,https://services.austintexas.gov/edims/document.cfm?id=487514,true
+retrofit_flex_posts_only,2,7.5,7.5,per_linear_foot_one_side,2026,https://services.austintexas.gov/edims/document.cfm?id=487514,true
+retrofit_concrete_curb_only,30,37.5,45,per_linear_foot_one_side,2026,https://services.austintexas.gov/edims/document.cfm?id=487514,true
+arterial_shared_use_path,4000000,4700000,7000000,per_mile_street,2026,https://services.austintexas.gov/edims/document.cfm?id=472157,true
+arterial_full_reconstruction_with_paths,10000000,18000000,21000000,per_mile_street,2025,https://services.austintexas.gov/edims/document.cfm?id=454715,true
+urban_trail_all_in,4000000,10000000,40000000,per_mile,2023,https://www.austintexas.gov/transportation-public-works/urban-trails-plan,true
+neighborhood_bikeway,200000,600000,900000,per_mile_street,2023,https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/2023_Bicycle_Plan_Final_Draft/FeatureServer/0,true
+pedestrian_hybrid_beacon,190000,300000,480000,each,2023,https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/2023_Bicycle_Plan_Final_Draft/FeatureServer/0,true
+full_traffic_signal,500000,650000,1000000,each,2023,https://www.austintexas.gov/transportation-public-works/sidewalks-crossings-and-shared-streets-plan,true
+refuge_island,20000,40000,50000,each,2023,https://www.austintexas.gov/transportation-public-works/sidewalks-crossings-and-shared-streets-plan,true
+ped_bike_bridge_creek,2000000,4600000,6000000,each,2025,https://services.austintexas.gov/edims/document.cfm?id=483646,true
+ped_bike_bridge_creek_by_length,4200,15600,26400,per_linear_foot_of_span,2025,https://services.austintexas.gov/edims/document.cfm?id=458865,true
+ped_bike_crossing_highway_or_river,4500000,14500000,25000000,each,2017,https://www.statesman.com/story/lifestyle/2017/12/19/remember-the-145-million-bike-bridge-peopleforbikes-named-it-one-of-countrys-best-bikeways/10192215007/,true

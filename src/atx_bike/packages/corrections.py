@@ -1,0 +1,158 @@
+"""Prices, map details and hand-checked blocks for the bond problem, on top of the shared network (``problem``).
+
+An independent street-by-street review found these (``research/red_team_built.md``, ``red_team_facts.md``):
+
+  1. prices: path $6M a mile; no in-street retrofit above 25,000 vehicles a day; one-way streets pay for both directions
+  2. a floor of $50,000 a job
+  3. unnamed links under 100 m are map detail, not projects: passable from the start, except freeway ramps
+  4. a few blocks with specific evidence are repriced, called calm, or taken off the menu
+  5. streets that light rail or the I-35 rebuild will tear up are off the menu. They get no credit either: a rider still
+     finds them as they are today. For light rail that is the first phase plus its priority extension north: Guadalupe to
+     where it joins N Lamar, then N Lamar to Crestview. N Lamar south of there stays on the menu
+
+It also found finished projects, speed limits and bus counts the network had wrong. Those are now fixed in the network
+itself. What counts as already done is set in ``baseline``: finished or under construction, not "active".
+"""
+
+from __future__ import annotations
+
+import copy
+
+import numpy as np
+import pandas as pd
+
+from atx_bike.config import load_config
+from atx_bike.packages.problem import Problem
+
+PATH_PER_MILE = 6.0            # $M; was 4.7. Recent City projects run about $5.4M to $8.5M
+MIN_JOB = 0.05                 # $M; a 200-foot link still needs a crew, signs and traffic control
+INSTREET_MAX_AADT = 25_000     # above this, lanes and diets are priced as a path instead
+SHORT_LINK_MI = 0.0625         # 100 m
+FREEWAY = r"INTERSTATE|I-?H? ?35|MOPAC|FRNTG|SVRD|RESEARCH BLVD|US HWY|STATE HWY|BEN WHITE|ED BLUESTEIN|TOLL"
+CALM_PIECES = (155142, 179728, 135330)   # Exposition at W 8th and Croftwood at Eskew: two lanes in City records, three in OpenStreetMap
+REBUILT = "Project Connect|Capital Express Central"   # City project names on streets light rail and I-35 will rebuild
+RAIL_BLOCKS = ("E Riverside Dr (S Congress Ave to Newning Ave)", "E Riverside Dr (Newning Ave to Alta Vista Ave)", "E Riverside Dr (Alta Vista Ave to S Interstate 35)")
+RAIL_NORTH = r"^(?:W )?Guadalupe St\b"            # all of Guadalupe, which ends where it joins N Lamar near W 47th
+RAIL_LAMAR = (3_354_450, 3_357_000)            # middles of N Lamar blocks, meters north: from that junction (the W 47th to W 51st block) to Airport Blvd, Crestview
+OFF_MENU = {"S Lamar Blvd (Toomey Rd to N Lamar Blvd)": "S Lamar bridge, next to the Pfluger bike bridge"}
+REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton St (Beanna St to Oldham St)": 0.6}   # $M a mile: parking has to move before posts can go in
+# Streets the width and traffic rules send behind the curb, where City data shows lanes fit in the street. First two: the 2026 mobility plan
+# (``research/mobility_plan_2026.md``). Treatment class, $M a mile, and the reason in the words of ``buildability``. St. Elmo's buffered
+# lanes are on record but nobody has checked them on the ground, so it pays the full in-street rate, not the lower one for posts alone.
+# Far West is the one stressful 30 mph street where the City's width records show a right-turn lane along both curbs
+# (``TL-T-T-MED-T-T-TL``, 64 ft). The general rule only asks whether a through lane can go. Giving the two turn lanes to bikes keeps all
+# four through lanes and leaves 24 ft, where we need 14. OpenStreetMap shows the same lanes, and a bike path that already crosses MoPac.
+TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
+IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)": (4, 0.6, "4 to 2 through lanes, 5,000 vehicles/day"),
+             "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street"),
+             "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES)}
+AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
+
+
+def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
+    """Unnamed links under 100 m. The first array (median gaps, driveways, turn lanes at a corner) is passable already;
+    the second (freeway ramps and turnarounds) is not, and is not a project either. A reviewer looked at the ten such
+    links on the first corrected list: none was a street."""
+    u = prob.units
+    k = ((u["kind"] == "unnamed") & (u["miles"] <= 0.08) & (u["austin_share"] >= 0.5) & ~u["pipeline"]).to_numpy()
+    n = len(prob.indptr) - 1
+    tail = np.repeat(np.arange(n), np.diff(prob.indptr))
+    cols = ["name", "coa_full_street_name", "ctn_full_street_name"]
+    f = load_config().outputs_dir / "prioritization" / "austin_master_edges_with_moped.parquet"
+    E = pd.read_parquet(f, columns=["edge_id", *cols]).drop_duplicates("edge_id").set_index("edge_id").loc[prob.edge_id]
+    nm = E["name"].fillna(E["coa_full_street_name"]).fillna(E["ctn_full_street_name"]).fillna("").str.upper()
+    arc = pd.DataFrame({"n": tail, "e": prob.arc_edge, "u": prob.edge_unit[prob.arc_edge]})
+    own = arc[(arc["u"] >= 0) & k[arc["u"]]][["n", "u"]].drop_duplicates()
+    pr = own.merge(arc.rename(columns={"u": "u2"}), on="n")
+    pr = pr[pr["u"] != pr["u2"]]
+    pr["st"] = nm.to_numpy()[pr["e"]]
+    pr = pr[pr["st"] != ""]
+    fw = pr["st"].str.contains(FREEWAY).groupby(pr["u"]).mean()
+    ramp = u["highway"].isin(["trunk_link", "motorway_link"]).to_numpy() | (pd.Series(np.arange(len(u))).map(fw).fillna(0).to_numpy() > 0.5)
+    short = k & (u["miles"] <= SHORT_LINK_MI).to_numpy()
+    return np.flatnonzero(short & ~ramp), np.flatnonzero(k & ramp)
+
+
+def off_menu(u: pd.DataFrame) -> np.ndarray:
+    """Units that light rail or I-35 will rebuild, and the bridge that has a better one beside it."""
+    return rebuilt(u) | u["label"].fillna("").isin(list(OFF_MENU)).to_numpy()
+
+
+def rebuilt(u: pd.DataFrame) -> np.ndarray:
+    """Units on the light rail route (first phase and the extension to Crestview) or in the I-35 rebuild."""
+    lab = u["label"].fillna("")
+    north = lab.str.startswith("N Lamar Blvd") & ~lab.str.contains("Service") & u["y"].between(*RAIL_LAMAR)
+    return (u["active_project"].fillna("").str.contains(REBUILT) | lab.isin(RAIL_BLOCKS) | lab.str.contains(RAIL_NORTH) | north).to_numpy()
+
+
+def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=None, keep_rail: bool = False) -> tuple[Problem, pd.DataFrame]:
+    """Corrected copies of the problem and the cost table (``opt_dollars.load``)."""
+    p, c, u = copy.copy(prob), c.copy(), prob.units.copy()
+    p.cache = {}
+    p.edge_calm = prob.edge_calm | np.isin(prob.edge_id, CALM_PIECES)
+    free, ramps = short_links(prob)
+    p.edge_calm |= np.isin(prob.edge_unit, free)
+    # a unit costs, and is as long as, what is still left to do on it
+    has = prob.edge_unit >= 0
+    todo = ~(p.edge_calm | p.edge_pipeline)
+    n = len(u)
+    full = np.bincount(prob.edge_unit[has], prob.edge_miles[has], n)
+    left = np.bincount(prob.edge_unit[has & todo], prob.edge_miles[has & todo], n)
+    r = np.where(full > 0, left / np.maximum(full, 1e-12), 1.0)
+    r[u["pipeline"].to_numpy(bool)] = 1.0
+    u.loc[r < 0.15, "pipeline"] = True
+    u.loc[ramps, ["plan_share", "austin_share"]] = 0.0
+    if not keep_rail:
+        u.loc[off_menu(u), ["plan_share", "austin_share"]] = 0.0
+    lab = u["label"].fillna("")
+    if prices:
+        mi, k = u["miles"].to_numpy(), c["treatment_class"].to_numpy()
+        rate = c["cost"].to_numpy() / np.maximum(mi, 1e-9)
+        path = np.isclose(rate, 4.7, atol=0.01)
+        busy = np.isin(k, (2, 3, 4)) & (u["aadt"].to_numpy() > INSTREET_MAX_AADT)
+        busy |= lab.isin(AS_PATH).to_numpy()
+        if one_way is not None:
+            w = np.zeros(n, bool); w[one_way] = True
+            rate = np.where(w & ~busy, 2 * rate, rate)
+        rate = np.where(path | busy, PATH_PER_MILE, rate)
+        rate = lab.map(REPRICE | {k: v[1] for k, v in IN_STREET.items()}).fillna(pd.Series(rate, index=u.index)).to_numpy()
+        old = c["cost"].to_numpy()
+        c["cost"] = rate * mi
+        for s in ("low", "high"):
+            c[s] = c[s] * np.where(old > 0, c["cost"] / np.maximum(old, 1e-12), 1.0)
+        c["treatment_class"] = lab.map({k: v[0] for k, v in IN_STREET.items()}).fillna(pd.Series(np.where(busy, 6, k), index=u.index)).to_numpy()
+        for s in ("sb441_blocked_low", "sb441_blocked_high"):   # a path behind the curb takes no traffic lane
+            c[s] = c[s].fillna(False).astype(bool) & ~busy
+    for s in ("cost", "low", "high", "miles"):
+        c[s] = c[s] * r
+    if prices:
+        up = np.maximum(c["cost"].to_numpy(), MIN_JOB) / np.maximum(c["cost"].to_numpy(), 1e-12)
+        for s in ("cost", "low", "high"):
+            c[s] = np.where(c[s] > 0, c[s] * up, MIN_JOB)
+    u["miles"] = u["miles"] * r
+    p.units = u
+    return p, c
+
+
+def reasons() -> pd.Series:
+    """Why each unit got its treatment: from ``buildability``, with the streets in ``IN_STREET`` put right."""
+    b = pd.read_parquet(load_config().outputs_dir / "packages" / "buildability" / "units_buildability.parquet")
+    return b["label"].map({k: v[2] for k, v in IN_STREET.items()}).fillna(b["treatment_reason"]).rename("treatment_reason")
+
+
+def for_page(prob: Problem) -> Problem:
+    """The network in the form the resident page needs: the tiny map links are open and the full plan includes what is open."""
+    p = copy.copy(prob)
+    p.cache = {}
+    p.edge_calm = prob.edge_calm | np.isin(prob.edge_id, CALM_PIECES) | np.isin(prob.edge_unit, short_links(prob)[0])
+    p.edge_pipeline = prob.edge_pipeline & ~p.edge_calm
+    p.edge_plan = prob.edge_plan | p.edge_calm | p.edge_pipeline
+    return p
+
+
+def load(*, keep_rail: bool = False) -> tuple[Problem, pd.DataFrame]:
+    """The bond problem with its prices. ``keep_rail`` leaves the streets light rail and I-35 will rebuild on the menu."""
+    from atx_bike.packages import opt_dollars as od
+
+    prob, c = od.load_raw()
+    return corrected(prob, c, one_way=od.one_way_units(prob, c), keep_rail=keep_rail)

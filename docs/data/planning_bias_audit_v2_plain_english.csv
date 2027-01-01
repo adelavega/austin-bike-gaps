@@ -1,5 +1,5 @@
 status_of_scary_road_today,centerline_miles,share_of_scary_mi_pct,had_true_bike_lane_pct,had_shoulder_only_pct,txdot_owned_pct,mean_latent_demand,mean_blocked_commutes_today,mean_posted_mph,mean_obs_speed_mph,total_ksi,ped_bike_ksi,ksi_per_centerline_mi,on_hin_pct,zero_car_hh_pct
-Funded / In-Construction AAA,110.7,20.4,22.3,19.7,46.6,37.3,77.5,42.1,28.3,531,192,4.8,39.2,7.1
-Planned AAA (Unfunded Backlog),320.8,59.2,21.7,24.6,38.6,30.6,63.6,42.3,30.3,833,218,2.6,24.7,6.7
-Under-Designed (Paint-Only on Fast Road),30.9,5.7,26.4,29.7,20.9,18.4,33.5,40.8,33.2,29,7,0.94,4.2,5.3
-Completely Omitted from Plan,79.4,14.7,0.0,0.8,14.6,16.1,30.4,37.0,28.2,92,32,1.16,4.8,7.4
+Funded / In-Construction AAA,99.4,18.9,25.0,16.1,46.1,40.9,85.6,41.4,27.8,494,184,4.97,36.1,7.9
+Planned AAA (Unfunded Backlog),332.2,63.0,20.7,24.7,39.1,32.4,64.9,42.5,30.6,869,226,2.62,25.6,6.5
+Under-Designed (Paint-Only on Fast Road),25.3,4.8,27.0,13.5,32.6,19.7,25.7,44.1,35.6,21,5,0.83,5.0,4.6
+Completely Omitted from Plan,70.2,13.3,0.0,0.2,17.5,13.0,25.5,37.1,28.1,88,34,1.25,7.3,8.0

@@ -19,7 +19,7 @@ from scipy.spatial import cKDTree
 from shapely.ops import linemerge
 
 from atx_bike.config import StudyConfig
-from atx_bike.network.graphs import NetworkBundle
+from atx_bike.network.graphs import NetworkBundle, calm_edges
 from atx_bike.spatial import load_austin_boundary
 
 
@@ -59,7 +59,7 @@ def _find_short_island_bridges(
 ) -> gpd.GeoDataFrame:
     """Identify short contiguous high-stress edge chains connecting >= 2 distinct populated low-stress islands."""
     edges = bundle.edges
-    low_mask = edges[lts_col] <= 2
+    low_mask = calm_edges(edges, lts_col)
     g_low = bundle.build_igraph(low_mask, enforce_signalized_arterial_crossings=False)
     comps = g_low.connected_components()
     comp_id = np.asarray(comps.membership)

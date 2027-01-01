@@ -22,6 +22,9 @@ import geopandas as gpd
 import numpy as np
 import osmium
 import pandas as pd
+import shapely
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 from shapely.geometry import LineString, Point
 
 from atx_bike.config import StudyConfig
@@ -32,7 +35,7 @@ from atx_bike.network.lts import (
     parse_maxspeed_mph,
     score_dataframe_lts,
 )
-from atx_bike.spatial import conflate_lines_by_buffer_and_bearing
+from atx_bike.spatial import conflate_lines_by_buffer_and_bearing, match_lines_locally, street_name_key
 
 # Highway classes considered part of the navigable street + trail graph (motorways kept for barrier/crossing context)
 ROUTABLE_HIGHWAYS = {
@@ -57,6 +60,8 @@ ROUTABLE_HIGHWAYS = {
     "track",
     "bridleway",
 }
+
+CORNER_GAP_M = 15.0  # two mapped corners this close together are treated as one
 
 KEEP_WAY_TAGS = (
     "highway",
@@ -217,6 +222,44 @@ def infer_osm_facility_tier(df: pd.DataFrame) -> pd.Series:
     return out
 
 
+def corner_gaps(edges_m: gpd.GeoDataFrame) -> pd.Series:
+    """Very short pieces of street between two corners that are really one crossing.
+
+    The two sides of a cross street are often mapped a few meters apart (W 6th at Blanco). Without this, a rider would have
+    to travel along the busy street for those few meters, so the model said nobody could cross. Freeways and ramps are left out.
+    """
+    first = shapely.get_point(edges_m.geometry.to_numpy(), 0)
+    last = shapely.get_point(edges_m.geometry.to_numpy(), -1)
+    short = (shapely.distance(first, last) <= CORNER_GAP_M) & (edges_m["length_m"].to_numpy() <= 2 * CORNER_GAP_M)
+    big = edges_m["highway"].isin({"motorway", "motorway_link", "trunk", "trunk_link"}).to_numpy()
+    out = pd.Series(short & ~big, index=edges_m.index)
+
+    # Several short pieces in a row can add up to a stretch of busy street. Those are not one corner.
+    busy = edges_m[out & (edges_m["lts_existing"] >= 3)]
+    ends, code = np.unique(busy[["u", "v"]].to_numpy(), return_inverse=True)
+    code = code.reshape(-1, 2)
+    links = csr_matrix((np.ones(len(busy)), (code[:, 0], code[:, 1])), shape=(len(ends), len(ends)))
+    chain = connected_components(links, directed=False)[1][code[:, 0]]
+    box = busy.geometry.bounds.groupby(chain).agg({"minx": "min", "miny": "min", "maxx": "max", "maxy": "max"})
+    too_long = np.hypot(box["maxx"] - box["minx"], box["maxy"] - box["miny"]) > 2 * CORNER_GAP_M
+    out.loc[busy.index[too_long.to_numpy()[chain]]] = False
+    return out
+
+
+def city_posted_speed(edges_m: gpd.GeoDataFrame, limits: gpd.GeoDataFrame) -> pd.Series:
+    """City posted speed limit (mph) on each edge, or NaN.
+
+    The street name must match, so that an alley does not take the limit of the arterial beside it.
+    """
+    lim = limits[(limits["LINE_TYPE"] == "On-Street") & (limits["SPEED_LIMIT"] >= 15) & limits.geometry.notna()].reset_index(drop=True)
+    m = match_lines_locally(edges_m.geometry.to_numpy(), lim.geometry)
+    name = street_name_key(edges_m["name"]).to_numpy()[m["edge"]]
+    m = m[(name != "") & (name == street_name_key(lim["FULL_STREET_NAME"]).to_numpy()[m["line"]])]
+    m = m.sort_values("d").drop_duplicates(["edge", "s"])
+    mph = pd.Series(lim["SPEED_LIMIT"].to_numpy(float)[m["line"]]).groupby(m["edge"].to_numpy()).median()
+    return pd.Series(np.arange(len(edges_m)), index=edges_m.index).map(mph).astype(float)
+
+
 def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str, Path]:
     """Build and save the unified Austin network (edges & nodes in metric CRS) ready for Graphs A/B/C."""
     out_edges = cfg.processed_dir / "austin_network_edges.parquet"
@@ -341,7 +384,9 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     osm_x_path = cfg.raw_dir / "osm" / "osm_crossings_signals_austin.parquet"
     if osm_x_path.exists():
         ox = gpd.read_parquet(osm_x_path).to_crs(cfg.metric_crs)
-        ox_sig = ox[(ox["highway"] == "traffic_signals") | (ox["crossing_signals"].notna())]
+        # ``crossing:signals=no`` says there is no signal, so the tag has to be read, not just present
+        has_ped_signal = ox["crossing_signals"].fillna("no").astype(str).str.lower().ne("no")
+        ox_sig = ox[(ox["highway"] == "traffic_signals") | (ox["crossing"] == "traffic_signals") | has_ped_signal]
         sig_points.append(ox_sig[["geometry"]])
     if sig_points:
         print("[network] Tagging signalized/PHB intersection nodes...")
@@ -360,7 +405,16 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     tx_spd = pd.to_numeric(edges_m.get("txdot_spd_max"), errors="coerce")
     tx_spd = tx_spd.where((tx_spd >= 10) & (tx_spd <= 85))
     default_spd = edges_m["highway"].map(DEFAULT_SPEED_BY_HIGHWAY).fillna(30.0)
-    edges_m["effective_speed_mph"] = ctn_spd.combine_first(tx_spd).combine_first(osm_spd).combine_first(default_spd)
+    known_spd = ctn_spd.combine_first(tx_spd).combine_first(osm_spd)
+    # Before assuming a limit from the street class, look in the City's own speed limit layer
+    lim_path = cfg.raw_dir / "coa" / "ctn_speed_limits.parquet"
+    edges_m["city_speed_limit"] = np.nan
+    if lim_path.exists():
+        print("[network] Filling missing speeds from CoA posted speed limits...")
+        todo = known_spd.isna() & ~edges_m["highway"].isin({"cycleway", "footway", "path", "pedestrian", "track", "bridleway"})
+        limits = gpd.read_parquet(lim_path).to_crs(cfg.metric_crs)
+        edges_m.loc[todo, "city_speed_limit"] = city_posted_speed(edges_m[todo], limits)
+    edges_m["effective_speed_mph"] = known_spd.combine_first(edges_m["city_speed_limit"]).combine_first(default_spd)
 
     osm_lanes = edges_m["lanes"].map(parse_lanes)
     ctn_lanes = pd.to_numeric(edges_m.get("ctn_thru_lane_count"), errors="coerce")
@@ -412,6 +466,7 @@ def build_unified_network(cfg: StudyConfig, *, force: bool = False) -> dict[str,
     edges_m["lts_existing"] = score_dataframe_lts(edges_m, facility_col="facility_existing")
     edges_m["lts_planned"] = score_dataframe_lts(edges_m, facility_col="facility_planned")
     edges_m["is_traversable_ideal"] = ~edges_m["highway"].isin({"motorway", "motorway_link"})
+    edges_m["is_corner_gap"] = corner_gaps(edges_m)
 
     out_edges.parent.mkdir(parents=True, exist_ok=True)
     edges_m.to_parquet(out_edges, index=False)

@@ -121,6 +121,67 @@ def conflate_lines_by_buffer_and_bearing(
     return best[source_cols].reindex(target_lines.index)
 
 
+def _straight_pieces(geoms) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Lines cut into straight pieces of 15 m or less: start points, end points, and which line each came from."""
+    import shapely
+
+    a, b, k = [], [], []
+    for i, g in enumerate(geoms):
+        if g is None or g.is_empty:
+            continue
+        for ln in getattr(g, "geoms", [g]):
+            c = shapely.get_coordinates(shapely.segmentize(ln, 15.0))
+            a.append(c[:-1])
+            b.append(c[1:])
+            k.append(np.full(len(c) - 1, i))
+    return np.vstack(a), np.vstack(b), np.concatenate(k)
+
+
+def match_lines_locally(
+    edges: np.ndarray,
+    lines,
+    *,
+    buffer_m: float = 20.0,
+    angle_deg: float = 25.0,
+    n_samples: int = 5,
+) -> pd.DataFrame:
+    """Find source lines that run along each edge, comparing direction where they meet rather than end to end.
+
+    ``conflate_lines_by_buffer_and_bearing`` compares the overall bearing of two lines, so a project that bends, or
+    that covers two streets, fails to match the blocks it covers. Here every edge is sampled at ``n_samples`` points
+    and each sample looks for a nearby piece of line heading the same way.
+
+    Returns one row per (edge position, sample, line position) with the distance ``d`` in meters.
+    """
+    import shapely
+
+    a, b, k = _straight_pieces(lines)
+    pieces = shapely.linestrings(np.stack([a, b], 1))
+    bearing = np.degrees(np.arctan2(b[:, 1] - a[:, 1], b[:, 0] - a[:, 0])) % 180.0
+    tree, out = shapely.STRtree(pieces), []
+    for j, f in enumerate(np.linspace(0.1, 0.9, n_samples)):
+        p, q, o = (shapely.line_interpolate_point(edges, x, normalized=True) for x in (f, f + 0.05, f - 0.05))
+        eb = np.degrees(np.arctan2(shapely.get_y(q) - shapely.get_y(o), shapely.get_x(q) - shapely.get_x(o))) % 180.0
+        i, t = tree.query(p, predicate="dwithin", distance=buffer_m)
+        diff = np.abs(eb[i] - bearing[t])
+        ok = np.minimum(diff, 180.0 - diff) <= angle_deg
+        out.append(pd.DataFrame({"edge": i[ok], "s": j, "line": k[t[ok]], "d": shapely.distance(p[i[ok]], pieces[t[ok]])}))
+    return pd.concat(out, ignore_index=True)
+
+
+_STREET_WORDS = (
+    r"\b(?:N|S|E|W|NORTH|SOUTH|EAST|WEST|ST|STREET|RD|ROAD|DR|DRIVE|LN|LANE|AVE|AVENUE|BLVD|BOULEVARD|PKWY|PARKWAY|CIR|CIRCLE|"
+    r"CT|COURT|CV|COVE|TRL|TRAIL|WAY|PL|PLACE|LOOP|PASS|BND|BEND|RUN|HWY|EXPY|TRACE|TRCE|SKYWAY|SKWY|HOLLOW|HOLW|TER|TERRACE|"
+    r"SQ|SQUARE|XING|CROSSING|PT|POINT|PATH|SVRD|FRNTG|NB|SB|EB|WB)\b"
+)
+
+
+def street_name_key(names: pd.Series) -> pd.Series:
+    """The distinctive part of a street name ("N Lamar Blvd" and "NORTH LAMAR BOULEVARD" both give "LAMAR")."""
+    up = names.fillna("").astype(str).str.upper()
+    return up.str.replace(_STREET_WORDS, " ", regex=True).str.replace(r"[^A-Z0-9]+", "", regex=True)
+
+
 def _directed_bearing_deg(geom: LineString) -> float:
     """Compute directed bearing in [0, 360) degrees from start to end of a line."""
     if geom is None or geom.is_empty:

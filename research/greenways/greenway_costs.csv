@@ -1,0 +1,15 @@
+item,low,central,high,unit,dollar_year,source_url,austin_specific,confidence
+greenway_street_excluding_crossings,200000,600000,900000,per_mile_street,2023,https://services.arcgis.com/0L95CJ0VTaxqcmED/arcgis/rest/services/2023_Bicycle_Plan_Final_Draft/FeatureServer/0,true,medium
+speed_management_street_check_only_do_not_add_to_greenway_street,380000,575000,615000,per_mile_street,2026,https://services.austintexas.gov/edims/document.cfm?id=483646,true,medium-low
+pedestrian_hybrid_beacon,300000,575000,750000,each,2026,https://services.austintexas.gov/edims/document.cfm?id=473583,true,medium
+rapid_flashing_beacon,30000,100000,150000,each,2026,https://services.austintexas.gov/edims/document.cfm?id=473583,true,medium
+crossing_island,30000,60000,75000,each,2026,https://services.austintexas.gov/edims/document.cfm?id=473583,true,medium
+half_signal_assumed_same_as_hybrid_beacon,300000,575000,1000000,each,2026,https://services.austintexas.gov/edims/document.cfm?id=473583,false,low
+full_traffic_signal,500000,650000,1000000,each,2023,https://www.austintexas.gov/transportation-public-works/sidewalks-crossings-and-shared-streets-plan,true,medium
+raised_crossing,30000,50000,75000,each,2023,https://www.austintexas.gov/transportation-public-works/sidewalks-crossings-and-shared-streets-plan,true,medium
+curb_extension,10000,30000,50000,each,2023,https://www.austintexas.gov/transportation-public-works/sidewalks-crossings-and-shared-streets-plan,true,medium
+diverter_quick_build,5000,15000,45000,each,2016,https://bikeportland.org/2016/07/18/two-new-traffic-diverters-installed-on-ankeny-and-mississippi-187768,false,low
+diverter_permanent,15000,60000,215000,each,2026,https://berkeleyca.gov/sites/default/files/2022-01/Berkeley-Bicycle-Plan-2017_AppendixE_Project%20Recs%20Priorities.pdf,false,low
+short_connector_path_excluding_land_and_bridges,435,1000,1700,per_linear_foot,2023,https://data.austintexas.gov/d/8c6z-qnmj,true,medium-low
+peer_tucson_bike_boulevard,160000,193000,573000,per_mile_street,2017,https://www.tucsonaz.gov/files/sharedassets/public/v/1/transportation-and-mobility/documents/bbmp-2-22-17.pdf,false,low
+peer_portland_neighborhood_greenway,141000,250000,250000,per_mile_street,2014,https://bikeportland.org/2014/02/28/special-report-how-portland-stopped-funding-neighborhood-greenways-102274,false,low

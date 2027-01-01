@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="East 2nd Neighborhood Bikeway: Waller St to Pleasant Valley Rd. Cars a day block by block, designs compared, costs and what to build." />
+  <title>Austin Bike Gaps: East 2nd Neighborhood Bikeway</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #ffffff;
+      --content: #ffffff;
+      --card: #f5f7f9;
+      --surface: #f5f7f9;
+      --border: #dde2e7;
+      --foreground: #11161b;
+      --muted-foreground: #4b5563;
+      --primary: #0072b2;
+      --primary-foreground: #ffffff;
+      --secondary: #e5e9ee;
+      --accent: #e0f0fa;
+      --link: #0072b2;
+      --success: #007a5a;
+      --warning: #b45309;
+      --error: #c2410c;
+      --chart-1: #0072b2;
+      --chart-2: #009e73;
+      --chart-3: #e69f00;
+      --chart-4: #c2410c;
+      --chart-5: #882255;
+      --chart-6: #56b4e9;
+    }
+    html.dark {
+      --background: #0d1117;
+      --content: #0d1117;
+      --card: #151b23;
+      --surface: #151b23;
+      --border: #26303d;
+      --foreground: #eef2f6;
+      --muted-foreground: #9aa7b6;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #1e2733;
+      --accent: #16324a;
+      --link: #56b4e9;
+      --success: #2dd4bf;
+      --warning: #fde047;
+      --error: #ff6b35;
+      --chart-1: #56b4e9;
+      --chart-2: #009e73;
+      --chart-3: #fde047;
+      --chart-4: #ff6b35;
+      --chart-5: #cc79a7;
+      --chart-6: #38bdf8;
+    }
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-tr { transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
+    @media (max-width: 639px) {
+      .proj-table, .proj-table tbody { display: block; }
+      .proj-table thead { display: none; }
+      .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
+      .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
+      .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
+      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
+      .proj-table td[data-unit]::after { content: attr(data-unit); }
+      .proj-table td.total { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Unified Editorial Masthead -->
+  <header class="sticky top-0 z-20 bg-[var(--background)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 sm:h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4">
+      <a href="../index.html" class="font-bold text-[1.0625rem] tracking-[-0.02em] text-[var(--foreground)] whitespace-nowrap shrink-0 py-3 sm:py-0 order-1">
+        Austin Bike Gaps
+      </a>
+      <div class="order-2 sm:order-3 py-2 sm:py-0 shrink-0">
+        <button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode" class="w-8 h-8 inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] shrink-0 nav-tr"><svg id="iconSun" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <nav aria-label="Primary navigation" class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto sm:mr-2 flex items-center justify-between sm:justify-end gap-2 sm:gap-5 lg:gap-6 border-t sm:border-t-0 border-[var(--border)] whitespace-nowrap text-[13px] sm:text-sm">
+        <a href="../index.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Spending</span><span class="hidden md:inline">Spending Map</span></a>
+        <a href="../evaluation.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Bike Plan</a>
+        <a href="../map.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" aria-current="page" class="text-[var(--foreground)] font-semibold border-b-2 border-[var(--primary)] py-2.5 sm:py-4 -mb-px"><span class="md:hidden">Bikeways</span><span class="hidden md:inline">Neighborhood Bikeways</span></a>
+        <a href="../spending-plan.html" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium py-2.5 sm:py-4 nav-tr"><span class="md:hidden">Details</span><span class="hidden md:inline">Spending Details</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <style>
+    #chart { cursor: pointer; }
+    #chart svg { display: block; max-width: 100%; }
+    #chart text { font: 500 13px "IBM Plex Sans", Arial, sans-serif; fill: var(--muted-foreground); }
+    #chart .st { font-weight: 700; fill: var(--foreground); }
+    #chart .halo { paint-order: stroke; stroke: var(--background); stroke-width: 4px; }
+    #chart .gr { stroke: var(--border); }
+    #chart .bs { stroke: var(--muted-foreground); }
+    #chart .lm { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 6 5; }
+    #chart .off { fill: var(--muted-foreground); fill-opacity: .25; }
+    #chart .on { fill: none; stroke: var(--foreground); stroke-width: 2.5; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--muted-foreground); }
+    .key span { display: inline-flex; align-items: center; gap: 7px; }
+    .key i { display: inline-block; width: 20px; height: 8px; border-radius: 2px; }
+    .key .lim { height: 0; border-top: 2px dashed var(--foreground); border-radius: 0; }
+    .key .was { height: 13px; width: 12px; background: #c2410c; opacity: .3; }
+    .key .lane { background: var(--primary); }
+    .key .band { background: var(--primary); opacity: .35; height: 11px; }
+    .key .stop { width: 10px; height: 10px; transform: rotate(45deg); background: #e2551f; }
+    #map { touch-action: pan-y; }
+    #map.z { touch-action: none; cursor: grab; }
+    button:disabled { cursor: default; opacity: .45; }
+    @media (max-width: 480px) { #blocks { font-size: 14px } #blocks th, #blocks td { padding-left: 6px; padding-right: 0 } #blocks thead th { font-size: 13px } #blocks th:first-child, #blocks td:first-child { padding-left: 0 } }
+  </style>
+  <div class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex flex-wrap items-center gap-x-4 text-[15px]">
+      <a href="../neighborhood-bikeways.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline">&larr; All 9 bikeways</a>
+      <span class="text-[var(--muted-foreground)]">Route 4 of 9</span>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
+    <section class="space-y-8">
+      <div class="space-y-2.5 max-w-[70ch]">
+        <div class="text-[15px] font-semibold" style="color:var(--success)">East 2nd Neighborhood Bikeway &middot; Waller St to Pleasant Valley Rd (East Cesar Chavez, Holly)</div>
+        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">Speed cushions alone bring all of East 2nd under the 2,000-car limit, with no closures and no lost parking</h1>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">Runs 1.3 miles from Waller Street to Pleasant Valley Road through East Cesar Chavez and Holly. By 2015 counts, the three blocks from Comal to Chicon carry 2,500 to 2,800 cars a day; by 2023 estimates every block is already just under 2,000. Cesar Chavez runs alongside and can take the through traffic, so cushions and 20 mph signs are enough to start.</p>
+      </div>
+
+      <div id="plan" class="space-y-6 scroll-mt-28">
+        <div class="space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
+            <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
+              <button type="button" data-year="2015" class="px-3 min-h-[44px] font-medium nav-tr">2015 counts</button>
+              <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
+            </div>
+          </div>
+          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
+        </div>
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
+        </div>
+        <div id="mapBox" class="space-y-3 scroll-mt-28">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold">On the map</h2>
+            <div class="flex flex-wrap gap-2 text-[15px]">
+              <button type="button" id="change" class="px-3 min-h-[44px] rounded-md border font-medium nav-tr">Show change</button>
+            </div>
+          </div>
+          <div class="relative rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <canvas id="map" tabindex="0" class="w-full block" style="height:min(130vw,560px)" role="img" aria-label="Street map of the route and the blocks around it, with cars a day on each and where the closures go. The same numbers are in the table below."></canvas>
+            <div class="absolute top-3 right-3 flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+              <button type="button" id="zin" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom in">+</button>
+              <button type="button" id="zout" class="w-11 h-11 hover:bg-[var(--card)] text-xl font-bold border-b border-[var(--border)]" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="zall" class="w-11 h-11 hover:bg-[var(--card)] text-[15px] font-semibold" aria-label="Show the whole route">&#8634;</button>
+            </div>
+          </div>
+          <p id="status" role="status" class="text-[15px] text-[var(--muted-foreground)] empty:hidden">Loading the map</p>
+          <div id="card" class="rounded-md border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-[15px]" aria-live="polite" hidden></div>
+          <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
+          <div id="mapKey" class="key"></div>
+          <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
+        </div>
+      </div>
+
+      <div class="max-w-[70ch] space-y-1.5">
+        <h2 class="text-lg font-bold">What the City plans here</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed"><strong class="text-[var(--foreground)]">Not on the City&#x27;s 2026 plan.</strong> Holly Street, about a third of a mile south, was added to the plan in 2026 with a protected lane. Work has not started. Our model already counts Holly as comfortable, so building it would not change East 2nd&#x27;s numbers.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Where treatments go</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>No closures in the recommended plan.</li>
+            <li>If a count after the cushions is still over 2,000, add a half closure on East 2nd at Chalmers, so cars can’t drive in heading east.</li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-lg font-bold">Know before building</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li>The City counted 2,100 to 2,500 cars a day at three spots in 2015, and 2,500 to 2,900 in 2010. Count again before and after the cushions go in.</li>
+            <li>Cushions alone are not a sure thing. If a new count is still high, the half closure at Chalmers is the cheap next step, and the protected lane is the sturdiest one.</li>
+            <li>Chicon takes most of the cars that leave, about 500 a day on top of 5,500.</li>
+            <li>At rush hour most blocks would still have more than 50 cars an hour in one direction, which is NACTO&#x27;s stricter target.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Length</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">1.3 mi</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">1.3 miles to build</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Planning cost</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">$0.92M</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">At the City's planning price</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">New easy commutes</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">+340</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">If built on its own</div>
+        </div>
+        <div>
+          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">Place on the spending list</div>
+          <div class="text-2xl font-extrabold tabular-nums mt-0.5">#35</div>
+          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">In the first $15M. <a href="../index.html#p35" class="text-[var(--link)] underline underline-offset-2">See the map</a></div>
+        </div>
+        </div>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price speed cushions at what Austin recently paid for them, well under the City&#x27;s planning price used on the spending list.</p>
+      </div>
+
+      <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">
+        <details id="designs" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>All four designs compared</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The dashed line is 2,000 cars a day. Tap a design to see it in the chart and on the map.</p>
+            <div id="compare" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[var(--foreground)]"></div>
+          </div>
+        </details>
+        <details id="more-cars" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Which streets get more cars</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="gains" class="space-y-3"></div>
+          </div>
+        </details>
+        <details id="blocks-table" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>Every block in numbers</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <div id="blocks" class="overflow-x-auto text-[15px]"></div>
+          </div>
+        </details>
+        <details id="how-sure" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>How sure we are</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>We built a traffic model of the streets around this route. Each car trip takes its quickest way, and the trips are set so today's numbers match City and state counts. Then we close or slow a street and let every trip find its way again. We use two sets of counts, from 2015 and 2023, because they differ a lot.</p>
+            <p>We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, up to 0.8 miles stayed over 2,000 cars a day; adding the half closure held in four of five, and the protected lane in all five.</p>
+            <p>Treat single blocks as rough. Before building, count cars here for a full week.</p>
+          </div>
+        </details>
+        <details id="toolkit" class="scroll-mt-28">
+          <summary class="px-4 sm:px-5 py-3 min-h-[52px] flex items-center justify-between gap-3 text-base font-semibold hover:text-[var(--link)] nav-tr">
+            <span>What cushions, half closures, diverters and short lanes look like</span>
+            <span class="chev text-xl text-[var(--muted-foreground)]" aria-hidden="true">&rsaquo;</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[15px]">
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><g fill="#4b5250"><rect x="50" y="5" width="20" height="15" rx="2"/><rect x="50" y="24.5" width="20" height="15" rx="2"/><rect x="50" y="44" width="20" height="15" rx="2"/></g><path d="M52 8v9l7-4.5zM52 27.5v9l7-4.5zM52 47v9l7-4.5zM68 8v9l-7-4.5zM68 27.5v9l-7-4.5zM68 47v9l-7-4.5z" fill="#fff"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Speed cushions</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Raised pads spaced ~300 ft apart that slow cars toward 20 mph while letting bikes and fire trucks pass smoothly. Cuts volume ~20%.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="46" y="34" width="28" height="22" rx="3" fill="#7c5a3c" stroke="#e2551f" stroke-width="2"/><rect x="42" y="57" width="36" height="7" fill="#009e73"/><g fill="#3f8f4f"><circle cx="53" cy="41" r="3.5"/><circle cx="61" cy="46" r="3.5"/><circle cx="68" cy="40" r="3.5"/><circle cx="55" cy="50" r="3"/><circle cx="67" cy="50" r="3"/></g><path d="M96 16H30M38 9l-9 7 9 7" fill="none" stroke="#fff" stroke-width="4"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Half closure</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Planted curb island blocking cars from entering from one direction while allowing exit traffic, two-way bikes, and emergency vehicles.</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect x="50" y="11" width="20" height="42" rx="3" fill="#ece6d6" stroke="#e2551f" stroke-width="2"/><rect x="44" width="32" height="9" fill="#009e73"/><rect x="44" y="55" width="32" height="9" fill="#009e73"/><circle cx="60" cy="24" r="3.5" fill="#e2551f"/><circle cx="60" cy="40" r="3.5" fill="#e2551f"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Full traffic diverter</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Bikes and pedestrians roll straight through curb gaps while through cars turn back (with collapsible posts for fire trucks).</p>
+          </div>
+          <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2">
+            <svg viewBox="0 0 120 64" class="w-full h-auto rounded" aria-hidden="true"><rect width="120" height="64" fill="#c4c8c9"/><rect y="42" width="120" height="22" fill="#009e73"/><rect y="37" width="120" height="5" fill="#eef0ea"/><path d="M0 53h120" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7"/><path d="M0 18h120" stroke="#fff" stroke-width="2"/></svg>
+            <div class="font-semibold text-[var(--foreground)]">Short protected lane</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Physical separation on short high-volume stretches (like Del Curto) without diverting cars onto side streets.</p>
+          </div>
+        </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <nav aria-label="Other bikeways" class="flex flex-wrap justify-between gap-x-6 text-[15px]">
+      <a href="../bikeways/bluebonnet-and-clawson.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline ">&larr; Bluebonnet and Clawson</a>
+      <a href="../bikeways/live-oak-and-wilson.html" class="inline-flex items-center min-h-[44px] font-semibold text-[var(--link)] hover:underline text-right">Live Oak and Wilson &rarr;</a>
+    </nav>
+
+
+    <footer class="pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
+      <span>Austin Bike Gaps &middot; Neighborhood Bikeways Analysis (Dec 2026)</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="../index.html" class="hover:text-[var(--foreground)] nav-tr">Spending Map</a>
+        <a href="../evaluation.html" class="hover:text-[var(--foreground)] nav-tr">Bike Plan</a>
+        <a href="../map.html" class="hover:text-[var(--foreground)] nav-tr">Gap Map</a>
+        <a href="../neighborhood-bikeways.html" class="hover:text-[var(--foreground)] nav-tr">Neighborhood Bikeways</a>
+        <a href="../spending-plan.html" class="hover:text-[var(--foreground)] nav-tr">Spending Details</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+const ROUTE = {"key":"east2nd","data":"../bikeways/data/east2nd/","today":"No bike lanes. A quarter mile between Comal and Chicon is over 2,000 cars a day on 2015 counts, and a full mile is over 1,500.","options":[{"key":"calm","btn":"Cushions only","name":"Recommended: Speed cushions and 20 mph signs","desc":"The busiest block drops from about 2,770 to 1,660 cars a day on 2015 counts, and to 1,350 on 2023 estimates. Chicon gains about 500 a day.","pick":true,"main":true},{"key":"one","btn":"1 half closure","name":"Cushions + 1 half closure at Chalmers","desc":"The next step if a new count is still over the limit. It brings every block under 1,500 and adds 11 seconds at most to an average drive.","main":true},{"key":"closure","btn":"Full diverter","name":"Cushions + 1 full diverter between Chalmers and Salina","desc":"The calmest shared street of the four, but nobody can drive straight through, and Chicon gains about 850 cars a day."},{"key":"lane","btn":"Protected lane","name":"Protected lane from Comal to Pleasant Valley","desc":"The street is about 42 feet wide here, so a lane fits if parking goes from at least one side. It works at any traffic level but costs three times as much."}]};
+  </script>
+  <script src="../bikeways/street-map.js"></script>
+  <script src="../bikeways/report.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
+</body>
+</html>
