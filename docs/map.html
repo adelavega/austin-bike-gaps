@@ -1110,11 +1110,11 @@ const SPEND_STATUS = {"SEG-1061":["noplan"],"SEG-0065":["rail"],"SEG-0163":["lat
       const [st, place] = SPEND_STATUS[item.id] || [];
       const text = {
         first: `Number ${place} on the spending list, in the first $15M.`, second: `Number ${place} on the spending list, in the first $40M.`, later: `Number ${place} on the spending list, after the first $40M.`,
-        building: "Already finished or under construction.", rail: "Held back. Light rail or the I-35 project will rebuild this street.", city: "Held back. The City is about to rebuild this street with protected bike lanes.", bridge: "Left out. The Pfluger bike bridge is right beside it.",
+        building: "Already finished or under construction.", rail: "Held back. Light rail or the I-35 project will rebuild this street.", funded: "Not on the spending list, because a City project here likely has money already.", bridge: "Left out. The Pfluger bike bridge is right beside it.",
         noplan: "Not on the spending map, because it is not in the Bike Plan.", cost: "Left off the spending list for its cost. It would need a separate path behind the curb, at about $6M a mile.", little: "Not on the spending list. On its own it adds too little.", missed: "Not on the spending list yet."
       }[st];
       if (!text) return "";
-      const link = place ? `index.html#p${place}` : item.bfPr <= 300 ? `index.html#${item.id}` : "";
+      const link = place ? `index.html#p${place}` : item.bfPr <= 300 || st === "funded" ? `index.html#${item.id}` : "";
       return `<div class="pt-2.5 border-t border-[var(--border)] text-[13px] leading-snug"><span class="font-semibold text-[var(--foreground)]">Once cost counts:</span> <span class="text-[var(--muted-foreground)]">${text}</span>${link ? ` <a href="${link}" class="font-semibold text-[var(--link)] hover:underline">See it on the spending map</a>` : ""}</div>`;
     }
     function openInspector(item) {

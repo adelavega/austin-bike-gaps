@@ -33,7 +33,7 @@ class CityPlan(unittest.TestCase):
     def test_site_matches_the_plan(self):
         s = (ROOT / "docs/spending-map/data.js").read_text(encoding="utf-8")
         rows = {x["s"]: x for x in json.loads(s[s.index("{"):s.rindex("}") + 1])["list"]}
-        self.assertTrue(rows["South 5th"]["cp"].startswith("On the City's 2026 mobility plan, as a neighborhood bikeway"))
+        self.assertTrue(rows["South 5th"]["cp"].startswith("On the City's 2026 mobility plan, but for signs and markings only"))     # a City project without building money says so
         self.assertNotIn("cp", rows["Monroe"])
         with TABLE.open(encoding="utf-8") as fh:
             old = sum(r["program"] == "bikeways" for r in csv.DictReader(fh))

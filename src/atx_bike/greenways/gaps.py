@@ -1,9 +1,9 @@
 """Where every street gap on the gap map stands in the spending plan, and why.
 
 The gap map ranks 1,219 fast streets by need, with no prices. The spending plan adds prices and asks what each dollar
-opens up. This lines the two up: each gap is on the list (and how far down), already being built, about to be built by
-the City, held back for light rail or I-35, outside the Bike Plan, or left out. For the ones left out it works out the reason, by building each one
-on top of the first $15M and measuring what it adds:
+opens up. This lines the two up: each gap is on the list (and how far down), already being built, likely to have City
+money already, held back for light rail or I-35, outside the Bike Plan, or left out. For the ones left out it works out the
+reason, by building each one on top of the funded City projects and the first $15M and measuring what it adds:
 
   cost      it would earn a place in the first $40M at a quick-build price, but not at its real price (alone, or as part of
             a longer project on the same street: see ``big``)
@@ -27,6 +27,7 @@ import pandas as pd
 
 from atx_bike.config import load_config
 from atx_bike.greenways import choose as ch
+from atx_bike.greenways import funded as fu
 from atx_bike.greenways import search as se
 from atx_bike.greenways import together as tg
 from atx_bike.packages import corrections as cr
@@ -66,8 +67,8 @@ def table() -> pd.DataFrame:
             row |= {"status": "first" if run <= FIRST else "second" if run <= SECOND else "later", "list_place": n, "running_cost_musd": run}
         elif left["rail"].any():
             row["status"] = "rail"
-        elif left.index.map(u["label"]).isin(list(cr.CITY_BUILDS)).any():
-            row["status"] = "city"
+        elif left.index.isin(list(fu.units())).any():
+            row["status"] = "funded"
         elif left.index.map(u["label"]).isin(list(cr.OFF_MENU)).any() if len(left) else False:
             row["status"] = "bridge"
         elif (left["plan_share"] < 0.5).all():
@@ -85,12 +86,14 @@ def cuts() -> float:
 class Adds:
     """What a set of units adds on top of the first $15M, counted over every trip that could reach it."""
 
-    def __init__(self):
-        self.m = m = ch.model()
-        d, r = tg.projects(m), pd.read_parquet(ch.OUT / "together" / "final.parquet")
+    def __init__(self, first: float = FIRST, funded: bool = True):
+        self.m = m = tg.model(funded=funded)
+        d = tg.projects(m)
         self.T = T = tg.Together(m, d)
         on = np.zeros(len(d), bool)
-        on[r.loc[r["spend"] <= FIRST * 1e6 + 1, "project"]] = True
+        if first:
+            r = pd.read_parquet(ch.OUT / "together" / "final.parquet")
+            on[r.loc[r["spend"] <= first * 1e6 + 1, "project"]] = True
         T.build(on)
         self.P, _ = cr.load(keep_rail=True)
         self.base, _ = T.routes(np.arange(len(m.t.a)))

@@ -7,9 +7,13 @@ The order comes from working backwards. Start with everything built, drop the pr
 and repeat. Projects that only work together stay together that way. Losses are exact: only trips that ride a project
 can lose from dropping it, so only those are routed again.
 
+Streets that likely have City money already (``funded``) are taken as built before anything is ranked, and are not ranked.
+
     python -m atx_bike.greenways.together order main           # the order itself, on every trip
     python -m atx_bike.greenways.together order CASE 0.25      # once for each of CASES, on a quarter of the trips, to test the order
+    python -m atx_bike.greenways.together order unfunded 0.25  # the same, if none of the City's funded projects got built
     python -m atx_bike.greenways.together write                # tidies the order, scores it and writes research/one_list.csv
+    python -m atx_bike.greenways.together compare              # other ways to spend $15M and $40M, for the comparison on the page
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ from numba import njit, prange
 from scipy.spatial import cKDTree
 
 from atx_bike.greenways import choose as ch
+from atx_bike.greenways import funded as fu
 from atx_bike.greenways import network as gn
 from atx_bike.greenways import search as se
 from atx_bike.packages import corrections as cr
@@ -38,20 +43,34 @@ COMMUTERS = 127_703                              # commutes up to 5 miles with b
 ENDS = {"Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W Riverside Dr", "W Live Oak St"), "W 5th St 12": ("Baylor St", "Congress Ave"),
         "W 24th St 15": ("Windsor Rd", "Guadalupe St"), "Menchaca Rd 25": ("Redd St", "S Lamar Blvd"), "Montopolis Dr 28": ("Kasper St", "Bastrop Hwy"),
         "Pond Springs Rd 29": ("Research Blvd, south end", "Research Blvd, north end"), "Jollyville Rd 35": ("Arboretum Blvd", "Taylor Draper Ln"), "W 6th St 55": ("Campbell St", "Congress Ave"),
-        "S 1st St 72": ("W Dittmar Rd", "FM 1626"), "Lakeline Blvd 75": ("Staked Plains Dr", "Research Blvd"), "Rutherford Ln 83": ("Brettonwoods Ln", "Centre Creek Dr"),
+        "S 1st St 72": ("W Dittmar Rd", "FM 1626"), "Lakeline Blvd 75": ("Staked Plains Dr", "Research Blvd"), "Rutherford Ln 83": ("N Interstate 35", "E Anderson Ln"),
         "Jollyville Rd 94": ("Secrest Dr", "Barrington Way"), "Rockwood Ln 113": ("W Anderson Ln", "Crosscreek Dr"), "E Cesar Chavez St 114": ("Comal St", "Robert T Martinez Jr St"),
         "E William Cannon Dr 21": ("Rockridge Dr", "S Pleasant Valley Rd"), "W Gate Blvd 32": ("Cornish Cir", "Ranch Rd"), "Wheless Ln 51": ("Gaston Pl Dr", "Manor Rd"),
-        "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way")}
+        "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way"),
+        "E Slaughter Ln 60": ("Old Lockhart Hwy", "Comanche Moon Trl")}
+APART = {"Duval Rd"}                              # one block each side of MoPac. The east one does far more for its price, so they stay two projects
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 
 
-def stretches(m) -> list[dict]:
+def model(share=1.0, seed=0, funded=True):
+    """Trips and streets, with what the City is already paying for taken as built."""
+    m = ch.model(share, seed)
+    if funded:
+        net, _ = cr.load()
+        p = np.unique(m.n.edge_piece[net.edge_id[np.isin(net.edge_unit, list(fu.units()))]])
+        p = p[p >= 0]
+        m.now = m.now.copy()
+        m.now[p] = np.minimum(m.now, m.then)[p]
+    return m
+
+
+def stretches(m, added: bool = True) -> list[dict]:
     """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project."""
     net, _ = cr.load()
-    taken = set(net.units.index[net.units["label"].isin(list(cr.CITY_BUILDS))])
+    taken = fu.units()
     g = m.n.piece.geometry.to_numpy()
     rows = []
-    for f, new in ((LANES, False), (ADDED, True)):
+    for f, new in ((LANES, False), (ADDED, True))[: 1 + added]:
         for i, r in enumerate(csv.DictReader(open(f)), 1):
             if r["street"] in PRIVATE or taken & {int(u) for u in r["units"].split()}:
                 continue
@@ -65,7 +84,7 @@ def stretches(m) -> list[dict]:
         for b in range(a):
             x, y = rows[a], rows[b]
             rate = (x["cost"] / x["miles"]) / (y["cost"] / y["miles"])
-            if x["name"] == y["name"] and 1 / 3 < rate < 3 and shape[a].distance(shape[b]) < 60:       # one street, touching, about the same price a mile
+            if x["name"] == y["name"] and x["name"] not in APART and 1 / 3 < rate < 3 and shape[a].distance(shape[b]) < 60:       # one street, touching, about the same price a mile
                 group[group == group[a]] = group[b]
     out = []
     for k in dict.fromkeys(group):
@@ -80,10 +99,10 @@ def stretches(m) -> list[dict]:
     return out
 
 
-def projects(m) -> pd.DataFrame:
+def projects(m, added: bool = True) -> pd.DataFrame:
     """Every lane stretch and quiet route: its pieces, its crossings and what it costs apart from what it shares."""
     p = m.n.piece.reset_index(drop=True)
-    rows = stretches(m)
+    rows = stretches(m, added)
     f = gpd.read_file(ch.FINAL)
     tree = cKDTree(m.n.cross[["x", "y"]].to_numpy())
     for r in f.itertuples():
@@ -409,13 +428,27 @@ def write(m, d, r):
     return t
 
 
+def compare() -> pd.DataFrame:
+    """Three other ways to spend the money: both older lists merged, with none of the gaps added later; the old lane list in its own order; the quiet routes alone."""
+    m, small = model(), model(0.25, 11)
+    d = projects(m, added=False)
+    o = polish(Together(small, d), Together(m, d).backwards(), tries=3)["project"].to_numpy()
+    lane = (d["kind"] == "lane").to_numpy()
+    rows = []
+    for what, order in (("merged", o), ("lanes", np.flatnonzero(lane)), ("bikeways", np.flatnonzero(~lane))):
+        c = curve(m, d, order, [15, 40])
+        c["commuters"] -= c["commuters"][0]
+        rows.append(c.assign(what=what)[1:])
+    return pd.concat(rows)
+
+
 def main(step, *arg):
     out = ch.OUT / "together"
     out.mkdir(parents=True, exist_ok=True)
     if step == "order":
         what = arg[0] if arg else "main"
         share = float(arg[1]) if len(arg) > 1 else 1.0
-        m = ch.model(share, 11)
+        m = model(share, 11, funded=what != "unfunded")
         d = projects(m)
         case(m, d, what)
         r = Together(m, d).backwards()
@@ -423,13 +456,17 @@ def main(step, *arg):
         r.to_parquet(out / f"order_{what}{'' if share == 1 else f'_{share}'}.parquet")
         print(r.head(40).round(2).to_string())
     elif step == "write":
-        m = ch.model(0.25, 11)
+        m = model(0.25, 11)
         d = projects(m)
         o = polish(Together(m, d), pd.read_parquet(out / "order_main.parquet"), tries=3)["project"].to_numpy()       # tidy on a sample
-        m = ch.model()
-        r = Together(m, d).replay(o)                                                                               # score on every trip
+        m = model()
+        T = Together(m, d)
+        r = T.replay(o)                                                                                            # score on every trip
         r.to_parquet(out / "final.parquet")
+        print("easy commutes and everyday trips before the first project, with the City's funded projects built:", T.start)
         print(write(m, d, r).head(40).to_string())
+    elif step == "compare":
+        print(compare()[["what", "budget", "spend", "projects", "benefit", "commuters"]].round(1).to_string())
     else:
         raise SystemExit(__doc__)
 

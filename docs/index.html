@@ -157,11 +157,15 @@
           <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show high-cost, high-impact projects</span></button>
           <p id="highNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
+        <div>
+          <button type="button" id="paid" class="smap-switch" role="switch" aria-checked="false" aria-describedby="paidNote"><i></i><span>Show projects that are likely funded</span></button>
+          <p id="paidNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
       </div>
 
       <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 min-w-0">
         <div class="smap-frame">
-          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. A switch adds high-cost, high-impact projects that are not on it. Arrow keys move, plus and minus zoom."></svg>
+          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add high-cost, high-impact projects, and City projects that likely have money already. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
           <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
           <div class="smap-osm">&copy; OpenStreetMap contributors</div>
         </div>
