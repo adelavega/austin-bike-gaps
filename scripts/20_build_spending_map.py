@@ -53,10 +53,6 @@ PLACES = {"Downtown": (-97.7431, 30.2672), "The Domain": (-97.7253, 30.4020), "A
 SHORT = dict(Street="St", Road="Rd", Drive="Dr", Lane="Ln", Boulevard="Blvd", Avenue="Ave", Parkway="Pkwy", Trail="Trl", Court="Ct", Place="Pl", Circle="Cir", Terrace="Ter", Highway="Hwy", Cove="Cv")
 SIDE = dict(North="N", South="S", East="E", West="W")
 NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
-# Streets we priced as a path behind the curb where the City's own records point to something cheaper. Found while reading
-# its 2026 mobility plan; the prices on the list are not changed yet. Key: unit in the cost table.
-CHEAPER = {1819: "the City's project notes put traffic at about 5,000 cars a day, low enough to give up a car lane",
-           4151: "the City's records show a 50-foot street here with buffered bike lanes already, which may only need posts or a curb"}
 A = Assume()                   # the width and traffic rules behind each street's treatment
 
 CFG = load_config()
@@ -171,6 +167,7 @@ def close_call(units: pd.DataFrame) -> str:
 def street_facts(P) -> pd.DataFrame:
     """What the City's records say about each block: lanes, width, traffic, and the treatment and price we settled on."""
     b = pd.read_parquet(CFG.outputs_dir / "packages" / "buildability" / "units_buildability.parquet")
+    b = b.assign(treatment_reason=cr.reasons())
     return b[["treatment_reason", "cross_section", "pavement_width_ft", "aadt", "class_loose"]].join(P.units["miles"]).join(cr.load(keep_rail=True)[1][["treatment_class", "cost"]])
 
 
@@ -269,6 +266,8 @@ def reason(r, units: pd.DataFrame) -> str:
         return "Already finished or under construction, so it needs no new money."
     if r.status == "rail":
         return "Held back. Light rail or the I-35 project will rebuild this street, so a bike lane built now could be torn out."
+    if r.status == "city":
+        return "Held back. The City is about to rebuild this street with protected bike lanes, so it needs no new money."
     if r.status == "bridge":
         return "Left out because the Pfluger bike bridge is right beside it."
     if r.status == "noplan":
@@ -289,9 +288,8 @@ def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
     for r in st.head(WORST)[lambda x: ~x["status"].isin(["first", "second", "later"])].itertuples():
         ids = np.flatnonzero((P.units["segment_id"] == r.segment_id).to_numpy())
         g = geo[np.isin(P.edge_unit, ids)]
-        cheap = "".join(f" But {CHEAPER[u]}." for u in ids if u in CHEAPER)
-        out.append(dict(i=r.segment_id, n=r.gap_rank, s=r.street, st=r.status, w=reason(r, b.loc[ids]) + cheap, p=path(g), o=spot(g)))
-        if r.status != "building" and (city := city_plan.sentence(plan(shapely.union_all(g)), b.loc[ids, "treatment_class"].mode()[0] == 6 and not cheap)):
+        out.append(dict(i=r.segment_id, n=r.gap_rank, s=r.street, st=r.status, w=reason(r, b.loc[ids]), p=path(g), o=spot(g)))
+        if r.status != "building" and (city := city_plan.sentence(plan(shapely.union_all(g)), b.loc[ids, "treatment_class"].mode()[0] == 6)):
             out[-1]["cp"] = city
     return out
 
@@ -302,8 +300,6 @@ def high_cost(P, geo, plan) -> list[dict]:
     for r in csv.DictReader((RESEARCH / "high_cost_projects.csv").open(encoding="utf-8")):
         ids = [int(u) for u in r["units"].split()]
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
-        for u in set(ids) & set(CHEAPER):
-            near = ("" if P.units.loc[u, "miles"] > 0.9 * P.units.loc[ids, "miles"].sum() else "on the longest block, ") + CHEAPER[u]
         mi, c = float(r["miles"]), float(r["cost_musd"])
         why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(0.6 * mi)}, and at that price it would make the first $40M."
         if near:

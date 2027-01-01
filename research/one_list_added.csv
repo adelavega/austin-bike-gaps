@@ -1,36 +1,38 @@
-street,from,to,miles,cost_musd,treatment,council_district,units,active_city_project,txdot_share
-E 11th St,Brazos St,Trinity St,0.179,0.107,road diet,9,2336,,0.0
-E 5th St,Congress Ave,Neches St,0.322,0.386,road diet,9,336,,0.0
-E 6th St,Congress Ave,Red River St,0.319,0.383,road diet,9,2403,,0.0
-E Cesar Chavez St,Shady Ln,Levander Loop,0.203,0.122,cannot tell,3,2126,Longhorn Dam Phase 2 / North Shore Trail between Pleasant Valley and 183,0.0
-Freidrich Ln,Sponberg Dr,Teri Rd,0.606,0.364,road diet,2,3581 3582,,0.0
-La Crosse Ave,Spruce Canyon Dr,Sky Rock Dr,0.493,0.296,speed limit or calming,8,3002,,0.0
-Lancaster Dr,Barbara Jordan Blvd,E 51st St,0.115,0.069,narrower travel lanes,9,1269,,0.0
-Montopolis Dr,Ponca St,Richardson Ln,0.669,0.401,road diet,3,1925 1926,Montopolis Dr - US183 to Riverside Drive,0.0
-Park Bend Dr,Waters Park Rd,Renfert Way,0.359,0.215,use a parking lane,7,738,,0.09
-Republic of Texas Blvd,Southwest Pkwy,Travis Country Cir,0.143,0.086,narrower travel lanes,8,690,,0.0
-Rockwood Ln,Firwood Dr,Crosscreek Dr,0.38,0.228,cannot tell,7,2401,,0.0
-Rutherford Ln,Connor Ln,Cameron Rd,0.31,0.186,narrower travel lanes,4,1702,,0.0
-S 1st St,,,0.344,0.136,posts or curb on existing lane,5,3117,1st St. S. from Slaughter Ln. to FM 1626,0.0
-S 1st St,E FM 1626,Desert Primrose Dr,0.328,0.13,posts or curb on existing lane,5,2294,1st St. S. from Slaughter Ln. to FM 1626,0.0
-S Congress Ave,E Mockingbird Ln,Ramble Ln,0.239,1.435,path behind curb or rebuild,3,2895,Congress Ave. from Mockingbird Ln. to Wasson Rd.,1.0
-S Lamar Blvd,Menchaca Rd,Bluebonnet Ln,0.271,1.627,path behind curb or rebuild,5,3949,South Lamar Blvd. from South of Barton Springs Rd. to US 290],1.0
-S Mopac Service Rd,,,0.312,1.871,path behind curb or rebuild,8,3324,,1.0
-W 11th St,Lavaca St,Colorado St,0.102,0.061,road diet,9,794,,0.0
-W 24th St,Longview St,Pearl St,0.326,0.196,road diet,9,1653,,0.0
-W 5th St,W Ave,Lavaca St,0.261,0.313,road diet,9,1335,,0.0
-W 6th St,Rio Grande St,Congress Ave,0.413,0.496,road diet,9,1336 1805,,0.0
-W Braker Ln,N Mopac Service Rd,Burnet Rd,0.657,3.943,path behind curb or rebuild,7,425 1489,,0.0
-W Slaughter Ln,S Congress Ave,S Interstate 35,0.113,0.679,path behind curb or rebuild,5,1045,,0.0
-Wayne Riddell Loop,Clubhouse Turn,Lord Derby Dr,0.132,0.079,speed limit or calming,5,577,,0.0
-Burnet Rd,Polaris Ave,Research Blvd,0.036,0.216,path behind curb or rebuild,7,2004,,0.64
-Lake Creek Pkwy,School House Ln,Mellow Meadow Dr,0.169,0.101,road diet,6,879,,0.0
-W William Cannon Dr,Woodhue Dr,Mount Carrell Dr,0.311,0.187,road diet,2,1213,,0.0
-W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,road diet,10,1776,,0.0
-E William Cannon Dr,Rockridge Dr,Meadow Lake Blvd,0.303,0.182,road diet,2,2396,William Cannon Dr from IH-35 to Pleasant Valley,0.0
-Wheless Ln,Gaston Pl Dr,Derby Cove,0.333,0.2,cannot tell,4,321,,0.0
-Pleasant Valley Rd,E Cesar Chavez St,E 5th St,0.318,0.191,road diet,3,3060,,0.0
-Spicewood Springs Rd,Yaupon Dr,Pilgrims Pl,0.242,0.145,road diet,10,3371,,0.0
-W Gate Blvd,Ranch Rd,Manassas Dr,0.413,0.248,road diet,5,260,,0.0
-Davis Ln,W Gate Blvd,Parker Ranch Cir,0.044,0.05,speed limit or calming,5,3491,,0.0
-E 53½ St,Harmon Ave,N Interstate 35,0.08,0.05,speed limit or calming,4,1985,,0.0
+street,from,to,miles,cost_musd,treatment,council_district,units,active_city_project,txdot_share,ask_the_city
+E 11th St,Brazos St,Trinity St,0.179,0.107,road diet,9,2336,,0.0,
+E 5th St,Congress Ave,Neches St,0.322,0.386,road diet,9,336,,0.0,
+E 6th St,Congress Ave,Red River St,0.319,0.383,road diet,9,2403,,0.0,
+E Cesar Chavez St,Shady Ln,Levander Loop,0.203,0.122,cannot tell,3,2126,Longhorn Dam Phase 2 / North Shore Trail between Pleasant Valley and 183,0.0,
+Freidrich Ln,Sponberg Dr,Teri Rd,0.606,0.364,road diet,2,3581 3582,,0.0,
+La Crosse Ave,Spruce Canyon Dr,Sky Rock Dr,0.493,0.296,speed limit or calming,8,3002,,0.0,
+Lancaster Dr,Barbara Jordan Blvd,E 51st St,0.115,0.069,narrower travel lanes,9,1269,,0.0,
+Montopolis Dr,Ponca St,Richardson Ln,0.669,0.401,road diet,3,1925 1926,Montopolis Dr - US183 to Riverside Drive,0.0,
+Park Bend Dr,Waters Park Rd,Renfert Way,0.359,0.215,use a parking lane,7,738,,0.09,
+Republic of Texas Blvd,Southwest Pkwy,Travis Country Cir,0.143,0.086,narrower travel lanes,8,690,,0.0,
+Rockwood Ln,Firwood Dr,Crosscreek Dr,0.38,0.228,cannot tell,7,2401,,0.0,
+Rutherford Ln,Connor Ln,Cameron Rd,0.31,0.186,narrower travel lanes,4,1702,,0.0,
+S 1st St,,,0.344,0.136,posts or curb on existing lane,5,3117,1st St. S. from Slaughter Ln. to FM 1626,0.0,
+S 1st St,E FM 1626,Desert Primrose Dr,0.328,0.13,posts or curb on existing lane,5,2294,1st St. S. from Slaughter Ln. to FM 1626,0.0,
+S Congress Ave,E Mockingbird Ln,Ramble Ln,0.239,1.435,path behind curb or rebuild,3,2895,Congress Ave. from Mockingbird Ln. to Wasson Rd.,1.0,
+S Lamar Blvd,Menchaca Rd,Bluebonnet Ln,0.271,1.627,path behind curb or rebuild,5,3949,South Lamar Blvd. from South of Barton Springs Rd. to US 290],1.0,
+S Mopac Service Rd,,,0.312,1.871,path behind curb or rebuild,8,3324,,1.0,
+W 11th St,Lavaca St,Colorado St,0.102,0.061,road diet,9,794,,0.0,
+W 24th St,Longview St,Pearl St,0.326,0.196,road diet,9,1653,,0.0,
+W 5th St,W Ave,Lavaca St,0.261,0.313,road diet,9,1335,,0.0,
+W 6th St,Rio Grande St,Congress Ave,0.413,0.496,road diet,9,1336 1805,,0.0,
+W Braker Ln,N Mopac Service Rd,Burnet Rd,0.657,3.943,path behind curb or rebuild,7,425 1489,,0.0,
+W Slaughter Ln,S Congress Ave,S Interstate 35,0.113,0.679,path behind curb or rebuild,5,1045,,0.0,
+Wayne Riddell Loop,Clubhouse Turn,Lord Derby Dr,0.132,0.079,speed limit or calming,5,577,,0.0,
+Burnet Rd,Polaris Ave,Research Blvd,0.036,0.216,path behind curb or rebuild,7,2004,,0.64,
+Lake Creek Pkwy,School House Ln,Mellow Meadow Dr,0.169,0.101,road diet,6,879,,0.0,
+W William Cannon Dr,Woodhue Dr,Mount Carrell Dr,0.311,0.187,road diet,2,1213,,0.0,
+W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,road diet,10,1776,,0.0,
+E William Cannon Dr,Rockridge Dr,Meadow Lake Blvd,0.303,0.182,road diet,2,2396,William Cannon Dr from IH-35 to Pleasant Valley,0.0,
+Wheless Ln,Gaston Pl Dr,Derby Cove,0.333,0.2,cannot tell,4,321,,0.0,
+Pleasant Valley Rd,E Cesar Chavez St,E 5th St,0.318,0.191,road diet,3,3060,,0.0,
+Spicewood Springs Rd,Yaupon Dr,Pilgrims Pl,0.242,0.145,road diet,10,3371,,0.0,
+W Gate Blvd,Ranch Rd,Manassas Dr,0.413,0.248,road diet,5,260,,0.0,
+Davis Ln,W Gate Blvd,Parker Ranch Cir,0.044,0.05,speed limit or calming,5,3491,,0.0,
+E 53½ St,Harmon Ave,N Interstate 35,0.08,0.05,speed limit or calming,4,1985,,0.0,
+E Highland Mall Blvd,Airport Blvd,Middle Fiskville Rd,0.533,0.32,road diet,4,1819 677,Highland Mall Blvd. from Airport Blvd. to Middle Fiskville Rd.,0.0,"Traffic comes from the City's project notes, about 5,000 cars a day. Is there a newer count?"
+E Saint Elmo Rd,S Industrial Dr,S Pleasant Valley Rd,0.322,0.193,posts or curb on existing lane,2,4151,St. Elmo from IH-35 to Todd PV,0.0,City records show a 50-foot street with buffered lanes. Someone should confirm them on the ground.

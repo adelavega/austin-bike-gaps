@@ -1,8 +1,8 @@
 """Where every street gap on the gap map stands in the spending plan, and why.
 
 The gap map ranks 1,219 fast streets by need, with no prices. The spending plan adds prices and asks what each dollar
-opens up. This lines the two up: each gap is on the list (and how far down), already being built, held back for light
-rail or I-35, outside the Bike Plan, or left out. For the ones left out it works out the reason, by building each one
+opens up. This lines the two up: each gap is on the list (and how far down), already being built, about to be built by
+the City, held back for light rail or I-35, outside the Bike Plan, or left out. For the ones left out it works out the reason, by building each one
 on top of the first $15M and measuring what it adds:
 
   cost      it would earn a place in the first $40M at a quick-build price, but not at its real price (alone, or as part of
@@ -49,7 +49,7 @@ def table() -> pd.DataFrame:
     u["done"] = u["pipeline"].to_numpy(bool) | (calm > 0.85 * all_)
     one = pd.read_csv(tg.OUT, keep_default_na=False)
     place = {int(k): (r.rank, r.running_cost_musd) for r in one.itertuples() for k in str(r.units).split()}
-    why = pd.read_parquet(cfg.outputs_dir / "packages" / "buildability" / "units_buildability.parquet")["treatment_reason"]
+    why = cr.reasons()
     by = {k: g for k, g in u[u["segment_id"].notna()].groupby("segment_id")}
     rows = []
     for r in s.itertuples():
@@ -66,6 +66,8 @@ def table() -> pd.DataFrame:
             row |= {"status": "first" if run <= FIRST else "second" if run <= SECOND else "later", "list_place": n, "running_cost_musd": run}
         elif left["rail"].any():
             row["status"] = "rail"
+        elif left.index.map(u["label"]).isin(list(cr.CITY_BUILDS)).any():
+            row["status"] = "city"
         elif left.index.map(u["label"]).isin(list(cr.OFF_MENU)).any() if len(left) else False:
             row["status"] = "bridge"
         elif (left["plan_share"] < 0.5).all():
@@ -174,7 +176,7 @@ def big() -> pd.DataFrame:
     units = {r.Index: [int(i) for i in str(r.units).split()] for r in q.itertuples()}
     shape = {k: shapely.union_all(line[np.isin(f.P.edge_unit, u)]) for k, u in units.items()}
     name = q["street"].str.replace(r" \(.*", "", regex=True)
-    w = pd.read_parquet(cfg.outputs_dir / "packages" / "buildability" / "units_buildability.parquet")["treatment_reason"]
+    w = cr.reasons()
     sets = set()
     for near in JOIN_M:
         g = pd.Series(q.index, q.index)

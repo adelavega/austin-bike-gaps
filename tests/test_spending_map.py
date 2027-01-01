@@ -47,7 +47,7 @@ class GapLabels(unittest.TestCase):
 
     def test_every_gap_has_a_label(self):
         self.assertEqual(len(self.gaps), 1219)
-        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "rail", "bridge", "noplan", "cost", "little", "missed"})
+        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "city", "rail", "bridge", "noplan", "cost", "little", "missed"})
 
     def test_places_match_the_list(self):
         for r in self.gaps:
@@ -63,6 +63,19 @@ class GapLabels(unittest.TestCase):
         for r in self.gaps:
             if r["status"] == "cost":
                 self.assertEqual(r["treatment_class"], "6", r["segment_id"])
+
+    def test_a_street_the_city_is_rebuilding_is_off_the_list(self):
+        by = {r["street"]: r["status"] for r in self.gaps}
+        self.assertEqual(by["E 51st St (Mueller Blvd to Aldrich St)"], "city")
+        self.assertFalse([r for r in self.one.values() if r["name"] == "E 51st St" and r["from"] == "Mueller Blvd"])
+
+    def test_streets_priced_in_the_street_are_on_the_list(self):
+        for name, class_ in (("E Highland Mall Blvd", "4"), ("E Saint Elmo Rd", "2")):
+            p = [r for r in self.one.values() if r["name"] == name]
+            self.assertEqual(len(p), 1, name)
+            self.assertLess(float(p[0]["cost_musd"]) / float(p[0]["miles"]), 1, name)
+            on = [g for g in self.gaps if set(g["units"].split()) & set(p[0]["units"].split())]
+            self.assertIn(class_, {g["treatment_class"] for g in on}, name)
 
     def test_gap_map_shows_the_same_labels(self):
         page = (DOCS / "map.html").read_text()

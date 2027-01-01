@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "research"
 PRIVATE = {"Kramer Ln", "Esperanza Crossing"}
+CITY_BUILDS = {"3285"}              # E 51st, Mueller Blvd to Aldrich St: the City is about to rebuild it
 
 
 def read(name):
@@ -23,7 +24,7 @@ class OneList(unittest.TestCase):
         self.lanes = [r for r in self.rows if r["kind"] == "protected lane"]
 
     def test_every_lane_stretch_is_there_once(self):
-        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE for u in r["units"].split()]
+        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE for u in r["units"].split() if u not in CITY_BUILDS]
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 

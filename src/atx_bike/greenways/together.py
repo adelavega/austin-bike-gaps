@@ -48,11 +48,12 @@ CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 def stretches(m) -> list[dict]:
     """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project."""
     net, _ = cr.load()
+    taken = set(net.units.index[net.units["label"].isin(list(cr.CITY_BUILDS))])
     g = m.n.piece.geometry.to_numpy()
     rows = []
     for f, new in ((LANES, False), (ADDED, True)):
         for i, r in enumerate(csv.DictReader(open(f)), 1):
-            if r["street"] in PRIVATE:
+            if r["street"] in PRIVATE or taken & {int(u) for u in r["units"].split()}:
                 continue
             e = net.edge_id[np.isin(net.edge_unit, [int(u) for u in r["units"].split()])]
             pc = np.unique(m.n.edge_piece[e])

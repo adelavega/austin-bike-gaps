@@ -93,7 +93,7 @@ const city26 = r => r.cp ? `<p class="soft">${esc(r.cp)}</p>` : "";
 const REPORT = { "South 5th": "south-5th/" };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const stage = r => r.r <= 15 ? "In the first $15M" : r.r <= 40 ? "In the first $40M" : "Later, after the first $40M";
-const HEAD = { cost: "Costs too much for what it adds", little: "Adds too little on its own", rail: "Held back for light rail or I-35", building: "Already being built", noplan: "Not in the Bike Plan", bridge: "Has a better route beside it", missed: "Not on the list yet" };
+const HEAD = { cost: "Costs too much for what it adds", little: "Adds too little on its own", rail: "Held back for light rail or I-35", city: "About to be rebuilt by the City", building: "Already being built", noplan: "Not in the Bike Plan", bridge: "Has a better route beside it", missed: "Not on the list yet" };
 function card() {
   const box = $("info"), whole = `<button type="button" class="smap-btn" id="whole">Whole city</button>`;
   if (!sel) {
@@ -199,7 +199,7 @@ const SHARE = [
   [n("later"), "var(--sm-lane)", 0.45, "on the list, but later"],
   [n("cost"), "var(--sm-high)", 1, `left off for their cost. The switch above shows ${G.filter(g => g.st === "cost" && X.some(x => x.g.includes(g.i))).length} of them`],
   [n("little"), "var(--sm-gap)", 0.6, "add too little on their own, at any price"],
-  [n("rail", "building", "bridge"), "var(--chart-3)", 1, "held back for light rail or I-35, or already being built"],
+  [n("rail", "building", "city", "bridge"), "var(--chart-3)", 1, "held back for light rail, I-35 or a City project, or already being built"],
   [n("missed"), "var(--sm-gap)", 0.8, "not on the list yet"],
   [n("noplan"), "var(--chart-5)", 1, "not in the Bike Plan"],
 ].filter(x => x[0]);

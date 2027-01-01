@@ -261,6 +261,8 @@ def city_2026(rows: list[dict], on_map: dict) -> str:
     done, old = (sum(r[k] == v for r in plan) for k, v in (("phase", "Complete"), ("on_plan_since", "2024")))
     path = [h for h in on_map["high"] if "cp" in h and "safety project" not in h["cp"]]
     names = [h["s"] for h in path]
+    named = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+    each = "each" if len(names) > 1 else "it"
     return f"""        <details class="py-3.5" id="city-plan">
           <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
             <span>How this lines up with the City's 2026 mobility plan</span>
@@ -269,7 +271,8 @@ def city_2026(rows: list[dict], on_map: dict) -> str:
           <div class="mt-3 space-y-3 max-w-[70ch] text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>The City's <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] underline underline-offset-2">2026 Local Mobility Annual Plan</a> lists what its mobility bonds are meant to build, including {len(plan)} bikeway projects. <strong class="text-[var(--foreground)]">{len(on)} of our {len(rows)} projects are on it, {len(first)} of them in our first $15M.</strong> Another {len(shared)} share a street with one of its safety projects. To see them all, pick &ldquo;On the City's 2026 plan&rdquo; in the project list above.</p>
             <p>The plan says more than the word &ldquo;active&rdquo; in the City's project tracker. Only about a tenth of the tracker's active miles are on it. But it is not a promise: {old} of the {len(plan)} have been on the plan since at least 2024, and the tracker marks {done} finished. So we treat a listing as a sign of priority. It does not count as built, and it does not move a project up our list.</p>
-            <p>{len(path)} of our high-cost projects are at least partly on it: {", ".join(names[:-1])} and {names[-1]}. The City plans protected lanes there, while we priced a path behind the curb. If lanes fit in the street, each would make our first $40M.</p>
+            <p>{WORDS[len(path)]} of our high-cost projects {"are" if len(path) > 1 else "is"} at least partly on it: {named}. The City plans protected lanes there, while we priced a path behind the curb. If lanes fit in the street, {each} would make our first $40M.</p>
+            <p>The plan also changed our list. East 51st is off it, because the City is about to rebuild the street from Cameron to Berkman with protected bike lanes. East Highland Mall and East St. Elmo moved onto it, because the City's records show lanes fit inside the street. St. Elmo is a borderline pick. It makes the first $15M in our main ranking but not in the other five tests, and someone should confirm its buffered lanes on the ground first.</p>
           </div>
         </details>
 """
@@ -488,7 +491,7 @@ def build_spending_plan() -> None:
         </table>
         <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is on this table between {esc(lamar["a"])} and {esc(lamar["b"])}. Most of it carries about 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
-          <p><strong class="text-[var(--foreground)]">Close calls:</strong> {len(near)} of these come close to fitting in the street, for about a tenth of the price. Burnet, Menchaca, West Oltorf and most of South 1st are 40 to 42 feet wide with four car lanes. Going to two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14, a protected lane on each side, but that is enough for a two-way bike lane on one side. Far West and Metric have the room, but the car lanes that stay would be slightly busier than our limit. City records show East St. Elmo wider, and East Highland Mall quieter, than we assumed when pricing them. An engineer should look at these first.</p>
+          <p><strong class="text-[var(--foreground)]">Close calls:</strong> {len(near)} of these come close to fitting in the street, for about a tenth of the price. Burnet, Menchaca, West Oltorf and most of South 1st are 40 to 42 feet wide with four car lanes. Going to two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14, a protected lane on each side, but that is enough for a two-way bike lane on one side. Far West and Metric have the room, but the car lanes that stay would be slightly busier than our limit. An engineer should look at these first.</p>
         </div>
       </div>
     </section>
@@ -747,7 +750,7 @@ def build_spending_plan() -> None:
               <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} newly added gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
             </ul>
             <ul class="list-disc pl-5 space-y-2">
-              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in.</li>
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. East 51st from Cameron to Berkman is out too, because the City has its own funded project there.</li>
               <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
             </ul>
           </div>
