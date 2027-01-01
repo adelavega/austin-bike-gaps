@@ -5,7 +5,7 @@
   "limits": "Barton Springs Rd to Banister Ln",
   "hoods": "Bouldin Creek, Dawson, Galindo",
   "headline": "South 5th carries too many cars to share safely with bikes",
-  "summary": "South 5th is the only neighborhood route that runs unbroken from Barton Springs Road to Banister Lane, so it is the main alternative to riding on South Lamar, South 1st or South Congress. In 2015 counts it averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. National guidance from NACTO allows bikes and cars to share a street up to 2,000. Seven half closures bring all 2.7 miles below that without closing any street to local cars. Three get most of the way there.",
+  "summary": "South 5th is the only neighborhood route that runs unbroken from Barton Springs Road to Banister Lane, so it is the main alternative to riding on South Lamar, South 1st or South Congress. It is on the City's 2026 mobility plan, but with no design for the traffic. In 2015 counts it averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. National guidance from NACTO allows bikes and cars to share a street up to 2,000. Seven half closures bring all 2.7 miles below that without closing any street to local cars. Three get most of the way there.",
   "average": "Average on South 5th",
   "today": "Nothing on the route stops through traffic. It follows South 5th to Cumberland Road, then Ray Wood and Garden Villa to Banister Lane.",
   "options": [
@@ -118,6 +118,10 @@
    "Annie to Mary and the first block of Dawson stay within the limit only if cars keep to 20 mph.",
    "Austin Fire Department has to sign off, and CapMetro’s Route 105, four trips a weekday, needs an exemption or a new route.",
    "The City counted cars here in 2022, 2024 and 2025 and has not posted the results. Ask for those first."
+  ],
+  "city": [
+   "Already on the City's 2026 plan, end to end.",
+   "Its 2026 Local Mobility Annual Plan lists this same route, Barton Springs Road to Banister Lane, as a bicycle boulevard. It has been on the plan since at least 2024. The City's notes prefer South 5th to Bouldin because it lines up with the route through Butler Park and is close to the Pfluger Bridge. But they only call for signs and markings, and the City's tracker says public outreach is still needed. Signs alone will not bring up to 6,000 cars a day under 2,000. Half closures could."
   ]
  },
  "grover": {
@@ -209,7 +213,11 @@
    "Anchors the southern half of a potential 16-mile cross-town Neighborhood Bikeway spine from Crestview to Dittmar."
   ],
   "price": " The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.",
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. This one is a close call. In three of five runs, 0.6 to 0.9 miles stayed over 2,000 cars a day, so count again after the lane and cushions go in."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. This one is a close call. In three of five runs, 0.6 to 0.9 miles stayed over 2,000 cars a day, so count again after the lane and cushions go in.",
+  "city": [
+   "One key piece is on the City's 2026 plan.",
+   "The plan has buffered lanes on Banister where it crosses Ben White, from Morgan Lane to Casey Street. The City's notes say TxDOT has approved the concept, and they call Banister part of a neighborhood bikeway. The rest of the route is not on the plan."
+  ]
  },
  "wilson": {
   "route": "Live Oak and Wilson",
@@ -252,7 +260,11 @@
    "The City turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more.",
    "Because this route and South 5th share adjacent Bouldin Creek side streets, model both together if both move forward."
   ],
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker lists about half of this route as an unfunded neighborhood bikeway for Travis Heights Elementary."
+  ]
  },
  "woodhue": {
   "route": "Woodhue",
@@ -299,7 +311,11 @@
    "The single half closure leaves the busiest block only ~20 cars/day under 2,000; if neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.",
    "Austin's 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway."
   ],
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.",
+  "city": [
+   "It would extend a route on the City's 2026 plan.",
+   "The plan has a neighborhood bikeway on Matthews, Aldea, Mimosa and Twisted Oak that starts at Woodhue. It is in planning or design. Woodhue itself is not on the plan."
+  ]
  },
  "lunar": {
   "route": "Merriwood and Lunar",
@@ -345,7 +361,11 @@
    "Held under 2,000 cars/day in four of five route-choice sensitivity tests.",
    "The City lists painted bike lanes on Merriwood & Lunar as a potential project; NACTO accepts unbuffered paint only up to 3,000 cars/day, close to Lunar's 2015 peak."
   ],
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in four of five runs. In the other, where drivers mind local streets less, 0.4 miles stayed over 2,000 cars a day."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in four of five runs. In the other, where drivers mind local streets less, 0.4 miles stayed over 2,000 cars a day.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker lists bike lanes on about two thirds of this route for Pleasant Hill Elementary, with no funding."
+  ]
  },
  "east2nd": {
   "route": "East 2nd",
@@ -394,7 +414,11 @@
    "Chicon takes most of the cars that leave, about 500 a day on top of 5,500.",
    "At rush hour most blocks would still have more than 50 cars an hour in one direction, which is NACTO's stricter target."
   ],
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, up to 0.8 miles stayed over 2,000 cars a day; adding the half closure held in four of five, and the protected lane in all five."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, up to 0.8 miles stayed over 2,000 cars a day; adding the half closure held in four of five, and the protected lane in all five.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "Holly Street, about a third of a mile south, was added to the plan in 2026 with a protected lane. Work has not started. Our model already counts Holly as comfortable, so building it would not change East 2nd's numbers."
+  ]
  },
  "nwhills": {
   "route": "Northwest Hills to Jefferson",
@@ -446,7 +470,11 @@
    "The traffic model is weakest on Balcones and Hancock near Fairview, where the 2015 version shows more cars than nearby counts support. Bikes have lanes there, so no shared block depends on it."
   ],
   "price": " The list prices the route as first drawn, along Jefferson and Harris.",
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs. No shared block went over about 1,900 cars a day."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs. No shared block went over about 1,900 cars a day.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "Some of it is already built: parts of Bull Creek Road and The Grove have protected lanes or a path."
+  ]
  },
  "medical": {
   "route": "Medical Parkway to Woodrow",
@@ -481,16 +509,22 @@
   ],
   "closures": [
    "No closures. Drivers on Woodrow and Medical Parkway have no bigger street close by, so the City could not turn cars away.",
-   "Protected lanes on Woodrow Ave from Koenig Ln to W 49th St, and on the short block of W 49th to Burnet Rd."
+   "Protected lanes on Woodrow Ave from Koenig Ln to W 49th St, and on the short block of W 49th to Burnet Rd.",
+   "No new crossing at West 45th. A pedestrian beacon at Ramsey, where the route crosses, has stopped cars there since January 2020."
   ],
   "know": [
    "The City's bikeway map shows no bike lane on Woodrow from Koenig to West 49th, only a wide outside lane. It recommends buffered lanes there.",
    "Count Woodrow first. The 2023 estimates are half the 2015 numbers or less. If the low numbers are right, cushions could do the job for $0.4M.",
    "Protected lanes on both sides of Woodrow would take most or all of the street parking on those 0.9 miles.",
-   "Medical Parkway's painted lanes sit beside 7,700 to 9,400 cars a day on 2015 counts, and about 5,000 on 2023 estimates. NACTO's limit for paint is 3,000. The recommended plan leaves 0.6 miles like that."
+   "Medical Parkway's painted lanes sit beside 7,700 to 9,400 cars a day on 2015 counts, and about 5,000 on 2023 estimates. NACTO's limit for paint is 3,000. The recommended plan leaves 0.6 miles like that.",
+   "West 34th has painted crosswalks but no signal where the route crosses. It is a 25 mph street with about 5,800 cars a day. Check whether riders can cross it easily at rush hour."
   ],
   "price": " The list price leaves out the protected lane on Woodrow, because our citywide data showed a painted lane there already.",
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs, because the busy stretch no longer depends on how many cars use it."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The recommended plan held in all five runs, because the busy stretch no longer depends on how many cars use it.",
+  "city": [
+   "The City is building this route from the north.",
+   "Woodrow from Koenig to Mullen was on the City's 2026 plan, and its protected lanes were finished in September 2026. Koenig to West 49th is not on the plan yet. The City's tracker lists a two-way protected lane there as a possible project, so our plan goes the way the City is already heading."
+  ]
  },
  "monroe": {
   "route": "Monroe",
@@ -533,6 +567,10 @@
    "We tested this route by itself. If South 5th gets its half closures, recount West Monroe too, because drivers could shift there.",
    "It has hills."
   ],
-  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, 0.2 to 0.4 miles stayed over 2,000 cars a day, and adding either closure did not fully fix that, so count again after the cushions go in."
+  "sure": "We ran the recommended plan five times, changing how drivers pick their way and how much they mind side streets. The cushions held in three of five runs. In the other two, 0.2 to 0.4 miles stayed over 2,000 cars a day, and adding either closure did not fully fix that, so count again after the cushions go in.",
+  "city": [
+   "Not on the City's 2026 plan.",
+   "The City's tracker shows no bikeway project on Monroe."
+  ]
  }
 }

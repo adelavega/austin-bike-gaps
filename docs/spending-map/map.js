@@ -89,6 +89,7 @@ const people = n => num(n < 100 ? n : Math.round(n / 10) * 10);
 const span = r => !r.a && !r.b ? "" : r.b === "end" || r.a === "end" ? `Near ${r.a === "end" ? r.b : r.a}` : r.a === r.b ? `Near ${r.a}` : `${r.a} to ${r.b}`;
 const WORK = { "posts or curb on existing lane": "posts or curb on the painted lane", "narrower travel lanes": "narrower car lanes to make room", "path behind curb or rebuild": "a path behind the curb, or a rebuild", "speed limit or calming": "a lower speed limit or traffic calming", "use a parking lane": "protected lanes in place of a parking lane", "cannot tell": "treatment not known yet, placeholder price" };
 const work = r => { const t = r.k === "q" ? r.t : r.t.split(" + ").map(x => WORK[x] || x).join(", "); return t[0].toUpperCase() + t.slice(1) + (/[.?]$/.test(t) ? "" : "."); };
+const city26 = r => r.cp ? `<p class="soft">${esc(r.cp)}</p>` : "";
 const REPORT = { "South 5th": "south-5th/" };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const stage = r => r.r <= 15 ? "In the first $15M" : r.r <= 40 ? "In the first $40M" : "Later, after the first $40M";
@@ -105,13 +106,14 @@ function card() {
     box.innerHTML = `<div class="smap-row"><h3>${sel.i + 1}. ${esc(r.s)}</h3>${whole}</div>`
       + (DETAIL ? `<p>${where}</p><p><b>${TYPE[r.y]}.</b> ${esc(r.h)}</p><p>${mi}, or ${usd(r.c / r.m)} a mile. ${stage(r)}.${n}</p>`
         : `<p>${where}${r.k === "q" ? "Neighborhood Bikeway" : "Protected lane"}, ${mi}.</p><p><b>${stage(r)}.</b>${n}</p><p class="soft">${esc(work(r))}${r.q && r.k === "l" ? ` Open question: ${esc(r.q)}` : ""}</p>`)
+      + city26(r)
       + (r.k === "q" ? `<p><a href="${REPORT[r.s] || "bikeways/" + slug(r.s) + ".html"}">Read the ${esc(r.s)} report</a></p>` : "");
   } else if (sel.k === "h") {
     const h = X[sel.i];
-    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact.</b> It would give about ${people(h.n)} more commuters an easy ride.</p><p><b>High cost.</b> ${esc(h.w)}</p>`;
+    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact.</b> It would give about ${people(h.n)} more commuters an easy ride.</p><p><b>High cost.</b> ${esc(h.w)}</p>${city26(h)}`;
   } else {
     const g = G[sel.i];
-    box.innerHTML = `<div class="smap-row"><h3>${esc(g.s)}</h3>${whole}</div><p><b>${HEAD[g.st]}.</b> ${esc(g.w)}</p><p class="soft">Number ${g.n} of 1,219 on the <a href="map.html#${g.i}">gap map</a>, which ranks by need alone.</p>`;
+    box.innerHTML = `<div class="smap-row"><h3>${esc(g.s)}</h3>${whole}</div><p><b>${HEAD[g.st]}.</b> ${esc(g.w)}</p>${city26(g)}<p class="soft">Number ${g.n} of 1,219 on the <a href="map.html#${g.i}">gap map</a>, which ranks by need alone.</p>`;
   }
   $("whole").onclick = () => { pick(null); city(); };
 }

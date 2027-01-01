@@ -15,7 +15,7 @@
     const ctx = canvas.getContext("2d"), back = document.createElement("canvas"), bctx = back.getContext("2d");
     let W = 0, H = 0, dpr = 1, wide = false, C = LIGHT, home = null, raf = 0, idle = 0, frame = 0, baked = null;
     const V = { x: 200, y: -700, k: 10 }; // centre in feet, and feet for each pixel
-    let S = [], tiles = [], photoList = [], photos = new Map(), lab = [], frame0 = { box: [-1000, -5000, 1000, 5000], turn: 0 }, marks = [];
+    let S = [], tiles = [], photoList = [], photos = new Map(), lab = [], frame0 = { box: [-1000, -5000, 1000, 5000], turn: 0 }, marks = [], have = [];
     let band = { shared: new Path2D(), own: new Path2D() };
     const none = { cut: [], enter: [], hump: [], one: [], posts: [] };
     let view = { v: null, v0: null, change: false, photo: false, plan: none, build: [], sel: -1, paths: [] };
@@ -170,6 +170,8 @@
           const a = h * 1.7; ctx.beginPath(); ctx.moveTo(-L * 0.62, a); ctx.lineTo(-L * 0.62 - a, -a * 0.55); ctx.lineTo(-L * 0.62 + a, -a * 0.55); ctx.closePath(); ctx.strokeStyle = "#13251f"; ctx.lineWidth = 2.4; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore(); used.push([p[0] - L, p[1] - L, p[0] + L, p[1] + L]);
         }
       }
+      // signals and beacons that stand on the route today: a small dark box with three lamps
+      for (const [x, y] of have) { const p = toS(x, y); if (p[0] < -12 || p[1] < -12 || p[0] > W + 12 || p[1] > H + 12) continue; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(p[0] - 5.5, p[1] - 9.5, 11, 19, 4); ctx.fill(); ctx.fillStyle = "#13251f"; ctx.beginPath(); ctx.roundRect(p[0] - 4, p[1] - 8, 8, 16, 3); ctx.fill(); ctx.fillStyle = "#fff"; for (const j of [-4.6, 0, 4.6]) { ctx.beginPath(); ctx.arc(p[0], p[1] + j, 1.5, 0, 7); ctx.fill(); } used.push([p[0] - 7, p[1] - 11, p[0] + 7, p[1] + 11]); }
       // new crossings and signals
       for (const [x, y, n] of view.fresh ? marks : []) { const p = toS(x, y); if (p[0] < -12 || p[1] < -12 || p[0] > W + 12 || p[1] > H + 12) continue; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(...p, 8.5, 0, 7); ctx.fill(); ctx.fillStyle = "#0072b2"; ctx.beginPath(); ctx.arc(...p, 6.5, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(p[0] - 3.5, p[1] - 1, 7, 2); ctx.fillRect(p[0] - 1, p[1] - 3.5, 2, 7); used.push([p[0] - 9, p[1] - 9, p[0] + 9, p[1] + 9]); }
       // street names, then cars a day on each block where there is room
@@ -235,7 +237,7 @@
     return {
       heat, HEAT,
       streets(list, f) {
-        S = list; frame0 = f; marks = f.marks || []; photoList = f.photos || []; photos = new Map(); tiles = []; baked = null; home = null; view = { ...view, v: null, v0: null, sel: -1, build: [], photo: false, paths: [], plan: none };
+        S = list; frame0 = f; marks = f.marks || []; have = f.have || []; photoList = f.photos || []; photos = new Map(); tiles = []; baked = null; home = null; view = { ...view, v: null, v0: null, sel: -1, build: [], photo: false, paths: [], plan: none };
         S.forEach((s) => { s.pts = decode(s.p); s.path = new Path2D(); s.pts.forEach((q, j) => (j ? s.path.lineTo(...q) : s.path.moveTo(...q))); const xs = s.pts.map((q) => q[0]), ys = s.pts.map((q) => q[1]); s.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; s.far = s.f; s.base = s.k; s.up = s.pts[s.pts.length - 1][1] < s.pts[0][1]; });
         size();
       },

@@ -37,6 +37,7 @@ import pandas as pd
 import shapely
 
 from atx_bike.config import load_config
+from atx_bike.greenways import city_plan
 from atx_bike.packages import corrections as cr
 from atx_bike.packages.buildability import Assume, parse_section
 from atx_bike.spatial import load_austin_boundary
@@ -52,6 +53,10 @@ PLACES = {"Downtown": (-97.7431, 30.2672), "The Domain": (-97.7253, 30.4020), "A
 SHORT = dict(Street="St", Road="Rd", Drive="Dr", Lane="Ln", Boulevard="Blvd", Avenue="Ave", Parkway="Pkwy", Trail="Trl", Court="Ct", Place="Pl", Circle="Cir", Terrace="Ter", Highway="Hwy", Cove="Cv")
 SIDE = dict(North="N", South="S", East="E", West="W")
 NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+# Streets we priced as a path behind the curb where the City's own records point to something cheaper. Found while reading
+# its 2026 mobility plan; the prices on the list are not changed yet. Key: unit in the cost table.
+CHEAPER = {1819: "the City's project notes put traffic at about 5,000 cars a day, low enough to give up a car lane",
+           4151: "the City's records show a 50-foot street here with buffered bike lanes already, which may only need posts or a curb"}
 A = Assume()                   # the width and traffic rules behind each street's treatment
 
 CFG = load_config()
@@ -189,7 +194,7 @@ def built(units: pd.DataFrame) -> tuple[str, str]:
     return "off" if off else "in", text
 
 
-def projects(P, geo) -> list[dict]:
+def projects(P, geo, plan) -> list[dict]:
     routes = gpd.read_file(RESEARCH / "greenways/routes.geojson").set_index("name")
     links = gpd.read_parquet(CFG.outputs_dir / "greenways" / "links.parquet").to_crs(CFG.metric_crs).set_index("link_id")
     metric = routes.geometry.to_crs(CFG.metric_crs)
@@ -206,10 +211,15 @@ def projects(P, geo) -> list[dict]:
             assert len(g), r["name"]
             how = built(b.loc[ids])
             x |= dict(y=how[0], h=how[1], p=path(g), o=spot(g))
+            city = plan(shapely.union_all(g))
         else:
             q, whole = routes.loc[r["name"]], metric[r["name"]]
             new = [*geo[eid.reindex((q.streets_built or "").split()).dropna().astype(int)], *links.geometry.reindex((q.links_built or "").split()).dropna()]
             x |= dict(y="nb", h=r["work"], p=path(new), o=spot([whole]), e=path([whole.difference(shapely.union_all(new).buffer(12))], least=40))
+            city = plan(whole)
+        if city:
+            x["cp"] = city_plan.sentence(city, x["y"] == "off")
+            x["cn"] = city["name"]
         out.append(x)
     return out
 
@@ -273,27 +283,34 @@ def reason(r, units: pd.DataFrame) -> str:
     return f"{why}. {end}" + (" At a quick-build price it would make the first $40M." if r.status == "cost" else " Even at a quick-build price it would miss the first $40M.")
 
 
-def gaps(P, geo, st: pd.DataFrame) -> list[dict]:
+def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
     """The worst gaps that are not on the list."""
     out, b = [], street_facts(P)
     for r in st.head(WORST)[lambda x: ~x["status"].isin(["first", "second", "later"])].itertuples():
         ids = np.flatnonzero((P.units["segment_id"] == r.segment_id).to_numpy())
         g = geo[np.isin(P.edge_unit, ids)]
-        out.append(dict(i=r.segment_id, n=r.gap_rank, s=r.street, st=r.status, w=reason(r, b.loc[ids]), p=path(g), o=spot(g)))
+        cheap = "".join(f" But {CHEAPER[u]}." for u in ids if u in CHEAPER)
+        out.append(dict(i=r.segment_id, n=r.gap_rank, s=r.street, st=r.status, w=reason(r, b.loc[ids]) + cheap, p=path(g), o=spot(g)))
+        if r.status != "building" and (city := city_plan.sentence(plan(shapely.union_all(g)), b.loc[ids, "treatment_class"].mode()[0] == 6 and not cheap)):
+            out[-1]["cp"] = city
     return out
 
 
-def high_cost(P, geo) -> list[dict]:
+def high_cost(P, geo, plan) -> list[dict]:
     """Projects that help many people and would be on the list if they did not need a path behind the curb."""
     out, b = [], street_facts(P)
     for r in csv.DictReader((RESEARCH / "high_cost_projects.csv").open(encoding="utf-8")):
         ids = [int(u) for u in r["units"].split()]
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
+        for u in set(ids) & set(CHEAPER):
+            near = ("" if P.units.loc[u, "miles"] > 0.9 * P.units.loc[ids, "miles"].sum() else "on the longest block, ") + CHEAPER[u]
         mi, c = float(r["miles"]), float(r["cost_musd"])
         why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(0.6 * mi)}, and at that price it would make the first $40M."
         if near:
             why += f" But it is a close call: {near}."
         out.append(dict(s=r["street"], a=short(r["from"]), b=short(r["to"]), m=round(mi, 2), c=c, n=round(float(r["commuters"])), w=why, near=int(bool(near)), g=r["segments"].split(), p=path(g), o=spot(g)))
+        if city := city_plan.sentence(plan(shapely.union_all(g)), not near):
+            out[-1]["cp"] = city
     return out
 
 
@@ -359,9 +376,10 @@ def main() -> None:
     P, _ = cr.load(keep_rail=True)
     geo = network(P).geometry.values
     st = pd.read_csv(RESEARCH / "gap_status.csv", keep_default_na=False, na_values={"commuters": [""]})      # worst first
-    L = projects(P, geo)
+    plan = city_plan.Plan()
+    L = projects(P, geo, plan)
     worst = st["status"].head(WORST).value_counts()
-    D = base() | {"t": tiers(L), "start": round(START), "worst": {k: int(n) for k, n in worst.items()}, "list": L, "high": high_cost(P, geo), "gaps": gaps(P, geo, st)}
+    D = base() | {"t": tiers(L), "start": round(START), "worst": {k: int(n) for k, n in worst.items()}, "list": L, "high": high_cost(P, geo, plan), "gaps": gaps(P, geo, st, plan)}
     f = OUT / "data.js"
     f.write_text("const D=" + json.dumps(D, separators=(",", ":"), ensure_ascii=False).replace('},{"k"', '},\n{"k"').replace('},{"i"', '},\n{"i"').replace('},{"s"', '},\n{"s"') + ";\n", encoding="utf-8")
     print(f"[SpendingMap] Wrote {f.relative_to(ROOT)} ({f.stat().st_size / 1e3:.0f} KB): {len(L)} projects, {len(D['high'])} high-cost projects, {len(D['gaps'])} of the {WORST} worst gaps not on the list")

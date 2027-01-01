@@ -120,7 +120,8 @@
     $("mapKey").innerHTML = (st.change && !t ? sw("#0072b2", "500+ fewer cars") + sw("#56b4e9", "fewer") + sw("#9aa3ad", "about the same") + sw("#e69f00", "more") + sw("#c2410c", "500+ more") : sw(heat[0][1], "up to 1,500 cars a day") + sw(heat[1][1], "1,500 to 2,000") + sw(heat[2][1], "over 2,000") + sw("#737c86", "main street"))
       + '<span><i class="band"></i>the route</span>' + (laned(o) ? '<span><i class="lane"></i>its own lane or path</span>' : "")
       + (o.plan.enter.length ? '<span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="13" y="6" width="12" height="6" rx="2" fill="#e2551f"/><path d="M6 15l5-8H1z" fill="#fff" stroke="#13251f" stroke-width="1.4"/></svg>half closure: cars can still drive out</span>' : "") + (o.plan.cut.length ? '<span><svg width="24" height="10" viewBox="0 0 26 10" aria-hidden="true"><rect width="26" height="8" y="1" rx="2" fill="#e2551f"/></svg>full diverter: only bikes pass</span>' : "")
-      + (!t && (P.marks || []).length ? '<span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="#0072b2"/><path d="M9 5.5v7M5.5 9h7" stroke="#fff" stroke-width="2"/></svg>new crossing</span>' : "");
+      + (!t && (P.marks || []).length ? '<span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="#0072b2"/><path d="M9 5.5v7M5.5 9h7" stroke="#fff" stroke-width="2"/></svg>new crossing</span>' : "")
+      + ((P.have || []).length ? `<span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><rect x="2" y="1" width="8" height="16" rx="3" fill="#13251f" stroke="#fff"/><g fill="#fff"><circle cx="6" cy="4.6" r="1.5"/><circle cx="6" cy="9" r="1.5"/><circle cx="6" cy="13.4" r="1.5"/></g></svg>${P.have.some((h) => h[3] === "beacon") ? "signal or beacon" : "signal"} today</span>` : "");
     const spots = places(o); $("spots").innerHTML = st.o === "own" ? window.ROUTE_EXTRAS.tools() : spots.size ? `<span class="self-center text-[var(--muted-foreground)]">Zoom to</span>${[...spots].map(([n, l]) => chip(`data-spot="${l.join()}"`, esc(n))).join("")}` : "";
     for (const [id, on, off] of [["change", st.change, t], ["photo", st.photo, false]]) { const b = $(id); if (!b) continue; b.setAttribute("aria-pressed", on && !off); b.disabled = off; b.style.cssText = on && !off ? ON : OFF + (off ? ";opacity:.45" : ""); }
   };
@@ -196,7 +197,7 @@
   let streets, plans;
   try { [streets, plans] = await Promise.all([get("streets.json"), get("plans.json")]); } catch (e) { $("status").textContent = "The map did not load. Reload the page to try again."; return; }
   S = streets; P = { ...plans[0], options: plans.slice(1) }; st.o = ROUTE.options.find((o) => o.pick).key;
-  map.streets(S, { box: P.box, turn: P.turn, marks: P.marks, photos: P.photos, photo: ROUTE.data + "photo/", at: P.at });
+  map.streets(S, { box: P.box, turn: P.turn, marks: P.marks, have: P.have, photos: P.photos, photo: ROUTE.data + "photo/", at: P.at });
   S.forEach((s) => { for (const p of [s.pts[0], s.pts[s.pts.length - 1]]) { const c = p.join(); if (!corner.has(c)) corner.set(c, new Set()); if (s.n) corner.get(c).add(s.n); } });
   window.REPORT = { S, P, st, map, get, opt, res, paint, short, num, round, chip, setPaths: (l) => { paths = l; map.set({ paths }); }, status: (t) => { $("status").textContent = t; } };
   if (window.ROUTE_EXTRAS) window.ROUTE_EXTRAS.ready(window.REPORT);

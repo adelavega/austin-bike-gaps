@@ -24,6 +24,7 @@ For $15M, this combined package gives roughly **13,000 additional Austin commute
 - **Comfortable ("easy") route definition:** A trip counts as easy when the perceived riding effort—accounting for hills, turns, unsignalized crossings, and traffic volume—is no more than **30% higher** than the shortest direct path.
 - **Comfort Gain Index ("Benefit"):** Total kilometers of lower-stress riding gained per 100,000 commutes and 100,000 everyday trips. Projects are ordered by comfort gain per dollar spent.
 - **Baseline:** Only completed bikeways and projects currently under construction count as built; projects listed only as "Active" in design or study are treated as open gaps.
+- **City plan labels:** The site marks which projects are on the City's 2026 Local Mobility Annual Plan. That is evidence of priority and does not change the order. See [`mobility_plan_2026.md`](mobility_plan_2026.md).
 
 ---
 

@@ -9,6 +9,7 @@
 > **Four more added (January 2027).** East 2nd, Northwest Hills to Jefferson, Medical Parkway to Woodrow, and Monroe now have the same block-by-block model. None of the four needs a closure. Two facts changed along the way:
 > - **Woodrow has no bike lane from Koenig to West 49th.** We had counted those 0.9 miles as painted lanes. The City's bikeway map lists only a wide outside lane.
 > - **Jefferson has no bike lane from West 34th to West 30th.** Its painted lanes stop at West 34th.
+> - **West 45th needs no new crossing.** Medical Parkway to Woodrow crosses at Ramsey, where a pedestrian beacon has been on since January 2020. The maps now show the signals and beacons that already stand on each route. West 34th has crosswalks but no signal on the route, beside about 5,800 cars a day.
 
 ## Summary
 

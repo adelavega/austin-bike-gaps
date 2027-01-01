@@ -203,6 +203,7 @@
         </div>
         <div class="space-y-2 text-[15px]">
           <div><strong class="text-[var(--foreground)]">Recommended work:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.toBuild)}</span></div>
+          ${r.city ? `<div><strong class="text-[var(--foreground)]">City plan:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.city)}</span></div>` : ""}
           <div><strong class="text-[var(--foreground)]">Traffic check:</strong> <span class="text-[var(--muted-foreground)]">${esc(comma(r.count || r.busiest))}</span></div>
           ${r.crossings ? `<div><strong class="text-[var(--foreground)]">Major crossings:</strong> <span class="text-[var(--muted-foreground)]">${esc(r.crossings.replace(/; RM 2222.*/, "").replace(/\$575k/g, "(about $575,000)"))}</span></div>` : ""}
           <div class="bg-[var(--card)] border border-[var(--border)] rounded p-3 text-[13px] text-[var(--muted-foreground)] leading-relaxed"><strong class="text-[var(--foreground)]">Key consideration:</strong> ${esc(r.catch)}</div>

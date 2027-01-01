@@ -2,10 +2,10 @@
 """Put the block-by-block traffic data for every bikeway report into docs/bikeways/data/<route>/.
 
 Each route gets three files: streets.json (blocks and curbs), plans.json (cars a day under every design) and
-ground.json (buildings, trees, pavement). South 5th also gets the traffic model that runs in the browser and its
+ground.json (buildings, trees, pavement). plans.json also has the signals and beacons that stand on the route today. South 5th also gets the traffic model that runs in the browser and its
 aerial photo, and its older plan file is rewritten in the same form as the others so all reports share one page.
 
-data/outputs/ is not in git. Where a route's output is missing, the copy already in docs/ stays as it is.
+data/outputs/ and data/raw/ are not in git. Where a route's output is missing, the copy already in docs/ stays as it is.
 Run before scripts/19_build_spending_and_bikeways.py.
 
 Aerial photo tiles (~9 MB) are Capital Area Council of Governments Jan 2022 imagery (CC0):
@@ -15,9 +15,14 @@ https://api.tnris.org/api/v1/collections/a15f67db-9535-464e-9058-f447325b6251
 from __future__ import annotations
 
 import json
+import math
 import shutil
 import subprocess
 from pathlib import Path
+
+import geopandas as gpd
+import pandas as pd
+import shapely
 
 ROOT = Path(__file__).resolve().parents[1]
 AREAS = ROOT / "data/outputs/greenways/five_streets"
@@ -104,13 +109,47 @@ def south_5th() -> tuple[list, list]:
     return streets, out
 
 
+def signals_today(name: str, streets: list[dict], plans: list[dict], net, lights, routes) -> list[list]:
+    """Signals and pedestrian beacons that already stand where the route crosses a bigger street: [x, y, street, kind]."""
+    g, out = routes[name], []
+    near = net[net.intersects(g)]
+    own = set(net[net.within(g.buffer(6)) & (net.length > 30)]["name"].astype(str))
+    on = {q for i in plans[1]["seg"] for q in ends(streets[i])}
+    for street, e in near.groupby(near["name"].astype(str)):
+        if street in own:
+            continue
+        for p in shapely.get_parts(g.intersection(e.geometry.union_all())):
+            d = lights.distance(p.centroid)
+            if d.min() > 40:                                                       # meters
+                continue
+            kind = "beacon" if lights.loc[d.idxmin(), "SIGNAL_TYPE"] == "PHB" else "signal"
+            for q in (q for s in streets if s["n"] == street for q in ends(s)):
+                if q in on and all(math.dist(q, o[:2]) > 200 for o in out):
+                    out.append([*q, street, kind])
+    return out
+
+
+def load_signals() -> tuple:
+    """Streets, working signals and route lines for signals_today."""
+    crs = "EPSG:26914"
+    net = gpd.read_parquet(ROOT / "data/processed/austin_network_edges.parquet", columns=["name", "highway", "geometry"]).to_crs(crs)
+    net = net[net["highway"].astype(str).str.contains("trunk|primary|secondary|tertiary") | (net["highway"] == "residential")]
+    lights = gpd.read_parquet(ROOT / "data/raw/coa/signals.parquet").to_crs(crs)
+    lights = lights[lights["SIGNAL_STATUS"] == "TURNED_ON"]
+    gj = pd.concat([gpd.read_file(ROOT / f"research/greenways/{f}.geojson") for f in ("routes", "dropped_routes")]).to_crs(crs)
+    routes = gj.drop_duplicates("name").set_index("name").geometry
+    return net, lights, routes
+
+
 def main() -> None:
-    for key in json.loads(WORDS.read_text(encoding="utf-8")):
+    words, city = json.loads(WORDS.read_text(encoding="utf-8")), load_signals()
+    for key, w in words.items():
         to = OUT / key
         to.mkdir(parents=True, exist_ok=True)
         if key == "south5th":
             if SOUTH.exists():
                 streets, plans = south_5th()
+                plans[0]["have"] = signals_today(w["route"], streets, plans, *city)
                 rows(to / "streets.json", streets)
                 rows(to / "plans.json", plans)
                 for name in ("ground.json", "model.json", "trips-2015.json", "trips-2023.json"):
@@ -126,6 +165,7 @@ def main() -> None:
                     if s["k"] == 4 and s["n"] and top[s["n"]] < 2500:
                         s["k"] = 2
                 plans[0]["marks"] = [m for m in plans[0]["marks"] if not m[2].startswith("RM 2222")]    # a path to the signal, not a new crossing
+                plans[0]["have"] = signals_today(w["route"], streets, plans, *city)
                 rows(to / "streets.json", streets)
                 rows(to / "plans.json", plans)
                 shutil.copyfile(AREAS / key / "ground.json", to / "ground.json")

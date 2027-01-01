@@ -251,6 +251,30 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower())
 
 
+def city_2026(rows: list[dict], on_map: dict) -> str:
+    """How our list lines up with the City's 2026 Local Mobility Annual Plan. Counts come from research/mobility_plan_2026.csv."""
+    with (RESEARCH / "mobility_plan_2026.csv").open(encoding="utf-8") as fh:
+        plan = [r for r in csv.DictReader(fh) if r["program"] == "bikeways"]
+    on = [r for r in rows if r["city"] and "safety project" not in r["city"]]
+    shared = [r for r in rows if "safety project" in r["city"]]
+    first = [r for r in on if r["cum"] <= 15]
+    done, old = (sum(r[k] == v for r in plan) for k, v in (("phase", "Complete"), ("on_plan_since", "2024")))
+    path = [h for h in on_map["high"] if "cp" in h and "safety project" not in h["cp"]]
+    names = [h["s"] for h in path]
+    return f"""        <details class="py-3.5" id="city-plan">
+          <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
+            <span>How this lines up with the City's 2026 mobility plan</span>
+            <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
+          </summary>
+          <div class="mt-3 space-y-3 max-w-[70ch] text-base text-[var(--muted-foreground)] leading-relaxed">
+            <p>The City's <a href="https://services.austintexas.gov/edims/document.cfm?id=465499" class="text-[var(--link)] underline underline-offset-2">2026 Local Mobility Annual Plan</a> lists what its mobility bonds are meant to build, including {len(plan)} bikeway projects. <strong class="text-[var(--foreground)]">{len(on)} of our {len(rows)} projects are on it, {len(first)} of them in our first $15M.</strong> Another {len(shared)} share a street with one of its safety projects. To see them all, pick &ldquo;On the City's 2026 plan&rdquo; in the project list above.</p>
+            <p>The plan says more than the word &ldquo;active&rdquo; in the City's project tracker. Only about a tenth of the tracker's active miles are on it. But it is not a promise: {old} of the {len(plan)} have been on the plan since at least 2024, and the tracker marks {done} finished. So we treat a listing as a sign of priority. It does not count as built, and it does not move a project up our list.</p>
+            <p>{len(path)} of our high-cost projects are at least partly on it: {", ".join(names[:-1])} and {names[-1]}. The City plans protected lanes there, while we priced a path behind the curb. If lanes fit in the street, each would make our first $40M.</p>
+          </div>
+        </details>
+"""
+
+
 def build_spending_plan() -> None:
     js = (DOCS / "spending-map/data.js").read_text(encoding="utf-8")         # how each project would be built, from scripts/20_build_spending_map.py
     on_map = json.loads(js[js.index("{"):js.rindex("}") + 1])
@@ -281,6 +305,7 @@ def build_spending_plan() -> None:
             )
     assert [r["name"] for r in one_rows] == [x["s"] for x in on_map["list"]], "run scripts/20_build_spending_map.py first"
     for r, x in zip(one_rows, on_map["list"]):
+        r["city"], r["proj"] = x.get("cp", ""), x.get("cn") or r["proj"]     # the City's 2026 mobility plan
         r["y"], r["how"] = x["y"], x["h"]                                    # "in" the street, "off" it, or "nb"
 
     lane40_rows = []
@@ -572,6 +597,7 @@ def build_spending_plan() -> None:
           <option value="in">Fits in the street</option>
           <option value="off">Path off the street</option>
           <option value="nb">Neighborhood Bikeways</option>
+          <option value="city">On the City's 2026 plan</option>
         </select>
         <select id="distFilter" aria-label="Filter by council district" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
           <option value="all">All districts</option>
@@ -710,7 +736,7 @@ def build_spending_plan() -> None:
             </div>
           </div>
         </details>
-        <details class="py-3.5">
+{city_2026(one_rows, on_map)}        <details class="py-3.5">
           <summary class="flex items-center justify-between gap-3 font-semibold text-[var(--foreground)] hover:text-[var(--primary)] nav-tr select-none">
             <span>Limitations, exclusions &amp; sensitivity checks</span>
             <span class="chev text-[var(--muted-foreground)]">&rsaquo;</span>
@@ -850,7 +876,7 @@ const SPEND_DATA = {data_json};
       const src = isOne ? SPEND_DATA.one : SPEND_DATA.lane40;
       const filtered = src.filter((r) => {{
         if (r.cum > cap + 0.01) return false;
-        if (tf !== "all" && r.y !== tf) return false;
+        if (tf === "city" ? !r.city : tf !== "all" && r.y !== tf) return false;
         if (df !== "all") {{
           const parts = String(r.dist || "").split("/");
           if (!parts.includes(df)) return false;
@@ -885,7 +911,8 @@ const SPEND_DATA = {data_json};
           ? `<span class="font-semibold" style="color:${{r.comm >= 300 ? "var(--success)" : "var(--foreground)"}}">+${{r.comm.toLocaleString()}}</span>`
           : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
         const extra = [];
-        if (r.proj) extra.push(`Active City project: ${{esc(r.proj)}}`);
+        if (r.city) extra.push(`<span class="text-[var(--foreground)]">${{esc(r.city)}}</span>`);
+        else if (r.proj) extra.push(`${{isOne ? "Active in the City's tracker, but not on its 2026 plan" : "Active City project"}}: ${{esc(r.proj)}}`);
         if (r.note) extra.push(esc(r.note));
         if (r.tx > 0) extra.push(`${{Math.round(r.tx * 100)}}% TxDOT roadway`);
         const linkHtml = r.nb && NB_LINK[r.name]
@@ -1087,7 +1114,7 @@ BIKEWAYS_LANDING = r"""  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-
         We screened over 600 residential corridors to find Austin's @@N@@ highest-impact Neighborhood Bikeways, then modeled traffic calming block by block on all @@nine@@ of them. Each has a report with a traffic map, a few designs to compare and our pick.
       </p>
       <p class="text-base leading-relaxed border-l-4 pl-4" style="border-color:#0072b2">
-        <strong>Start with South 5th.</strong> On its own it would give about @@TOP@@ more commuters an easy ride. The next best route would help @@NEXT@@. <a href="south-5th/" class="font-semibold text-[var(--link)] underline underline-offset-2">See the South 5th report</a>
+        <strong>Start with South 5th.</strong> On its own it would give about @@TOP@@ more commuters an easy ride. The next best route would help @@NEXT@@. It is also the only one of the @@nine@@ that is on the City's 2026 mobility plan from end to end. <a href="south-5th/" class="font-semibold text-[var(--link)] underline underline-offset-2">See the South 5th report</a>
       </p>
     </div>
 
@@ -1348,6 +1375,7 @@ def build_neighborhood_bikeways() -> None:
                 "diverters": int(p["car_blocks"]),
                 "toBuild": clean_term(p["to_build"]),
                 "catch": clean_term(p["catch"]),
+                "city": reports[dk].get("city", [""])[0],
                 "spendRank": rk,
                 "spendCum": cum,
                 "t20": t20,
@@ -1488,6 +1516,11 @@ def route_report(r: dict, w: dict, before: dict, after: dict, n: int) -> str:
         <p class="text-base leading-relaxed">{esc(w["start"][1])}</p>
       </div>
 """
+    city = "" if "city" not in w else f"""      <div class="max-w-[70ch] space-y-1.5">
+        <h2 class="text-lg font-bold">What the City plans here</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed"><strong class="text-[var(--foreground)]">{esc(w["city"][0])}</strong> {esc(w["city"][1])}</p>
+      </div>
+"""
     more = dict(re.findall(r"<!-- (\w+): [^\n]* -->\n(.*?)(?=<!-- \w+: |\Z)", SOUTH_5TH.read_text(encoding="utf-8"), flags=re.S)) if south else {}
     extra = lambda key, name: fold(name, more[key].rstrip(), key) if south else ""
     tested = sum(o["key"] != "own" for o in w["options"])
@@ -1524,7 +1557,7 @@ def route_report(r: dict, w: dict, before: dict, after: dict, n: int) -> str:
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">{esc(w["summary"])}</p>
       </div>
 {banner}
-{REPORT_TOOL.replace("@@PHOTO@@", photo)}{start}
+{REPORT_TOOL.replace("@@PHOTO@@", photo)}{start}{city}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
 {section("Where treatments go", w["closures"])}{section("Know before building", w["know"])}      </div>
 

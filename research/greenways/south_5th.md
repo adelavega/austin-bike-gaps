@@ -40,6 +40,8 @@ At a half closure, cars cannot enter a block from one direction, can still exit 
 
 ## Why South 5th Matters
 
+**The City already picked this street.** Its 2026 Local Mobility Annual Plan lists this same route, Barton Springs Road to Banister Lane, as a bicycle boulevard, and it has been on the plan since at least 2024. The City's notes prefer South 5th to Bouldin because it lines up with the route through Butler Park and is close to the Pfluger Bridge. They only call for signs and markings, and outreach is still needed (tracker project 770). Signs alone will not bring up to 6,000 cars a day under 2,000. This plan supplies the missing traffic design. See [the full comparison](../mobility_plan_2026.md).
+
 - **The only continuous neighborhood corridor:** Between Barton Springs Road and Banister Lane, only four streets run continuously—three major arterials (South Lamar, South 1st, South Congress) and the South 5th corridor. Bouldin Avenue dead-ends at Live Oak, and South 2nd, 3rd, 4th, and 6th are all discontinuous.
 - **Safety gap on parallel arterials:** South Lamar, South 1st, and South Congress carry 21,000–44,000 vehicles/day and recorded **124 fatal or serious-injury crashes** along this stretch from 2016 to 2026 (48 on South Lamar, 47 on South Congress, 29 on South 1st), compared with **4** along the South 5th corridor.
 - **Too narrow for protected lanes:** South 5th measures ~28 feet curb-to-curb. Two 10-foot motor lanes leave only 8 feet total—insufficient for two-way protected bike lanes without eliminating parking and squeezing roadway space. Reducing cut-through traffic is the practical path to an All Ages & Abilities bikeway.
