@@ -195,7 +195,7 @@ const W2 = D.worst, n = (...k) => k.reduce((s, x) => s + (W2[x] || 0), 0);
 const SHARE = [
   [n("first", "second"), "var(--sm-lane)", 1, "in the first $40M"],
   [n("later"), "var(--sm-lane)", 0.45, "on the list, but later"],
-  [n("cost"), "var(--sm-high)", 1, "left off for their cost: at a quick-build price they would make the first $40M"],
+  [n("cost"), "var(--sm-high)", 1, `left off for their cost. The switch above shows ${G.filter(g => g.st === "cost" && X.some(x => x.g.includes(g.i))).length} of them`],
   [n("little"), "var(--sm-gap)", 0.6, "add too little on their own, at any price"],
   [n("rail", "building", "bridge"), "var(--chart-3)", 1, "held back for light rail or I-35, or already being built"],
   [n("missed"), "var(--sm-gap)", 0.8, "not on the list yet"],

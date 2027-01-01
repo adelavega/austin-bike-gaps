@@ -49,5 +49,5 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-stack{display:flex;gap:2px;height:30px;border-radius:4px;overflow:hidden}.smap-stack i{display:block;min-width:3px}
 .smap-stack-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:8px 28px;font-size:15px;line-height:1.4}
 .smap-stack-key li{display:grid;grid-template-columns:14px 2.1em minmax(0,1fr);gap:8px;align-items:baseline}
-.smap-stack-key i{width:14px;height:14px;border-radius:3px;align-self:center}.smap-stack-key b{text-align:right;font-variant-numeric:tabular-nums}
+.smap-stack-key i{width:14px;height:14px;border-radius:3px;align-self:start;margin-top:.24em}.smap-stack-key b{text-align:right;font-variant-numeric:tabular-nums}
 @media (forced-colors:active){.smap .s,.smap .g,.smap svg.sm .h{stroke:CanvasText}.smap-switch i{border:2px solid ButtonText}}
