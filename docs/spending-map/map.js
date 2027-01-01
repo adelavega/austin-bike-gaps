@@ -115,7 +115,7 @@ function card() {
   } else if (sel.k === "f") {
     const f = F[sel.i], end = t => t ? " " + esc(t) + "." : "";
     box.innerHTML = `<div class="smap-row"><h3>${esc(f.s)}</h3>${whole}</div><p>${esc(span(f))}. City project: ${esc(f.h[0].toLowerCase() + f.h.slice(1))}.</p><p><b>Likely funded already,</b> so it is not in our budgets.${end(f.c)}</p><p>${esc(f.w)}.${end(f.t)}${f.n < 5 ? "" : ` It would give about ${people(f.n)} more commuters an easy ride.`}</p>`
-      + `<p class="soft">The line shows the ${f.m.toFixed(1)} miles our maps count as a gap. <a href="${esc(f.u)}">${/speakup/.test(f.u) ? "The City's project page" : "The City's 2026 plan"}</a></p>`;
+      + `<p class="soft">The line shows the ${f.m.toFixed(1)} miles our maps count as a gap. <a href="${esc(f.u)}">${/speakup/.test(f.u) ? "The City's project page" : /465499/.test(f.u) ? "The City's 2026 plan" : "The City's record of this project"}</a></p>`;
   } else {
     const g = G[sel.i];
     box.innerHTML = `<div class="smap-row"><h3>${esc(g.s)}</h3>${whole}</div><p><b>${HEAD[g.st]}.</b> ${esc(g.w)}</p>${city26(g)}<p class="soft">Number ${g.n} of 1,219 on the <a href="map.html#${g.i}">gap map</a>, which ranks by need alone.</p>`;

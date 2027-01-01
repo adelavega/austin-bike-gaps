@@ -36,6 +36,13 @@ PLAN = "https://services.austintexas.gov/edims/document.cfm?id=465499"
 PAGES = "https://speakupaustin.org/"           # the City's pages for its big street projects
 BOND = "Mobility bonds, amount not listed"
 
+
+def record(number: str) -> str:
+    """The City's public record of one bond project, for projects without a page of their own. Asks for no staff names."""
+    return (f"{SERVER}/{BONDS[0]}/FeatureServer/{BONDS[1]}/query?where=projid%3D%27{number}%27&returnGeometry=false&f=html"
+            "&outFields=projid,projname,projdesc,projphase,CONSTRUCTION_START_DATE,CONSTRUCTION_END_DATE,TOTAL_APPROP")
+
+
 # key, street, from, to, what it builds, stage, money, dates, street names to match, mobility plan projects, bond project numbers, page
 PROJECTS = [
     ("south-lamar", "S Lamar Blvd", "US 290", "Barton Springs Rd", "Protected bike lanes and wider sidewalks", "In design, with a public open house expected in early 2027", "$61M, mostly from the 2016 mobility bond, for the whole street",
@@ -56,13 +63,13 @@ PROJECTS = [
      ["Oltorf from I35 to Burleson Rd", "Oltorf from Burleson to Pleasant Valley", "Oltorf St. from Willow Creek Dr. to Montopolis Dr."], [], PLAN),
     ("south-first", "S 1st St", "W Slaughter Ln", "FM 1626", "Posts or curb along the painted lanes", "In planning or design", BOND, "Done by fall 2027", "^S 1st St", ["S 1st from Slaughter to 1626"], ["13229.004"], PLAN),
     ("mearns-meadow", "Mearns Meadow Blvd", "Parkfield Dr", "Rutland Dr", "A two-way protected lane", "In planning or design", BOND, "", "^Mearns Meadow|^Boyer", ["Mearns Meadow Blvd. from Parkfield Dr. to Rutland Dr."], [], PLAN),
-    ("latta", "Latta Dr", "Muskdeer Dr", "Brush Country Rd", "Posts or curb along the painted lanes", "Under construction, as one of several streets", "2020 bond", "Done by fall 2027", "^Latta", [], ["13229.004"], ""),
+    ("latta", "Latta Dr", "Muskdeer Dr", "Brush Country Rd", "Posts or curb along the painted lanes", "Under construction, as one of several streets", "2020 bond", "Done by fall 2027", "^Latta", [], ["13229.004"], record("13229.004")),
     ("burnet", "Burnet Rd", "W Koenig Ln", "MoPac", "Protected lanes or wide paths", "Under construction", "$83M from mobility bonds, for the whole street", "Done by 2028", "^Burnet Rd", [], ["11884.008", "11884.011", "11884.009"], PAGES + "burnet"),
     ("east-51st", "E 51st St", "I-35", "Berkman Dr", "Protected lanes", "Design is nearly done", "$17M, mostly from the 2012 bond", "Construction 2027 to 2029", "^E 51st", ["E 51st Street Revitalization"], ["5401.004"], PLAN),
     ("slaughter-i35", "Slaughter Ln", "S Congress Ave", "Bluff Springs Rd", "Protected lanes", "City sources disagree on whether it is finished", "2016 mobility bond", "", "Slaughter Ln", [], ["11890.011"], PAGES + "slaughterlane"),
     ("slaughter-west", "W Slaughter Ln", "Barstow Ave", "MoPac", "A path on each side", "Under construction or just finished", "2016 mobility bond", "", "Slaughter Ln", [], ["11890.013"], PAGES + "slaughterlane"),
-    ("north-lamar-parmer", "N Lamar Blvd", "W Parmer Ln", "W Howard Ln", "Wide paths", "The City lists it as finished in December 2024", "2016 mobility bond", "", "^N Lamar Blvd", [], ["11883.010"], ""),
-    ("fm-969", "FM 969", "US 183", "Decker Ln", "Bike and walking facilities. The City's summary does not say which kind", "In design, to be built by the State", "$20M from the 2016 mobility bond", "Construction 2028 to 2032", "^FM 969", [], ["11891.003"], ""),
+    ("north-lamar-parmer", "N Lamar Blvd", "W Parmer Ln", "W Howard Ln", "Wide paths", "The City lists it as finished in December 2024", "2016 mobility bond", "", "^N Lamar Blvd", [], ["11883.010"], record("11883.010")),
+    ("fm-969", "FM 969", "US 183", "Decker Ln", "Bike and walking facilities. The City's summary does not say which kind", "In design, to be built by the State", "$20M from the 2016 mobility bond", "Construction 2028 to 2032", "^FM 969", [], ["11891.003"], record("11891.003")),
     ("airport", "Airport Blvd", "E MLK Jr Blvd", "US 183", "Wide paths", "Under construction west of the MoKan Trail bridge", "$15M, mostly from the 2016 mobility bond", "East end starts in 2027 or 2028", "^Airport Blvd", [], ["11886.005", "11886.013", "11886.014"], PAGES + "airportblvd"),
     ("burleson", "Burleson Rd", "E Ben White Blvd", "McKinney Falls Pkwy", "Posts or curb along the painted lanes", "On the plan, but work has not started", BOND, "", "^Burleson", ["Buffered to Protected Group 2"], [], PLAN),
     ("riverside-east", "E Riverside Dr", "SH 71", "US 183", "Protected lanes", "In planning or design", BOND, "", "^E Riverside", ["Riverside Dr. from US 71 to US 183"], [], PLAN),

@@ -239,7 +239,7 @@ def clean_work_label(work: str, kind: str) -> str:
 
 COMMUTERS = 127_703                        # commutes up to 5 miles
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects without money at LANES_COST
-S5_NOTE = "; it drops to ~$23M only in the scenario that removes traffic diverters"
+S5_NOTE = "; it drops to ~$24M in the scenario that removes traffic diverters, and lands just past $20M if Neighborhood Bikeways cost twice as much"
 RANK_CORRELATION = "0.90&ndash;0.97"
 OTHER_PLANS = {"merged": {15: 10_569, 40: 13_798}, "lanes": {15: 6_927, 40: 10_013}, "bikeways": {15: 4_063, 40: 4_063}}
 
@@ -301,7 +301,7 @@ def funded_section(on_map: dict, n_first: int) -> str:
       <div class="space-y-3 max-w-[68ch] text-base text-[var(--muted-foreground)] leading-relaxed">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">What likely has money already</h2>
         <p>We found <strong class="text-[var(--foreground)]">{len(F)} City projects</strong> that would put protected lanes or a path on a street our maps count as a gap, and that are on the City's 2026 mobility plan or have bond or grant money. South Lamar is the biggest. We leave them off our list and count them as built, so the list shows what still needs money. On their own they would lift easy commutes from {on_map["today"]:.0f}% to {on_map["start"]:.0f}%.</p>
-        <p>Having money is not a promise. If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and the rest would make the first $20M.</p>
+        <p>Having money is not a promise. If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and four of the other five would make the first $20M. The fifth, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
       </div>
       <div class="border-y border-[var(--border)] divide-y divide-[var(--border)]">
         <details class="py-3.5" id="funded-list">
