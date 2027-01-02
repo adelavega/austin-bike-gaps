@@ -13,7 +13,8 @@ Rockwood Ln,Firwood Dr,Crosscreek Dr,0.38,0.228,cannot tell,7,2401,,0.0,
 Rutherford Ln,Connor Ln,Cameron Rd,0.31,0.186,narrower travel lanes,4,1702,,0.0,
 S 1st St,,,0.344,0.136,posts or curb on existing lane,5,3117,1st St. S. from Slaughter Ln. to FM 1626,0.0,
 S 1st St,E FM 1626,Desert Primrose Dr,0.328,0.13,posts or curb on existing lane,5,2294,1st St. S. from Slaughter Ln. to FM 1626,0.0,
-S Congress Ave,E Mockingbird Ln,Ramble Ln,0.239,1.435,path behind curb or rebuild,3,2895,Congress Ave. from Mockingbird Ln. to Wasson Rd.,1.0,
+S Congress Ave,E Mockingbird Ln,Ramble Ln,0.239,0.665,protected lanes across the bridge + path behind curb,3,2895,Congress Ave. from Mockingbird Ln. to Wasson Rd.,1.0,The City has a design like this but we found no money or date for it. When could it be built? TxDOT owns the road and has to agree.
+E Stassney Ln,Mira Dr,Mira Dr,0.272,0.163,road diet,3,1012,Stassney Ln. from  Congress Ave. to IH-35,0.0,
 S Lamar Blvd,Menchaca Rd,Bluebonnet Ln,0.271,1.627,path behind curb or rebuild,5,3949,South Lamar Blvd. from South of Barton Springs Rd. to US 290],1.0,
 S Mopac Service Rd,,,0.312,1.871,path behind curb or rebuild,8,3324,,1.0,
 W 11th St,Lavaca St,Colorado St,0.102,0.061,road diet,9,794,,0.0,
@@ -37,7 +38,7 @@ E 53½ St,Harmon Ave,N Interstate 35,0.08,0.05,speed limit or calming,4,1985,,0.
 E Highland Mall Blvd,Airport Blvd,Middle Fiskville Rd,0.533,0.32,road diet,4,1819 677,Highland Mall Blvd. from Airport Blvd. to Middle Fiskville Rd.,0.0,"Traffic comes from the City's project notes, about 5,000 cars a day. Is there a newer count?"
 E Saint Elmo Rd,S Industrial Dr,S Pleasant Valley Rd,0.322,0.193,posts or curb on existing lane,2,4151,St. Elmo from IH-35 to Todd PV,0.0,City records show a 50-foot street with buffered lanes. Someone should confirm them on the ground.
 E Oltorf St,Schriber St,S I-35,0.306,1.836,path behind curb or rebuild,3,1621,Live Oak at Oltorf_SUP Connection,0.0,The I-35 project will rebuild the crossing at the east end. Can this be built with it?
-E Stassney Ln,Conestoga Trl,Jacaranda Dr,0.357,2.14,path behind curb or rebuild,2,2902,,0.0,
+E Stassney Ln,Conestoga Trl,Jacaranda Dr,0.357,0.214,road diet,2,2902,,0.0,
 Stonleigh Pl,Quicksilver Blvd,Blue Meadow Dr,0.32,0.192,cannot tell,2,4720,,0.0,
 Duval Rd,Amherst Dr,Amherst Dr,0.38,2.283,path behind curb or rebuild,7,2096,Duval Rd. from Jollyville Rd. to Mopac Expy.,0.0,
 Rutherford Ln,Centre Park Dr,E Anderson Ln,0.188,0.113,narrower travel lanes,1,1705,,0.0,

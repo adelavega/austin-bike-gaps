@@ -128,6 +128,8 @@ def off_street(units: pd.DataFrame) -> str:
             kind, say = "narrow", f"The street is only {size:.0f} feet wide, too narrow for bike lanes, so {path_}"
         elif "no traffic count" in w:
             kind, say = "count", "It has no spare width, and no traffic count to show a lane could go, so we price a separate path behind the curb"
+        elif w == cr.SHOULDERS:
+            kind, say = "bridge", "The Williamson Creek bridge is wide enough for bike lanes behind posts or a curb, and all four car lanes stay. The shoulders get narrow at the north end, so the car lanes would shift into the unused strip between them. Only the 500 feet or so south of it need a path behind the curb"
         elif w.startswith("six car lanes"):
             kind, say = "six", f"It has six car lanes and about {round(cars, -3):,.0f} cars a day. We found no Austin street where the City has taken six lanes down to four, so {path_}"
         elif w.startswith("room for a road diet"):
@@ -209,7 +211,7 @@ def street_facts(P) -> pd.DataFrame:
 def built(units: pd.DataFrame) -> tuple[str, str]:
     """How a lane project would be built: "in" the street or "off" it, by where most of the money goes, and a sentence or two on why."""
     k = units.groupby("treatment_class")["cost"].sum()
-    off = k.get(6, 0) > k.sum() / 2
+    off = k.get(6, 0) > k.sum() / 2 and not (units["treatment_reason"] == cr.SHOULDERS).all()          # the bridge: most of its length is in the street
     said, out = {}, []
     for c, q in sorted(units.groupby("treatment_class"), key=lambda x: -x[1]["cost"].sum()):
         w = str(q.sort_values("miles")["treatment_reason"].iloc[-1])

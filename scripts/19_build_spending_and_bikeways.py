@@ -248,12 +248,12 @@ COMMUTERS = 127_703                        # commutes up to 5 miles
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects at LANES_COST, without the funded ones and the streets too busy for a road diet
 S5_NOTE = "; it drops to ~$22M in the scenario that removes traffic diverters"
 RANK_CORRELATION = "0.89&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 9_932, 40: 12_619}, "lanes": {15: 6_354, 40: 8_592}, "bikeways": {15: 4_063, 40: 4_063}}
+OTHER_PLANS = {"merged": {15: 10_116, 40: 12_804}, "lanes": {15: 6_442, 40: 8_767}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 30.2
+LANES_COST = 30.6
 AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
-UNFUNDED_SAME = 41                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
+UNFUNDED_SAME = 40                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
 
 MOVED = {"wilson.html": "live-oak-and-wilson.html"}                # old page -> new page
@@ -309,7 +309,7 @@ def funded_section(on_map: dict, n_first: int) -> str:
         </summary>
         <div class="py-3 space-y-4 text-base text-[var(--muted-foreground)] leading-relaxed">
           <p class="max-w-[68ch]">These City projects would put protected lanes or a path on a street our maps count as a gap, and are on the City's 2026 mobility plan or have bond or grant money. We leave them off our list and count them as built. On their own they would lift easy commutes from {on_map["today"]:.0f}% to {on_map["start"]:.0f}%.</p>
-          <p class="max-w-[68ch]">If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and four of the other five would make the first $22M. The fifth, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
+          <p class="max-w-[68ch]">If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and two of the other three would make the first $20M. The third, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
           <table class="mt-3 w-full text-base border-collapse">
             <thead>
               <tr class="border-b border-[var(--border)] text-left text-[15px] text-[var(--muted-foreground)]">
@@ -484,7 +484,7 @@ def build_spending_plan() -> None:
     kinds = {k: [r for r in one_rows if r["y"] == k] for k in ("in", "off", "nb")}
     said = {k: f"{len(q)} projects, {sum(r['mi'] for r in q):.0f} miles, ${sum(r['cost'] for r in q):.0f}M" for k, q in kinds.items()}
     near, part = [h["s"] for h in high if h["near"] == 1], [h["s"] for h in high if h["near"] == 2]
-    assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St", "E Stassney Ln"}, (near, part)          # named in the text below
+    assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St"}, (near, part)          # named in the text below
     lamar = next(h for h in high if h["s"] == "N Lamar Blvd")
     s5 = next(r for r in one_rows if r["name"] == "South 5th")
     report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "Report &rarr;"} for r in nbs}
@@ -653,7 +653,7 @@ def build_spending_plan() -> None:
           <p>We count each project's commuters with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
           <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Converting to two car lanes and a turn lane would leave about 10 feet. Our standard width for protected lanes on both sides is 14 feet, but 10 feet can fit a two-way bike lane on one side. Metric has the width, though the remaining car lanes would sit slightly above our traffic limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit with narrower car lanes.</p>
-          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but carry more daily traffic than our threshold allows; a traffic study could determine whether a lane reduction works.</p>
+          <p>Parts of Menchaca and South 1st are borderline too. They have room for a road diet, but carry more daily traffic than our threshold allows; a traffic study could determine whether a lane reduction works.</p>
           <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
         </div>
       </details>
