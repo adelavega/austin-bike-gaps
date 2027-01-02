@@ -17,9 +17,15 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
   - **South 5th:** `docs/south-5th/` — The same report with more designs to compare (Barton Springs Rd to Banister Ln), drive times from any block, and a build-your-own diverter tester that runs the traffic model in the browser.
 - **4. Spending Details:** `docs/spending-plan.html` — A map of how each project would be built (in the street, off the street, or as a Neighborhood Bikeway) and why prices differ, then the full ranked list behind the landing map ($5M–$59.9M) with the 20 high-cost, high-impact projects at the bottom in orange (sort by most per dollar or most people, or show only the high-cost ones), how the plan compares with other ways to spend the money, five broader strategies, the City projects that likely have money already, and methods.
 - **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 1, 2, 3 or 5 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
-- **Most Bike-Friendly Parts of Austin:** `docs/bike-friendly/` — The reverse of the gap map: how much of what is nearby is already a calm ride away, for every block with residents, today and once current construction is done, with 100 neighborhoods. It colors and ranks by how many places that is, or by share of nearby places (`docs/data/bike_friendly_neighborhoods.csv`). The share is the From Your Door score.
 - **Long Rides vs. Local Connectivity:** `docs/ride-roles.html` — Splits the 1,219 street segments and 298 completed city projects by long-ride vs. local-connectivity roles.
 - **Searchable Data Tables & Open Downloads:** `docs/dashboard.html` and `docs/data/` (CSVs & GeoJSONs).
+
+### Standalone pages
+
+Nothing on the website links to these two. Open them from here:
+
+- **[The Most Bike-Friendly Parts of Austin](https://adelavega.github.io/austin-bike-gaps/bike-friendly/)** (`docs/bike-friendly/`) — The reverse of the gap map: how many places are already a calm ride away from every block with residents, today and once current construction is done, with 100 neighborhoods. It can also show [the share of nearby places](https://adelavega.github.io/austin-bike-gaps/bike-friendly/#share), which is the From Your Door score. Data: [`bike_friendly_neighborhoods.csv`](docs/data/bike_friendly_neighborhoods.csv).
+- **[City Bike Projects, Scored](https://adelavega.github.io/austin-bike-gaps/city-projects/)** (`docs/city-projects/`) — How much each of 179 City bike projects, finished since 2015 or on the way, adds for its cost: 148 beat the bar for our own $40M list on at least one of two scores, and 15 fall below half of it on both. Methods: [`research/city_projects.md`](research/city_projects.md). Data: [`city_projects.csv`](docs/data/city_projects.csv) and [what was not ranked](docs/data/city_projects_not_ranked.csv).
 
 ---
 
