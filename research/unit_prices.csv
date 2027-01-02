@@ -1,0 +1,35 @@
+item,what,unit,low,likely,high,source,assumed
+slab,5-inch concrete path,sq yd,70.31,85.0,109.0,"19 winning TxDOT bids, Austin district, 2025 and 2026",False
+driveway,concrete driveway,sq yd,95.26,119.0,136.6,"23 winning TxDOT bids, Austin district, 2025 and 2026",False
+driveway_out,take out a driveway,sq yd,20.0,25.25,28.94,"18 winning TxDOT bids, Austin district, 2025 and 2026",False
+walk_out,take out a sidewalk,sq yd,19.0,29.5,46.79,"14 winning TxDOT bids, Austin district, 2025 and 2026",False
+gutter,curb and gutter,ft,29.5,37.0,43.75,"19 winning TxDOT bids, Austin district, 2025 and 2026",False
+gutter_out,take out a curb,ft,5.5,10.0,11.72,"18 winning TxDOT bids, Austin district, 2025 and 2026",False
+ramp,curb ramp,each,2375.0,2795.97,3518.3,"22 winning TxDOT bids, Austin district, 2025 and 2026",False
+wall,retaining wall,sq ft,105.82,112.49,123.5,"4 winning TxDOT bids, Austin district, 2025 and 2026",False
+inlet,storm drain inlet,each,7000.0,8363.58,10037.5,"10 winning TxDOT bids, Austin district, 2025 and 2026",False
+line,new 6-inch stripe,ft,0.46,0.66,1.0,"42 winning TxDOT bids, Austin district, 2025 and 2026",False
+sign,small road sign,each,625.0,787.5,910.0,"53 winning TxDOT bids, Austin district, 2025 and 2026",False
+sod,grass,sq yd,6.0,10.0,15.25,"18 winning TxDOT bids, Austin district, 2025 and 2026",False
+asphalt,asphalt,ton,104.7,117.62,158.3,"61 winning TxDOT bids, Austin district, 2025 and 2026",False
+plane,mill 2 inches of asphalt,sq yd,1.44,2.0,3.0,"18 winning TxDOT bids, Austin district, 2025 and 2026",False
+posts,"flexible posts and bases, one side",ft,2.0,7.5,12.0,"City Council memo on protected lanes, 2026: services.austintexas.gov/edims/document.cfm?id=487514. High end is ours",False
+curb,"concrete curb beside a bike lane, one side",ft,30.0,37.5,45.0,"City Council memo on protected lanes, 2026: services.austintexas.gov/edims/document.cfm?id=487514",False
+line_out,remove an old stripe,ft,0.6,1.0,2.0,"winning TxDOT bids for 4 and 6-inch stripes, Austin district, 2025 and 2026",False
+symbol,bike symbol and arrow,each,330.0,390.0,460.0,"winning TxDOT bids, Austin district, 2025 and 2026",False
+green,green paint where one street or driveway crosses,each,700.0,1800.0,3500.0,our assumption,True
+signal_lane,"signal changes for a bike lane, one intersection",each,10000.0,45000.0,150000.0,"our assumption. A whole new signal was bid at about $380,000",True
+signal_path,"signal, button and ramp changes for a path, one intersection",each,20000.0,60000.0,150000.0,our assumption,True
+stop_lane,bus stop rebuilt as an island,each,5000.0,30000.0,80000.0,our assumption,True
+stop_path,bus stop moved for a path,each,3000.0,12000.0,30000.0,our assumption,True
+corner,concrete work at a side street corner,each,0.0,2500.0,8000.0,"our assumption, from bid prices for ramps",True
+cushions,a set of speed cushions,each,3000.0,5000.0,8000.0,our assumption,True
+base,digging and crushed rock under a path,sq yd,15.0,22.0,32.0,built from TxDOT bids for rock and excavation,False
+utility,"poles, meters and boxes in the way, one side",mile,50000.0,150000.0,450000.0,our assumption,True
+tree,take out a tree and plant new ones,each,600.0,1500.0,3000.0,"TxDOT bids for removal, plus our allowance for planting",False
+culvert,lengthen a culvert,each,15000.0,50000.0,150000.0,our assumption,True
+bridge,path bridge,ft,2400.0,3200.0,4000.0,winning TxDOT bids for path bridges of 50 to 104 feet,False
+land,land or an easement,sq ft,20.0,45.0,100.0,our assumption. The County no longer shares land values in its map,True
+setup,"contractor set-up and traffic control, share of items",share,0.12,0.18,0.25,about what TxDOT bids in Austin show,False
+small,"small items not listed, and changes during work, share of items",share,0.1,0.2,0.35,our assumption,True
+office,"City design, staff and inspection: whole project over building contract",times,1.35,1.5,1.7,finished City projects: middle half 1.34 to 1.69,False

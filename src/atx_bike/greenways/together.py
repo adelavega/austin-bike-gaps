@@ -15,6 +15,7 @@ other gaps that price keeps off the list (``gaps``).
     python -m atx_bike.greenways.together order main           # the order itself, on every trip
     python -m atx_bike.greenways.together order CASE 0.25      # once for each of CASES, on a quarter of the trips, to test the order
     python -m atx_bike.greenways.together order unfunded 0.25  # the same, if none of the City's funded projects got built
+    python -m atx_bike.greenways.together order detail 0.25    # the same, with costs built up street by street
     python -m atx_bike.greenways.together write                # tidies the order, scores it and writes research/one_list.csv
     python -m atx_bike.greenways.together compare              # other ways to spend $15M and $40M, for the comparison on the page
 """
@@ -372,6 +373,11 @@ def case(m, d, what):
         m.then[busy] *= 1.30
     elif what == "lanes2x":
         d.loc[d["kind"] == "lane", "own"] *= 2
+    elif what in ("detail", "detail_paths"):         # costs built up street by street (packages/costs). "detail" keeps the flat price for paths, where the detail did not help
+        c = pd.read_csv("research/project_costs.csv").query("list == 'ranked'").set_index(["name", "from"])
+        new = pd.MultiIndex.from_frame(d[["name", "from"]]).map(c["flat_paths_musd" if what == "detail" else "likely_musd"]).to_numpy(float) * 1e6
+        d["own"] *= new / d["cost"]
+        assert d["own"].notna().all()
     elif what == "green2x":
         d.loc[d["kind"] == "quiet", "own"] *= 2
 
