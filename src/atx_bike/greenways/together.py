@@ -44,7 +44,7 @@ LANES, ADDED, OUT = "research/first_40M_list.csv", "research/one_list_added.csv"
 PRIVATE = ["Kramer Ln", "Esperanza Crossing"]
 COMMUTERS = 127_703                              # commutes up to 5 miles with both ends in Austin
 # where a joined project starts and ends, read off the map
-ENDS = {"E Stassney Ln 56": ("S Congress Ave", "Jacaranda Dr"), "Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W Riverside Dr", "W Live Oak St"), "W 5th St 12": ("Baylor St", "Congress Ave"),
+ENDS = {"Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W Riverside Dr", "W Live Oak St"), "W 5th St 12": ("Baylor St", "Congress Ave"),
         "W 24th St 15": ("Windsor Rd", "Guadalupe St"), "Menchaca Rd 25": ("Redd St", "S Lamar Blvd"), "Montopolis Dr 28": ("Kasper St", "Bastrop Hwy"),
         "Pond Springs Rd 29": ("Research Blvd, south end", "Research Blvd, north end"), "Jollyville Rd 35": ("Arboretum Blvd", "Taylor Draper Ln"), "W 6th St 55": ("Campbell St", "Congress Ave"),
         "S 1st St 72": ("W Dittmar Rd", "FM 1626"), "Lakeline Blvd 75": ("Staked Plains Dr", "Research Blvd"), "Rutherford Ln 83": ("N Interstate 35", "E Anderson Ln"),
@@ -54,8 +54,7 @@ ENDS = {"E Stassney Ln 56": ("S Congress Ave", "Jacaranda Dr"), "Red River St 5"
         "E Slaughter Ln 60": ("Old Lockhart Hwy", "Comanche Moon Trl")}
 APART = {"Duval Rd"}                              # one block each side of MoPac. The east one does far more for its price, so they stay two projects
 # a road diet kept by choice on a street over our traffic line (``corrections.DIET_ANYWAY``)
-ASK = {("E Stassney Ln", "S Congress Ave"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 18,000 to 29,000 cars a day. West of I-35 most of it has six car lanes and would keep four. At I-35 and east of it, it would go from four to two, and the tightest spot is at I-35. If traffic is too high, a path behind the curb would cost about $8M.",
-       ("S 1st St", "W Riverside Dr"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 13,000 to 30,000 cars a day. If it is too high, a path behind the curb would cost about $6.6M, and there is little room for one. The right of way is only about 55 to 70 feet wide on most of it, and the City wants 80. South 5th, a few blocks west, may then be the better through route.",
+ASK = {("S 1st St", "W Riverside Dr"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 13,000 to 30,000 cars a day. If it is too high, a path behind the curb would cost about $6.6M, and there is little room for one. The right of way is only about 55 to 70 feet wide on most of it, and the City wants 80. South 5th, a few blocks west, may then be the better through route.",
        ("Jollyville Rd", "Arboretum Blvd"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 23,000 to 34,000 cars a day. If it is too high, it needs a path behind the curb, at about $7M.",
        ("Windsor Rd", "Hartford Rd"): "Borderline: is traffic low enough to take out a car lane? It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000. If it is too high, a path behind the curb would cost about $1.3M. It leads straight into West 24th, and the two help about twice as many people together as West 24th does alone."}
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
