@@ -2,7 +2,7 @@
 
 The gap map ranks 1,219 fast streets by need, with no prices. The spending plan adds prices and asks what each dollar
 opens up. This lines the two up: each gap is on the list (and how far down), already being built, likely to have City
-money already, held back for light rail or I-35, outside the Bike Plan, or left out. For the ones left out it works out the
+money already, held back for light rail or I-35, a freeway frontage road, outside the Bike Plan, or left out. For the ones left out it works out the
 reason, by building each one on top of the funded City projects and the first $15M and measuring what it adds:
 
   cost      it would earn a place in the first $40M at a quick-build price, but not at its real price (alone, or as part of
@@ -27,6 +27,7 @@ import pandas as pd
 
 from atx_bike.config import load_config
 from atx_bike.greenways import choose as ch
+from atx_bike.greenways import city_maps as cm
 from atx_bike.greenways import funded as fu
 from atx_bike.greenways import search as se
 from atx_bike.greenways import together as tg
@@ -35,6 +36,7 @@ from atx_bike.packages import corrections as cr
 OUT, BIG = "research/gap_status.csv", "research/high_cost_projects.csv"
 FIRST, SECOND = 15.0, 40.0          # $M
 QUICK = 0.6                         # $M a mile for posts, curb or a road diet
+HIGHWAY = 60                        # mph: a state road this fast is TxDOT's highway, not a street of ours
 ENOUGH = 100                        # commuters a high-cost project must help to count as high impact
 JOIN_M = (60.0, 400.0)              # gaps this close on one street can be one project: touching, or with a short finished stretch between
 
@@ -73,6 +75,8 @@ def table() -> pd.DataFrame:
             row["status"] = "bridge"
         elif (left["plan_share"] < 0.5).all():
             row["status"] = "noplan"
+        elif cm.is_frontage(left.index):
+            row["status"] = "frontage"
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -166,7 +170,7 @@ def far_ends(g, line, called, main) -> tuple[str, str]:
 
 
 def big() -> pd.DataFrame:
-    """Left-out projects that help many people and would make the first $40M at a quick-build price."""
+    """Left-out projects that help many people and would make the first $40M at a quick-build price. Not TxDOT's highways, like East Parmer at 65 mph."""
     import geopandas as gpd
     import shapely
 
@@ -177,6 +181,7 @@ def big() -> pd.DataFrame:
     e = gpd.read_parquet(cfg.processed_dir / "austin_network_edges.parquet", columns=["edge_id", "name", "highway", "geometry"]).to_crs(cfg.metric_crs).set_index("edge_id").loc[f.P.edge_id]
     line, called, main = e.geometry.to_numpy(), e["name"].map(str).to_numpy(), e["highway"].astype(str).str.contains("trunk|primary|secondary|tertiary").to_numpy()
     units = {r.Index: [int(i) for i in str(r.units).split()] for r in q.itertuples()}
+    highway = (f.P.units["txdot_share"] >= 0.5) & (f.P.units["speed_mph"] >= HIGHWAY)
     shape = {k: shapely.union_all(line[np.isin(f.P.edge_unit, u)]) for k, u in units.items()}
     name = q["street"].str.replace(r" \(.*", "", regex=True)
     w = cr.reasons()
@@ -194,7 +199,7 @@ def big() -> pd.DataFrame:
         x = q.loc[list(i)]
         mi, cost = x["miles"].sum(), x["cost_musd"].astype(float).sum()
         # nothing adds more than about three times what its parts add one by one, so skip the hopeless ones
-        if x["commuters"].sum() < ENOUGH / 3:
+        if x["commuters"].sum() < ENOUGH / 3 or highway[[u for k in i for u in units[k]]].mean() >= 0.5:
             continue
         adds, com = f([u for k in i for u in units[k]])
         rows.append({"street": name[i[0]], "miles": round(mi, 2), "cost_musd": round(cost, 2), "adds": round(adds, 1), "commuters": round(com), "adds_per_musd": round(adds / cost), "adds_per_musd_quick": round(adds / (QUICK * mi)),

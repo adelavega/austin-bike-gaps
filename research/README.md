@@ -27,7 +27,7 @@ The City of Austin's project tracker labels many corridors as "Active," a catego
 
 The City's 2026 Local Mobility Annual Plan is a sharper test: only about 11% of the tracker's active miles are on it. [`mobility_plan_2026.md`](mobility_plan_2026.md) compares it with our list.
 
-The combined list goes one step further. It counts 23 City projects that likely have money as built and leaves them off ([`one_list.md`](one_list.md#what-likely-has-money-already)). The list on this page does not: 13 of its 143 segments, $3.0M in all, belong to those City projects.
+The combined list goes one step further. It counts 23 City projects that likely have money as built and leaves them off ([`one_list.md`](one_list.md#what-likely-has-money-already)). The list on this page does not: 13 of its 143 segments, $3.0M in all, belong to those City projects. The combined list also leaves off freeway frontage roads, which are TxDOT's to plan. Two segments here are frontage roads, on US 290 and on East Koenig beside it ($0.4M).
 
 - This stricter baseline removes 68 miles of high-stress arterials—including stretches of North Lamar, East Riverside, US 290, South Lamar, and South 1st—from the assumed starting network.
 - Baseline short-commute coverage shifts from **58.4%** (used in the site's Bike Plan evaluation, which counts Active City projects as part of the funded pipeline) down to **49.6%** (after resolving a handful of minor map-stitching links).
@@ -115,6 +115,7 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | `high_cost_projects.csv` | Left-out projects with a big impact that only their price keeps off the list (`python -m atx_bike.greenways.gaps big`) |
 | `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |
 | [`city_projects.md`](city_projects.md), `city_project_facts.csv` | How much each finished, funded or planned City bikeway adds for its cost, scored two ways, and what was not ranked |
+| `off_aaa_map.csv` | Projects that are mostly missing from the City's AAA map (`python -m atx_bike.greenways.city_maps`) |
 | [`front_door.md`](front_door.md) | Methodology and 500-resident evaluation of the interactive "From Your Door" access tool |
 | `red_team_model.md`, `red_team_built.md`, `red_team_facts.md` | Independent stress tests of the network model, City project status, costs, and legislative context |
 | `costs_and_bond.md`, `sb441_rules.md`, `unit_costs.csv` | Austin unit construction costs, bond timeline, and analysis of Texas SB 441 |

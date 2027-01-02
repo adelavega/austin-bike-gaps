@@ -6,6 +6,7 @@ Run scripts/18_build_bikeway_data.py first: it puts the traffic model's numbers 
 Inputs (tracked in git):
   - research/one_list.csv
   - research/first_40M_list.csv
+  - research/off_aaa_map.csv
   - research/greenways/routes.geojson
   - research/greenways/reports.json (the words on each report page)
   - docs/bikeways/data/<route>/plans.json
@@ -243,10 +244,12 @@ COMMUTERS = 127_703                        # commutes up to 5 miles
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects without money at LANES_COST
 S5_NOTE = "; it drops to ~$24M in the scenario that removes traffic diverters, and lands just past $20M if Neighborhood Bikeways cost twice as much"
 RANK_CORRELATION = "0.90&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 10_569, 40: 13_798}, "lanes": {15: 6_927, 40: 10_013}, "bikeways": {15: 4_063, 40: 4_063}}
+OTHER_PLANS = {"merged": {15: 10_569, 40: 13_727}, "lanes": {15: 6_927, 40: 9_939}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 35.2
+LANES_COST = 34.8
+AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
+S1_BESIDE_S5 = 694                         # commuters South 1st still adds once South 5th is built (``city_maps south5th``)
 UNFUNDED_SAME = 44                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
 
@@ -337,6 +340,58 @@ def funded_section(on_map: dict, n_first: int) -> str:
 """
 
 
+def aaa_section(n_all: int) -> str:
+    """Projects that rank high but are mostly missing from the City's AAA map (research/off_aaa_map.csv)."""
+    with (RESEARCH / "off_aaa_map.csv").open(encoding="utf-8") as fh:
+        off = list(csv.DictReader(fh))
+    on_list = [r for r in off if r["kind"] != "high cost"]
+    top = sorted((r for r in off if r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= AAA_MIN and float(r["state_road_share"]) < 0.5), key=lambda r: -float(r["more_easy_commuters"]))
+    gone = lambda r: "all of it" if float(r["on_aaa_map"]) < 0.05 else f"about {round(100 - 100 * float(r['on_aaa_map']), -1):.0f}%"
+    place = lambda r: f"#{r['rank']} on our list" if r["rank"] else "Off the list due to cost"
+    near = lambda s: " ".join({"West": "W", "East": "E", "South": "S", "North": "N", "Street": "St", "Road": "Rd", "Avenue": "Ave"}.get(w, w) for w in s.split())
+    money = lambda c: f"${float(c):.1f}M"
+    people = lambda r: round(float(r["more_easy_commuters"]), -1)
+    by = {(r["street"], r["rank"] != ""): r for r in top}
+    assert {("S 1st St", True), ("W 24th St", True)} <= set(by), "the words under the table name these"
+    lamar = by["N Lamar Blvd", False]
+    rows = "\n".join(f"""            <tr class="align-top">
+              <td class="py-3 pr-3"><a href="#{r["show"]}" data-show="{r["show"]}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(r["street"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(near(r["from"]))} to {esc(near(r["to"]))}, {float(r["miles"]):.{1 if float(r["miles"]) >= 1 else 2}f} miles. {place(r)}.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: {gone(r)}</div></td>
+              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">{gone(r).capitalize()}</td>
+              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">{money(r["cost_musd"])}</td>
+              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+{people(r):,.0f}</td>
+            </tr>""" for r in top)
+    return f"""    <!-- Good projects the City's AAA map leaves out (research/off_aaa_map.csv) -->
+    <section id="not-on-aaa" class="smap pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
+      <div class="space-y-2 max-w-[68ch]">
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Good projects missing from the City's AAA map</h2>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+          The City plans its next bike projects from its All Ages and Abilities (AAA) map. Of our {n_all} projects, {n_all - len(on_list)} are mostly or fully on it. The streets below are in the Bike Plan and would serve hundreds of commuters, but are largely missing from the AAA map, making them easy to overlook. <strong class="text-[var(--foreground)]">We recommend adding them.</strong>
+        </p>
+      </div>
+      <table class="w-full text-base border-collapse">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-left text-[15px] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-medium">Street</th>
+            <th class="py-2 px-2 text-right font-medium hidden sm:table-cell">Missing from the map</th>
+            <th class="py-2 px-2 text-right font-medium">Cost</th>
+            <th class="py-2 pl-2 text-right font-medium">Commuters</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]">
+{rows}
+        </tbody>
+      </table>
+      <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
+        <p><strong class="text-[var(--foreground)]">South 1st</strong> is the clearest case: it is cheap, and it helps the most people. Much of South 1st south of Live Oak is on the AAA map, but the part that reaches the river is not. South 5th, a few blocks west, is on the map, but it does not replace South 1st. Even with South 5th built first, South 1st would help about {round(S1_BESIDE_S5, -1)} more commuters.</p>
+        <p><strong class="text-[var(--foreground)]">West 24th</strong> is on the map only at its west end, near Windsor. The rest of the way to Guadalupe is missing. The City once had a bond project here and cancelled it.</p>
+        <p><strong class="text-[var(--foreground)]">North Lamar</strong>, from West 34th up to where Guadalupe joins it, costs far more: {money(lamar["cost_musd"])}, because the bike path has to go behind the curb. It is still worth putting on the map. It would help about {people(lamar):,.0f} more commuters, and none of it is on the AAA map today.</p>
+        <p class="text-[15px]">Monroe, a Neighborhood Bikeway, is missing too. State highways are not in this table, because TxDOT plans those. To see every project on our list that is mostly missing, including the small ones, pick "Missing from the AAA map" in the <a href="#project-list" class="text-[var(--link)] underline underline-offset-2">full list</a>.</p>
+      </div>
+    </section>
+
+"""
+
+
 def build_spending_plan() -> None:
     js = (DOCS / "spending-map/data.js").read_text(encoding="utf-8")         # how each project would be built, from scripts/20_build_spending_map.py
     on_map = json.loads(js[js.index("{"):js.rindex("}") + 1])
@@ -371,6 +426,7 @@ def build_spending_plan() -> None:
     assert [r["name"] for r in one_rows] == [x["s"] for x in on_map["list"]], "run scripts/20_build_spending_map.py first"
     for r, x in zip(one_rows, on_map["list"]):
         r["city"], r["proj"] = x.get("cp", ""), x.get("cn") or r["proj"]     # the City's 2026 mobility plan
+        r["aaa"] = x.get("na", "")                                           # how much of it the City's AAA map leaves out
         r["y"], r["how"] = x["y"], x["h"]                                    # "in" the street, "off" it, or "nb"
 
     lane40_rows = []
@@ -652,7 +708,7 @@ def build_spending_plan() -> None:
       </p>
     </section>
 
-    <!-- Full Searchable Project List -->
+{aaa_section(n_all)}    <!-- Full Searchable Project List -->
     <section id="project-list" class="smap pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-1.5 max-w-[62ch]">
@@ -684,6 +740,7 @@ def build_spending_plan() -> None:
           <option value="off">Path off the street</option>
           <option value="nb">Neighborhood Bikeways</option>
           <option value="city">City plan or study, no money</option>
+          <option value="aaa">Missing from the AAA map</option>
         </select>
         <select id="distFilter" aria-label="Filter by council district" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
           <option value="all">All districts</option>
@@ -833,7 +890,7 @@ def build_spending_plan() -> None:
               <li><strong class="text-[var(--foreground)]">Desktop verification only:</strong> Every top-ranked segment and all {n_new} added connector gaps were checked against City bikeway maps and project records, but none has been inspected on the ground yet.</li>
             </ul>
             <ul class="list-disc pl-5 space-y-2">
-              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. The <a href="#funded" class="text-[var(--link)] hover:underline">{len(on_map["paid"])} City projects that likely have money already</a> are also left out.</li>
+              <li><strong class="text-[var(--foreground)]">Exclusions:</strong> Private Domain streets (Kramer Ln, Esperanza Crossing) and ~18 miles that Project Connect light rail or I-35 reconstruction will rebuild are omitted so near-term bike dollars are not torn up. That includes Guadalupe up to North Lamar, and North Lamar from there to Crestview, the line's first planned extension. North Lamar south of Guadalupe stays in. The <a href="#funded" class="text-[var(--link)] hover:underline">{len(on_map["paid"])} City projects that likely have money already</a> are also left out, and so are freeway frontage roads, like East Anderson beside US 183, because TxDOT plans those.</li>
               <li><strong class="text-[var(--foreground)]">Geographic balance:</strong> Purely maximizing citywide access per dollar allocates more funding to high-density central and northwest corridors (~$1M in District 1 vs. $6M+ in Districts 6 and 7 on the $40M lane list); bond packages typically add district equity floors.</li>
             </ul>
           </div>
@@ -951,8 +1008,10 @@ const SPEND_DATA = {data_json};
       styleGroup(".list-btn", activeList, "list");
       const isOne = activeList === "one";
       const typeSel = document.getElementById("typeFilter");
-      typeSel.querySelector('[value="nb"]').disabled = !isOne;
-      if (!isOne && typeSel.value === "nb") typeSel.value = "all";
+      for (const v of ["nb", "aaa"]) {{
+        typeSel.querySelector(`[value="${{v}}"]`).disabled = !isOne;
+        if (!isOne && typeSel.value === v) typeSel.value = "all";
+      }}
       document.getElementById("thComm").textContent = isOne ? "+Commuters" : "Status";
 
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -963,7 +1022,7 @@ const SPEND_DATA = {data_json};
       const src = isOne ? SPEND_DATA.one : SPEND_DATA.lane40;
       const filtered = src.filter((r) => {{
         if (r.cum > cap + 0.01) return false;
-        if (tf === "city" ? !r.city : tf !== "all" && r.y !== tf) return false;
+        if (tf === "city" ? !r.city : tf === "aaa" ? !r.aaa : tf !== "all" && r.y !== tf) return false;
         if (df !== "all") {{
           const parts = String(r.dist || "").split("/");
           if (!parts.includes(df)) return false;
@@ -998,6 +1057,7 @@ const SPEND_DATA = {data_json};
           ? `<span class="font-semibold" style="color:${{r.comm >= 300 ? "var(--success)" : "var(--foreground)"}}">+${{r.comm.toLocaleString()}}</span>`
           : r.paid ? `<span class="text-xs font-semibold text-[var(--foreground)]">Likely funded</span>` : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
         const extra = [];
+        if (r.aaa) extra.push(`<strong class="font-semibold text-[var(--foreground)]">${{esc(r.aaa)}}</strong>`);
         if (r.city) extra.push(`<span class="text-[var(--foreground)]">${{esc(r.city)}}</span>`);
         else if (r.proj) extra.push(`${{isOne ? "Active in the City's tracker, but not on its 2026 plan" : "Active City project"}}: ${{esc(r.proj)}}`);
         if (r.note) extra.push(esc(r.note));
@@ -1048,8 +1108,8 @@ const SPEND_DATA = {data_json};
     renderTable();
   }})();
   </script>
-  <script src="spending-map/data.js?v=2"></script>
-  <script src="spending-map/map.js?v=2"></script>
+  <script src="spending-map/data.js?v=3"></script>
+  <script src="spending-map/map.js?v=3"></script>
   <script>
   document.querySelectorAll("a[data-high]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();

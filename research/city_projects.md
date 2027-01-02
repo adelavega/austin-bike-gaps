@@ -8,13 +8,13 @@ Rebuild with `python -m atx_bike.greenways.city_projects build`, then `everythin
 
 | 179 projects, 220 miles, about $217M | Easier riding | Connections |
 |---|---:|---:|
-| Beat our bar | 130 | 146 |
-| At least half of it | 25 | 16 |
-| Under half | 24 | 17 |
+| Beat our bar | 133 | 148 |
+| At least half of it | 26 | 16 |
+| Under half | 20 | 15 |
 
-- **146 projects beat the bar on at least one score. 17 fall under half on both.** Ten of the 17 are finished and seven are on the way. They cost about $42M for what about $7M buys on our list.
-- **Airport Boulevard is nearly half of that money.** Its three weak pieces cost $20.2M. The first piece, North Lamar to 55th, just beats the bar. Taken as one five-mile route, Airport reaches 17% to 26% of the bar at what the City pays, and 32% to 50% at the price of a plain path.
-- **Seven quiet streets look weak on the first score and better on the second:** Pack Saddle Pass, Millwright, Great Northern, Jain, Buffalo Pass, Clarkson and Pershing.
+- **148 projects beat the bar on at least one score. 15 fall under half on both.** Nine of the 15 are finished and six are on the way. They cost about $39M for what about $7M buys on our list.
+- **Airport Boulevard is about half of that money.** Its three weak pieces cost $20.2M. The first piece, North Lamar to 55th, beats the bar. Taken as one five-mile route, Airport reaches 19% to 29% of the bar at what the City pays, and 36% to 56% at the price of a plain path.
+- **Five projects look weak on the first score and better on the second:** Great Northern, Jain, Buffalo Pass, Clarkson and the Neils Thompson path.
 
 ## The two scores
 

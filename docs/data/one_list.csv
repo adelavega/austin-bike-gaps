@@ -25,128 +25,125 @@ rank,kind,name,from,to,miles,cost_musd,running_cost_musd,benefit,benefit_per_mus
 24,protected lane,City Park Rd,Glenlake Dr,Westminster Glen Ave,0.37,0.22,5.3,187.6,853,12,6,6,speed limit or calming,10,What is the posted limit? At 25 mph it is calm already,,0.0,$40M list,102,4477
 25,protected lane,River Pl Blvd,Big View Dr,Bonaventure Dr,1.19,0.15,5.45,166.5,1110,11,6,6,posts or curb on existing lane,10,,,0.0,$40M list,7,994 2523 2524
 26,protected lane,La Crosse Ave,end,Rhett Butler Dr,0.68,0.409,5.86,475.8,1163,33,6,6,speed limit or calming,8,"Is speed management 22B on hold, or set for 2026?",,0.0,$40M list,22,1229 1328
-27,protected lane,E Stassney Ln,Mira Dr,S Congress Ave,0.4,0.239,6.1,177.2,741,42,6,6,road diet,3,,Stassney Ln. from  Congress Ave. to IH-35,0.0,$40M list,56,1013
-28,quiet street,Bluebonnet and Clawson,Collier St at Kinney Ave,Saint Elmo Cir,3.04,1.16,7.26,779.7,672,489,5,6,"Slow 1.5 miles of Collier, Del Curto, Lightsey, Clawson and Casey. Swap the middle lane for bike lanes on 640 feet of Banister, by Ben White. The detailed plan uses two half closures and carries the route on to Stassney.",,"Banister carried 10,000 cars a day near Ben White in 2015, so riders there depend on the lanes. Del Curto carries about 2,500, which is a lot for a bikeway. Some blocks are steep.",,,greenways list,4,
-29,quiet street,South 5th,Barton Springs Rd,Banister Ln,2.7,1.946,9.21,2380.7,1224,1431,4,6,"Slow 2.7 miles of Dawson, South 5th, Cumberland, Ray Wood and Garden Villa, and add traffic diverters in about five places. No new crossings.",,"South 5th carried 3,800 to 6,100 cars a day in 2015. With signs and speed cushions alone, the route would help half as many commuters. Adding traffic diverters there will be a fight, and some of the diverted cars may shift to South 1st.",,,greenways list,1,
-30,protected lane,Duval Rd,N Mopac Service Rd,Burnet Rd,0.13,0.789,9.99,748.9,949,356,6,6,path behind curb or rebuild,7,,Duval Rd. from Jollyville Rd. to Mopac Expy.,1.0,$40M list,64,1508
-31,protected lane,Cooper Ln,Buckingham Pl,Armadillo Rd,0.16,0.095,10.09,93.2,981,37,5,6,cannot tell,2,,,0.0,$40M list,53,331
-32,protected lane,W 24th St,Windsor Rd,Guadalupe St,0.82,0.492,10.58,237.4,483,241,5,6,road diet,9,,,0.0,both,15 16,1652 1654 1653
-33,protected lane,Windsor Rd,Hartford Rd,W 24th St,0.22,0.132,10.71,286.9,2173,242,5,6,road diet,10,,,0.0,$40M list,43,1140
-34,protected lane,N Hampton Dr,Wheless Ln,Northeast Dr,0.28,0.171,10.88,142.2,831,69,6,6,use a parking lane,4,,,0.0,$40M list,49,2221
-35,quiet street,East 2nd,Waller St,Pleasant Valley Rd,1.28,0.919,11.8,732.9,798,394,5,6,Slow 1.3 miles of street. No new crossings.,,"East 2nd carried 2,900 cars a day in 2010. With traffic diverters, it would do about twice as much as a protected lane on Cesar Chavez beside it.",,,greenways list,5,
-36,protected lane,Pleasant Valley Rd,E Cesar Chavez St,Prado St,0.62,0.375,12.18,444.0,1184,226,6,6,road diet,3,MetroRapid is under construction here. Does it include a bikeway?,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,0.0,both,120,2415 3060
+27,quiet street,Bluebonnet and Clawson,Collier St at Kinney Ave,Saint Elmo Cir,3.04,1.16,7.02,773.5,667,485,5,6,"Slow 1.5 miles of Collier, Del Curto, Lightsey, Clawson and Casey. Swap the middle lane for bike lanes on 640 feet of Banister, by Ben White. The detailed plan uses two half closures and carries the route on to Stassney.",,"Banister carried 10,000 cars a day near Ben White in 2015, so riders there depend on the lanes. Del Curto carries about 2,500, which is a lot for a bikeway. Some blocks are steep.",,,greenways list,4,
+28,quiet street,South 5th,Barton Springs Rd,Banister Ln,2.7,1.946,8.97,2375.9,1221,1429,4,6,"Slow 2.7 miles of Dawson, South 5th, Cumberland, Ray Wood and Garden Villa, and add traffic diverters in about five places. No new crossings.",,"South 5th carried 3,800 to 6,100 cars a day in 2015. With signs and speed cushions alone, the route would help half as many commuters. Adding traffic diverters there will be a fight, and some of the diverted cars may shift to South 1st.",,,greenways list,1,
+29,protected lane,Duval Rd,N Mopac Service Rd,Burnet Rd,0.13,0.789,9.76,748.9,949,356,6,6,path behind curb or rebuild,7,,Duval Rd. from Jollyville Rd. to Mopac Expy.,1.0,$40M list,64,1508
+30,protected lane,E Stassney Ln,Mira Dr,S Congress Ave,0.4,0.239,9.99,188.2,787,48,6,6,road diet,3,,Stassney Ln. from  Congress Ave. to IH-35,0.0,$40M list,56,1013
+31,protected lane,W 24th St,Windsor Rd,Guadalupe St,0.82,0.492,10.49,237.4,483,241,5,6,road diet,9,,,0.0,both,15 16,1652 1654 1653
+32,protected lane,Windsor Rd,Hartford Rd,W 24th St,0.22,0.132,10.62,286.9,2173,242,5,6,road diet,10,,,0.0,$40M list,43,1140
+33,protected lane,Cooper Ln,Buckingham Pl,Armadillo Rd,0.16,0.095,10.71,93.2,981,37,5,6,cannot tell,2,,,0.0,$40M list,53,331
+34,quiet street,East 2nd,Waller St,Pleasant Valley Rd,1.28,0.919,11.63,732.9,798,394,5,6,Slow 1.3 miles of street. No new crossings.,,"East 2nd carried 2,900 cars a day in 2010. With traffic diverters, it would do about twice as much as a protected lane on Cesar Chavez beside it.",,,greenways list,5,
+35,protected lane,Pleasant Valley Rd,E Cesar Chavez St,Prado St,0.62,0.375,12.01,444.0,1184,226,6,6,road diet,3,MetroRapid is under construction here. Does it include a bikeway?,Pleasant Valley Rd. N. from 7th St. to Webberville Rd.,0.0,both,120,2415 3060
+36,protected lane,N Hampton Dr,Wheless Ln,Northeast Dr,0.28,0.171,12.18,142.2,831,69,6,6,use a parking lane,4,,,0.0,$40M list,49,2221
 37,protected lane,Red River St,E Dean Keeton St,E 45th St,1.33,0.657,12.84,679.9,1035,454,4,6,road diet + posts or curb on existing lane,9,,,0.0,$40M list,5 47,3223 1707 3555 1986
-38,protected lane,Riata Vista Cir,Diehl Trl,W Parmer Ln,0.25,0.148,12.98,127.8,863,8,6,6,road diet,6,,,0.0,$40M list,110,3490
-39,protected lane,Park Bend Dr,Waters Park Rd,past Renfert Way,0.7,0.421,13.4,344.9,819,173,1,6,use a parking lane,7,,,0.05,both,44,737 738
-40,protected lane,Woodward St,E Saint Elmo Rd,Freidrich Ln,0.24,0.142,13.55,124.0,874,48,6,6,road diet,2,,,0.0,new,,688
-41,protected lane,E William Cannon Dr,Rockridge Dr,S Pleasant Valley Rd,0.52,0.311,13.86,271.1,872,115,6,6,road diet,2,,William Cannon Dr from IH-35 to Pleasant Valley,0.0,both,21,3244 2396
-42,protected lane,W 7th St,Guadalupe St,Congress Ave,0.22,0.131,13.99,107.6,822,65,6,6,cannot tell,9,,,0.0,$40M list,129,2337
-43,protected lane,E William Cannon Dr,W William Cannon Dr,S Interstate 35,0.68,0.411,14.4,356.9,868,154,6,6,road diet,2,,William Cannon Dr from IH-35 to Pleasant Valley,0.0,$40M list,27,1047 1058
-44,protected lane,Ohlen Rd,Burnet Rd,Bowling Green Dr,0.05,0.05,14.45,38.3,767,28,6,6,road diet,4,,,0.0,$40M list,38,5026
-45,protected lane,Davis Ln,W Gate Blvd,Parker Ranch Cir,0.04,0.05,14.5,34.8,697,9,6,6,speed limit or calming,5,,,0.0,new,,3491
-46,protected lane,Quicksilver Blvd,Bluff Springs Rd,Jenibeth Ln,0.26,0.158,14.66,119.0,753,41,6,6,use a parking lane,2,"Going in with 2026 resurfacing, or on hold (project 3290)?",,0.0,$40M list,123,192
-47,protected lane,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.05,0.05,14.71,88.9,1779,33,5,6,posts or curb on existing lane,1,Does the I-35 North project rebuild this approach?,,0.0,$40M list,9,161
+38,protected lane,Woodward St,E Saint Elmo Rd,Freidrich Ln,0.24,0.142,12.98,124.0,874,48,6,6,road diet,2,,,0.0,new,,688
+39,protected lane,Riata Vista Cir,Diehl Trl,W Parmer Ln,0.25,0.148,13.13,127.8,863,8,6,6,road diet,6,,,0.0,$40M list,110,3490
+40,protected lane,E William Cannon Dr,Rockridge Dr,S Pleasant Valley Rd,0.52,0.311,13.44,271.1,872,115,6,6,road diet,2,,William Cannon Dr from IH-35 to Pleasant Valley,0.0,both,21,3244 2396
+41,protected lane,Park Bend Dr,Waters Park Rd,past Renfert Way,0.7,0.421,13.86,344.9,819,173,1,6,use a parking lane,7,,,0.05,both,44,737 738
+42,protected lane,E William Cannon Dr,W William Cannon Dr,S Interstate 35,0.68,0.411,14.27,356.9,868,154,6,6,road diet,2,,William Cannon Dr from IH-35 to Pleasant Valley,0.0,$40M list,27,1047 1058
+43,protected lane,W 7th St,Guadalupe St,Congress Ave,0.22,0.131,14.4,107.6,822,65,6,6,cannot tell,9,,,0.0,$40M list,129,2337
+44,protected lane,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.05,0.05,14.45,88.9,1779,33,5,6,posts or curb on existing lane,1,Does the I-35 North project rebuild this approach?,,0.0,$40M list,9,161
+45,protected lane,Ohlen Rd,Burnet Rd,Bowling Green Dr,0.05,0.05,14.5,38.3,767,28,6,6,road diet,4,,,0.0,$40M list,38,5026
+46,protected lane,Davis Ln,W Gate Blvd,Parker Ranch Cir,0.04,0.05,14.55,34.8,697,9,6,6,speed limit or calming,5,,,0.0,new,,3491
+47,protected lane,Quicksilver Blvd,Bluff Springs Rd,Jenibeth Ln,0.26,0.158,14.71,119.0,753,41,6,6,use a parking lane,2,"Going in with 2026 resurfacing, or on hold (project 3290)?",,0.0,$40M list,123,192
 48,protected lane,E 51st St,Airport Blvd,Clarkson Ave,0.02,0.111,14.82,76.0,685,59,4,6,path behind curb or rebuild,9,Does the Red Line Trail close this gap?,,0.0,$40M list,118,5512
 49,protected lane,San Felipe Blvd,Los Indios Trl,Los Indios Trl,0.09,0.054,14.87,35.7,662,6,6,6,use a parking lane,6,,,0.0,$40M list,57,977
 50,protected lane,S Congress Ave,E Mockingbird Ln,Ramble Ln,0.24,1.435,16.31,893.9,623,568,6,6,path behind curb or rebuild,3,,Congress Ave. from Mockingbird Ln. to Wasson Rd.,1.0,new,,2895
-51,protected lane,W 5th St,Baylor St,Congress Ave,0.67,0.808,17.12,551.0,682,422,5,6,road diet,9,,,0.0,both,12 14,1716 1348 1335
-52,protected lane,Balcones Woods Dr,Santa Cruz Dr,Jollyville Rd,0.42,0.255,17.37,147.1,577,41,5,6,road diet + narrower travel lanes,7/10,183 North lists plain lanes. Can posts be added?,,0.0,$40M list,34,1205 1206
-53,protected lane,Lamplight Village Ave,Lamplight Village Cir,Scofield Ln,0.32,0.195,17.57,117.2,601,9,6,6,use a parking lane,7,,Lamplight Village from 500' S of Parmer to Scofield Ridge,0.0,$40M list,45,3580
-54,protected lane,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.37,0.223,17.79,161.3,723,42,4,6,narrower travel lanes,5,,,0.0,$40M list,137,264
+51,protected lane,W Gate Blvd,W Slaughter Ln,Nesbit Dr,0.37,0.223,16.53,161.3,723,42,4,6,narrower travel lanes,5,,,0.0,$40M list,137,264
+52,protected lane,W 5th St,Baylor St,Congress Ave,0.67,0.808,17.34,551.0,682,422,5,6,road diet,9,,,0.0,both,12 14,1716 1348 1335
+53,protected lane,Balcones Woods Dr,Santa Cruz Dr,Jollyville Rd,0.42,0.255,17.59,147.1,577,41,5,6,road diet + narrower travel lanes,7/10,183 North lists plain lanes. Can posts be added?,,0.0,$40M list,34,1205 1206
+54,protected lane,Lamplight Village Ave,Lamplight Village Cir,Scofield Ln,0.32,0.195,17.79,117.2,601,9,6,6,use a parking lane,7,,Lamplight Village from 500' S of Parmer to Scofield Ridge,0.0,$40M list,45,3580
 55,protected lane,Thompkins Dr,Larkins Ln,Gatehouse Dr,0.25,0.152,17.94,47.0,309,20,3,6,cannot tell,1,,,0.0,$40M list,88,3923
 56,protected lane,Thompkins Dr,Trotwood Dr,E Yager Ln,0.19,0.113,18.05,127.6,1129,19,5,6,cannot tell,1,,,0.0,$40M list,39,3924
-57,protected lane,Barrington Way,Parliament Pl,Research Blvd,0.22,0.132,18.19,83.1,629,16,5,6,use a parking lane,6,,,0.0,$40M list,58,851
-58,protected lane,Rutherford Ln,N Interstate 35,E Anderson Ln,1.43,0.859,19.04,681.5,793,315,3,6,narrower travel lanes + road diet,1/4,,,0.0,both,83 125,1701 1704 1702 1705 750
+57,protected lane,Rutherford Ln,N Interstate 35,E Anderson Ln,1.43,0.859,18.91,681.5,793,315,3,6,narrower travel lanes + road diet,1/4,,,0.0,both,83 125,1701 1704 1702 1705 750
+58,protected lane,Barrington Way,Parliament Pl,Research Blvd,0.22,0.132,19.04,83.1,629,16,5,6,use a parking lane,6,,,0.0,$40M list,58,851
 59,protected lane,Old Koenig Ln,W Koenig Ln,Sunshine Dr,0.06,0.05,19.09,34.1,683,12,5,6,road diet,7,,,1.0,$40M list,101,4714
-60,protected lane,W Dean Keeton St,University Ave,Whitis Ave,0.06,0.05,19.14,27.1,541,20,2,6,posts or curb on existing lane,9,Is the Dean Keeton redesign funded through construction?,,0.0,$40M list,11,1697
-61,protected lane,Stonehollow Dr,Metric Blvd,end,0.92,0.553,19.7,305.0,551,153,4,6,speed limit or calming + cannot tell,7,,,0.0,$40M list,33,1498 1499
+60,protected lane,Stonehollow Dr,Metric Blvd,end,0.92,0.553,19.65,305.0,551,153,4,6,speed limit or calming + cannot tell,7,,,0.0,$40M list,33,1498 1499
+61,protected lane,W Dean Keeton St,University Ave,Whitis Ave,0.06,0.05,19.7,27.1,541,20,2,6,posts or curb on existing lane,9,Is the Dean Keeton redesign funded through construction?,,0.0,$40M list,11,1697
 62,protected lane,E 6th St,Congress Ave,Red River St,0.32,0.383,20.08,212.1,554,191,0,6,road diet,9,,,0.0,new,,2403
 63,protected lane,Metric Blvd,end,Northern Walnut Creek Trl,0.21,1.234,21.31,645.9,523,372,5,6,path behind curb or rebuild,7,,,0.0,$40M list,133,3301
-64,protected lane,Latta Dr,Islander Dr,Violet Crown Trl,0.18,0.105,21.42,51.6,492,22,3,6,speed limit or calming,8,,Latta Dr/Brush Country from Nairn to William Cannon,0.0,$40M list,127,811
-65,protected lane,E Slaughter Ln,Old Lockhart Hwy,Comanche Moon Trl,0.58,0.229,21.65,119.0,520,32,0,6,posts or curb on existing lane,2,,Slaughter Ln. from FM 1826 to Vertex Rd.,0.0,both,60,2884 4162 2983
-66,protected lane,La Crosse Ave,Spruce Canyon Dr,Sky Rock Dr,0.49,0.296,21.94,179.5,606,36,1,6,speed limit or calming,8,,,0.0,new,,3002
-67,protected lane,E 53½ St,Harmon Ave,N Interstate 35,0.08,0.05,21.99,28.2,563,17,1,6,speed limit or calming,4,,,0.0,new,,1985
+64,protected lane,E Slaughter Ln,Old Lockhart Hwy,Comanche Moon Trl,0.58,0.229,21.54,119.0,520,32,0,6,posts or curb on existing lane,2,,Slaughter Ln. from FM 1826 to Vertex Rd.,0.0,both,60,2884 4162 2983
+65,protected lane,La Crosse Ave,Spruce Canyon Dr,Sky Rock Dr,0.49,0.296,21.84,179.5,606,36,1,6,speed limit or calming,8,,,0.0,new,,3002
+66,protected lane,E 53½ St,Harmon Ave,N Interstate 35,0.08,0.05,21.89,28.2,563,17,1,6,speed limit or calming,4,,,0.0,new,,1985
+67,protected lane,Latta Dr,Islander Dr,Violet Crown Trl,0.18,0.105,21.99,51.6,492,22,3,6,speed limit or calming,8,,Latta Dr/Brush Country from Nairn to William Cannon,0.0,$40M list,127,811
 68,protected lane,Los Cielos Blvd,Universe Cir,Ross Rd,0.04,0.05,22.04,24.6,491,0,1,6,speed limit or calming,2,,,0.0,$40M list,115,361
 69,quiet street,Woodhue,Speer Ln,Matthews Ln,0.73,0.527,22.57,258.0,489,137,3,6,"Slow 0.7 miles of street. No new crossings. The detailed plan uses speed cushions and one half closure, or a protected lane instead.",,"It carried up to 3,800 cars a day in 2010, too many to share unless cars are slowed and some turned away, or bikes get a lane.",,,greenways list,10,
 70,protected lane,N Lake Creek Pkwy,School House Ln,Research Blvd,0.28,0.171,22.74,83.7,490,27,0,6,road diet,6,,,0.0,$40M list,65,1120 1121
-71,protected lane,Republic of Texas Blvd,Southwest Pkwy,Travis Country Cir,0.14,0.086,22.83,40.1,466,4,1,6,narrower travel lanes,8,,,0.0,new,,690
-72,protected lane,W Gate Blvd,Cornish Cir,Ranch Rd,1.44,0.861,23.69,461.2,536,108,0,6,road diet,5,,,0.0,both,32,3071 3073 3901 260
-73,protected lane,E Oltorf St,Schriber St,S I-35,0.31,1.836,25.53,901.7,491,533,1,6,path behind curb or rebuild,3,The I-35 project will rebuild the crossing at the east end. Can this be built with it?,Live Oak at Oltorf_SUP Connection,0.0,new,,1621
-74,quiet street,Live Oak and Wilson,S 5th St at W Live Oak St,S Congress Ave at Coleman St,1.51,1.598,27.12,726.1,454,587,3,6,Slow 1.5 miles of street and add a beacon on W Oltorf at Wilson.,,"The City has turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more. It starts at South 5th, not South Lamar: West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there.",,,greenways list,7,
-75,protected lane,Coronado Hills Dr,Berkman Dr,Brookhollow Dr,0.27,0.163,27.29,68.4,420,21,0,6,cannot tell,1,,,0.0,$40M list,116,1703
-76,protected lane,Thaxton Rd,Panadero Dr,Bramble Bush Dr,0.3,0.177,27.46,84.8,479,24,0,6,use a parking lane,2,,,0.0,$40M list,61,1723
-77,protected lane,Convict Hill Rd,Woodcreek Rd,Flaming Oak Pl,0.5,0.302,27.77,111.2,368,31,0,6,speed limit or calming,8,,,0.0,$40M list,128,3900
-78,protected lane,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,28.3,249.2,468,93,0,6,road diet,2,,,0.0,$40M list,105,2393 3232 2395
-79,protected lane,Enfield Rd,Kent Ln,Forest Trl,0.13,0.08,28.38,52.6,658,34,1,6,road diet,10,,,0.0,$40M list,136,1141
-80,protected lane,Spicewood Springs Rd,Yaupon Dr,Pilgrims Pl,0.24,0.145,28.52,65.6,452,7,0,6,road diet,10,,,0.0,new,,3371
-81,protected lane,River Pl Blvd,Treasure Island Dr,Big View Dr,0.41,0.246,28.77,81.8,332,6,0,6,speed limit or calming,10,,,0.0,new,,4321
-82,protected lane,S Mopac Service Rd,,,0.31,1.871,30.64,741.0,396,98,0,6,path behind curb or rebuild,8,,,1.0,new,,3324
-83,protected lane,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,30.87,92.9,397,48,0,6,road diet,10,,,0.0,new,,1776
-84,protected lane,W Braker Ln,Jollyville Rd,Seton Center Pkwy,0.51,0.308,31.18,0.0,0,0,0,6,road diet,7/10,Project 2888 is adding plain lanes. Can they be protected now?,,0.0,$40M list,63,426 3198
-85,protected lane,W Braker Ln,W Balcones Center Dr,N Mopac Service Rd,0.37,0.219,31.4,18.7,85,1,0,6,road diet,7,Project 2888 is adding plain lanes. Can they be protected now?,,0.0,$40M list,109,424
-86,protected lane,Jollyville Rd,Arboretum Blvd,Taylor Draper Ln,1.16,0.697,32.1,481.2,690,110,0,6,road diet,10,,,0.0,$40M list,35 36,2398 3942 277
-87,protected lane,Spicewood Springs Rd,Old Lampasas Trl,Bintliff Dr,0.51,0.307,32.41,98.7,321,2,2,6,road diet,6,,,0.0,$40M list,69,601
-88,protected lane,Scotland Well Dr,Lockleven Loop,Spicewood Springs Rd,0.14,0.086,32.49,62.1,722,8,2,6,speed limit or calming,6,Two lanes or three? With two it is calm already,,0.0,$40M list,68,278
-89,protected lane,Duval Rd,Amherst Dr,Amherst Dr,0.38,2.283,34.77,891.8,391,497,0,6,path behind curb or rebuild,7,,Duval Rd. from Jollyville Rd. to Mopac Expy.,0.0,new,,2096
-90,protected lane,Amherst Dr,Duval Rd,Cassady Dr,0.58,0.348,35.12,188.2,541,82,0,6,speed limit or calming,7,One record says buffered lanes are in. Are they?,,0.0,$40M list,84,3711 3712
-91,protected lane,Rockwood Ln,W Anderson Ln,Crosscreek Dr,0.71,0.425,35.55,187.7,442,117,0,6,cannot tell,7,,,0.0,both,113,2402 2401
-92,protected lane,Cross Park Dr,Future Dr,Cameron Rd,0.39,0.232,35.78,94.4,407,31,0,6,cannot tell,1,,,0.0,$40M list,66,3932
-93,quiet street,Medical Parkway to Woodrow,Wabash Ave at W 31st St,Morrow St,3.91,0.683,36.46,259.6,380,206,2,6,"Slow 1 mile of Wabash, W 44th, Ramsey and W 49th, and add 0.9 miles of protected lane on Woodrow. No new crossings: West 45th already has a beacon (PHB) at Ramsey.",,"Woodrow has no bike lane for 0.9 miles south of Koenig, beside 2,500 to 4,200 cars a day. It needs protected lanes there, about $0.65M on top of this price. North of Koenig it got them in fall 2026. Medical Parkway has painted lanes only, beside about 8,000 cars a day.",,,greenways list,9,
-94,protected lane,Stonleigh Pl,Quicksilver Blvd,Blue Meadow Dr,0.32,0.192,36.65,72.6,378,19,0,6,cannot tell,2,,,0.0,new,,4720
-95,protected lane,Meadow Lake Blvd,Blue Meadow Dr,E William Cannon Dr,0.37,0.219,36.87,50.9,232,6,0,6,use a parking lane,2,,,0.0,$40M list,81,224
-96,protected lane,Quicksilver Blvd,Poinsetta Ln,Meadow Lake Blvd,0.29,0.175,37.05,108.7,621,8,0,6,use a parking lane,2,"Going in with 2026 resurfacing, or on hold (project 3290)?",,0.0,$40M list,82,194
-97,protected lane,E Stassney Ln,Conestoga Trl,Jacaranda Dr,0.36,2.14,39.19,695.8,325,248,0,6,path behind curb or rebuild,2,,,0.0,new,,2902
-98,protected lane,Blue Meadow Dr,Bluff Springs Rd,Blue Dawn Trl,0.33,0.197,39.39,75.9,385,16,0,6,cannot tell,2,,,0.0,new,,5377
-99,protected lane,Menchaca Rd,Redd St,S Lamar Blvd,1.18,0.709,40.09,223.9,316,99,0,6,road diet,5,,,0.0,$40M list,25 54,259 1355 1356 1357
-100,protected lane,E US Hwy 290,Enterprise Ct,Northeast Dr,0.33,0.195,40.29,43.2,221,17,0,6,narrower travel lanes,4,,US 290 from Airport to US 183,1.0,$40M list,112,3348
-101,protected lane,Pond Springs Rd,"Research Blvd, south end","Research Blvd, north end",1.84,1.104,41.39,180.0,163,52,0,6,narrower travel lanes + speed limit or calming,6,,,0.0,$40M list,29 30 91,1159 1160 1161 1219 1220 3927
-102,protected lane,Anderson Mill Rd,Tilghman Trl,end,0.93,0.367,41.76,245.4,669,42,0,6,posts or curb on existing lane,6,,Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.,0.0,$40M list,20,3222 3319 3318
-103,protected lane,E Koenig Ln,Airport Blvd,Clayton Ln,0.3,0.178,41.94,59.9,336,57,0,6,road diet,4,,US 290 from Airport to US 183,1.0,$40M list,134,747
-104,quiet street,Northwest Hills to Jefferson,N Hills Dr at E Hill Dr,Gaston Ave at Wooldridge Dr,4.88,2.702,44.64,848.3,314,474,0,6,"Slow 2.4 miles of street, build a 410-foot path along RM 2222 to the signal, and add a beacon on Balcones at Parkcrest.",,"RM 2222 is a state road, so the state must agree. The City recommends a signal on Balcones but has no money for it. Hancock and Jefferson carry 5,000 to 8,000 cars a day, with painted lanes at most and no bigger street close by for those drivers. The City could not turn cars away there, so the painted lanes need protection in time. Jefferson has no lane at all from West 34th to West 30th, and Glenview, one street over, is a quiet way around it. It climbs about 200 feet, so riders who avoid hills gain little from it.",,,greenways list,2,
-105,protected lane,Stonelake Blvd,Research Blvd,W Braker Ln,1.13,0.678,45.32,97.6,144,24,0,6,cannot tell,7,,Stonelake from 183 to Braker,0.0,$40M list,107,256 1495 257
-106,protected lane,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,49.26,1309.5,332,497,0,6,path behind curb or rebuild,7,,,0.0,new,,425 1489
-107,protected lane,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,49.52,100.1,389,58,0,6,use a parking lane,10,,,0.0,$40M list,37,1665
-108,protected lane,W 12th St,Colorado St,N Lamar Blvd,0.56,0.336,49.85,101.9,303,79,1,6,road diet,9,,,0.0,$40M list,96,605 1338
-109,protected lane,Wayne Riddell Loop,Clubhouse Turn,Lord Derby Dr,0.13,0.079,49.93,28.4,360,6,0,6,speed limit or calming,5,,,0.0,new,,577
-110,protected lane,Convict Hill Rd,Lochinvar St,Brodie Ln,0.13,0.079,50.01,0.0,0,0,0,6,speed limit or calming,8,,,0.0,$40M list,90,118
-111,protected lane,Brodie Ln,Convict Hill Rd,Davis Ln,1.27,0.636,50.65,188.0,296,41,0,6,narrower travel lanes + posts or curb on existing lane,5/8,,,0.0,$40M list,62,2677 2678 3601 2679
-112,protected lane,Wheless Ln,Gaston Pl Dr,Manor Rd,0.51,0.308,50.96,180.5,586,122,1,6,cannot tell,4,,,0.0,both,51,322 321
-113,protected lane,Fairfield Dr,Research Blvd,Research Blvd,0.02,0.05,51.01,11.7,234,6,0,6,narrower travel lanes,4,,,0.0,$40M list,41,5027
-114,protected lane,Bilbrook Pl,Messinger Way,W Slaughter Ln,0.3,0.183,51.19,38.8,212,6,0,6,speed limit or calming,5,,,0.0,$40M list,119,5025
-115,quiet street,Merriwood and Lunar,S Congress Ave at Ainsworth St,W Dittmar Rd,1.8,1.298,52.49,245.7,189,142,0,6,"Slow 1.8 miles of Ainsworth, Merriwood, Sunstrip and Lunar. No new crossings. The detailed plan starts with speed cushions, then adds one half closure if they are not enough.",,"It helps few people until the big streets around it get lanes. Lunar carried 3,400 cars a day in 2015, so Lunar Drive needs cushions and perhaps one half closure.",,,greenways list,11,
-116,protected lane,W Rundberg Ln,Hunters Trace,W Loop,0.62,0.37,52.86,41.3,112,6,0,6,road diet,4,Does transit project 3550 include a bikeway here?,,0.0,$40M list,42,1315 3899
-117,protected lane,S 1st St,W Slaughter Ln,W Dittmar Rd,0.84,0.504,53.36,152.8,303,63,0,6,road diet,2,,1st St. S. from Slaughter Ln. to FM 1626,0.0,$40M list,92,197 3146 3147
-118,protected lane,E 7th St,Congress Ave,Red River St,0.28,0.335,53.7,58.2,174,63,0,6,road diet,9,,,0.0,$40M list,40,645
-119,quiet street,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,54.88,189.0,160,125,0,6,Slow 1.6 miles of street. No new crossings.,,"It starts at South 5th, not South Lamar: West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. The signal at East Riverside is still under construction. Several blocks have noticeable hills.",,,greenways list,8,
-120,protected lane,Northgate Blvd,Research Blvd,W Rundberg Ln,0.4,0.239,55.12,22.3,93,5,0,6,cannot tell,4,,,0.0,$40M list,143,196
-121,protected lane,S 1st St,Elderberry Dr,Eberhart Ln,0.98,0.588,55.7,97.2,165,41,0,6,road diet,2,,,0.0,$40M list,67,3225 3228 3226
-122,protected lane,Jollyville Rd,Secrest Dr,Barrington Way,1.34,0.803,56.51,110.7,138,38,0,6,road diet,10,,,0.0,$40M list,94 140,3943 4332 4331 3974
-123,protected lane,W William Cannon Dr,Woodhue Dr,Mount Carrell Dr,0.31,0.187,56.69,30.9,165,22,0,6,road diet,2,,,0.0,new,,1213
-124,protected lane,Elm Creek Dr,Blue Meadow Dr,E William Cannon Dr,0.4,0.241,56.94,25.9,108,15,0,6,cannot tell,2,,,0.0,$40M list,50,4793
-125,protected lane,W Rundberg Ln,Grouse Meadow Ln,Collinfield Dr,0.23,0.14,57.08,16.5,118,12,0,6,road diet,4,Does transit project 3550 include a bikeway here?,,0.0,$40M list,78,3106
-126,protected lane,Avery Ranch Blvd,Double Eagle Pass,O'Connor Dr,0.84,0.504,57.58,44.6,88,1,0,6,road diet,6,,,0.0,$40M list,99,954 4965 3572
-127,protected lane,W 38th St,W Ave,Ave B,0.4,0.219,57.8,21.5,98,6,0,6,road diet + posts or curb on existing lane,9,,,0.0,$40M list,48,1728 4588
-128,protected lane,Masterson Pass,N Lamar Blvd,Georgian Dr,0.33,0.2,58.0,18.2,91,2,0,6,cannot tell,4,,,0.0,$40M list,93,456
-129,protected lane,Great Hills Trl,Stonelake Blvd,Arboretum Blvd,0.69,0.412,58.41,29.2,71,1,0,6,road diet,7/10,,,0.0,$40M list,106,1483 1484
-130,protected lane,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,58.67,29.1,113,7,0,6,cannot tell,6,,,0.0,$40M list,95,893 894
-131,protected lane,Davis Ln,Coastal Dr,Brodie Ln,0.46,0.181,58.85,16.1,89,5,0,6,posts or curb on existing lane,8,,,0.0,$40M list,87,2887
-132,protected lane,Pearce Ln,Ross Rd,Alomar Cove,0.21,0.081,58.93,3.2,40,0,0,6,posts or curb on existing lane,2,,,0.0,$40M list,52,4140
-133,protected lane,Vargas Rd,Porter St,E Riverside Dr,0.44,0.264,59.19,22.5,85,9,0,6,use a parking lane,3,,,0.0,$40M list,138,3870 3871
-134,protected lane,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,59.39,11.6,58,11,0,6,cannot tell,7,,,0.0,$40M list,117,2330
-135,protected lane,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,59.68,7.6,27,1,0,6,posts or curb on existing lane,7,,,0.0,$40M list,103,3097 3099 3098
-136,protected lane,Lake Creek Pkwy,School House Ln,Mellow Meadow Dr,0.17,0.101,59.78,5.4,53,1,1,6,road diet,6,,,0.0,new,,879
-137,protected lane,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.6,1.759,61.54,24.8,14,6,0,6,use a parking lane + path behind curb or rebuild,10,,,0.0,$40M list,141,1166 2258
-138,protected lane,Lakeline Blvd,Staked Plains Dr,Research Blvd,1.0,0.6,62.14,0.0,0,0,0,6,road diet,6,,Lakeline Boulevard CAMPO Roadway Expansion,0.0,$40M list,75 76,3922 1109 1110
-139,protected lane,Staked Plains Dr,Lakeline Blvd,Abervil Trl,0.37,0.222,62.36,7.9,35,0,0,6,road diet,6,,,0.0,$40M list,74,5187
-140,protected lane,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,63.13,6.9,9,5,0,6,path behind curb or rebuild,9,,,0.0,$40M list,126,325
-141,protected lane,W William Cannon Dr,Escarpment Blvd,Ridge Oak Rd,0.33,0.2,63.33,2.6,13,2,0,6,narrower travel lanes,8,,,0.0,$40M list,130,2438
-142,protected lane,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.4,0.237,63.57,0.4,2,0,0,6,road diet,8,,Walsh Tarlton from HW360 to Bee Caves Rd.,0.0,$40M list,139,1236
-143,protected lane,W Parmer Ln,Delcour Dr,Riata Vista Cir,0.24,1.465,65.04,0.9,1,0,0,6,path behind curb or rebuild,6,,,1.0,$40M list,111,3165
-144,protected lane,Banister Ln,Marcy St,W Ben White Blvd,0.11,-0.0,65.04,0.0,0,0,0,6,road diet,5,,Banister Ln. from Morgan Ln. to Casey St.,0.0,$40M list,3,1874
-145,protected lane,Balcones Dr,N Hills Dr,Parkcrest Dr,0.95,0.567,65.6,0.0,0,0,0,6,narrower travel lanes + road diet + speed limit or calming,10,,,0.36,$40M list,71,1150 1151 1367
-146,protected lane,N Lake Creek Pkwy,end,Lakeline Mall Dr,0.31,0.187,65.79,0.0,0,0,0,6,road diet,6,,,0.0,$40M list,77,3921
-147,protected lane,Lakeline Mall Dr,Pecan Park Blvd,end,0.98,0.588,66.38,0.0,0,0,0,6,narrower travel lanes + speed limit or calming,6,,,0.0,$40M list,97,1113 3537 1114
-148,protected lane,Ridgeline Blvd,Rockstop Blvd,Rockstop Blvd,0.39,0.231,66.61,0.0,0,0,0,6,cannot tell,6,,,0.0,$40M list,98,874
-149,protected lane,E Cesar Chavez St,Comal St,Robert T Martinez Jr St,0.55,0.33,66.94,0.0,0,0,0,6,narrower travel lanes,3,,,0.0,$40M list,114 121,2410 3316
-150,protected lane,Hobby Horse Ct,Gault Ln,Gracy Farms Ln,0.14,0.082,67.02,0.0,0,0,0,6,speed limit or calming,7,,,0.0,$40M list,132,388
-151,protected lane,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.17,0.101,67.12,0.0,0,0,0,6,narrower travel lanes,8,,,0.0,$40M list,142,1237
+71,protected lane,W Gate Blvd,Cornish Cir,Ranch Rd,1.44,0.861,23.6,461.2,536,108,0,6,road diet,5,,,0.0,both,32,3071 3073 3901 260
+72,protected lane,Republic of Texas Blvd,Southwest Pkwy,Travis Country Cir,0.14,0.086,23.69,40.1,466,4,1,6,narrower travel lanes,8,,,0.0,new,,690
+73,quiet street,Live Oak and Wilson,S 5th St at W Live Oak St,S Congress Ave at Coleman St,1.51,1.598,25.29,696.9,436,550,3,6,Slow 1.5 miles of street and add a beacon on W Oltorf at Wilson.,,"The City has turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more. It starts at South 5th, not South Lamar: West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there.",,,greenways list,7,
+74,protected lane,Enfield Rd,Kent Ln,Forest Trl,0.13,0.08,25.37,52.6,658,33,1,6,road diet,10,,,0.0,$40M list,136,1141
+75,protected lane,E Oltorf St,Schriber St,S I-35,0.31,1.836,27.2,930.8,507,570,1,6,path behind curb or rebuild,3,The I-35 project will rebuild the crossing at the east end. Can this be built with it?,Live Oak at Oltorf_SUP Connection,0.0,new,,1621
+76,protected lane,Thaxton Rd,Panadero Dr,Bramble Bush Dr,0.3,0.177,27.38,84.8,479,24,0,6,use a parking lane,2,,,0.0,$40M list,61,1723
+77,protected lane,Coronado Hills Dr,Berkman Dr,Brookhollow Dr,0.27,0.163,27.54,68.4,420,21,0,6,cannot tell,1,,,0.0,$40M list,116,1703
+78,protected lane,Convict Hill Rd,Woodcreek Rd,Flaming Oak Pl,0.5,0.302,27.85,111.2,368,31,0,6,speed limit or calming,8,,,0.0,$40M list,128,3900
+79,protected lane,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,28.38,249.2,468,93,0,6,road diet,2,,,0.0,$40M list,105,2393 3232 2395
+80,protected lane,W Braker Ln,Jollyville Rd,Seton Center Pkwy,0.51,0.308,28.69,0.0,0,0,0,6,road diet,7/10,Project 2888 is adding plain lanes. Can they be protected now?,,0.0,$40M list,63,426 3198
+81,protected lane,W Braker Ln,W Balcones Center Dr,N Mopac Service Rd,0.37,0.219,28.91,18.7,85,1,0,6,road diet,7,Project 2888 is adding plain lanes. Can they be protected now?,,0.0,$40M list,109,424
+82,protected lane,Jollyville Rd,Arboretum Blvd,Taylor Draper Ln,1.16,0.697,29.6,480.7,690,110,0,6,road diet,10,,,0.0,$40M list,35 36,2398 3942 277
+83,protected lane,Spicewood Springs Rd,Old Lampasas Trl,Bintliff Dr,0.51,0.307,29.91,98.7,321,2,2,6,road diet,6,,,0.0,$40M list,69,601
+84,protected lane,Scotland Well Dr,Lockleven Loop,Spicewood Springs Rd,0.14,0.086,30.0,62.1,722,8,2,6,speed limit or calming,6,Two lanes or three? With two it is calm already,,0.0,$40M list,68,278
+85,protected lane,Spicewood Springs Rd,Yaupon Dr,Pilgrims Pl,0.24,0.145,30.14,66.0,455,7,0,6,road diet,10,,,0.0,new,,3371
+86,protected lane,River Pl Blvd,Treasure Island Dr,Big View Dr,0.41,0.246,30.39,81.8,332,6,0,6,speed limit or calming,10,,,0.0,new,,4321
+87,protected lane,Duval Rd,Amherst Dr,Amherst Dr,0.38,2.283,32.67,891.8,391,497,0,6,path behind curb or rebuild,7,,Duval Rd. from Jollyville Rd. to Mopac Expy.,0.0,new,,2096
+88,protected lane,Amherst Dr,Duval Rd,Cassady Dr,0.58,0.348,33.02,188.2,541,82,0,6,speed limit or calming,7,One record says buffered lanes are in. Are they?,,0.0,$40M list,84,3711 3712
+89,protected lane,Rockwood Ln,W Anderson Ln,Crosscreek Dr,0.71,0.425,33.44,187.7,442,117,0,6,cannot tell,7,,,0.0,both,113,2402 2401
+90,protected lane,Cross Park Dr,Future Dr,Cameron Rd,0.39,0.232,33.67,94.4,407,31,0,6,cannot tell,1,,,0.0,$40M list,66,3932
+91,quiet street,Medical Parkway to Woodrow,Wabash Ave at W 31st St,Morrow St,3.91,0.683,34.36,259.5,380,206,2,6,"Slow 1 mile of Wabash, W 44th, Ramsey and W 49th, and add 0.9 miles of protected lane on Woodrow. No new crossings: West 45th already has a beacon (PHB) at Ramsey.",,"Woodrow has no bike lane for 0.9 miles south of Koenig, beside 2,500 to 4,200 cars a day. It needs protected lanes there, about $0.65M on top of this price. North of Koenig it got them in fall 2026. Medical Parkway has painted lanes only, beside about 8,000 cars a day.",,,greenways list,9,
+92,protected lane,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,34.59,92.6,396,48,0,6,road diet,10,,,0.0,new,,1776
+93,protected lane,Stonleigh Pl,Quicksilver Blvd,Blue Meadow Dr,0.32,0.192,34.78,72.6,378,19,0,6,cannot tell,2,,,0.0,new,,4720
+94,protected lane,Meadow Lake Blvd,Blue Meadow Dr,E William Cannon Dr,0.37,0.219,35.0,50.9,232,6,0,6,use a parking lane,2,,,0.0,$40M list,81,224
+95,protected lane,Quicksilver Blvd,Poinsetta Ln,Meadow Lake Blvd,0.29,0.175,35.18,108.7,621,8,0,6,use a parking lane,2,"Going in with 2026 resurfacing, or on hold (project 3290)?",,0.0,$40M list,82,194
+96,protected lane,E Stassney Ln,Conestoga Trl,Jacaranda Dr,0.36,2.14,37.32,695.8,325,248,0,6,path behind curb or rebuild,2,,,0.0,new,,2902
+97,protected lane,Blue Meadow Dr,Bluff Springs Rd,Blue Dawn Trl,0.33,0.197,37.51,75.9,385,16,0,6,cannot tell,2,,,0.0,new,,5377
+98,protected lane,Menchaca Rd,Redd St,S Lamar Blvd,1.18,0.709,38.22,219.2,309,98,0,6,road diet,5,,,0.0,$40M list,25 54,259 1355 1356 1357
+99,protected lane,Pond Springs Rd,"Research Blvd, south end","Research Blvd, north end",1.84,1.104,39.33,180.0,163,52,0,6,narrower travel lanes + speed limit or calming,6,,,0.0,$40M list,29 30 91,1159 1160 1161 1219 1220 3927
+100,protected lane,Anderson Mill Rd,Tilghman Trl,end,0.93,0.367,39.69,245.4,669,42,0,6,posts or curb on existing lane,6,,Anderson Mill Rd. from Pond Springs Rd. to Parmer Ln.,0.0,$40M list,20,3222 3319 3318
+101,protected lane,Wheless Ln,Gaston Pl Dr,Manor Rd,0.51,0.308,40.0,180.0,585,120,1,6,cannot tell,4,,,0.0,both,51,322 321
+102,protected lane,Stonelake Blvd,Research Blvd,W Braker Ln,1.13,0.678,40.68,97.6,144,24,0,6,cannot tell,7,,Stonelake from 183 to Braker,0.0,$40M list,107,256 1495 257
+103,protected lane,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,44.62,1309.0,332,497,0,6,path behind curb or rebuild,7,,,0.0,new,,425 1489
+104,protected lane,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,44.88,100.1,389,58,0,6,use a parking lane,10,,,0.0,$40M list,37,1665
+105,quiet street,Northwest Hills to Jefferson,N Hills Dr at E Hill Dr,Gaston Ave at Wooldridge Dr,4.88,2.702,47.58,847.0,313,474,0,6,"Slow 2.4 miles of street, build a 410-foot path along RM 2222 to the signal, and add a beacon on Balcones at Parkcrest.",,"RM 2222 is a state road, so the state must agree. The City recommends a signal on Balcones but has no money for it. Hancock and Jefferson carry 5,000 to 8,000 cars a day, with painted lanes at most and no bigger street close by for those drivers. The City could not turn cars away there, so the painted lanes need protection in time. Jefferson has no lane at all from West 34th to West 30th, and Glenview, one street over, is a quiet way around it. It climbs about 200 feet, so riders who avoid hills gain little from it.",,,greenways list,2,
+106,protected lane,W 12th St,Colorado St,N Lamar Blvd,0.56,0.336,47.92,101.9,303,79,1,6,road diet,9,,,0.0,$40M list,96,605 1338
+107,protected lane,Wayne Riddell Loop,Clubhouse Turn,Lord Derby Dr,0.13,0.079,48.0,28.4,360,6,0,6,speed limit or calming,5,,,0.0,new,,577
+108,protected lane,Convict Hill Rd,Lochinvar St,Brodie Ln,0.13,0.079,48.08,0.0,0,0,0,6,speed limit or calming,8,,,0.0,$40M list,90,118
+109,protected lane,Brodie Ln,Convict Hill Rd,Davis Ln,1.27,0.636,48.71,188.0,296,41,0,6,narrower travel lanes + posts or curb on existing lane,5/8,,,0.0,$40M list,62,2677 2678 3601 2679
+110,protected lane,Fairfield Dr,Research Blvd,Research Blvd,0.02,0.05,48.76,11.7,234,6,0,6,narrower travel lanes,4,,,0.0,$40M list,41,5027
+111,protected lane,Bilbrook Pl,Messinger Way,W Slaughter Ln,0.3,0.183,48.95,38.8,212,6,0,6,speed limit or calming,5,,,0.0,$40M list,119,5025
+112,quiet street,Merriwood and Lunar,S Congress Ave at Ainsworth St,W Dittmar Rd,1.8,1.298,50.24,245.7,189,142,0,6,"Slow 1.8 miles of Ainsworth, Merriwood, Sunstrip and Lunar. No new crossings. The detailed plan starts with speed cushions, then adds one half closure if they are not enough.",,"It helps few people until the big streets around it get lanes. Lunar carried 3,400 cars a day in 2015, so Lunar Drive needs cushions and perhaps one half closure.",,,greenways list,11,
+113,protected lane,S 1st St,W Slaughter Ln,W Dittmar Rd,0.84,0.504,50.75,152.8,303,63,0,6,road diet,2,,1st St. S. from Slaughter Ln. to FM 1626,0.0,$40M list,92,197 3146 3147
+114,protected lane,W Rundberg Ln,Hunters Trace,W Loop,0.62,0.37,51.12,41.3,112,6,0,6,road diet,4,Does transit project 3550 include a bikeway here?,,0.0,$40M list,42,1315 3899
+115,protected lane,E 7th St,Congress Ave,Red River St,0.28,0.335,51.45,57.7,172,63,0,6,road diet,9,,,0.0,$40M list,40,645
+116,protected lane,S 1st St,Elderberry Dr,Eberhart Ln,0.98,0.588,52.04,97.3,165,41,0,6,road diet,2,,,0.0,$40M list,67,3225 3228 3226
+117,quiet street,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,53.22,186.9,158,123,0,6,Slow 1.6 miles of street. No new crossings.,,"It starts at South 5th, not South Lamar: West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. The signal at East Riverside is still under construction. Several blocks have noticeable hills.",,,greenways list,8,
+118,protected lane,Jollyville Rd,Secrest Dr,Barrington Way,1.34,0.803,54.02,110.7,138,38,0,6,road diet,10,,,0.0,$40M list,94 140,3943 4332 4331 3974
+119,protected lane,Northgate Blvd,Research Blvd,W Rundberg Ln,0.4,0.239,54.26,22.2,93,5,0,6,cannot tell,4,,,0.0,$40M list,143,196
+120,protected lane,W William Cannon Dr,Woodhue Dr,Mount Carrell Dr,0.31,0.187,54.45,30.9,165,22,0,6,road diet,2,,,0.0,new,,1213
+121,protected lane,Elm Creek Dr,Blue Meadow Dr,E William Cannon Dr,0.4,0.241,54.69,25.9,108,15,0,6,cannot tell,2,,,0.0,$40M list,50,4793
+122,protected lane,W Rundberg Ln,Grouse Meadow Ln,Collinfield Dr,0.23,0.14,54.83,16.5,118,12,0,6,road diet,4,Does transit project 3550 include a bikeway here?,,0.0,$40M list,78,3106
+123,protected lane,Avery Ranch Blvd,Double Eagle Pass,O'Connor Dr,0.84,0.504,55.34,44.6,88,1,0,6,road diet,6,,,0.0,$40M list,99,954 4965 3572
+124,protected lane,Masterson Pass,N Lamar Blvd,Georgian Dr,0.33,0.2,55.54,18.2,91,2,0,6,cannot tell,4,,,0.0,$40M list,93,456
+125,protected lane,W 38th St,W Ave,Ave B,0.4,0.219,55.75,21.1,97,6,0,6,road diet + posts or curb on existing lane,9,,,0.0,$40M list,48,1728 4588
+126,protected lane,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,56.01,29.1,113,7,0,6,cannot tell,6,,,0.0,$40M list,95,893 894
+127,protected lane,Great Hills Trl,Stonelake Blvd,Arboretum Blvd,0.69,0.412,56.42,29.2,71,1,0,6,road diet,7/10,,,0.0,$40M list,106,1483 1484
+128,protected lane,Davis Ln,Coastal Dr,Brodie Ln,0.46,0.181,56.61,16.1,89,5,0,6,posts or curb on existing lane,8,,,0.0,$40M list,87,2887
+129,protected lane,Pearce Ln,Ross Rd,Alomar Cove,0.21,0.081,56.69,3.2,40,0,0,6,posts or curb on existing lane,2,,,0.0,$40M list,52,4140
+130,protected lane,Vargas Rd,Porter St,E Riverside Dr,0.44,0.264,56.95,22.5,85,9,0,6,use a parking lane,3,,,0.0,$40M list,138,3870 3871
+131,protected lane,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,57.15,11.6,58,11,0,6,cannot tell,7,,,0.0,$40M list,117,2330
+132,protected lane,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,57.44,7.6,27,1,0,6,posts or curb on existing lane,7,,,0.0,$40M list,103,3097 3099 3098
+133,protected lane,Lake Creek Pkwy,School House Ln,Mellow Meadow Dr,0.17,0.101,57.54,5.4,53,1,1,6,road diet,6,,,0.0,new,,879
+134,protected lane,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.6,1.759,59.3,24.8,14,6,0,6,use a parking lane + path behind curb or rebuild,10,,,0.0,$40M list,141,1166 2258
+135,protected lane,Lakeline Blvd,Staked Plains Dr,Research Blvd,1.0,0.6,59.9,0.0,0,0,0,6,road diet,6,,Lakeline Boulevard CAMPO Roadway Expansion,0.0,$40M list,75 76,3922 1109 1110
+136,protected lane,Staked Plains Dr,Lakeline Blvd,Abervil Trl,0.37,0.222,60.12,7.9,35,0,0,6,road diet,6,,,0.0,$40M list,74,5187
+137,protected lane,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,60.89,6.9,9,5,0,6,path behind curb or rebuild,9,,,0.0,$40M list,126,325
+138,protected lane,W William Cannon Dr,Escarpment Blvd,Ridge Oak Rd,0.33,0.2,61.09,2.6,13,2,0,6,narrower travel lanes,8,,,0.0,$40M list,130,2438
+139,protected lane,W Parmer Ln,Delcour Dr,Riata Vista Cir,0.24,1.465,62.55,0.9,1,0,0,6,path behind curb or rebuild,6,,,1.0,$40M list,111,3165
+140,protected lane,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.4,0.237,62.79,0.1,0,0,0,6,road diet,8,,Walsh Tarlton from HW360 to Bee Caves Rd.,0.0,$40M list,139,1236
+141,protected lane,Banister Ln,Marcy St,W Ben White Blvd,0.11,-0.0,62.79,0.0,0,0,0,6,road diet,5,,Banister Ln. from Morgan Ln. to Casey St.,0.0,$40M list,3,1874
+142,protected lane,Balcones Dr,N Hills Dr,Parkcrest Dr,0.95,0.567,63.36,0.0,0,0,0,6,narrower travel lanes + road diet + speed limit or calming,10,,,0.36,$40M list,71,1150 1151 1367
+143,protected lane,N Lake Creek Pkwy,end,Lakeline Mall Dr,0.31,0.187,63.55,0.0,0,0,0,6,road diet,6,,,0.0,$40M list,77,3921
+144,protected lane,Lakeline Mall Dr,Pecan Park Blvd,end,0.98,0.588,64.13,0.0,0,0,0,6,narrower travel lanes + speed limit or calming,6,,,0.0,$40M list,97,1113 3537 1114
+145,protected lane,Ridgeline Blvd,Rockstop Blvd,Rockstop Blvd,0.39,0.231,64.36,0.0,0,0,0,6,cannot tell,6,,,0.0,$40M list,98,874
+146,protected lane,E Cesar Chavez St,Comal St,Robert T Martinez Jr St,0.55,0.33,64.69,0.0,0,0,0,6,narrower travel lanes,3,,,0.0,$40M list,114 121,2410 3316
+147,protected lane,Hobby Horse Ct,Gault Ln,Gracy Farms Ln,0.14,0.082,64.78,0.0,0,0,0,6,speed limit or calming,7,,,0.0,$40M list,132,388
+148,protected lane,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.17,0.101,64.88,0.0,0,0,0,6,narrower travel lanes,8,,,0.0,$40M list,142,1237

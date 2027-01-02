@@ -47,7 +47,7 @@ class GapLabels(unittest.TestCase):
 
     def test_every_gap_has_a_label(self):
         self.assertEqual(len(self.gaps), 1219)
-        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "funded", "rail", "bridge", "noplan", "cost", "little", "missed"})
+        self.assertLessEqual({r["status"] for r in self.gaps}, {"first", "second", "later", "building", "funded", "rail", "bridge", "frontage", "noplan", "cost", "little", "missed"})
 
     def test_places_match_the_list(self):
         for r in self.gaps:
@@ -127,7 +127,82 @@ class HighCost(unittest.TestCase):
         for r in self.high:
             self.assertFalse(taken & set(r["units"].split()), r["street"])
             for g in r["segments"].split():
-                self.assertNotIn(self.gaps[g]["status"], ("rail", "building", "bridge", "noplan", "funded", "first", "second", "later"), g)
+                self.assertNotIn(self.gaps[g]["status"], ("rail", "building", "bridge", "frontage", "noplan", "funded", "first", "second", "later"), g)
+
+
+class Frontage(unittest.TestCase):
+    """Freeway frontage roads are TxDOT's to plan, so none is on the list or among the high-cost projects, whatever its name."""
+
+    def test_none_is_on_a_list(self):
+        on = [(r.get("name") or r["street"], r["from"]) for f in ("one_list.csv", "high_cost_projects.csv") for r in read(f)]
+        for name, start in on:
+            self.assertNotRegex(name, r"Service Rd|Svrd|Frontage|Frntg|^E Anderson Ln|US Hwy 290", (name, start))
+        self.assertNotIn(("E Koenig Ln", "Airport Blvd"), on)
+
+    def test_txdot_highways_are_not_high_cost_projects(self):
+        self.assertNotIn("E Parmer Ln", {h["street"] for h in read("high_cost_projects.csv")})            # 65 mph
+
+    def test_their_gaps_say_so(self):
+        gaps = read("gap_status.csv")
+        east = {g["status"] for g in gaps if g["street"].startswith("E Anderson Ln")}
+        self.assertEqual(east, {"frontage"})
+        by = {g["street"]: g["status"] for g in gaps}
+        self.assertEqual(by["E Koenig Ln (Airport Blvd to Clayton Ln)"], "frontage")
+        for s in ("W Koenig Ln", "N Lamar Blvd", "Burnet Rd (Allandale", "E MLK Jr Blvd"):                    # state or busy roads, but not beside a freeway
+            self.assertFalse([k for k, v in by.items() if k.startswith(s) and v == "frontage"], s)
+
+    def test_the_bike_plan_page_does_not_name_them_as_gaps(self):
+        page, gaps = (DOCS / "evaluation.html").read_text(), read("gap_status.csv")
+        named = re.findall(r'\{ rk: \d+, name: "([^"]+)"', page[page.index("const BLIND"):page.index("let activeGrad")])
+        self.assertEqual(len(named), 16)
+        for n in named:
+            self.assertNotRegex(n, r"^[EW] Anderson Ln|^N Ranch Rd 620")
+        top = [g for g in gaps if int(g["gap_rank"]) <= 100 and g["status"] == "frontage"]
+        self.assertTrue(top)
+        self.assertNotIn("frontage-free", page)
+
+
+class AAAMap(unittest.TestCase):
+    """Projects that are mostly missing from the City's All Ages and Abilities map, and the three the landing page names."""
+
+    def setUp(self):
+        self.off, self.one, self.high = read("off_aaa_map.csv"), {r["rank"]: r for r in read("one_list.csv")}, read("high_cost_projects.csv")
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        self.map = json.loads(js[js.index("{"):js.rindex("}") + 1])
+
+    def test_the_table_matches_the_lists(self):
+        for r in self.off:
+            self.assertLess(float(r["on_aaa_map"]), 0.5, r["street"])
+            if r["rank"]:
+                p = self.one[r["rank"]]
+                self.assertEqual((r["street"], r["from"], r["to"], r["cost_musd"]), (p["name"], p["from"], p["to"], p["cost_musd"]))
+                self.assertEqual(r["show"], "p" + r["rank"])
+            else:
+                self.assertTrue(any(h["street"] == r["street"] and r["show"] in h["segments"] for h in self.high), r["street"])
+        names = {r["street"] for r in self.off}
+        self.assertLessEqual({"S 1st St", "W 24th St", "N Lamar Blvd"}, names)
+        self.assertFalse({"South 5th", "Burnet Rd", "Barton Springs Rd", "Quicksilver Blvd"} & names)        # on the City's map
+
+    def test_the_maps_say_it_on_each_one(self):
+        said = [x for x in self.map["list"] + self.map["high"] if "na" in x]
+        self.assertEqual(len(said), len(self.off))
+        self.assertLessEqual({"S 1st St", "W 24th St", "N Lamar Blvd"}, {x["s"] for x in said})
+
+    def test_landing_page_links_open_the_right_streets(self):
+        page = (DOCS / "index.html").read_text()
+        links = {show: name for spot, show, name in re.findall(r'href="#([^"]+)" data-show="([^"]+)"[^>]*>([^<]+)</a>', page[page.index('id="aaa"'):]) if spot == show}
+        want = {"South 1st": "S 1st St", "West 24th": "W 24th St", "North Lamar": "N Lamar Blvd"}
+        self.assertEqual(set(links.values()), set(want))
+        rows = {r["show"]: r["street"] for r in self.off}
+        for show, name in links.items():
+            self.assertEqual(rows.get(show), want[name], name)
+
+    def test_details_page_has_the_section(self):
+        page = (DOCS / "spending-plan.html").read_text()
+        part = page[page.index('id="not-on-aaa"'):page.index('id="project-list"')]
+        for r in self.off:
+            named = r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= 90 and float(r["state_road_share"]) < 0.5
+            self.assertEqual(f'data-show="{r["show"]}"' in part, named, r["street"])
 
 
 class Pages(unittest.TestCase):

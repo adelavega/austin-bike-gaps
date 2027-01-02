@@ -9,6 +9,7 @@ Inputs:
   - research/gap_status.csv           where every gap stands in it, and why (atx_bike.greenways.gaps)
   - research/funded_projects.csv      City projects that likely have money already, and not_funded_projects.csv, the ones that do not (atx_bike.greenways.funded)
   - research/high_cost_projects.csv   left-out projects that only their price keeps off the list (atx_bike.greenways.gaps big)
+  - research/off_aaa_map.csv          projects mostly missing from the City's AAA map (atx_bike.greenways.city_maps)
   - research/greenways/routes.geojson the Neighborhood Bikeways
   - the street network and City layers under data/
 
@@ -196,12 +197,18 @@ def built(units: pd.DataFrame) -> tuple[str, str]:
     return "off" if off else "in", text
 
 
+def missing_from_aaa() -> dict[tuple[str, str], str]:
+    """For each project mostly missing from the City's AAA map: how much of it is missing."""
+    say = lambda on: "Not on the City's AAA map" if on < 0.05 else f"About {round(100 - 100 * on, -1):.0f}% missing from the City's AAA map"
+    return {(r["street"], short(r["from"])): say(float(r["on_aaa_map"])) for r in csv.DictReader((RESEARCH / "off_aaa_map.csv").open(encoding="utf-8"))}
+
+
 def projects(P, geo, plan) -> list[dict]:
     routes = gpd.read_file(RESEARCH / "greenways/routes.geojson").set_index("name")
     links = gpd.read_parquet(CFG.outputs_dir / "greenways" / "links.parquet").to_crs(CFG.metric_crs).set_index("link_id")
     metric = routes.geometry.to_crs(CFG.metric_crs)
     eid = pd.Series(np.arange(len(P.edge_id)), index=P.edge_id.astype(str))
-    b = street_facts(P)
+    b, aaa = street_facts(P), missing_from_aaa()
     out = []
     for r in csv.DictReader((RESEARCH / "one_list.csv").open(encoding="utf-8")):
         lane = r["kind"] == "protected lane"
@@ -224,6 +231,8 @@ def projects(P, geo, plan) -> list[dict]:
             x["cn"] = city["name"]
         if no:
             x["cp"] = no                       # a City project without money for building says more than a place on the plan
+        if (r["name"], short(r["from"])) in aaa:
+            x["na"] = aaa[r["name"], short(r["from"])]
         out.append(x)
     return out
 
@@ -275,6 +284,8 @@ def reason(r, units: pd.DataFrame) -> str:
         return "Held back. Light rail or the I-35 project will rebuild this street, so a bike lane built now could be torn out."
     if r.status == "bridge":
         return "Left out because the Pfluger bike bridge is right beside it."
+    if r.status == "frontage":
+        return "Left out. This is a freeway frontage road, so TxDOT plans it along with the freeway."
     if r.status == "noplan":
         return "Not in the City's Bike Plan. Our spending list only picks from streets the plan already names."
     if pd.isna(r.commuters):
@@ -301,7 +312,7 @@ def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
 
 def high_cost(P, geo, plan) -> list[dict]:
     """Projects that help many people and would be on the list if they did not need a path behind the curb."""
-    out, b = [], street_facts(P)
+    out, b, aaa = [], street_facts(P), missing_from_aaa()
     for r in csv.DictReader((RESEARCH / "high_cost_projects.csv").open(encoding="utf-8")):
         ids = [int(u) for u in r["units"].split()]
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
@@ -312,6 +323,8 @@ def high_cost(P, geo, plan) -> list[dict]:
         out.append(dict(s=r["street"], a=short(r["from"]), b=short(r["to"]), m=round(mi, 2), c=c, n=round(float(r["commuters"])), w=why, near=int(bool(near)), g=r["segments"].split(), p=path(g), o=spot(g)))
         if city := funded.why_not(r["street"], P.units.loc[ids, "miles"]) or city_plan.sentence(plan(shapely.union_all(g)), not near):
             out[-1]["cp"] = city
+        if (r["street"], short(r["from"])) in aaa:
+            out[-1]["na"] = aaa[r["street"], short(r["from"])]
     return out
 
 

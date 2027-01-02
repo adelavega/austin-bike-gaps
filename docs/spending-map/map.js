@@ -90,11 +90,11 @@ const people = n => num(n < 100 ? n : Math.round(n / 10) * 10);
 const span = r => !r.a && !r.b ? "" : r.b === "end" || r.a === "end" ? `Near ${r.a === "end" ? r.b : r.a}` : r.a === r.b ? `Near ${r.a}` : `${r.a} to ${r.b}`;
 const WORK = { "posts or curb on existing lane": "posts or curb on the painted lane", "narrower travel lanes": "narrower car lanes to make room", "path behind curb or rebuild": "a path behind the curb, or a rebuild", "speed limit or calming": "a lower speed limit or traffic calming", "use a parking lane": "protected lanes in place of a parking lane", "cannot tell": "treatment not known yet, placeholder price" };
 const work = r => { const t = r.k === "q" ? r.t : r.t.split(" + ").map(x => WORK[x] || x).join(", "); return t[0].toUpperCase() + t.slice(1) + (/[.?]$/.test(t) ? "" : "."); };
-const city26 = r => r.cp ? `<p class="soft">${esc(r.cp)}</p>` : "";
+const city26 = r => (r.na ? `<p><b>${esc(r.na)}.</b></p>` : "") + (r.cp ? `<p class="soft">${esc(r.cp)}</p>` : "");
 const REPORT = { "South 5th": "south-5th/" };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const stage = r => r.r <= 15 ? "In the first $15M" : r.r <= 40 ? "In the first $40M" : "Later, after the first $40M";
-const HEAD = { cost: "Costs too much for what it adds", little: "Adds too little on its own", rail: "Held back for light rail or I-35", building: "Already being built", noplan: "Not in the Bike Plan", bridge: "Has a better route beside it", missed: "Not on the list yet" };
+const HEAD = { cost: "Costs too much for what it adds", little: "Adds too little on its own", rail: "Held back for light rail or I-35", building: "Already being built", noplan: "Not in the Bike Plan", bridge: "Has a better route beside it", frontage: "A freeway frontage road", missed: "Not on the list yet" };
 function card() {
   const box = $("info"), whole = `<button type="button" class="smap-btn" id="whole">Whole city</button>`;
   if (!sel) {
@@ -211,7 +211,7 @@ const SHARE = [
   [n("cost"), "var(--sm-high)", 1, `left off for their cost (${G.filter(g => g.st === "cost" && X.some(x => x.g.includes(g.i))).length} high-impact ones are dashed on the map above)`],
   [n("little"), "var(--sm-gap)", 0.6, "add too little on their own, at any price"],
   [n("funded"), "var(--sm-ink)", 1, "funded or in-progress City projects (toggleable on the map above)"],
-  [n("rail", "building", "bridge"), "var(--chart-3)", 1, "held back for light rail or I-35, or already being built"],
+  [n("rail", "building", "bridge", "frontage"), "var(--chart-3)", 1, "held back for light rail or I-35, already being built, or on a freeway frontage road that TxDOT plans"],
   [n("missed"), "var(--sm-gap)", 0.8, "not on the list yet"],
   [n("noplan"), "var(--chart-5)", 1, "not in the Bike Plan"],
 ].filter(x => x[0]);
