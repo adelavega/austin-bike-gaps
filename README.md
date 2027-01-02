@@ -17,6 +17,7 @@ Once GitHub Pages is enabled for the `/docs` folder on `main`:
   - **South 5th:** `docs/south-5th/` — The same report with more designs to compare (Barton Springs Rd to Banister Ln), drive times from any block, and a build-your-own diverter tester that runs the traffic model in the browser.
 - **4. Spending Details:** `docs/spending-plan.html` — A map of how each project would be built (in the street, off the street, or as a Neighborhood Bikeway) and why prices differ, then the full ranked list behind the landing map ($5M–$59.9M) with the 20 high-cost, high-impact projects at the bottom in orange (sort by most per dollar or most people, or show only the high-cost ones), how the plan compares with other ways to spend the money, five broader strategies, the City projects that likely have money already, and methods.
 - **From Your Door (Address Explorer):** `docs/front-door.html` — Client-side address-level routing tool showing calm destinations within 1, 2, 3 or 5 miles today, after construction, after the $40M Priority Plan, and under the Full Bike Plan, plus the highest-impact single missing link from any address.
+- **Most Bike-Friendly Parts of Austin:** `docs/bike-friendly/` — The reverse of the gap map: how much of what is nearby is already a calm ride away, for every block with residents, today and once current construction is done, with 95 neighborhoods ranked (`docs/data/bike_friendly_neighborhoods.csv`). It uses the From Your Door score.
 - **Long Rides vs. Local Connectivity:** `docs/ride-roles.html` — Splits the 1,219 street segments and 298 completed city projects by long-ride vs. local-connectivity roles.
 - **Searchable Data Tables & Open Downloads:** `docs/dashboard.html` and `docs/data/` (CSVs & GeoJSONs).
 
@@ -74,6 +75,7 @@ PYTHONPATH=src .venv/bin/python -m atx_bike.greenways.gaps measure 0 1 && PYTHON
 .venv/bin/python scripts/18_build_bikeway_data.py         # block-by-block traffic data for each bikeway report
 .venv/bin/python scripts/19_build_spending_and_bikeways.py
 .venv/bin/python scripts/17_build_front_door.py
+PYTHONPATH=src .venv/bin/python scripts/21_build_bike_friendly.py   # after 17 and 20: it runs the routing code in front-door.html; --check tests the ranking
 ```
 
 After changing the code or the raw data, rebuild from step 2 with `scripts/03_build_network.py --force`; later steps notice and re-route their trips. If your `data/raw/` was downloaded before the December 2026 fixes, delete `data/raw/transit/capmetro_stops_freq.parquet` and run step 1 again: bus departures are counted differently and two City layers are new (`moped_built_lines`, `ctn_speed_limits`).

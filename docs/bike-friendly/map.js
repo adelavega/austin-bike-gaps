@@ -1,0 +1,110 @@
+/* The bike-friendly map. Data comes from data.js (scripts/21_build_bike_friendly.py). The streets that appear when zoomed in are the spending map's.
+   Map units are 10 m from the city's top left corner, y down. A hexagon is [column, row, today, after construction (both -1 where too little is nearby to score), neighborhood, lat, lon,
+   7 counts nearby, 7 calm today, 7 calm after construction]. */
+(() => {
+"use strict";
+const $ = i => document.getElementById(i), NS = "http://www.w3.org/2000/svg", svg = $("map"), R3 = Math.sqrt(3), S = B.size;
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), num = n => n.toLocaleString("en-US");
+const KINDS = ["jobs", "groceries", "schools", "parks", "libraries", "clinics", "frequent bus stops"], ONE = ["job", "grocery store", "school", "park", "library", "clinic", "frequent bus stop"], MANY = ["jobs", "grocery stores", ...KINDS.slice(2)];
+let net = 0, sel = null, hood = -1, tiles = [], W = 0, H = 0, soon = 0;      // net: 0 today, 1 once construction is done
+
+// ---- hexagons, drawn as one path per color
+const center = h => [S * R3 * (h[0] + h[1] / 2), S * 1.5 * h[1]], at = new Map(B.hex.map(h => [h[0] + "," + h[1], h])), band = v => v < 0 ? 5 : Math.min(4, Math.floor(v / 20));
+const outline = (h, s = S) => { const [x, y] = center(h); return "M" + [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + " " + (y + s * Math.sin(a)).toFixed(1); }).join("L") + "z"; };
+function hexAt(x, y) {
+  const q = (R3 / 3 * x - y / 3) / S, r = 2 / 3 * y / S, s = -q - r; let a = Math.round(q), b = Math.round(r); const c = Math.round(s), da = Math.abs(a - q), db = Math.abs(b - r), dc = Math.abs(c - s);
+  if (da > db && da > dc) a = -b - c; else if (db > dc) b = -a - c;
+  return at.get(a + "," + b);
+}
+svg.innerHTML = `<path class="city" d="${B.city}"/><g class="hexes">${[5, 0, 1, 2, 3, 4].map(i => `<path class="hex h${i}"/>`).join("")}</g><path class="lake" d="${B.lake}"/><g class="tiles"></g><path class="fw" transform="scale(.1)" d="${B.fw}"/>`
+  + `<path class="halo"/><path class="hood"/><path class="halo"/><path class="pick"/><g class="names"></g>`;
+const layer = svg.querySelector(".tiles"), names = svg.querySelector(".names"), [halo1, halo2] = svg.querySelectorAll(".halo"), line = svg.querySelector(".hood"), ring = svg.querySelector(".pick"), pool = [];
+function color() { const d = Array(6).fill(""); for (const h of B.hex) { const b = band(h[2 + net]); d[b] += outline(h, S * (b === 5 ? 0.8 : 0.96)); } d.forEach((p, i) => svg.querySelector(".h" + i).setAttribute("d", p)); }
+
+// ---- the view. gestures.js counts y upward and scale in pixels per map unit
+const V = { cx: B.w / 2, cy: -B.h / 2, x0: B.w / 2, y0: -B.h / 2, scale: 1, home: 1 };
+const text = (i, t, x, y, px, w) => { const e = pool[i] || (pool[i] = names.appendChild(document.createElementNS(NS, "text"))); e.textContent = t; e.style.display = ""; e.setAttribute("x", x); e.setAttribute("y", y); e.setAttribute("font-size", px); e.setAttribute("stroke-width", px * 0.3); e.style.fontWeight = w; };
+function paint() {
+  soon = 0; if (!W) return;
+  const k = 1 / V.scale, zoomed = V.scale > V.home * 1.02;
+  V.cx = Math.min(B.w, Math.max(0, V.cx)); V.cy = Math.max(-B.h, Math.min(0, V.cy));
+  const x = V.cx - W * k / 2, y = -V.cy - H * k / 2;
+  svg.setAttribute("viewBox", [x, y, W * k, H * k].map(n => n.toFixed(2)).join(" "));
+  const fine = tiles.length && V.scale > V.home * 2.2; svg.classList.toggle("near", !!fine);
+  for (const t of tiles) {
+    const on = fine && t.b[2] > x && t.b[0] < x + W * k && t.b[3] > y && t.b[1] < y + H * k;
+    if (on && !t.g) { t.g = layer.appendChild(document.createElementNS(NS, "g")); t.g.innerHTML = ["l", "m"].map(c => t[c] ? `<path class="${c}" transform="scale(${c === "l" ? .2 : .1})" d="${t[c]}"/>` : "").join(""); }
+    if (t.g) { t.g.style.display = on ? "" : "none"; const l = t.g.querySelector(".l"); if (l) l.style.display = k < 2.6 ? "" : "none"; }
+  }
+  // names, each only where it has room: a few landmarks for the whole city, neighborhoods closer in
+  const used = [[W - 66, 0, W, 112], [0, H - 24, 200, H]]; let n = 0;
+  const put = (t, a, b, size, w) => { const p = (a - x) / k, q = (b - y) / k, l = t.length * size * 0.29 + 4, o = [p - l, q - size, p + l, q + 5]; if (o[0] < 0 || o[1] < 0 || o[2] > W || o[3] > H || used.some(u => o[0] < u[2] && o[2] > u[0] && o[1] < u[3] && o[3] > u[1])) return; used.push(o); text(n++, t, a, b, size * k, w); };
+  if (hood >= 0) put(B.hoods[hood].n, ...B.hoods[hood].c, 15, 700);
+  if (V.scale < V.home * 1.7) for (const [t, p] of Object.entries(B.at)) put(t, ...p, 14, 600);
+  else B.hoods.forEach((h, i) => { if (i !== hood) put(h.n.replace(/ \(.*/, ""), ...h.c, 13, 600); });
+  for (; n < pool.length; n++) pool[n].style.display = "none";
+  $("zout").disabled = !zoomed; $("zin").disabled = V.scale > 1.99; $("whole").hidden = !zoomed && !sel && hood < 0;
+}
+const later = () => { if (!soon) soon = requestAnimationFrame(paint); };
+const hit = (px, py) => hexAt(V.cx + (px - W / 2) / V.scale, -V.cy + (py - H / 2) / V.scale);
+const G = mapGestures(svg, V, later, (px, py) => pick(hit(px, py)), 2);
+function size() { const all = !W || V.scale <= V.home * 1.02; W = svg.clientWidth; H = svg.clientHeight; if (!W) return; V.home = Math.min(W / B.w, H / B.h) * 0.97; if (all || V.scale < V.home) Object.assign(V, { scale: V.home, cx: V.x0, cy: V.y0 }); G.show(); }
+function fit(b) { const s = Math.min(2, Math.max(V.home * 2.3, Math.min(W / (b[2] - b[0]), H / (b[3] - b[1])) * 0.6)); Object.assign(V, { cx: (b[0] + b[2]) / 2, cy: -(b[1] + b[3]) / 2, scale: s }); G.show(); }
+window.addStreets = t => { tiles = t; paint(); };
+
+// ---- the card under the map
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const WORD = ["Very little nearby is a calm ride away", "Some of what is nearby is a calm ride away", "About half of what is nearby is a calm ride away", "Most of what is nearby is a calm ride away", "The great majority of what is nearby is a calm ride away", "Too little is nearby to score this spot"];
+function card() {
+  const box = $("text"), when = net ? "once current construction is done" : "today";
+  if (sel) {
+    const near = sel.slice(7, 14), c = sel.slice(14 + 7 * net, 21 + 7 * net), v = sel[2 + net], name = sel[4] >= 0 ? B.hoods[sel[4]].n : "Edge of the city";
+    const round = n => n >= 1000 ? Math.round(n / 100) * 100 : n;
+    box.innerHTML = `<h3>${esc(name)}${v < 0 ? "" : `: ${v}% ${when}`}</h3><p>${WORD[band(v)]}. Calm within 3 miles: ${list(c.map((n, i) => `${num(round(n))} of ${num(round(near[i]))} ${near[i] === 1 ? ONE[i] : MANY[i]}`).filter((t, i) => near[i]))}.</p>`
+      + `<p><a href="../front-door.html#at=${sel[5]},${sel[6]}${net ? "&net=underway" : ""}">See the calm streets from here, and the missing link that would help most</a></p>`;
+  } else if (hood >= 0) {
+    const h = B.hoods[hood], v = h.v;
+    box.innerHTML = `<h3>${esc(h.n)}${v ? `: ${v[1 + net]}% ${when}` : ""}</h3><p>${v ? `${WORD[band(v[1 + net])]}. Today the average resident has a calm ride to about ${list(v.slice(3).map((n, i) => `${num(n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(n))} ${Math.round(n) === 1 ? ONE[i] : MANY[i]}`))}.` : "Not ranked: too few residents, or too little nearby."}</p><p class="soft">Tap a hexagon for one spot.</p>`;
+  } else box.innerHTML = `<div class="key">${["Under 20%", "20 to 40", "40 to 60", "60 to 80", "80% or more"].map((t, i) => `<span><i style="background:var(--c${i})"></i>${t}</span>`).join("")}</div><p class="soft" style="margin-top:10px">Share of nearby places that are a calm ride away. Outlined hexagons have too little nearby to score. Blank areas have no residents. Tap any hexagon for details. Pinch or press + to zoom in.</p>`;
+}
+function show() {
+  const a = sel ? outline(sel) : "", b = hood >= 0 ? B.hoods[hood].p : "";
+  ring.setAttribute("d", a); halo2.setAttribute("d", a); line.setAttribute("d", b); halo1.setAttribute("d", b); card(); paint();
+}
+function pick(h) { sel = h || null; hood = -1; show(); }
+function pickHood(i) { hood = i; sel = null; show(); fit(B.hoods[i].b); svg.scrollIntoView({ block: "start" }); svg.focus({ preventScroll: true }); }
+
+// ---- controls
+$("zin").onclick = () => G.zoom(1.7); $("zout").onclick = () => G.zoom(1 / 1.7);
+$("whole").onclick = () => { sel = null; hood = -1; Object.assign(V, { scale: V.home, cx: V.x0, cy: V.y0 }); G.show(); show(); };
+$("nets").onclick = e => { const b = e.target.closest("button"); if (!b) return; net = +b.dataset.v; for (const c of $("nets").children) c.setAttribute("aria-pressed", c === b); $("mean").textContent = B.mean[net] + "%"; color(); show(); };
+svg.addEventListener("keydown", e => {
+  const d = 70 / V.scale, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }[e.key];
+  if (m && V.scale > V.home * 1.02) { V.cx += m[0]; V.cy += m[1]; paint(); } else if (e.key === "+" || e.key === "=") G.zoom(1.7); else if (e.key === "-") G.zoom(1 / 1.7); else if (e.key === "Enter") pick(hit(W / 2, H / 2)); else if (e.key === "Escape") pick(null); else return;
+  e.preventDefault();
+});
+const tip = $("tip");
+svg.addEventListener("pointermove", e => {
+  const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, h = e.pointerType === "mouse" && !e.buttons && hit(x, y);
+  tip.hidden = !h; if (h) { tip.textContent = `${h[4] >= 0 ? B.hoods[h[4]].n : "Edge of the city"}: ${h[2 + net] < 0 ? "too little nearby" : h[2 + net] + "%"}`; const w = tip.offsetWidth / 2 + 4; tip.style.left = Math.min(W - w, Math.max(w, x)) + "px"; tip.style.top = Math.max(44, y) + "px"; }
+});
+svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+
+// ---- the table
+const ranked = B.hoods.map((h, i) => ({ ...h, i })).filter(h => h.v), HEAD = ["Neighborhood", "Calm share today", "After construction", "Residents", "Jobs", "Groceries", "Schools", "Parks", "Libraries", "Clinics", "Bus stops"], COL = [null, 1, 2, 0, 3, 4, 5, 6, 7, 8, 9];
+let by = 1, down = true, all = false;
+function table() {
+  const c = COL[by], rows = [...ranked].sort((a, b) => (c === null ? a.n.localeCompare(b.n) : a.v[c] - b.v[c] || b.i - a.i) * (down ? -1 : 1));
+  $("rows").innerHTML = rows.slice(0, all ? 999 : 15).map(h => `<tr><td>${h.i + 1}</td><td class="nm"><button type="button" data-i="${h.i}">${esc(h.n)}</button></td>` + COL.slice(1).map((c, j) => `<td>${j ? num(c === 3 && h.v[c] >= 1000 ? Math.round(h.v[c] / 1000) * 1000 : h.v[c]) + (j === 1 ? "%" : "") : `<span class="bar"><i style="width:${h.v[c]}%"></i></span>${h.v[c]}%`}</td>`).join("") + "</tr>").join("");
+  $("head").innerHTML = `<th><span style="display:block;padding:10px 12px">Rank</span></th>` + HEAD.map((t, i) => `<th class="${i ? "" : "nm"}"${i === by ? ` aria-sort="${down ? "descending" : "ascending"}"` : ""}><button type="button" data-c="${i}">${t}</button></th>`).join("");
+  $("more").textContent = all ? "Show the first 15" : `Show all ${ranked.length} neighborhoods`;
+}
+$("head").onclick = e => { const b = e.target.closest("button"); if (!b) return; const c = +b.dataset.c; down = c === by ? !down : c > 0; by = c; table(); $("head").querySelector(`[data-c="${c}"]`).focus(); };
+$("rows").onclick = e => { const b = e.target.closest("button"); if (b) pickHood(+b.dataset.i); };
+$("more").onclick = () => { all = !all; table(); };
+
+$("bands").innerHTML = B.bands.map((n, i) => `<i style="flex:${n};${i ? `background:var(--c${i - 1})` : "border:1.5px solid var(--road)"}"></i>`).join("");
+color(); table(); card(); size(); new ResizeObserver(size).observe(svg);
+setTimeout(() => document.head.append(Object.assign(document.createElement("script"), { src: "../spending-map/streets.js" })), 300);     // the map works without this, so it loads last
+window.BikeFriendly = { V, pick, pickHood, hexAt };
+})();

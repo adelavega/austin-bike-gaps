@@ -92,6 +92,10 @@ datasets:
       service: "BOUNDARIES_single_member_districts"
       layer_id: 0
       description: "Austin City Council 10-1 Single Member Districts"
+    neighborhoods:
+      service: "Neighborhoods_v6"
+      layer_id: 0
+      description: "The City's 103 Neighborhood Reporting Areas, used to name and compare parts of Austin"
     parks:
       service: "BOUNDARIES_city_of_austin_parks"
       layer_id: 0
