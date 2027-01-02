@@ -56,7 +56,8 @@ DIET_CARS = 18_000             # a two-way street with one lane each way left. A
 #                                and FHWA says 20,000 or less. One-way streets keep two or three lanes, so they are not held to this
 #                                and no road goes from six lanes to four: we found no Austin street where the City has done it
 DIET_ANYWAY = ("S 1st St (near W Riverside Dr)", "S 1st St (near Copeland St)", "S 1st St (W Monroe St to W Gibson St)", "S 1st St (W Live Oak St to W Annie St)",
-               "Jollyville Rd (Arboretum Blvd to Morado Cir)", "Jollyville Rd (Morado Cir to Hamilton Ln)", "Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln)")   # over the line, kept as road diets by choice, with a note on the list
+               "Jollyville Rd (Arboretum Blvd to Morado Cir)", "Jollyville Rd (Morado Cir to Hamilton Ln)", "Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln)",
+               "Windsor Rd (Hartford Rd to W 24th St)")   # over the line, kept as road diets by choice, with a note on the list
 SAME_JOB = ("Menchaca Rd (Valley View Rd to Edgeware Dr)", "Menchaca Rd (Gathright Cove to Prather Ln)", "S 1st St (Hyde Park Pl to Great Britain Blvd)",
             "S 1st St (Elderberry Dr to Prince Valiant Dr)", "Lakeline Blvd (near Lyndhurst St)", "Lakeline Blvd (near N Lake Creek Pkwy)")   # quieter blocks of a street that is over the line, built as one job with the rest
 

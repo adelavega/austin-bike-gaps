@@ -47,9 +47,9 @@ Rebuild with `python -m atx_bike.greenways.funded`.
 
 ## Road diets that came off the list
 
-In January 2027 we found that many of our traffic counts were far too low, so some streets on the list were too busy for the road diet we had priced. Sixteen projects came off, including William Cannon, West Anderson, West Braker and the south end of South 1st. They need a path behind the curb at about ten times the price. Those that still help the most people are on the [high-cost list](#left-off-for-their-price-alone).
+In January 2027 we found that many of our traffic counts were far too low, so some streets on the list were too busy for the road diet we had priced. Fifteen projects came off, including William Cannon, West Anderson, West Braker and the south end of South 1st. They need a path behind the curb at about ten times the price. Those that still help the most people are on the [high-cost list](#left-off-for-their-price-alone).
 
-Two road diets stay, marked borderline: South 1st from Riverside to Live Oak, and Jollyville from Arboretum to Taylor Draper. [`road_diets.md`](road_diets.md) has the counts, what Austin has done before, and the rule.
+Three road diets stay, marked borderline: South 1st from Riverside to Live Oak, Jollyville from Arboretum to Taylor Draper, and Windsor from Hartford to West 24th. [`road_diets.md`](road_diets.md) has the counts, what Austin has done before, and the rule.
 
 ## Freeway frontage roads are left out
 

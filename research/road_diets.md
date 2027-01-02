@@ -35,14 +35,13 @@ One-way streets are not held to the second line, because they keep two or three 
 
 ## What moved
 
-These 16 came off the list. Their old places are in front.
+These 15 came off the list. Their old places are in front.
 
 | Was | Street | Cars a day | |
 |---:|---|---|---|
 | 13 | W Anderson, Spicewood Springs to Shoal Creek | 29,000 (camera, 2024) | |
 | 18 | E Stassney, at I-35 | 20,000 to 29,000 | |
 | 30 | E Stassney, Mira to S Congress | about 19,000 | Borderline. Six lanes |
-| 32 | Windsor, Hartford to W 24th | 13,000 to 24,000 | Borderline |
 | 40 | E William Cannon, Rockridge to Pleasant Valley | 25,000 to 28,000 | Six lanes |
 | 42 | E William Cannon, S Congress to I-35 | 30,000 to 39,000 | Six lanes |
 | 74 | Enfield, Kent to Forest | 13,000 to 24,000 | Borderline |
@@ -58,12 +57,13 @@ Borderline means a traffic study could well show that a road diet works. We coun
 
 Those that still help the most people are on the [high-cost list](high_cost_projects.csv), which has every project that would help at least 100 commuters and would make the first $40M at the lower price.
 
-## Two we kept
+## Three we kept
 
-Both are over the line, and both say so on the map and the list.
+All three are over the line, and all three say so on the map and the list.
 
 - **South 1st, Riverside to Live Oak.** Estimates run from about 13,000 cars a day (a City camera at Oltorf, 2022) to 30,000. It is an urban street close to downtown, so we tentatively keep the road diet. If traffic is too high, the other choice is a path for about $6.6M. There is little room for one: the right of way is about 55 to 70 feet on most of it, and the City wants 80. South 5th may then be the better through route.
 - **Jollyville, Arboretum to Taylor Draper.** Estimates run from about 23,000 to 34,000. A path would cost about $7M.
+- **Windsor, Hartford to West 24th.** It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000, right at our line. It is only 0.2 miles and leads straight into West 24th. West 24th alone would help about 240 commuters, and the two together about 480. A path would cost about $1.3M.
 
 A traffic count on each would settle it.
 

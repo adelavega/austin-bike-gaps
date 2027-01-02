@@ -55,7 +55,8 @@ ENDS = {"Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W R
 APART = {"Duval Rd"}                              # one block each side of MoPac. The east one does far more for its price, so they stay two projects
 # a road diet kept by choice on a street over our traffic line (``corrections.DIET_ANYWAY``)
 ASK = {("S 1st St", "W Riverside Dr"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 13,000 to 30,000 cars a day. If it is too high, a path behind the curb would cost about $6.6M, and there is little room for one. The right of way is only about 55 to 70 feet wide on most of it, and the City wants 80. South 5th, a few blocks west, may then be the better through route.",
-       ("Jollyville Rd", "Arboretum Blvd"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 23,000 to 34,000 cars a day. If it is too high, it needs a path behind the curb, at about $7M."}
+       ("Jollyville Rd", "Arboretum Blvd"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 23,000 to 34,000 cars a day. If it is too high, it needs a path behind the curb, at about $7M.",
+       ("Windsor Rd", "Hartford Rd"): "Borderline: is traffic low enough to take out a car lane? It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000. If it is too high, a path behind the curb would cost about $1.3M. It leads straight into West 24th, and the two help about twice as many people together as West 24th does alone."}
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 
 
