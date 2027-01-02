@@ -245,14 +245,14 @@ def clean_work_label(work: str, kind: str) -> str:
 COMMUTERS = 127_703                        # commutes up to 5 miles
 # More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects at LANES_COST, without the funded ones and the streets too busy for a road diet
 S5_NOTE = "; it drops to ~$22M in the scenario that removes traffic diverters"
-RANK_CORRELATION = "0.90&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 9_812, 40: 12_500}, "lanes": {15: 6_232, 40: 8_476}, "bikeways": {15: 4_063, 40: 4_063}}
+RANK_CORRELATION = "0.89&ndash;0.97"
+OTHER_PLANS = {"merged": {15: 9_932, 40: 12_619}, "lanes": {15: 6_354, 40: 8_592}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 30.1
+LANES_COST = 30.2
 AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
 S1_BESIDE_S5 = 694                         # commuters South 1st still adds once South 5th is built (``city_maps south5th``)
-UNFUNDED_SAME = 39                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
+UNFUNDED_SAME = 41                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
 
 MOVED = {"wilson.html": "live-oak-and-wilson.html"}                # old page -> new page
