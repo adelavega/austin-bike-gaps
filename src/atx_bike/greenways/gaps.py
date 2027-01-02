@@ -5,9 +5,9 @@ opens up. This lines the two up: each gap is on the list (and how far down), alr
 money already, held back for light rail or I-35, a freeway frontage road, outside the Bike Plan, or left out. For the ones left out it works out the
 reason, by building each one on top of the funded City projects and the first $15M and measuring what it adds:
 
-  cost      it would earn a place in the first $40M at a quick-build price, but not at its real price (alone, or as part of
+  cost      it would earn a place in the first $40M at a lane price, but not at its real price (alone, or as part of
             a longer project on the same street: see ``big``)
-  little    even at a quick-build price it adds too little on its own
+  little    even at a lane price it adds too little on its own
 
     for k in 0 1 2 3; do python -m atx_bike.greenways.gaps measure $k 4 & done; wait
     python -m atx_bike.greenways.gaps write                  # writes research/gap_status.csv
@@ -32,10 +32,12 @@ from atx_bike.greenways import funded as fu
 from atx_bike.greenways import search as se
 from atx_bike.greenways import together as tg
 from atx_bike.packages import corrections as cr
+from atx_bike.packages import costs as co
 
 OUT, BIG = "research/gap_status.csv", "research/high_cost_projects.csv"
 FIRST, SECOND = 15.0, 40.0          # $M
-QUICK = 0.6                         # $M a mile for posts, curb or a road diet
+RATE = co.lane_rates()              # $M a mile for lanes in the street, by kind of lane change: the average of the ones we priced block by block
+QUICK = RATE["all"]                 # the same for all of them together
 HIGHWAY = 60                        # mph: a state road this fast is TxDOT's highway, not a street of ours
 ENOUGH = 100                        # commuters a high-cost project must help to count as high impact
 JOIN_M = (60.0, 400.0)              # gaps this close on one street can be one project: touching, or with a short finished stretch between
@@ -46,7 +48,8 @@ def table() -> pd.DataFrame:
     cfg = load_config()
     s = pd.read_parquet(cfg.outputs_dir / "segment_grid" / "austin_street_segments_scored.parquet").sort_values("bike_first_prop_rank")
     P, c = cr.load(keep_rail=True)
-    u = P.units.assign(cost=c["cost"], cls=c["treatment_class"], rail=cr.rebuilt(P.units))
+    lane = c["treatment_class"].astype(int).map(RATE)
+    u = P.units.assign(cost=(lane * P.units["miles"]).clip(lower=co.LEAST / 1e6).where(lane.notna(), c["cost"]), cls=c["treatment_class"], rail=cr.rebuilt(P.units))
     calm = np.bincount(P.edge_unit[P.edge_unit >= 0], (P.edge_miles * (P.edge_calm | P.edge_pipeline))[P.edge_unit >= 0], len(u))
     all_ = np.bincount(P.edge_unit[P.edge_unit >= 0], P.edge_miles[P.edge_unit >= 0], len(u))
     u["done"] = u["pipeline"].to_numpy(bool) | (calm > 0.85 * all_)
@@ -170,7 +173,7 @@ def far_ends(g, line, called, main) -> tuple[str, str]:
 
 
 def big() -> pd.DataFrame:
-    """Left-out projects that help many people and would make the first $40M at a quick-build price. Not TxDOT's highways, like East Parmer at 65 mph."""
+    """Left-out projects that help many people and would make the first $40M at a lane price. Not TxDOT's highways, like East Parmer at 65 mph."""
     import geopandas as gpd
     import shapely
 

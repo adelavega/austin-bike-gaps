@@ -53,6 +53,7 @@ WORST = 300                    # how many of the worst gaps go on the map
 TODAY = 25.124                 # percent of commutes up to 5 miles with an easy ride once current construction is done
 START = 27.875                 # the same once the City projects that likely have money are built too (printed by ``together write``)
 COMMUTERS = 127_703
+LANE_MILE = 1.3                # $M a mile for lanes in the street: the average of the ones on the list (``costs.lane_rates``)
 PLACES = {"Downtown": (-97.7431, 30.2672), "The Domain": (-97.7253, 30.4020), "Airport": (-97.6664, 30.1975), "Slaughter Ln": (-97.7894, 30.1716), "Lakeline": (-97.7936, 30.4722)}
 SHORT = dict(Street="St", Road="Rd", Drive="Dr", Lane="Ln", Boulevard="Blvd", Avenue="Ave", Parkway="Pkwy", Trail="Trl", Court="Ct", Place="Pl", Circle="Cir", Terrace="Ter", Highway="Hwy", Cove="Cv")
 SIDE = dict(North="N", South="S", East="E", West="W")
@@ -327,7 +328,7 @@ def reason(r, units: pd.DataFrame) -> str:
     diet = units["treatment_reason"].str.contains("^(?:six car lanes|room for a road diet)").any()
     why = off_street(units) + (f". It is borderline: {near}" if near and diet else f". {partly(units)}" if not near and partly(units) else "")
     end = f"That costs about {money(c)} for {mi:.1f} miles and would give an easy ride to {few} more commuters."
-    return f"{why}. {end}" + (" At a quick-build price it would make the first $40M." if r.status == "cost" else " Even at a quick-build price it would miss the first $40M.")
+    return f"{why}. {end}" + (" At the price of lanes in the street it would make the first $40M." if r.status == "cost" else " Even at the price of lanes in the street it would miss the first $40M.")
 
 
 def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
@@ -349,7 +350,7 @@ def high_cost(P, geo, plan) -> list[dict]:
         ids = [int(u) for u in r["units"].split()]
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
         mi, c = float(r["miles"]), float(r["cost_musd"])
-        why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(0.6 * mi)}, and at that price it would make the first $40M."
+        why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(LANE_MILE * mi)}, and at that price it would make the first $40M."
         part = "" if near else partly(b.loc[ids])
         if near:
             why += f" But it is borderline: {near}."

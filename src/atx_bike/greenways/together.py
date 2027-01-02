@@ -12,10 +12,12 @@ Freeway frontage roads (``city_maps``) are TxDOT's to plan, so they are not rank
 Road diets on streets too busy for one (``corrections.no_diet``) need a path at ten times the price. They are judged with the
 other gaps that price keeps off the list (``gaps``).
 
+Lanes and quiet routes are priced street by street (``packages/costs``). Paths behind the curb keep one flat price a mile.
+
     python -m atx_bike.greenways.together order main           # the order itself, on every trip
     python -m atx_bike.greenways.together order CASE 0.25      # once for each of CASES, on a quarter of the trips, to test the order
     python -m atx_bike.greenways.together order unfunded 0.25  # the same, if none of the City's funded projects got built
-    python -m atx_bike.greenways.together order detail 0.25    # the same, with costs built up street by street
+    python -m atx_bike.greenways.together order posts 0.25     # the same, if every lane got flex posts and none got concrete curb
     python -m atx_bike.greenways.together write                # tidies the order, scores it and writes research/one_list.csv
     python -m atx_bike.greenways.together compare              # other ways to spend $15M and $40M, for the comparison on the page
 """
@@ -38,6 +40,7 @@ from atx_bike.greenways import funded as fu
 from atx_bike.greenways import network as gn
 from atx_bike.greenways import search as se
 from atx_bike.packages import corrections as cr
+from atx_bike.packages import costs as co
 from atx_bike.packages.routing import _pop, _push
 
 LANES, ADDED, OUT = "research/first_40M_list.csv", "research/one_list_added.csv", "research/one_list.csv"
@@ -74,7 +77,9 @@ def model(share=1.0, seed=0, funded=True):
 
 
 def stretches(m, added: bool = True) -> list[dict]:
-    """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project."""
+    """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project.
+
+    What counts as one project is settled on the older flat prices, so that it does not shift when a price does. Its cost is then built up block by block."""
     net, _ = cr.load()
     taken, no = fu.units(), cr.no_diet()
     no = set(no.index[no != ""])
@@ -88,7 +93,7 @@ def stretches(m, added: bool = True) -> list[dict]:
             e = net.edge_id[np.isin(net.edge_unit, [int(u) for u in r["units"].split()])]
             pc = np.unique(m.n.edge_piece[e])
             rows.append({"kind": "lane", "name": r["street"], "from": r["from"], "to": r["to"], "miles": float(r["miles"]), "cost": float(r["cost_musd"]) * 1e6,
-                         "pieces": pc[pc >= 0], "crosses": np.zeros(0, int), "old": [] if new else [i], "new": [i] if new else []})
+                         "units": sorted(units), "pieces": pc[pc >= 0], "crosses": np.zeros(0, int), "old": [] if new else [i], "new": [i] if new else []})
     shape = [shapely.union_all(g[r["pieces"]]) for r in rows]
     group = np.arange(len(rows))
     for a in range(len(rows)):
@@ -102,7 +107,8 @@ def stretches(m, added: bool = True) -> list[dict]:
         q = [rows[i] for i in np.flatnonzero(group == k)]
         r = dict(q[0])
         for x in q[1:]:
-            r |= {"miles": r["miles"] + x["miles"], "cost": r["cost"] + x["cost"], "pieces": np.union1d(r["pieces"], x["pieces"]), "old": r["old"] + x["old"], "new": r["new"] + x["new"]}
+            r |= {"miles": r["miles"] + x["miles"], "units": r["units"] + x["units"], "pieces": np.union1d(r["pieces"], x["pieces"]), "old": r["old"] + x["old"], "new": r["new"] + x["new"]}
+        r["cost"] = co.ranked(r["units"])
         r["parts"] = [(x["from"], x["to"]) for x in q]
         if len(q) > 1:
             r["from"], r["to"] = ENDS[f"{r['name']} {r['old'][0]}"]
@@ -114,6 +120,7 @@ def projects(m, added: bool = True) -> pd.DataFrame:
     """Every lane stretch and quiet route: its pieces, its crossings and what it costs apart from what it shares."""
     p = m.n.piece.reset_index(drop=True)
     rows = stretches(m, added)
+    size = p["len"].to_numpy()
     f = gpd.read_file(ch.FINAL)
     tree = cKDTree(m.n.cross[["x", "y"]].to_numpy())
     for r in f.itertuples():
@@ -123,14 +130,22 @@ def projects(m, added: bool = True) -> pd.DataFrame:
         cx = np.unique(tree.query(xy)[1]) if xy else np.zeros(0, int)
         ends = r.limits.split(" to ")
         rows.append({"kind": "quiet", "name": r.name, "from": ends[0], "to": ends[-1], "miles": float(r.miles), "pieces": pc, "crosses": cx, "old": [int(r.order)], "new": [], "parts": [(ends[0], ends[-1])],
-                     "cost": float(m.price[pc].sum() + m.cprice[cx].sum() + r.extra_crossing_usd)})
+                     "units": co.SHARED.get(r.name, []), "cost": co.quiet(r.name)})
     d = pd.DataFrame(rows)
-    # what two projects both need is paid for once
-    n_p, n_c = np.zeros(len(p), int), np.zeros(len(m.cprice), int)
-    for a, b in zip(d["pieces"], d["crosses"]):
+    # a block that a lane project and a quiet route both need is paid for once, at the lane's price
+    d["own"] = d["cost"]
+    price = np.zeros(len(p))
+    for i in np.flatnonzero((d["kind"] == "quiet") & (d["units"].str.len() > 0)):
+        for k in np.flatnonzero((d["kind"] == "lane") & d["units"].map(lambda u: bool(set(u) & set(d["units"].iat[i])))):
+            both, mine = np.intersect1d(d["pieces"].iat[i], d["pieces"].iat[k]), d["pieces"].iat[k]
+            price[both] = d["cost"].iat[k] * size[both] / size[mine].sum()
+            d.loc[k, "own"] -= price[both].sum()
+            d.loc[i, "cost"] += price[both].sum()
+    n_p = np.zeros(len(p), int)
+    for a in d["pieces"]:
         n_p[a] += 1
-        n_c[b] += 1
-    d["own"] = [c - m.price[a[n_p[a] > 1]].sum() - m.cprice[b[n_c[b] > 1]].sum() for c, a, b in zip(d["cost"], d["pieces"], d["crosses"])]
+    assert (price[n_p < 2] == 0).all() and (d["own"] > -1).all()
+    d.attrs["shared"] = price
     return d
 
 
@@ -204,11 +219,12 @@ class Together:
         self.np_, self.nc_ = np.zeros(len(m.price), int), np.zeros(len(m.cprice), int)
         self.on = np.zeros(K, bool)
         self.own = d["own"].to_numpy().copy()
-        self.price, self.cprice = m.price.copy(), m.cprice.copy()        # used only for shared pieces
+        self.price, self.cprice = d.attrs["shared"], np.zeros(len(m.cprice))        # of shared pieces. No two projects share a crossing
         self.many_p, self.many_c = np.zeros(len(m.price), int), np.zeros(len(m.cprice), int)
         for a, b in zip(d["pieces"], d["crosses"]):
             self.many_p[a] += 1
             self.many_c[b] += 1
+        assert self.many_c.max() < 2
 
     def has(self, mask, i):
         return (mask[:, i // 64] >> np.uint64(i % 64)) & np.uint64(1) == 1
@@ -361,11 +377,9 @@ def case(m, d, what):
     m.then = m.then.copy()
     quiet, busy = (m.kind == gn.QUIET) & (m.then < m.now), m.kind == gn.BUSY
     if what == "signs":                              # humps and signs only: cheaper, but as many cars as now
-        L = m.n.piece["len"].to_numpy()
         m.then = np.minimum(m.now, m.n.piece["signs"].to_numpy(float))
-        off = quiet * gn.BLOCKS_PER_MILE * gn.BLOCK / gn.MILE * L
-        for i in np.flatnonzero(d["kind"] == "quiet"):
-            d.loc[i, "own"] -= off[d["pieces"].iat[i]].sum()
+        q = d["kind"] == "quiet"
+        d.loc[q, "own"] -= d.loc[q, "name"].map(lambda n: co.quiet(n) - co.quiet(n, closures=False))
     elif what == "green":
         m.then[quiet] *= 0.75 / 0.85
         m.then[busy] *= 1.10
@@ -373,11 +387,12 @@ def case(m, d, what):
         m.then[busy] *= 1.30
     elif what == "lanes2x":
         d.loc[d["kind"] == "lane", "own"] *= 2
-    elif what in ("detail", "detail_paths"):         # costs built up street by street (packages/costs). "detail" keeps the flat price for paths, where the detail did not help
-        c = pd.read_csv("research/project_costs.csv").query("list == 'ranked'").set_index(["name", "from"])
-        new = pd.MultiIndex.from_frame(d[["name", "from"]]).map(c["flat_paths_musd" if what == "detail" else "likely_musd"]).to_numpy(float) * 1e6
-        d["own"] *= new / d["cost"]
-        assert d["own"].notna().all()
+    elif what == "posts":
+        t = co.table()
+        b = co.cost(t.assign(kind=t["kind"].replace("curb", "posts"))).sum(axis=1).where(t["kind"] != "path", t["miles"] * cr.PATH_PER_MILE * 1e6)
+        lane = d["kind"] == "lane"
+        new = d.loc[lane, "units"].map(lambda u: max(b.loc[[str(x) for x in u]].sum(), co.LEAST))
+        d.loc[lane, "own"] *= new / d.loc[lane, "cost"]
     elif what == "green2x":
         d.loc[d["kind"] == "quiet", "own"] *= 2
 

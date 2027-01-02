@@ -26,7 +26,30 @@ class ProjectCosts(unittest.TestCase):
         for which, f in (("ranked", "one_list.csv"), ("high cost", "high_cost_projects.csv")):
             assert (COSTS["list"] == which).sum() == len(pd.read_csv(k.RESEARCH / f))
         assert (COSTS["low_musd"] <= COSTS["likely_musd"]).all() and (COSTS["likely_musd"] <= COSTS["high_musd"]).all()
-        assert COSTS["likely_musd"].min() >= 0.05
+        assert COSTS["likely_musd"].min() >= 0.05 and COSTS["cost_musd"].min() >= 0.05
+
+    def test_the_lists_use_these_prices(self):
+        """Lanes and quiet streets at the built-up price, paths at $6M a mile. A block two projects share is charged to the first one built."""
+        one = pd.read_csv(k.RESEARCH / "one_list.csv").set_index(["name", "from"])
+        c = COSTS[COSTS["list"] == "ranked"].set_index(["name", "from"]).reindex(one.index)
+        off = (one["cost_musd"] - c["cost_musd"]).abs() > 0.002
+        assert set(one.index[off].get_level_values(0)) <= {"Banister Ln", "Bluebonnet and Clawson"}, one.index[off]
+        assert abs(one["cost_musd"].sum() - c["cost_musd"].sum()) < 0.25
+        path = COSTS["what"].str.fullmatch(r"path behind the curb [\d.]+ mi")
+        assert (COSTS.loc[path, "cost_musd"] / COSTS.loc[path, "miles"] - 6).abs().max() < 0.35
+        lane = one[(one["kind"] == "protected lane") & ~one["work"].str.contains("behind")]
+        assert abs(lane["cost_musd"].sum() / lane["miles"].sum() - 1.3) < 0.1                 # what the pages say
+
+    def test_bikeway_pages_use_these_prices(self):
+        """The geojson, the block-by-block plans and the list agree."""
+        import json
+
+        from atx_bike.greenways import area_options as ao
+        assert (ao.COST["calm"], ao.COST["lane"], ao.COST["beacon"], ao.COST["half"]) == tuple(k.WHOLE[w][1] for w in ("slow street, a mile", "protected lane, a mile", "beacon", "half closure"))
+        ranked = COSTS[COSTS["list"] == "ranked"].set_index("name")["cost_musd"]
+        for f in json.loads((k.RESEARCH / "greenways" / "routes.geojson").read_text())["features"]:
+            p = f["properties"]
+            assert abs(p["cost_musd"] - ranked[p["name"]]) < 0.006, p["name"]
 
     def test_prices_are_in_order(self):
         assert (PRICES["low"] <= PRICES["likely"]).all() and (PRICES["likely"] <= PRICES["high"]).all()

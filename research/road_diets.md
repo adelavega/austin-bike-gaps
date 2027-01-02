@@ -1,6 +1,6 @@
 # When is a street too busy for a road diet?
 
-*January 2027. A road diet takes out a car lane to make room for protected bike lanes. It costs about $0.6M a mile. A path behind the curb costs about $6M. Our list had road diets on some streets that carry far too many cars for one, like William Cannon. This page explains how we found them and what changed.*
+*January 2027. A road diet takes out a car lane to make room for protected bike lanes. It costs about $1.3M a mile on average. A path behind the curb costs about $6M. Our list had road diets on some streets that carry far too many cars for one, like William Cannon. This page explains how we found them and what changed.*
 
 ## What was wrong
 
@@ -70,4 +70,4 @@ A traffic count on each would settle it.
 ## Still open
 
 - Other treatments still use the old counts. The limit for bike lanes that do not take out a car lane is 25,000 cars a day. Brodie from Harpers Ferry to Convict Hill would be over it, at about 28,000.
-- Two prices, $0.6M and $6M a mile, are too blunt. Better estimates are for later.
+- Lanes in the street are now priced block by block ([`project_costs.md`](project_costs.md)). Paths behind the curb still use one price, $6M a mile.

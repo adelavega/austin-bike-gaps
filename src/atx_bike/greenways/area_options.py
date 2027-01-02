@@ -17,8 +17,8 @@ from atx_bike.greenways.area_model import CASES, HOME, Route, Tester, model
 
 RUSH = 830  # cars a day that make about 50 an hour in the busier direction at rush hour, if a tenth of the day's cars come in one hour, 60% of them one way
 SHARE, PAINT = 2000, 3000  # most cars a day at 20 mph for sharing the street, and for a painted lane (NACTO 2017)
-# prices in millions of dollars. Cushions and signs: what Austin has spent on North University-Heritage-Rosedale. Lanes: the City's planning price, in 2026 dollars.
-COST = dict(calm=0.21, lane=0.72, path=890 * 5280 / 1e6, half=0.06, full=0.06, beacon=0.575)
+# prices in millions of dollars, the same ones the spending list uses (``packages/costs``)
+COST = dict(calm=0.45, lane=0.55, path=900 * 5280 / 1e6, half=0.06, full=0.06, beacon=0.33)
 SAFE = ("protected", "path")  # what makes a block fine at any traffic
 
 C, G, W = "clawson", "grover", "wilson"

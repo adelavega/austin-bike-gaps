@@ -157,7 +157,7 @@
   ],
   "closures": [
    "No traffic diverters needed under the recommended plan. Extending the Grover protected lane 0.7 miles to Romeria handles the busy southern stretch.",
-   "Includes a $575k Pedestrian Hybrid Beacon at W Anderson Ln & Tisdale Dr."
+   "Includes a $330k Pedestrian Hybrid Beacon at W Anderson Ln & Tisdale Dr."
   ],
   "know": [
    "Austin finished a two-way protected lane on Grover (North Loop to 49th St) in Feb 2026. Extending it to Romeria removes on-street parking on at least one side for 0.7 miles.",
@@ -209,7 +209,7 @@
   ],
   "know": [
    "Close call in the model: under different driver route assumptions, up to 0.9 miles edge back above 2,000 cars a day.",
-   "Del Curto narrows to 28 feet for about 400 feet (tight for a two-way lane without removing curb parking). The St. Elmo/Vinson path accounts for about $1.1M of the $1.8M budget.",
+   "Del Curto narrows to 28 feet for about 400 feet (tight for a two-way lane without removing curb parking). The St. Elmo/Vinson path accounts for about $1.2M of the $2.0M budget.",
    "Forms the southern half of a potential 16-mile north–south Neighborhood Bikeway route from Crestview to Dittmar."
   ],
   "price": " The list also stops at St. Elmo, 3.0 miles in. The plan above carries on to Stassney.",
@@ -252,12 +252,12 @@
   ],
   "closures": [
    "West Live Oak St at Wilson St (no westbound entry into Live Oak).",
-   "One crossing beacon: W Oltorf at Wilson St ($0.6M of the $1.0M budget)."
+   "One crossing beacon: W Oltorf at Wilson St ($0.3M of the $1.1M budget)."
   ],
   "know": [
    "It starts at South 5th, not South Lamar. West Mary is the only street across the railroad between Barton Springs Road and Oltorf, so the City could not turn cars away there. Riders would reach it from South 5th.",
    "The half closure would send about 550 more cars a day to West Mary, on top of about 4,000. West Mary has painted bike lanes only. Protected lanes there are listed as a future City project.",
-   "The City turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $170,000 more.",
+   "The City turned down a full signal at Oltorf and Wilson. If it refuses a beacon too, a path to the Durwood beacon would cost about $420,000 more.",
    "Because this route and South 5th share adjacent Bouldin Creek side streets, model both together if both move forward."
   ],
   "sure": "We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The recommended plan held in all five runs.",
@@ -271,8 +271,8 @@
   "name": "Woodhue",
   "limits": "Speer Ln to Matthews Ln across W William Cannon",
   "hoods": "Garrison Park, South Austin",
-  "headline": "Two good options on a wide 40-foot street: one half closure ($0.2M) or a protected lane ($0.5M)",
-  "summary": "A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400 to 3,200 cars a day in 2015 counts, but Woodhue's 40-foot curb-to-curb width lets Austin choose between low-cost traffic calming or physical separation that works at any traffic volume.",
+  "headline": "Two good options on a wide 40-foot street, at about $0.4M each: one half closure or a protected lane",
+  "summary": "A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400 to 3,200 cars a day in 2015 counts, but Woodhue's 40-foot curb-to-curb width lets Austin choose between traffic calming or physical separation that works at any traffic volume.",
   "today": "No bike lanes; the whole 0.7-mile stretch exceeds 2,000 cars a day in 2015 counts.",
   "options": [
    {
@@ -285,7 +285,7 @@
    {
     "key": "one",
     "btn": "1 half closure",
-    "name": "Recommended (low cost): Cushions + 1 half closure",
+    "name": "Recommended: cushions + 1 half closure",
     "desc": "Brings every block just under 2,000 cars a day with a single half closure at Ivory Key Court.",
     "pick": true,
     "main": true
@@ -308,7 +308,7 @@
    "Woodhue Dr at Ivory Key Ct (no entry toward William Cannon), or skip closures completely and build a standalone protected bike lane in Woodhue's 40-foot width."
   ],
   "know": [
-   "The single half closure leaves the busiest block only about 20 cars a day under 2,000. If neighbors prefer trading one side of parking rather than a turn restriction, the $0.5M protected lane is the sturdier choice.",
+   "The single half closure leaves the busiest block only about 20 cars a day under 2,000. If neighbors prefer trading one side of parking rather than a turn restriction, the protected lane costs about the same and is the sturdier choice.",
    "Austin's 2023 Bike Plan already lists Woodhue as a candidate Neighborhood Bikeway."
   ],
   "sure": "We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The half closure held in two of five runs. In the other three, 0.2 to 0.4 miles stayed over 2,000 cars a day. The protected lane does not depend on traffic at all.",
@@ -351,7 +351,7 @@
     "key": "lane",
     "btn": "Protected lane",
     "name": "Protected lane on Lunar + cushions north",
-    "desc": "No traffic diverters and works at any volume, at roughly double the cost and with curb parking removed on Lunar."
+    "desc": "No traffic diverters and works at any volume, at about the same cost, but with curb parking removed on Lunar."
    }
   ],
   "closures": [
@@ -401,7 +401,7 @@
     "key": "lane",
     "btn": "Protected lane",
     "name": "Protected lane from Comal to Pleasant Valley",
-    "desc": "The street is about 42 feet wide here, so a lane fits if parking goes from at least one side. It works at any traffic level but costs three times as much."
+    "desc": "The street is about 42 feet wide here, so a lane fits if parking goes from at least one side. It works at any traffic level and costs about $0.1M more."
    }
   ],
   "closures": [
@@ -454,7 +454,7 @@
     "key": "full",
     "btn": "Lanes instead of paint",
     "name": "The recommended plan, with lanes or a path in place of paint",
-    "desc": "Also rebuilds the mile of painted lanes on Parkcrest, Balcones, Hancock, Bull Creek and Jefferson. It is the only version that meets NACTO's limits from end to end, for twice the cost."
+    "desc": "Also rebuilds the mile of painted lanes on Parkcrest, Balcones, Hancock, Bull Creek and Jefferson. It is the only version that meets NACTO's limits from end to end, for nearly twice the cost."
    }
   ],
   "closures": [
@@ -504,7 +504,7 @@
     "key": "full",
     "btn": "Medical Pkwy path",
     "name": "The same, plus a path along Medical Parkway",
-    "desc": "Also replaces the painted lanes from West 44th to West 38th. Medical Parkway is only about 30 feet wide, so this means a path behind the curb, at about $2.7M."
+    "desc": "Also replaces the painted lanes from West 44th to West 38th. Medical Parkway is only about 30 feet wide, so this means a path behind the curb, at about $2.8M."
    }
   ],
   "closures": [
@@ -514,12 +514,11 @@
   ],
   "know": [
    "The City's bikeway map shows no bike lane on Woodrow from Koenig to West 49th, only a wide outside lane. It recommends buffered lanes there.",
-   "Count Woodrow first. The 2023 estimates are half the 2015 numbers or less. If the low numbers are right, cushions could do the job for $0.4M.",
+   "Count Woodrow first. The 2023 estimates are half the 2015 numbers or less. If the low numbers are right, cushions could do the job for $0.8M.",
    "Protected lanes on both sides of Woodrow would take most or all of the street parking on those 0.9 miles.",
    "Medical Parkway's painted lanes sit beside 7,700 to 9,400 cars a day on 2015 counts, and about 5,000 on 2023 estimates. NACTO's limit for paint is 3,000. The recommended plan leaves 0.6 miles like that.",
    "West 34th has painted crosswalks but no signal where the route crosses. It is a 25 mph street with about 5,800 cars a day. Check whether riders can cross it easily at rush hour."
   ],
-  "price": " The list price leaves out the protected lane on Woodrow, because our citywide data showed a painted lane there already.",
   "sure": "We ran the recommended plan five times, changing how drivers pick their route and how much they avoid side streets. The recommended plan held in all five runs, because the busy stretch no longer depends on how many cars use it.",
   "city": [
    "The City is building this route from the north.",

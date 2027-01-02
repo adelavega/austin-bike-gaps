@@ -56,10 +56,10 @@ class OneList(unittest.TestCase):
         self.assertGreater(float(self.rows[-1]["running_cost_musd"]), 0.97 * total)
 
     def test_far_west_is_priced_in_the_street(self):
-        """Its right-turn lanes become the bike lanes, so it costs about $0.6M a mile, not the $6M of a path behind the curb."""
+        """Its right-turn lanes become the bike lanes, so it costs about $1.9M a mile, with its three signals, not the $6M of a path behind the curb."""
         r = next(r for r in self.lanes if r["name"] == "Far W Blvd")
         self.assertEqual(r["work"], "right-turn lanes become bike lanes")
-        self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 1)
+        self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 3)
 
     def test_no_road_diet_on_a_street_too_busy_for_one(self):
         """``research/road_diets.md``: these 15 came off the list. South 1st by the river, Jollyville and Windsor stay, and say they are borderline."""

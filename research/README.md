@@ -111,10 +111,10 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | [`greenways/README.md`](greenways/README.md) | Citywide evaluation of 9 Neighborhood Bikeway corridors and comparison with protected lanes |
 | [`greenways/south_5th.md`](greenways/south_5th.md) | Block-by-block traffic model and diverter plan for South 5th Street (Barton Springs Rd to Banister Ln) |
 | [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for the other eight Neighborhood Bikeways, plus the dropped Grover plan |
-| `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
+| `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs at the older flat prices, treatments, and City confirmation notes |
 | `high_cost_projects.csv` | Left-out projects with a big impact that only their price keeps off the list (`python -m atx_bike.greenways.gaps big`) |
 | [`road_diets.md`](road_diets.md), `traffic_counts.csv` | When a street is too busy for a road diet, which ones came off the combined list, and the best traffic count for each block |
-| [`project_costs.md`](project_costs.md), `project_costs.csv`, `project_costs_check.csv`, `project_costs_known.csv`, `unit_prices.csv` | Costs built up street by street, checked against 27 City projects. Not used in the ranking yet |
+| [`project_costs.md`](project_costs.md), `project_costs.csv`, `project_costs_check.csv`, `project_costs_known.csv`, `unit_prices.csv` | Costs built up street by street, checked against 27 City projects. The combined list uses them for lanes and Neighborhood Bikeways |
 | `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |
 | [`city_projects.md`](city_projects.md), `city_project_facts.csv` | How much each finished, funded or planned City bikeway adds for its cost, scored two ways, and what was not ranked |
 | `off_aaa_map.csv` | Projects that are mostly missing from the City's AAA map (`python -m atx_bike.greenways.city_maps`) |

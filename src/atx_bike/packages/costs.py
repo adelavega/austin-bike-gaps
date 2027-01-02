@@ -8,6 +8,8 @@ Three steps, each kept on disk:
 
 Unit prices (``research/unit_prices.csv``) are the middle half of winning TxDOT bids in the Austin district in 2025 and 2026 where
 there is a matching bid item, City figures where there is one, and our own assumption where there is neither. The file says which.
+The ranking (``greenways/together``) uses these prices for lanes and quiet streets (``ranked``, ``quiet``). Paths keep one flat price a
+mile, because the check found our detail no better for them. Gaps we have not measured get the average for their kind of lane (``lane_rates``).
 ``check`` prices finished and contracted City projects the same way and compares (``research/project_costs_check.csv``).
 
 Run: ``PYTHONPATH=src .venv/bin/python -m atx_bike.packages.costs [prices|fetch|measure 0/3|estimate|check]``
@@ -404,52 +406,89 @@ def around(likely, path_share):
 
 
 # Quiet routes, from their detailed plans: miles of slow street, half closures, beacons, miles of protected lane, feet of path
-QUIET = {"Bluebonnet and Clawson": (1.5, 2, 0, 0.12, 0), "South 5th": (2.7, 7, 0, 0, 0), "East 2nd": (1.28, 0, 0, 0, 0), "Woodhue": (0.73, 1, 0, 0, 0), "Live Oak and Wilson": (1.51, 1, 1, 0, 0),
-         "Medical Parkway to Woodrow": (1.0, 0, 0, 0.9, 0), "Northwest Hills to Jefferson": (2.4, 0, 1, 0, 410), "Merriwood and Lunar": (1.8, 1, 0, 0, 0), "Monroe": (1.65, 0, 0, 0, 0)}
+# Bluebonnet also needs the lane on Banister. That block is a project on our list too, so it is priced there and paid for once (``SHARED``)
+QUIET = {"Bluebonnet and Clawson": (1.5, 2, 0, 0, 0), "South 5th": (2.7, 7, 0, 0, 0), "East 2nd": (1.28, 0, 0, 0, 0), "Woodhue": (0.73, 1, 0, 0, 0), "Live Oak and Wilson": (1.51, 1, 1, 0, 0),
+         "Medical Parkway to Woodrow": (1.0, 0, 0, 0.9, 0), "Northwest Hills to Jefferson": (2.4, 0, 1, 0, 410), "Merriwood and Lunar": (1.8, 1, 0, 0, 0), "Monroe": (1.65, 0, 0, 0, 0),
+         "Tisdale to Grover": (2.3, 0, 1, 0.77, 0)}                               # not on the list
 # What those cost with everything included, $M: low, likely, high. Slow streets and beacons are what the City's own recent ones came to, in 2026 dollars
 WHOLE = {"slow street, a mile": (0.30, 0.45, 0.95), "half closure": (0.03, 0.06, 0.12), "beacon": (0.26, 0.33, 0.46), "protected lane, a mile": (0.25, 0.55, 1.30), "path, a foot": (0.0005, 0.0009, 0.0016)}
 LEAST = 50_000
+SHARED = {"Bluebonnet and Clawson": [1874]}         # the block of Banister south of Marcy
 
 
-def estimate() -> None:
-    """Low, likely and high cost of every ranked and high-cost project, and where the money goes."""
+def blocks() -> pd.DataFrame:
+    """Every measured block: what it has, where the money goes, and the price the ranking uses (``rank_usd``)."""
     t = table()
     group, p = cost(t), pd.read_csv(RESEARCH / "unit_prices.csv").set_index("item")["likely"]
     # the City normally repaves from its street budget, so this stays out of the total
     t["repave"] = np.where(t["kind"] == "path", 0, t["length_ft"] * t["width"] / 9 * t["pavement_F"].fillna(0) * (0.11 * p["asphalt"] + p["plane"])) * (1 + p["setup"]) * (1 + p["small"]) * p["office"]
-    pd.concat([t, group.add_prefix("usd: "), group.sum(axis=1).rename("likely_usd")], axis=1).to_parquet(OUT / "blocks.parquet")
+    t = pd.concat([t, group.add_prefix("usd: "), group.sum(axis=1).rename("likely_usd")], axis=1)
+    t["rank_usd"] = np.where(t["kind"] == "path", t["miles"] * cr.PATH_PER_MILE * 1e6, t["likely_usd"])
+    t.to_parquet(OUT / "blocks.parquet")
+    return t
+
+
+def ranked(units) -> float:
+    """Dollars the ranking uses for these blocks: built up block by block for lanes, one flat price a mile for paths."""
+    b = pd.read_parquet(OUT / "blocks.parquet", columns=["rank_usd"])["rank_usd"]
+    return max(float(b.loc[[str(int(u)) for u in units]].sum()), LEAST)
+
+
+def quiet(name: str, closures: bool = True) -> float:
+    """Dollars the ranking uses for a quiet route, without what ``SHARED`` says it shares."""
+    return sum(v[1] * q * 1e6 for (w, v), q in zip(WHOLE.items(), QUIET[name]) if closures or w != "half closure")
+
+
+def lane_rates() -> pd.Series:
+    """Average price of our measured lanes, $M a mile, by kind of lane change (``treatment_class``), and for all of them ("all")."""
+    b = pd.read_parquet(OUT / "blocks.parquet", columns=["cls", "kind", "miles", "likely_usd"])
+    b = b[(b["kind"] != "path") & b.index.str.isdigit()]
+    g = b.groupby(b["cls"].astype(int))[["likely_usd", "miles"]].sum()
+    r = g["likely_usd"] / g["miles"] / 1e6
+    r.index = r.index.astype(object)
+    r["all"] = b["likely_usd"].sum() / b["miles"].sum() / 1e6
+    return r
+
+
+def estimate() -> None:
+    """Low, likely and high cost of every ranked and high-cost project, and where the money goes."""
+    t = blocks()
+    group = t.filter(like="usd: ").rename(columns=lambda c: c[5:])
+    flat_quiet = gpd.read_file(RESEARCH / "greenways" / "routes.geojson").set_index("name")["flat_musd"]
     rows = []
     for which, f in (("ranked", "one_list.csv"), ("high cost", "high_cost_projects.csv")):
         for i, r in pd.read_csv(RESEARCH / f).iterrows():
             name = r["name"] if "name" in r.index else r["street"]
-            row = {"list": which, "rank": r.get("rank", i + 1), "name": name, "from": r["from"], "to": r["to"], "miles": r["miles"], "now_musd": max(r["cost_musd"], 0.0)}
+            row = {"list": which, "rank": r.get("rank", i + 1), "name": name, "from": r["from"], "to": r["to"], "miles": r["miles"]}
             if pd.notna(r["units"]):
                 k = [str(int(u)) for u in str(r["units"]).split()]
                 g, b = group.loc[k].sum(), t.loc[k]
                 likely, path = max(g.sum(), LEAST), b["kind"] == "path"
                 low, high = around(likely, group.loc[b.index[path]].sum().sum() / g.sum())
-                # the check says our detail is no better than a flat price for paths, so a ranking should keep the flat one for them
-                rank = max(group.loc[b.index[~path]].sum().sum() + b.loc[path, "miles"].sum() * cr.PATH_PER_MILE * 1e6, LEAST)
+                rank, flat = ranked(k), b["flat"].sum()
                 row |= {"what": ", ".join(f"{w} {b.loc[b['kind'] == c, 'miles'].sum():.1f} mi" for c, w in (("path", "path behind the curb"), ("curb", "lanes with concrete curb"), ("posts", "lanes with posts")) if (b["kind"] == c).any()),
                         "driveways": int(b["driveways"].sum()), "signals": int(b["signals"].sum()), "bus_stops": int(b["bus_stops"].sum()), "repaving_extra_musd": b["repave"].sum() / 1e6}
             else:
                 v = {w: np.array(v) * q * 1e6 for (w, v), q in zip(WHOLE.items(), QUIET[name]) if q}
-                low, likely, high = sum(v.values())
-                rank = likely
                 g = pd.Series({w.split(",")[0]: x[1] for w, x in v.items()})
+                if name in SHARED:
+                    c = ranked(SHARED[name])
+                    v["shared"] = np.array([around(c, 0)[0], c, around(c, 0)[1]])
+                    g["protected lane"] = c
+                low, likely, high = sum(v.values())
+                rank, flat = likely, flat_quiet[name]
                 row["what"] = "quiet street"
             top = g.sort_values(ascending=False)
             top = top[top > 0.08 * g.sum()].head(4)
-            row |= {"low_musd": max(low, LEAST) / 1e6, "likely_musd": likely / 1e6, "high_musd": high / 1e6, "flat_paths_musd": rank / 1e6, "main_costs": ", ".join(f"{a} {v / g.sum():.0%}" for a, v in top.items())}
+            row |= {"cost_musd": rank / 1e6, "low_musd": max(low, LEAST) / 1e6, "likely_musd": likely / 1e6, "high_musd": high / 1e6, "flat_musd": flat, "main_costs": ", ".join(f"{a} {v / g.sum():.0%}" for a, v in top.items())}
             rows.append(row)
     d = pd.DataFrame(rows)
-    d.insert(d.columns.get_loc("now_musd") + 1, "change", (d["likely_musd"] / d["now_musd"]).where(d["now_musd"] > 0.01))
-    d["likely_per_mile"] = d["likely_musd"] / d["miles"]
+    d["cost_per_mile"] = d["cost_musd"] / d["miles"]
     f = RESEARCH / "project_costs.csv"
-    if f.exists() and "test_rank" in (old := pd.read_csv(f)):        # from a test re-ranking (greenways/together order detail), which reads this file
-        d.insert(2, "test_rank", old.set_index(["list", "name", "from"])["test_rank"].reindex(pd.MultiIndex.from_frame(d[["list", "name", "from"]])).astype("Int64").to_numpy())
+    if f.exists() and "flat_rank" in (old := pd.read_csv(f)):        # where each project stood when every lane had one flat price. Kept from that run, 1 January 2027
+        d.insert(2, "flat_rank", old.drop_duplicates(["list", "name", "from"]).set_index(["list", "name", "from"])["flat_rank"].reindex(pd.MultiIndex.from_frame(d[["list", "name", "from"]])).astype("Int64").to_numpy())
     d.round(3).to_csv(f, index=False)
-    print(d.groupby("list")[["now_musd", "low_musd", "likely_musd", "high_musd"]].sum().round(1))
+    print(d.groupby("list")[["flat_musd", "cost_musd", "low_musd", "likely_musd", "high_musd"]].sum().round(1))
 
 
 def check() -> None:
