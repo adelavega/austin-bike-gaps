@@ -20,7 +20,7 @@ h1{font-size:clamp(2rem,5vw,2.65rem);line-height:1.08;letter-spacing:-.03em;marg
 h2{font-size:1.45rem;letter-spacing:-.02em;line-height:1.25;margin:0 0 8px}
 p{margin:0 0 14px}.soft{color:var(--muted)}.small{font-size:15px;line-height:1.5}
 .top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 40px;align-items:start}
-.top h1+p{margin-top:14px}
+.top h1{margin-bottom:14px}
 section+section{margin-top:56px}
 .bands{display:flex;gap:2px;height:30px;border-radius:4px;overflow:hidden;margin:6px 0 8px}
 .bands i{display:block}

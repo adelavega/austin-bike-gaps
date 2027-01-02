@@ -25,6 +25,11 @@ class BikeFriendly(unittest.TestCase):
         near, calm = np.array([[100, 4, 0], [0, 0, 0]]), np.array([[50, 4, 0], [0, 0, 0]])
         np.testing.assert_allclose(bf.share(calm, near), [75, 0])
 
+    def test_places_score_is_a_percentile_of_residents_today(self):
+        today, pop = np.array([[0, 0], [5, 1], [9, 2]]), np.array([1.0, 1, 2])
+        np.testing.assert_allclose(bf.places_score(today, today, pop), [12.5, 37.5, 75])
+        np.testing.assert_allclose(bf.places_score(np.array([[99, 9]]), today, pop), [100])
+
     def test_page_routing_still_runs_and_construction_never_hurts(self):
         near, now, soon = bf.score_blocks(np.array([[-97.7394, 30.2861], [-97.7446, 30.2479]])).transpose(1, 0, 2)
         self.assertTrue((now <= soon).all() and (soon <= near).all())
@@ -34,8 +39,9 @@ class BikeFriendly(unittest.TestCase):
         text = (ROOT / "docs" / "bike-friendly" / "data.js").read_text()
         b = json.loads(text.removeprefix("const B=").rstrip().rstrip(";"))
         for h in b["hex"]:
-            self.assertEqual(len(h), 28)
+            self.assertEqual(len(h), 30)
             self.assertTrue(h[2] == h[3] == -1 or 0 <= h[2] <= h[3] <= 100, h)
+            self.assertTrue(0 <= h[28] <= h[29] <= 100, h)
         ranked = [h["v"][1] for h in b["hoods"] if "v" in h]
         self.assertEqual(ranked, sorted(ranked, reverse=True))
 

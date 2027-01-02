@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Map of the most bike-friendly parts of Austin: how much of what is nearby is a calm bike ride away, block by block, with a ranking of 95 neighborhoods." />
+  <meta name="description" content="Map of the most bike-friendly parts of Austin: how much of what is nearby is a calm bike ride away, block by block, with neighborhoods ranked." />
   <title>The Most Bike-Friendly Parts of Austin</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,12 +50,18 @@
     <section class="top" aria-label="Map">
       <div>
         <h1>The most bike-friendly parts of Austin</h1>
-        <p class="soft">If you live around the UT campus, the near East Side or Mueller, more than 80% of nearby places, from jobs and groceries to schools and parks, are already a calm bike ride away. The average for all of Austin is <strong id="mean">43%</strong>.</p>
+        <p class="soft" data-mode="0">If you live around the UT campus, the near East Side or Mueller, more than 80% of nearby places, from jobs and groceries to schools and parks, are already a calm bike ride away. The average for all of Austin is <strong id="mean">43%</strong>.</p>
+        <p class="soft" data-mode="1" hidden>From the UT campus, North and West University, Chestnut and East Cesar Chavez, you can calmly reach more jobs, groceries, schools and other places than 95% of Austin residents can. Downtown and Central East Austin rank higher here than they do by share.</p>
+        <div class="label" id="modeL">Color and rank by</div>
+        <div class="seg" id="modes" role="group" aria-labelledby="modeL"><button type="button" data-v="0" aria-pressed="true">Share of nearby places</button><button type="button" data-v="1" aria-pressed="false">Number of places</button></div>
         <div class="label" id="netL">Show the network</div>
         <div class="seg" id="nets" role="group" aria-labelledby="netL"><button type="button" data-v="0" aria-pressed="true">Today</button><button type="button" data-v="1" aria-pressed="false">Once current construction is done</button></div>
+        <div data-mode="0">
         <div class="label">Where residents live today</div>
-        <div class="bands" id="bands" role="img" aria-label="Share of residents by how much of what is nearby is a calm ride away: 27% live where it is under 20%, 17% at 20 to 40%, 19% at 40 to 60%, 19% at 60 to 80%, and 15% at 80% or more. 4% have too little nearby to score."></div>
-        <p class="small soft"><strong>15% of residents</strong> live where at least 80% of nearby places are a calm ride away. <strong>27%</strong> live where less than 20% are. The first, outlined piece is the 4% with too little nearby to score.</p>
+        <div class="bands" id="bands" role="img" aria-label="Share of residents by how much of what is nearby is a calm ride away: 27% live where it is under 20%, 17% at 20 to 40%, 19% at 40 to 60%, 19% at 60 to 80%, and 15% at 80% or more. 4% have too little nearby to give a share."></div>
+        <p class="small soft"><strong>15% of residents</strong> live where at least 80% of nearby places are a calm ride away. <strong>27%</strong> live where less than 20% are. The first, outlined piece is the 4% with too little nearby to give a share.</p>
+        </div>
+        <p class="small soft" data-mode="1" hidden>This view favors the middle of the city, where there is more to reach. Share shows how well the calm network serves whatever is nearby.</p>
       </div>
       <div>
         <div class="frame">
@@ -70,7 +76,8 @@
 
     <section aria-labelledby="rankH">
       <h2 id="rankH">Neighborhoods, ranked</h2>
-      <p class="soft">The seven columns on the right count the places the average resident can reach calmly today. They separate neighborhoods with similar shares: Mueller and Johnston Terrace both score about 85%, but Mueller residents can reach about four times as many jobs and six times as many grocery stores. Pick a name to see it on the map.</p>
+      <p class="soft" data-mode="0">The seven columns on the right count the places the average resident can reach calmly today. They separate neighborhoods with similar shares: Mueller and Johnston Terrace both score about 85%, but Mueller residents can reach about four times as many jobs and six times as many grocery stores. Pick a name to see it on the map.</p>
+      <p class="soft" data-mode="1" hidden>The places score compares how much you can calmly reach with what other residents can. The seven columns on the right count the places the average resident can reach calmly today. Pick a name to see it on the map.</p>
       <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
       <button type="button" class="btn" id="more"></button>
     </section>
@@ -79,11 +86,12 @@
       <h2 id="howH">How the score works</h2>
       <div class="cols">
         <div>
-          <p>From every Census block with residents, we look at the jobs, grocery stores, schools, parks, libraries, clinics and frequent bus stops within 3 miles. A place counts as a calm ride if a route on low-stress streets, protected lanes and trails gets you there without going more than 30% out of your way. The score is the share of places that count, averaged over the seven kinds. It is the same score as on <a href="../front-door.html">From Your Door</a>.</p>
-          <p>Where fewer than four of the seven kinds of place are nearby, mostly at the city's edge, there is no score: one reachable park would count as 100%. Neighborhoods are the City's reporting areas with at least 1,000 residents and enough nearby. A hexagon is 500 meters wide and averages the people living in it. Residents are from the 2020 Census.</p>
+          <p>From every Census block with residents, we look at the jobs, grocery stores, schools, parks, libraries, clinics and frequent bus stops within 3 miles. A place counts as a calm ride if a route on low-stress streets, protected lanes and trails gets you there without going more than 30% out of your way. <strong>Share of nearby places</strong> is the part of them that count, averaged over the seven kinds. It is the same score as on <a href="../front-door.html">From Your Door</a>.</p>
+          <p><strong>Number of places</strong> compares how many count with what every Austin resident can reach today, one kind at a time, so jobs do not swamp libraries. The seven comparisons are averaged and ranked again: 80 means more than 80% of residents can reach.</p>
+          <p>Where fewer than four of the seven kinds of place are nearby, mostly at the city's edge, there is no share: one reachable park would count as 100%. Neighborhoods are the City's reporting areas with at least 1,000 residents. A hexagon is 500 meters wide and averages the people living in it. Residents are from the 2020 Census.</p>
         </div>
         <div>
-          <p><strong>The order is approximate.</strong> With 2-mile or 5-mile rides, 13 of the top 15 stay in the top 15. With 1-mile rides, 11 do. Ranking by how many places you can reach, instead of what share, keeps 10, and brings in Downtown, Central East Austin, North Loop, Old West Austin and Cherrywood.</p>
+          <p><strong>The order is approximate.</strong> With 2-mile or 5-mile rides, 13 of the top 15 stay in the top 15. With 1-mile rides, 11 do. Switching from share to number of places keeps 10, and brings in Downtown, Central East Austin, North Loop, Old West Austin and Cherrywood.</p>
           <p><strong>What it leaves out:</strong> hills, heat, pavement and crashes. It assumes you can cross a busy street at an intersection, and it counts parking lots and driveways as calm. Scores come from a model, not from counts of people riding.</p>
         </div>
       </div>
