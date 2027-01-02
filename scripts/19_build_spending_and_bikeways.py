@@ -652,8 +652,8 @@ def build_spending_plan() -> None:
           <p>They are numbered by how many commuters each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
           <p>We count each project's commuters with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
-          <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Going to two car lanes and a turn lane would leave about 10 feet. We ask for 14, a protected lane on each side, but 10 is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit if the car lanes were narrower.</p>
-          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but more cars than we count on for one. A traffic study could settle it.</p>
+          <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Converting to two car lanes and a turn lane would leave about 10 feet. Our standard width for protected lanes on both sides is 14 feet, but 10 feet can fit a two-way bike lane on one side. Metric has the width, though the remaining car lanes would sit slightly above our traffic limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit with narrower car lanes.</p>
+          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but carry more daily traffic than our threshold allows; a traffic study could determine whether a lane reduction works.</p>
           <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
         </div>
       </details>
@@ -1346,7 +1346,7 @@ REPORT_STYLE = """  <style>
 """
 
 REPORT_TOOL = r"""      <div id="plan" class="space-y-6 scroll-mt-28">
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div id="opts" class="flex flex-wrap items-center gap-2 text-[15px]" role="group" aria-label="Design"></div>
             <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-[14px] shrink-0 self-start md:self-auto" role="group" aria-label="Which traffic counts">
@@ -1354,14 +1354,7 @@ REPORT_TOOL = r"""      <div id="plan" class="space-y-6 scroll-mt-28">
               <button type="button" data-year="recent" class="px-3 min-h-[44px] font-medium nav-tr">2023 estimates</button>
             </div>
           </div>
-          <p id="desc" class="text-base leading-relaxed max-w-[70ch]" aria-live="polite"></p>
-        </div>
-        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-4 border-t-2 border-[var(--foreground)]" aria-live="polite"></div>
-        <div class="space-y-2">
-          <h2 class="text-lg font-bold">Cars a day on each block</h2>
-          <div id="chartKey" class="key"></div>
-          <div id="chart" class="min-h-[292px]"></div>
-          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
+          <p id="desc" class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]" aria-live="polite"></p>
         </div>
         <div id="mapBox" class="space-y-3 scroll-mt-28">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1383,6 +1376,13 @@ REPORT_TOOL = r"""      <div id="plan" class="space-y-6 scroll-mt-28">
           <div id="spots" class="flex flex-wrap gap-2 text-[15px] empty:hidden"></div>
           <div id="mapKey" class="key"></div>
           <p class="text-[15px] text-[var(--muted-foreground)]">Tap any street for its numbers. Zoom in to see the pieces drawn on the real curbs. Their exact spots are examples.</p>
+        </div>
+        <div class="space-y-2 pt-4 border-t border-[var(--border)]">
+          <h2 class="text-lg font-bold">Cars a day on each block</h2>
+          <p id="statsLine" class="text-sm text-[var(--muted-foreground)] tabular-nums" aria-live="polite"></p>
+          <div id="chartKey" class="key"></div>
+          <div id="chart" class="min-h-[292px]"></div>
+          <p id="chartRead" class="text-[15px] text-[var(--muted-foreground)] min-h-[1.5em]" aria-live="polite"></p>
         </div>
       </div>
 
@@ -1583,18 +1583,20 @@ def fold(name: str, inner: str, anchor: str = "") -> str:
 
 def route_report(r: dict, w: dict, before: dict, after: dict, n: int) -> str:
     """The page of one bikeway. Words come from research/greenways/reports.json; docs/bikeways/report.js adds the modeled numbers."""
-    def box(name: str, big: str, small: str) -> str:
-        return (f'        <div>\n          <div class="text-[13px] font-medium text-[var(--muted-foreground)]">{name}</div>\n'
-                f'          <div class="text-2xl font-extrabold tabular-nums mt-0.5">{big}</div>\n          <div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">{small}</div>\n        </div>')
     on, south = r["order"] is not None, r["detail"] == "south5th"   # on is False for a route we took off the list
     first = "" if not on else "in the first $15M" if r["spendCum"] <= 15 else "in the first $40M" if r["spendCum"] <= 40 else "after the first $40M"
-    facts = "\n".join([
-        box("Length", f"{r['mi']:.1f} mi", f"{r['miWork']:.1f} miles to build".replace("1.0 miles", "1 mile")),
-        box("Planning cost", f"${r['cost']:.2f}M", "At the City's planning price"),
-        box("New easy commutes", f"+{r['comm']:,}", "If built on its own" if on else "About half are riders who can now use Woodrow"),
-        box("Place on the spending list", "None", "Taken off, see above") if not on else
-        box("Place on the spending list", f"#{r['spendRank']}", f'{first[0].upper() + first[1:]}. <a href="../index.html#p{r["spendRank"]}" class="text-[var(--link)] underline underline-offset-2">See the map</a>'),
-    ])
+    mi_work = f"{r['miWork']:.1f} mi to build".replace("1.0 mi", "1 mi")
+    comm_bit = f'<strong class="text-[var(--foreground)]">+{r["comm"]:,}</strong> new easy commutes' + ("" if on else " (about half can now use Woodrow)")
+    rank_bit = (
+        "Not on the spending list (taken off, see above)"
+        if not on
+        else f'<strong class="text-[var(--foreground)]">#{r["spendRank"]}</strong> on the spending list ({first}, <a href="../index.html#p{r["spendRank"]}" class="text-[var(--link)] underline underline-offset-2">see map</a>)'
+    )
+    facts_line = (
+        f'<strong class="text-[var(--foreground)]">{r["mi"]:.1f} mi</strong> ({mi_work}) &middot; '
+        f'<strong class="text-[var(--foreground)]">${r["cost"]:.2f}M</strong> City planning cost &middot; '
+        f'{comm_bit} &middot; {rank_bit}'
+    )
     listing = lambda rows: "\n".join(f"            <li>{esc(x)}</li>" for x in rows)
     section = lambda name, rows: (f'        <div class="space-y-2">\n          <h2 class="text-lg font-bold">{name}</h2>\n          <ul class="list-disc pl-5 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">\n{listing(rows)}\n          </ul>\n        </div>\n')
     price = "The designs price speed cushions at what Austin recently paid for them, well under the City's planning price used on the spending list." if not south else "The designs price only the closures. The City's planning price, used on the spending list, covers a full rebuild of the route."
@@ -1642,23 +1644,21 @@ def route_report(r: dict, w: dict, before: dict, after: dict, n: int) -> str:
     </div>
   </div>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-10">
-    <section class="space-y-8">
-      <div class="space-y-2.5 max-w-[70ch]">
-        <div class="text-[15px] font-semibold" style="color:var(--success)">{esc(w["name"])} Neighborhood Bikeway &middot; {esc(w["limits"])} ({esc(w["hoods"])})</div>
-        <h1 class="text-[1.75rem] sm:text-[2.35rem] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--foreground)]">{esc(w["headline"])}</h1>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">{esc(w["summary"])}</p>
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-5 sm:py-7 space-y-8">
+    <section class="space-y-6">
+      <div class="space-y-1.5 max-w-[70ch]">
+        <div class="text-sm font-semibold" style="color:var(--success)">{esc(w["name"])} Neighborhood Bikeway &middot; {esc(w["limits"])} ({esc(w["hoods"])})</div>
+        <h1 class="text-[1.65rem] sm:text-[2.15rem] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--foreground)]">{esc(w["headline"])}</h1>
+        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed">{esc(w["summary"])}</p>
       </div>
 {banner}
 {REPORT_TOOL.replace("@@PHOTO@@", photo)}{start}{city}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-[var(--border)] text-base">
 {section("Where treatments go", w["closures"])}{section("Know before building", w["know"])}      </div>
 
-      <div class="space-y-3 pt-5 border-t border-[var(--border)]">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
-{facts}
-        </div>
-        <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">{esc(price)}</p>
+      <div class="space-y-2 pt-5 border-t border-[var(--border)]">
+        <p class="text-[15px] text-[var(--muted-foreground)] tabular-nums leading-relaxed">{facts_line}</p>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">{esc(price)}</p>
       </div>
 
       <div id="details" class="border border-[var(--border)] rounded-md divide-y divide-[var(--border)]">

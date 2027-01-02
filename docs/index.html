@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Interactive map of where Austin's next bike dollars go furthest: protected bike lane gaps and Neighborhood Bikeways ranked together by cost and trips, by Alejandro de la Vega. With a Bike Plan audit, a street-level gap map and traffic-calming plans." />
-  <title>Austin Bike Gaps: Where Austin's Next Bike Dollars Go Furthest</title>
+  <meta name="description" content="Interactive map for closing Austin's biggest bike gaps: protected bike lane gaps and Neighborhood Bikeways ranked together by cost and trips, by Alejandro de la Vega. With a Bike Plan audit, a street-level gap map and traffic-calming plans." />
+  <title>Closing Austin's Biggest Bike Gaps</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -141,7 +141,7 @@
     <section id="spending-map" aria-label="Spending map" class="smap grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-5 items-start">
       <div class="lg:col-span-5 space-y-4">
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
-          Where Austin's next bike dollars go furthest
+          Closing Austin's biggest bike gaps
         </h1>
         <p class="text-sm text-[var(--muted-foreground)] !mt-2.5 text-left">
           By <strong class="text-[var(--foreground)] font-semibold">Alejandro de la Vega</strong>, Bicycle Advisory Council Member<a href="#ai-note" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="Note on AI tools used"><sup>*</sup></a>
@@ -168,7 +168,7 @@
 
       <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 min-w-0">
         <div class="smap-frame">
-          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add the top high-cost, high-impact projects, and City projects that likely have money already. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
+          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add the top high-cost, high-impact projects, and funded or in-progress City projects. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
           <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
           <div class="smap-osm">&copy; OpenStreetMap contributors</div>
         </div>

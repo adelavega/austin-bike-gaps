@@ -177,7 +177,7 @@ if ($("steps")) {
 if ($("types")) $("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.v; if (sel && (sel.k === "p" ? !shown(L[sel.i]) : type !== "all" && type !== "off")) sel = null; draw(); };
 function showHigh(on) { high = on; if (!on && sel && sel.k === "h") sel = null; draw(); }
 if ($("high")) $("high").onclick = () => showHigh(!high);
-if ($("highNote")) $("highNote").textContent = `The top ${TOP} of ${X.length} projects that would have high impact, but high construction costs keep them off this cost-ranked list.`;
+if ($("highNote")) $("highNote").textContent = `The top ${TOP} of ${X.length} high-impact projects kept off this list by construction cost.`;
 
 function showPaid(on) { paid = on; if (!on && sel && sel.k === "f") sel = null; draw(); }
 if ($("paid")) $("paid").onclick = () => showPaid(!paid);

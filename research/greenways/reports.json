@@ -5,7 +5,7 @@
   "limits": "Barton Springs Rd to Banister Ln",
   "hoods": "Bouldin Creek, Dawson, Galindo",
   "headline": "South 5th carries too many cars to share safely with bikes",
-  "summary": "South 5th is the only neighborhood route that runs unbroken from Barton Springs Road to Banister Lane, so it is the main alternative to riding on South Lamar, South 1st or South Congress. It is on the City's 2026 mobility plan, but with no design for the traffic. In 2015 counts it averaged about 3,800 cars a day and peaked near 6,000 by Oltorf. National guidance from NACTO allows bikes and cars to share a street up to 2,000. Seven half closures bring all 2.7 miles below that without closing any street to local cars. Three get most of the way there.",
+  "summary": "South 5th carries up to 6,000 cars a day, well over NACTO's 2,000-car limit for sharing a street with bikes. Seven half closures bring all 2.7 miles under that limit without closing any block to local drivers.",
   "average": "Average on South 5th",
   "today": "Nothing on the route stops through traffic. It follows South 5th to Cumberland Road, then Ray Wood and Garden Villa to Banister Lane.",
   "options": [
@@ -130,7 +130,7 @@
   "limits": "US 183 to North Loop / N Lamar",
   "hoods": "Wooten, Crestview, Brentwood",
   "headline": "Speed cushions north of Romeria and a short protected lane on Grover calm the route with no diverters",
-  "summary": "Runs 3.1 miles from US 183 to North Lamar through Wooten, Crestview, and Brentwood. Cut-through drivers pile onto the southern blocks of Grover near North Lamar. Extending Austin's newly built Grover protected lane north to Romeria solves the busy stretch without diverting a single turn.",
+  "summary": "Cut-through traffic crowds southern Grover near North Lamar. Extending Austin's protected lane north to Romeria solves the busy stretch without adding traffic diverters.",
   "today": "Busy on the southern blocks where drivers cut over to North Lamar.",
   "options": [
    {
@@ -171,7 +171,7 @@
   "limits": "Collier St to Stassney Ln",
   "hoods": "Zilker, South Lamar, South Manchaca",
   "headline": "Half of this South Austin route is already built; a short Del Curto lane and two half closures finish it to Stassney",
-  "summary": "Runs 4.3 miles from Collier St to Stassney Ln through Zilker, South Lamar, and South Manchaca. Over half the corridor already has protected lanes or paths. The remaining work is calming shared blocks on Del Curto, Clawson, and Casey, plus closing a 1,300-foot path gap along St. Elmo and Vinson.",
+  "summary": "Over half of this 4.3-mile corridor is already built; finishing it takes calming Del Curto, Clawson, and Casey plus closing a 1,300-foot path gap along St. Elmo and Vinson.",
   "today": "Del Curto and Casey carry 2,100 to 3,200+ cars a day in 2015 counts.",
   "options": [
    {
@@ -225,7 +225,7 @@
   "limits": "South 5th to South Congress",
   "hoods": "Bouldin Creek, Dawson",
   "headline": "Mostly calm already: one crossing beacon and one half closure handle the remaining pinch points",
-  "summary": "Runs 1.5 miles from South 5th to South Congress via West Live Oak and Wilson. South of Live Oak it already carries under 750 cars a day; only the block of Live Oak between South 1st and Wilson tops 2,000 cars a day on 2015 counts.",
+  "summary": "Wilson is already quiet (under 750 cars a day); only Live Oak between South 1st and Wilson tops 2,000 cars a day on 2015 counts.",
   "today": "Already calm apart from Live Oak between South 1st and Wilson.",
   "options": [
    {
@@ -272,7 +272,7 @@
   "limits": "Speer Ln to Matthews Ln across W William Cannon",
   "hoods": "Garrison Park, South Austin",
   "headline": "Two good options on a wide 40-foot street: one half closure ($0.2M) or a protected lane ($0.5M)",
-  "summary": "A 0.7-mile north–south connector across William Cannon between Speer Lane and Matthews Lane. Every block carries 2,400 to 3,200 cars a day in 2015 counts, but Woodhue's 40-foot curb-to-curb width lets Austin choose between low-cost traffic calming or physical separation that works at any traffic volume.",
+  "summary": "Every block carries 2,400 to 3,200 cars a day on 2015 counts, and Woodhue's 40-foot width fits either low-cost traffic calming or a standalone protected bike lane.",
   "today": "No bike lanes; the whole 0.7-mile stretch exceeds 2,000 cars a day in 2015 counts.",
   "options": [
    {
@@ -323,7 +323,7 @@
   "limits": "South Congress to West Dittmar Rd",
   "hoods": "South Congress, Dittmar",
   "headline": "Already calm north of William Cannon; speed cushions alone may finish the job",
-  "summary": "Runs 1.8 miles from South Congress to West Dittmar via Ainsworth, Merriwood, Sunstrip, and Lunar. Everything north of William Cannon is already quiet enough to share today. Only Lunar Drive south of William Cannon tops 2,000 cars a day in 2015 counts (and peaks at 1,750 in 2023 estimates).",
+  "summary": "North of William Cannon is already quiet; only Lunar Drive south of William Cannon tops 2,000 cars a day on 2015 counts (1,750 in 2023 estimates).",
   "today": "Quiet north of William Cannon; Lunar Drive carries 2,100 to 3,200 cars a day in 2015 counts.",
   "options": [
    {
@@ -373,7 +373,7 @@
   "limits": "Waller St to Pleasant Valley Rd",
   "hoods": "East Cesar Chavez, Holly",
   "headline": "Speed cushions alone bring all of East 2nd under the 2,000-car limit, with no closures and no lost parking",
-  "summary": "Runs 1.3 miles from Waller Street to Pleasant Valley Road through East Cesar Chavez and Holly. By 2015 counts, the three blocks from Comal to Chicon carry 2,500 to 2,800 cars a day; by 2023 estimates every block is already just under 2,000. Cesar Chavez runs alongside and can take the through traffic, so cushions and 20 mph signs are enough to start.",
+  "summary": "Only three blocks (Comal to Chicon) top 2,000 cars a day on 2015 counts, and none do on 2023 estimates. With Cesar Chavez beside it, speed cushions and 20 mph signs are enough to start.",
   "today": "No bike lanes. A quarter mile between Comal and Chicon is over 2,000 cars a day on 2015 counts, and a full mile is over 1,500.",
   "options": [
    {
@@ -426,7 +426,7 @@
   "limits": "N Hills Dr at E Hill Dr to Gaston Ave at Wooldridge Dr",
   "hoods": "Northwest Hills, Highland Park, Rosedale, Windsor Road",
   "headline": "Moving the south end one street over, to Glenview and Wooldridge, clears every shared block with no closures",
-  "summary": "Runs 4.9 miles from North Hills Drive to Gaston Avenue, and nearly half of it already has bike lanes. The blocks too busy to share are Jefferson from West 34th to West 30th, which has no bike lane and carries about 5,300 cars a day on 2015 counts, and Harris Boulevard. Quiet parallel streets avoid both, and the route stays the same length.",
+  "summary": "Nearly half of this 4.9-mile route already has bike lanes. Shifting off busy Jefferson and Harris onto parallel Glenview and Wooldridge avoids cut-through traffic without adding distance.",
   "today": "Quiet north of RM 2222 and along West Frances and Perry. Jefferson and Harris are too busy to share on either year's numbers, and RM 2222 has no safe link.",
   "options": [
    {
@@ -482,7 +482,7 @@
   "limits": "Wabash Ave at W 31st St to Morrow St",
   "hoods": "Rosedale, Brentwood, Crestview",
   "headline": "One missing link on Woodrow needs a protected lane; the rest of the shared streets are already quiet",
-  "summary": "Runs 3.9 miles from West 31st Street to Morrow Street through Rosedale, Brentwood and Crestview. Woodrow north of Koenig got protected lanes in fall 2026, but the 0.9 miles south of Koenig have no bike lane at all and carry 2,500 to 4,200 cars a day on 2015 counts. Woodrow is about 40 feet wide there, so the lanes can simply continue. The route crosses West 45th at the pedestrian beacon (PHB) that already stands at Ramsey, so it needs no new crossing there.",
+  "summary": "Woodrow north of Koenig already has protected lanes, while the 0.9 miles south of Koenig carry up to 4,200 cars a day with no lane. At 40 feet wide, the lanes can continue south.",
   "today": "Protected lanes on Woodrow north of Koenig, none south of it, and painted lanes on Medical Parkway. Ramsey, West 44th and Wabash are already quiet.",
   "options": [
    {
@@ -532,7 +532,7 @@
   "limits": "S 5th St at W Monroe St to E Riverside Dr at Kenwood Ave",
   "hoods": "Bouldin Creek, Travis Heights",
   "headline": "Monroe is close to calm already: cushions and 20 mph signs finish the job",
-  "summary": "Runs 1.7 miles from South 5th to East Riverside through Bouldin Creek and Travis Heights, crossing South 1st and South Congress at signals. Only one tenth of a mile tops 2,000 cars a day on 2015 counts, by about 30 cars, and nothing does on 2023 estimates.",
+  "summary": "Only a tenth of a mile barely tops 2,000 cars a day on 2015 counts (and none on 2023 estimates), with signals at South 1st and South Congress.",
   "today": "Alta Vista, Bonham and Kenwood are very quiet. Monroe carries about 900 to 2,000 cars a day from Bouldin Avenue to Alta Vista on 2015 counts.",
   "options": [
    {
