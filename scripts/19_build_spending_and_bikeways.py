@@ -989,6 +989,7 @@ const SPEND_DATA = {data_json};
         return;
       }}
 
+      const at = (r) => (r.high ? `h${{r.n}}` : `p${{r.rk}}`);                 // its place on the map above, as in spending-map/map.js
       document.getElementById("projBody").innerHTML = rows.map((r) => {{
         const [color, kind] = TYPES[r.y];
         const badge = r.high
@@ -1011,7 +1012,7 @@ const SPEND_DATA = {data_json};
           <tr class="nav-tr align-top ${{r.high ? "high-row" : "hover:bg-[var(--card)]"}}">
             <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${{r.high ? `<span class="high-num" title="High-cost project ${{r.n}}">${{r.n}}</span>` : r.rk}}</td>
             <td class="name py-2.5 px-2">
-              <div class="font-semibold text-[var(--foreground)]">${{r.high ? `<a href="#high-${{r.n}}" data-high="${{r.n - 1}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : isOne ? `<a href="index.html#p${{r.rk}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
+              <div class="font-semibold text-[var(--foreground)]">${{isOne ? `<a href="#${{at(r)}}" data-show="${{at(r)}}" class="text-[var(--link)] hover:underline" title="See it on the map above">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${{esc(r.from)}} &rarr; ${{esc(r.to)}}</div>
             </td>
             <td class="py-2.5 px-2">${{badge}}</td>
@@ -1054,15 +1055,8 @@ const SPEND_DATA = {data_json};
   }})();
   </script>
   <script src="spending-map/data.js?v=4"></script>
-  <script src="spending-map/map.js?v=4"></script>
+  <script src="spending-map/map.js?v=5"></script>
   <script>
-  document.getElementById("projBody").addEventListener("click", (e) => {{
-    const a = e.target.closest("a[data-high]");
-    if (!a) return;
-    e.preventDefault();
-    SpendingMap.pick({{ k: "h", i: Number(a.dataset.high) }}, true);
-    document.getElementById("map").scrollIntoView({{ block: "start" }});
-  }});
   document.querySelectorAll("a[data-paid]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
     SpendingMap.pick({{ k: "f", i: Number(a.dataset.paid) }}, true);

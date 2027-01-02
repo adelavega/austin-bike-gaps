@@ -249,6 +249,12 @@ class Pages(unittest.TestCase):
             self.assertTrue(x["h"])
         self.assertIn('id="build-types"', page)
 
+    def test_project_names_open_on_the_same_page_s_map(self):
+        """The list on Spending Details sits under its own map, so its links stay there. The City's funded ones do the same by script."""
+        page = (ROOT / "docs/spending-plan.html").read_text(encoding="utf-8")
+        self.assertIn('<a href="#${at(r)}" data-show="${at(r)}"', page)
+        self.assertNotIn('href="index.html#p', page)
+
     def test_high_prices_name_the_real_limit(self):
         """Burnet has room for a road diet, but too many cars for one. East William Cannon has six car lanes."""
         js = (DOCS / "spending-map" / "data.js").read_text()
