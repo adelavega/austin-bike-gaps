@@ -129,7 +129,7 @@ def off_street(units: pd.DataFrame) -> str:
         elif "no traffic count" in w:
             kind, say = "count", "It has no spare width, and no traffic count to show a lane could go, so we price a separate path behind the curb"
         elif w == cr.SHOULDERS:
-            kind, say = "bridge", "Across the Williamson Creek bridge, the wide shoulders become bike lanes behind posts or a curb, and all four car lanes stay. Only the 500 feet or so south of it need a path behind the curb"
+            kind, say = "bridge", "The Williamson Creek bridge is wide enough for bike space behind posts or a curb, and all four car lanes stay. One shoulder is wider than the other, so the car lanes may need to shift over. Only the 500 feet or so south of it need a path behind the curb"
         elif w.startswith("six car lanes"):
             kind, say = "six", f"It has six car lanes and about {round(cars, -3):,.0f} cars a day. We found no Austin street where the City has taken six lanes down to four, so {path_}"
         elif w.startswith("room for a road diet"):

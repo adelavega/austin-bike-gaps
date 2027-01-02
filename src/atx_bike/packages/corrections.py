@@ -46,12 +46,13 @@ REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton
 # (``TL-T-T-MED-T-T-TL``, 64 ft). The general rule only asks whether a through lane can go. Giving the two turn lanes to bikes keeps all
 # four through lanes and leaves 24 ft, where we need 14. OpenStreetMap shows the same lanes, and a bike path that already crosses MoPac.
 # South Congress at Williamson Creek: our street data counts only the four car lanes (48 ft). The state's bridge record has 71.8 ft from curb
-# to curb, so a bike lane fits on each shoulder and the bridge does not have to be widened. The City's tracker has the same design, "Congress
+# to curb, so bike space fits beside the car lanes and the bridge does not have to be widened. A rider reports more room on one side than the
+# other, so the car lanes may have to shift, or both directions share the wide side. The City's tracker has an in-street path there, "Congress
 # Ave. from Mockingbird Ln. to Wasson Rd.": posts on the pavement across the bridge, then 510 ft of raised path south of it. The rest of the
 # 0.24 miles pays the in-street rate. Traffic (30,400 cars a day) is over our limit for in-street lanes, but no path fits behind a bridge rail.
 # East Stassney from South Congress to I-35 is a road diet by choice, like ``DIET_ANYWAY``. The block by Mira Dr has the same six lanes as the
 # one beside it, and was priced as a path only because the state's file had no count for it.
-SHOULDERS = "the bridge's wide shoulders become bike lanes, and a path is needed only south of it, 30,400 vehicles/day"
+SHOULDERS = "the bridge has room for bikes beside its four car lanes, and a path is needed only south of it, 30,400 vehicles/day"
 SHOULDERS_RATE = round((510 / 5280 * PATH_PER_MILE + (0.239 - 510 / 5280) * 0.6) / 0.239, 2)
 TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
 IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)": (4, 0.6, "4 to 2 through lanes, 5,000 vehicles/day"),
