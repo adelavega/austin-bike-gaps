@@ -50,15 +50,27 @@
     const t = st.o === "today", w = words.get(st.o);
     $("desc").innerHTML = t ? esc(ROUTE.today) : `<strong>${esc(w.name)}.</strong> ${esc(w.desc)}`;
   };
-  const tile = (name, big, small, color) => `<div><div class="text-[13px] font-medium text-[var(--muted-foreground)]">${name}</div><div class="text-2xl font-extrabold tabular-nums mt-0.5" ${color ? `style="color:var(--${color})"` : ""}>${big}</div><div class="text-[13px] text-[var(--muted-foreground)] mt-0.5">${small}</div></div>`;
   const stats = () => {
-    const o = opt(), r = res(o), g = r.grade, a = before(o), t = o.key === "today", apart = !g.share_mi, ok = g.max <= LIMIT;
-    $("stats").innerHTML = [
-      apart ? tile("Cars sharing with bikes", "None", "Bikes get their own lane") : tile(ROUTE.average || "Average cars a day", num(round(g.mean)), t ? "On blocks bikes share" : `${num(round(a.mean))} today`),
-      apart ? tile("Busiest shared block", "None", "No shared blocks left") : tile("Busiest shared block", num(round(g.max)), ok ? "Within the 2,000 limit" : "Over the 2,000 limit", ok ? "success" : "error"),
-      tile("Miles over 2,000", miles(g.over_mi), t ? `Of ${g.miles.toFixed(1)} miles in all` : `${miles(a.over_mi)} today`, g.over_mi ? "" : "success"),
-      t ? tile("Cost", "—", "No change for drivers") : o.key === "own" ? tile(o.plan.one.length ? "Closures and one-way blocks" : "Closures", o.spots.length + new Set(o.plan.one.map((e) => S[e >> 1].b)).size, `Longest added drive: ${secs(r.longest)}`) : tile("Cost", money(o, words.get(o.key)), `Longest added drive: ${secs(r.longest)}`),
-    ].join("");
+    const el = $("statsLine");
+    if (!el) return;
+    const o = opt(), r = res(o), g = r.grade, t = o.key === "today", apart = !g.share_mi, ok = g.max <= LIMIT;
+    const parts = apart
+      ? [`<strong class="text-[var(--foreground)]">No shared blocks</strong> (bikes get their own lane)`]
+      : [
+          `Avg <strong class="text-[var(--foreground)]">${num(round(g.mean))}</strong> cars/day`,
+          `Busiest shared block <strong style="color:var(--${ok ? "success" : "error"})">${num(round(g.max))}</strong>`,
+          `<strong ${g.over_mi ? 'class="text-[var(--foreground)]"' : 'style="color:var(--success)"'}>${miles(g.over_mi)}</strong> over 2,000`,
+        ];
+    if (!t) {
+      if (o.key === "own") {
+        const n = o.spots.length + new Set(o.plan.one.map((e) => S[e >> 1].b)).size;
+        parts.push(`${n} ${o.plan.one.length ? "closures/one-way blocks" : "closures"}`);
+      } else {
+        parts.push(`Est. <strong class="text-[var(--foreground)]">${money(o, words.get(o.key))}</strong>`);
+      }
+      parts.push(`max added drive ${secs(r.longest)}`);
+    }
+    el.innerHTML = parts.join(" &middot; ");
   };
 
   /* ---------- chart along the route ---------- */
