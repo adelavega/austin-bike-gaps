@@ -211,7 +211,7 @@ def street_facts(P) -> pd.DataFrame:
 def built(units: pd.DataFrame) -> tuple[str, str]:
     """How a lane project would be built: "in" the street or "off" it, by where most of the money goes, and a sentence or two on why."""
     k = units.groupby("treatment_class")["cost"].sum()
-    off = k.get(6, 0) > k.sum() / 2
+    off = k.get(6, 0) > k.sum() / 2 and not (units["treatment_reason"] == cr.SHOULDERS).all()          # the bridge: most of its length is in the street
     said, out = {}, []
     for c, q in sorted(units.groupby("treatment_class"), key=lambda x: -x[1]["cost"].sum()):
         w = str(q.sort_values("miles")["treatment_reason"].iloc[-1])
