@@ -34,7 +34,7 @@ The list should show what *new* money could buy, so streets the City is already 
 2. It is on the City's 2026 mobility plan, or has construction money from a bond or a grant.
 3. It is not on hold or cancelled.
 
-[`not_funded_projects.csv`](not_funded_projects.csv) has 13 City projects that failed, and why. Those streets stay on our maps. South 5th is one: it is on the City's plan for signs and markings only.
+[`not_funded_projects.csv`](not_funded_projects.csv) has 14 City projects that failed, and why. Those streets stay on our maps. South 5th is one: it is on the City's plan for signs and markings only.
 
 **If the City builds none of them,** 40 of the 43 projects in the first $15M would still be there, and two of the other three would make the first $20M. The third, a short gap on Woodward, only pays off once the City finishes St. Elmo. We tested that by ranking again without them (`python -m atx_bike.greenways.together order unfunded 0.25`).
 
@@ -123,7 +123,7 @@ It is the only stressful 30 mph street in our data with that layout on both curb
 Two things need a check on the street. Cars would turn right from the through lane, or from short pockets at the big corners, so someone has to count those turns. And there are many driveways.
 
 ### Left off for their price alone
-[`high_cost_projects.csv`](high_cost_projects.csv) lists 20 projects that are not on the list but would help at least 100 commuters each, and would make the first $40M if they fit inside the street. They need a separate path behind the curb (about $6M a mile, against about $0.6M for lanes in the street). To find them, the left-out gaps on one street are joined into whole projects and measured together on top of the first $15M (`python -m atx_bike.greenways.gaps big`).
+[`high_cost_projects.csv`](high_cost_projects.csv) lists 20 projects that are not on the list but would help at least 100 commuters each, and would make the first $40M if they fit inside the street. They need a separate path behind the curb (about $6M a mile, against about $0.6M for lanes in the street). High cost means the price keeps a project out of the first $40M. A few shorter paths are good enough value to make the list itself, like East Oltorf (#70) and Duval (#29 and #82). To find them, the left-out gaps on one street are joined into whole projects and measured together on top of the first $15M (`python -m atx_bike.greenways.gaps big`).
 
 They are numbered by how many commuters each would help. Burnet is first, then Menchaca, South 1st south of Live Oak, North Lamar and West Parmer. The landing map shows the top 10 with a switch. Spending Details has all 20 and can also sort them by commuters per dollar or per mile. West MLK comes first either way.
 

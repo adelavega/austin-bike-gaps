@@ -580,7 +580,7 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[62ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Full ranked project list</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Our {n_all} projects come first, in ranked order. The {len(high)} high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 potential cyclists, but needs a path behind the curb.
+            Our {n_all} projects come first, in ranked order. The {len(high)} high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 potential cyclists, but needs a path behind the curb, and the price keeps it out of our first $40M. A few shorter paths are good enough value to make the main list, like East Oltorf and Duval.
           </p>
           <p class="text-sm text-[var(--muted-foreground)]">
             <strong class="text-[var(--foreground)]">Potential cyclists</strong> are people whose commute, up to five miles, would become an easy ride. Our ranking also counts trips that get easier without getting all the way to easy, so it differs a little from the order by cyclists per dollar.
@@ -1054,7 +1054,7 @@ const SPEND_DATA = {data_json};
     showHighOnly(location.hash === "#high-cost");
   }})();
   </script>
-  <script src="spending-map/data.js?v=4"></script>
+  <script src="spending-map/data.js?v=5"></script>
   <script src="spending-map/map.js?v=5"></script>
   <script>
   document.querySelectorAll("a[data-paid]").forEach((a) => a.addEventListener("click", (e) => {{
