@@ -8,20 +8,21 @@ const $ = i => document.getElementById(i), NS = "http://www.w3.org/2000/svg", sv
 const val = h => h[(mode ? 28 : 2) + net], hoodVal = v => v[(mode ? 10 : 1) + net], unit = v => mode ? `${v} of 100` : `${v}%`;
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), num = n => n.toLocaleString("en-US");
 const KINDS = ["jobs", "groceries", "schools", "parks", "libraries", "clinics", "frequent bus stops"], ONE = ["job", "grocery store", "school", "park", "library", "clinic", "frequent bus stop"], MANY = ["jobs", "grocery stores", ...KINDS.slice(2)];
-let mode = location.hash === "#places" ? 1 : 0, net = 0, sel = null, hood = -1, tiles = [], W = 0, H = 0, soon = 0;      // net: 0 today, 1 once construction is done
+let mode = location.hash === "#share" ? 0 : 1, net = 0, sel = null, hood = -1, tiles = [], W = 0, H = 0, soon = 0;      // net: 0 today, 1 once construction is done
 
 // ---- hexagons, drawn as one path per color
-const center = h => [S * R3 * (h[0] + h[1] / 2), S * 1.5 * h[1]], at = new Map(B.hex.map(h => [h[0] + "," + h[1], h])), band = v => v < 0 ? 5 : Math.min(4, Math.floor(v / 20));
+const center = h => [S * R3 * (h[0] + h[1] / 2), S * 1.5 * h[1]], at = new Map(B.hex.map(h => [h[0] + "," + h[1], h])), STEPS = [[10, 20, 30, 40, 50, 60, 70, 80, 90], [5, 10, 20, 30, 40, 50, 60, 70, 80]];
+const band = v => v < 0 ? 10 : STEPS[mode].filter(s => v >= s).length, fifth = v => v < 0 ? 5 : Math.min(4, Math.floor(v / 20));      // color, and words;
 const outline = (h, s = S) => { const [x, y] = center(h); return "M" + [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + " " + (y + s * Math.sin(a)).toFixed(1); }).join("L") + "z"; };
 function hexAt(x, y) {
   const q = (R3 / 3 * x - y / 3) / S, r = 2 / 3 * y / S, s = -q - r; let a = Math.round(q), b = Math.round(r); const c = Math.round(s), da = Math.abs(a - q), db = Math.abs(b - r), dc = Math.abs(c - s);
   if (da > db && da > dc) a = -b - c; else if (db > dc) b = -a - c;
   return at.get(a + "," + b);
 }
-svg.innerHTML = `<path class="city" d="${B.city}"/><g class="hexes">${[5, 0, 1, 2, 3, 4].map(i => `<path class="hex h${i}"/>`).join("")}</g><path class="lake" d="${B.lake}"/><g class="tiles"></g><path class="fw" transform="scale(.1)" d="${B.fw}"/>`
+svg.innerHTML = `<path class="city" d="${B.city}"/><g class="hexes">${["x", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<path class="hex h${i}"/>`).join("")}</g><path class="lake" d="${B.lake}"/><g class="tiles"></g><path class="fw" transform="scale(.1)" d="${B.fw}"/>`
   + `<path class="halo"/><path class="hood"/><path class="halo"/><path class="pick"/><g class="names"></g>`;
 const layer = svg.querySelector(".tiles"), names = svg.querySelector(".names"), [halo1, halo2] = svg.querySelectorAll(".halo"), line = svg.querySelector(".hood"), ring = svg.querySelector(".pick"), pool = [];
-function color() { const d = Array(6).fill(""); for (const h of B.hex) { const b = band(val(h)); d[b] += outline(h, S * (b === 5 ? 0.8 : 0.96)); } d.forEach((p, i) => svg.querySelector(".h" + i).setAttribute("d", p)); }
+function color() { const d = Array(11).fill(""); for (const h of B.hex) { const b = band(val(h)); d[b] += outline(h, S * (b === 10 ? 0.8 : 0.96)); } d.forEach((p, i) => svg.querySelector(".h" + (i < 10 ? i : "x")).setAttribute("d", p)); }
 
 // ---- the view. gestures.js counts y upward and scale in pixels per map unit
 const V = { cx: B.w / 2, cy: -B.h / 2, x0: B.w / 2, y0: -B.h / 2, scale: 1, home: 1 };
@@ -57,20 +58,19 @@ window.addStreets = t => { tiles = t; paint(); };
 // ---- the card under the map
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const WORD = ["Very little nearby is a calm ride away", "Some of what is nearby is a calm ride away", "About half of what is nearby is a calm ride away", "Most of what is nearby is a calm ride away", "The great majority of what is nearby is a calm ride away", "Too little is nearby to give this spot a share"];
-const ahead = v => v >= 99 ? "You can calmly reach more places from here than almost any Austin resident can today" : v < 1 ? "Almost every Austin resident can calmly reach more places than you can from here" : `You can calmly reach more places from here than about ${v}% of Austin residents can today`;
-const KEY = [["Under 20%", "20 to 40", "40 to 60", "60 to 80", "80% or more"], ["Under 20", "20 to 40", "40 to 60", "60 to 80", "80 or more"]];
-const ABOUT = ["Share of nearby places that are a calm ride away. Outlined hexagons have too little nearby to give a share.", "How many places are a calm ride away. A score of 80 means more than 80% of Austin residents can calmly reach today."];
+const ahead = v => `Calm rides from here reach about ${v}% of the most any block in Austin does, averaged over seven kinds of place`;
+const ABOUT = ["Share of nearby places that are a calm ride away. Outlined hexagons have too little nearby to give a share.", "How many places are a calm ride away. 100 would be the most any block in Austin reaches today, for every kind of place at once."];
 function card() {
   const box = $("text"), when = net ? "once current construction is done" : "today";
   if (sel) {
     const near = sel.slice(7, 14), c = sel.slice(14 + 7 * net, 21 + 7 * net), v = val(sel), name = sel[4] >= 0 ? B.hoods[sel[4]].n : "Edge of the city";
     const round = n => n >= 1000 ? Math.round(n / 100) * 100 : n;
-    box.innerHTML = `<h3>${esc(name)}${v < 0 ? "" : `: ${unit(v)} ${when}`}</h3><p>${mode ? ahead(v) : WORD[band(v)]}. Calm within 3 miles: ${list(c.map((n, i) => `${num(round(n))} of ${num(round(near[i]))} ${near[i] === 1 ? ONE[i] : MANY[i]}`).filter((t, i) => near[i]))}.</p>`
+    box.innerHTML = `<h3>${esc(name)}${v < 0 ? "" : `: ${unit(v)} ${when}`}</h3><p>${mode ? ahead(v) : WORD[fifth(v)]}. Calm within 3 miles: ${list(c.map((n, i) => `${num(round(n))} of ${num(round(near[i]))} ${near[i] === 1 ? ONE[i] : MANY[i]}`).filter((t, i) => near[i]))}.</p>`
       + `<p><a href="../front-door.html#at=${sel[5]},${sel[6]}${net ? "&net=underway" : ""}">See the calm streets from here, and the missing link that would help most</a></p>`;
   } else if (hood >= 0) {
     const h = B.hoods[hood], v = h.v;
-    box.innerHTML = `<h3>${esc(h.n)}${v && hoodVal(v) >= 0 ? `: ${unit(hoodVal(v))} ${when}` : ""}</h3><p>${v ? `${mode ? ahead(hoodVal(v)).replaceAll("from here", "here") : WORD[band(hoodVal(v))].replace("this spot", "this area")}. Today the average resident has a calm ride to about ${list(v.slice(3, 10).map((n, i) => `${num(n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(n))} ${Math.round(n) === 1 ? ONE[i] : MANY[i]}`))}.` : "Not ranked: too few residents."}</p><p class="soft">Tap a hexagon for one spot.</p>`;
-  } else box.innerHTML = `<div class="key">${KEY[mode].map((t, i) => `<span><i style="background:var(--c${i})"></i>${t}</span>`).join("")}</div><p class="soft" style="margin-top:10px">${ABOUT[mode]} Blank areas have no residents. Tap any hexagon for details. Pinch or press + to zoom in.</p>`;
+    box.innerHTML = `<h3>${esc(h.n)}${v && hoodVal(v) >= 0 ? `: ${unit(hoodVal(v))} ${when}` : ""}</h3><p>${v ? `${mode ? ahead(hoodVal(v)).replace("from here", "here") : WORD[fifth(hoodVal(v))].replace("this spot", "this area")}. Today the average resident has a calm ride to about ${list(v.slice(3, 10).map((n, i) => `${num(n >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(n))} ${Math.round(n) === 1 ? ONE[i] : MANY[i]}`))}.` : "Not ranked: too few residents."}</p><p class="soft">Tap a hexagon for one spot.</p>`;
+  } else box.innerHTML = `<div class="key"><div>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i style="background:var(--c${i})"></i>`).join("")}</div><p><span>${mode ? "Under 5" : "Under 10%"}</span><span>${mode ? "40" : "50%"}</span><span>${mode ? "80 or more" : "90% or more"}</span></p></div><p class="soft" style="margin-top:12px">${ABOUT[mode]} Blank areas have no residents. Tap any hexagon for details. Pinch or press + to zoom in.</p>`;
 }
 function show() {
   const a = sel ? outline(sel) : "", b = hood >= 0 ? B.hoods[hood].p : "";
@@ -83,7 +83,7 @@ function pickHood(i) { hood = i; sel = null; show(); fit(B.hoods[i].b); svg.scro
 $("zin").onclick = () => G.zoom(1.7); $("zout").onclick = () => G.zoom(1 / 1.7);
 $("whole").onclick = () => { sel = null; hood = -1; Object.assign(V, { scale: V.home, cx: V.x0, cy: V.y0 }); G.show(); show(); };
 $("nets").onclick = e => { const b = e.target.closest("button"); if (!b) return; net = +b.dataset.v; for (const c of $("nets").children) c.setAttribute("aria-pressed", c === b); color(); words(); show(); };
-$("modes").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.v === mode) return; mode = +b.dataset.v; by = 1; down = true; history.replaceState(null, "", mode ? "#places" : location.pathname); color(); words(); table(); show(); };
+$("modes").onclick = e => { const b = e.target.closest("button"); if (!b || +b.dataset.v === mode) return; mode = +b.dataset.v; by = 1; down = true; history.replaceState(null, "", mode ? location.pathname : "#share"); color(); words(); table(); show(); };
 /** The parts of the page that depend on what the map shows. */
 function words() {
   $("mean").textContent = B.mean[net] + "%";

@@ -25,10 +25,10 @@ class BikeFriendly(unittest.TestCase):
         near, calm = np.array([[100, 4, 0], [0, 0, 0]]), np.array([[50, 4, 0], [0, 0, 0]])
         np.testing.assert_allclose(bf.share(calm, near), [75, 0])
 
-    def test_places_score_is_a_percentile_of_residents_today(self):
-        today, pop = np.array([[0, 0], [5, 1], [9, 2]]), np.array([1.0, 1, 2])
-        np.testing.assert_allclose(bf.places_score(today, today, pop), [12.5, 37.5, 75])
-        np.testing.assert_allclose(bf.places_score(np.array([[99, 9]]), today, pop), [100])
+    def test_places_score_is_a_percent_of_the_most_any_block_reaches(self):
+        today = np.array([[0, 0], [50, 1], [100, 2]])
+        np.testing.assert_allclose(bf.places_score(today, today), [0, 50, 100])
+        np.testing.assert_allclose(bf.places_score(np.array([[100, 1]]), today), [75])
 
     def test_page_routing_still_runs_and_construction_never_hurts(self):
         near, now, soon = bf.score_blocks(np.array([[-97.7394, 30.2861], [-97.7446, 30.2479]])).transpose(1, 0, 2)
