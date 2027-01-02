@@ -1,11 +1,11 @@
 gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,treatment_class,why_this_price,units,adds,commuters,adds_per_musd,adds_per_musd_quick
 1,SEG-1061,Crossing Pl (E Riverside Dr to Faro Dr),0.3,noplan,,,0.18,7,no recorded street width,1739,,,,
 2,SEG-0065,E Riverside Dr (Wickersham Ln to Kirksey Dr),0.21,rail,,,0.64,6,"no spare width, and 33,201 vehicles/day is over the lane-removal cap",1747,,,,
-3,SEG-0163,Northgate Blvd (Research Blvd to W Rundberg Ln),0.41,later,107,45.7,0.24,7,no recorded street width,196,,,,
+3,SEG-0163,Northgate Blvd (Research Blvd to W Rundberg Ln),0.41,later,106,43.78,0.24,7,no recorded street width,196,,,,
 4,SEG-0357,E Koenig Ln (Clayton Ln to E US Hwy 290),0.21,frontage,,,1.22,6,"no spare width, and no traffic count",746,,,,
 5,SEG-0667,S Congress Ave (The Cir to Nellie St),0.31,rail,,,1.8,6,"room for a road diet, but 25,600 vehicles/day is over the lane-removal cap",3214,,,,
 6,SEG-0218,E Oltorf St (S Pleasant Valley Rd to Huntwick Dr),0.2,funded,,,1.12,6,"room for a road diet, but 18,400 vehicles/day is over the lane-removal cap",1745,,,,
-7,SEG-0248,Menchaca Rd (Redd St to Gathright Cove),0.31,cost,,,1.77,6,"room for a road diet, but 27,000 vehicles/day is over the lane-removal cap",1357,70.8,7.0,40.0,381.0
+7,SEG-0248,Menchaca Rd (Redd St to Gathright Cove),0.31,cost,,,1.77,6,"room for a road diet, but 27,000 vehicles/day is over the lane-removal cap",1357,74.2,9.0,42.0,399.0
 8,SEG-0955,Burnet Rd (W Braker Ln to Kramer Ln),0.3,building,,,0.0,0,,,,,,
 9,SEG-0217,E Oltorf St (Burton Dr to Willow Creek Dr),0.37,funded,,,2.02,6,"no spare width, and 27,700 vehicles/day is over the lane-removal cap",2391,,,,
 10,SEG-0058,E Riverside Dr (S Congress Ave to Newning Ave),0.31,rail,,,1.73,6,"no spare width, and 31,600 vehicles/day is over the lane-removal cap",2135,,,,
@@ -13,11 +13,11 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 12,SEG-0392,N Lamar Blvd (Rutland Dr to W Longspur Blvd),0.33,cost,,,1.81,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",1095,38.4,17.0,21.0,194.0
 13,SEG-0388,N Lamar Blvd (W Powell Ln to Thurmond St),0.33,cost,,,1.81,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,398,26.6,8.0,15.0,134.0
 14,SEG-0249,Menchaca Rd (Gathright Cove to Prather Ln),0.29,cost,,,1.67,6,"room for a road diet, but 17,300 vehicles/day is over the lane-removal cap",1356,85.4,48.0,51.0,491.0
-15,SEG-0215,E Oltorf St (Schriber St to S I-35 Svrd Nb),0.33,second,69,23.48,1.84,6,"no spare width, and 26,500 vehicles/day is over the lane-removal cap",1621,,,,
+15,SEG-0215,E Oltorf St (Schriber St to S I-35 Svrd Nb),0.33,second,70,24.55,1.84,6,"no spare width, and 26,500 vehicles/day is over the lane-removal cap",1621,,,,
 16,SEG-0952,Burnet Rd (Longhorn Blvd to McNeil Rd),0.32,building,,,0.0,0,,,,,,
-17,SEG-0345,E Stassney Ln (Conestoga Trl to Jacaranda Dr),0.36,second,86,34.59,2.14,6,"no spare width, and no traffic count",2902,,,,
+17,SEG-0345,E Stassney Ln (Conestoga Trl to Jacaranda Dr),0.36,first,13,4.39,0.21,4,"4 to 2 through lanes, 16,700 vehicles/day",2902,,,,
 18,SEG-0071,E Riverside Dr (Uphill Ln to E Ben White Blvd),0.33,rail,,,1.97,6,"six car lanes, and 26,900 vehicles/day is over the lane-removal cap",1008,,,,
-18,SEG-0719,W Rundberg Ln (W Loop to Northgate Blvd),0.31,later,102,42.89,0.19,4,"4 to 2 through lanes, 5,600 vehicles/day",1315,,,,
+18,SEG-0719,W Rundberg Ln (W Loop to Northgate Blvd),0.31,later,101,40.96,0.19,4,"4 to 2 through lanes, 5,600 vehicles/day",1315,,,,
 20,SEG-0069,E Riverside Dr (Montopolis Dr to Frontier Valley Dr),0.35,rail,,,2.1,6,"six car lanes, and 26,900 vehicles/day is over the lane-removal cap",2411,,,,
 21,SEG-0051,W Anderson Ln (Guadalupe St to E Anderson Ln),0.46,frontage,,,2.76,6,"no spare width, and 17,900 vehicles/day is over the lane-removal cap",804,,,,
 22,SEG-0220,E Oltorf St (Sunridge Dr to Alvin Devane Blvd),0.37,funded,,,0.22,4,"4 to 2 through lanes plus a turn lane, 11,100 vehicles/day",1741,,,,
@@ -26,10 +26,10 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 24,SEG-0950,Burnet Rd (Polaris Ave to Research Blvd),0.35,funded,,,0.22,6,48 ft = 2x10 travel + 0x10 turn + 0x8 parking + 7 bike,2004,,,,
 26,SEG-0216,E Oltorf St (Segment 4),0.14,funded,,,0.82,6,"no spare width, and 31,305 vehicles/day is over the lane-removal cap",1884,,,,
 27,SEG-0070,E Riverside Dr (Frontier Valley Dr to Uphill Ln),0.34,rail,,,2.04,6,"six car lanes, and 26,900 vehicles/day is over the lane-removal cap",2577,,,,
-27,SEG-1009,Red River St (E Dean Keeton St to Keith Ln),0.39,first,35,13.41,0.23,4,"4 to 2 through lanes plus a turn lane, 9,800 vehicles/day",3223,,,,
+27,SEG-1009,Red River St (E Dean Keeton St to Keith Ln),0.39,first,35,13.63,0.23,4,"4 to 2 through lanes plus a turn lane, 9,800 vehicles/day",3223,,,,
 29,SEG-0845,W Slaughter Ln (S Congress Ave to S Interstate 35),0.21,funded,,,0.68,6,striped buffer already there,1045,,,,
-30,SEG-0089,Jollyville Rd (Morado Cir to Hamilton Ln),0.36,second,75,27.27,0.21,4,"4 to 2 through lanes plus a turn lane, 28,800 vehicles/day",3942,,,,
-30,SEG-0858,E William Cannon Dr (N Bluff Dr to S Interstate 35),0.36,cost,,,2.02,6,"six car lanes, and 35,700 vehicles/day is over the lane-removal cap",1058,140.4,55.0,70.0,650.0
+30,SEG-0089,Jollyville Rd (Morado Cir to Hamilton Ln),0.36,second,74,27.19,0.21,4,"4 to 2 through lanes plus a turn lane, 28,800 vehicles/day",3942,,,,
+30,SEG-0858,E William Cannon Dr (N Bluff Dr to S Interstate 35),0.36,cost,,,2.02,6,"six car lanes, and 35,700 vehicles/day is over the lane-removal cap",1058,153.6,57.0,76.0,711.0
 32,SEG-0044,W Anderson Ln (Spicewood Springs Rd to Shoal Creek Blvd),0.35,little,,,2.02,6,"room for a road diet, but 29,200 vehicles/day is over the lane-removal cap",1235,50.1,0.0,25.0,239.0
 33,SEG-0958,Burnet Rd (Gault Ln to N Mopac Service Rd),0.2,building,,,0.0,0,,,,,,
 33,SEG-0389,N Lamar Blvd (Thurmond St to Fairfield Dr),0.33,cost,,,1.73,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1164,13.4,9.0,8.0,67.0
@@ -37,44 +37,44 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 36,SEG-1026,Domain Dr (near W Braker Ln),0.12,little,,,0.07,7,no recorded street width,1488,0.0,0.0,0.0,0.0
 37,SEG-0393,N Lamar Blvd (Ken St to Masterson Pass),0.31,cost,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5442,7.1,3.0,4.0,38.0
 38,SEG-0379,N Lamar Blvd (W 47th St to W 51st St),0.36,rail,,,2.09,6,"no spare width, and 25,300 vehicles/day is over the lane-removal cap",1025,,,,
-39,SEG-0930,Oak Knoll Dr (Jollyville Rd to Research Park Loop),0.26,later,122,54.95,1.55,6,"no spare width, and no traffic count",1166,,,,
-40,SEG-0639,E 7th St (Congress Ave to Red River St),0.28,later,104,43.48,0.34,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 8,300 vehicles/day",645,,,,
+39,SEG-0930,Oak Knoll Dr (Jollyville Rd to Research Park Loop),0.26,later,121,53.02,1.55,6,"no spare width, and no traffic count",1166,,,,
+40,SEG-0639,E 7th St (Congress Ave to Red River St),0.28,later,103,41.56,0.34,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 8,300 vehicles/day",645,,,,
 41,SEG-0007,N Ranch Rd 620 (N FM 620 Rd Nb to N FM 620 Rd Sb),0.38,frontage,,,2.26,6,55 mph is too fast for in-street lanes,1690,,,,
 41,SEG-0672,Victory Dr (W Ben White Blvd to Prather Ln),0.34,funded,,,0.2,1,35 to 30 mph with its striped lanes,675,,,,
-43,SEG-1074,Banister Ln (Marcy St to W Ben White Blvd),0.12,later,128,57.85,0.07,4,"3 to 2 through lanes, no continuous turn lane, 8,500 vehicles/day",1874,,,,
-44,SEG-0928,Pond Springs Rd (San Felipe Blvd to Research Blvd),0.3,second,88,35.89,0.17,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1159,,,,
+43,SEG-1074,Banister Ln (Marcy St to W Ben White Blvd),0.12,later,127,55.92,0.07,4,"3 to 2 through lanes, no continuous turn lane, 8,500 vehicles/day",1874,,,,
+44,SEG-0928,Pond Springs Rd (San Felipe Blvd to Research Blvd),0.3,second,86,33.77,0.17,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1159,,,,
 44,SEG-0394,N Lamar Blvd (Neans Dr to W Grady Dr),0.3,cost,,,1.73,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5443,10.1,5.0,6.0,56.0
-46,SEG-0332,Anderson Mill Rd (near Pond Springs Rd),0.29,second,89,36.26,0.11,2,striped buffer already there,3318,,,,
-46,SEG-1031,Duval Rd (N Mopac Service Rd to Burnet Rd),0.32,first,28,10.57,0.79,6,"no spare width, and no traffic count",1508,,,,
+46,SEG-0332,Anderson Mill Rd (near Pond Springs Rd),0.29,second,87,34.14,0.11,2,striped buffer already there,3318,,,,
+46,SEG-1031,Duval Rd (N Mopac Service Rd to Burnet Rd),0.32,first,29,10.88,0.79,6,"no spare width, and no traffic count",1508,,,,
 48,SEG-0688,E Braker Ln (N Interstate 35 to Bluff Bend Dr),0.26,little,,,1.5,6,"no spare width, and 30,400 vehicles/day is over the lane-removal cap",3173,38.4,5.0,26.0,246.0
 49,SEG-0778,W Parmer Ln (N Mopac Service Rd to Tomanet Trl),0.32,cost,,,1.93,6,50 mph is too fast for in-street lanes,1093,0.0,0.0,0.0,0.0
 49,SEG-0059,E Riverside Dr (Newning Ave to Alta Vista Ave),0.31,rail,,,1.85,6,"no spare width, and 27,600 vehicles/day is over the lane-removal cap",340,,,,
 51,SEG-0996,Metric Blvd (Rutland Dr to Boyer Blvd),0.32,cost,,,1.83,6,"no spare width, and 17,031 vehicles/day is over the lane-removal cap",1316,186.3,99.0,102.0,970.0
 52,SEG-0733,E 38½ St (Harmon Ave to N Interstate 35),0.09,rail,,,0.47,6,"no spare width, and 8,800 vehicles/day is over the lane-removal cap",1636,,,,
-53,SEG-1124,Vargas Rd (E Riverside Dr to Cruz St),0.33,later,118,52.61,0.19,5,remove 1 of 2 parking lanes,3871,,,,
+53,SEG-1124,Vargas Rd (E Riverside Dr to Cruz St),0.33,later,117,50.68,0.19,5,remove 1 of 2 parking lanes,3871,,,,
 54,SEG-0100,S Lamar Blvd (W Ben White Wb To Lama Nb Ramp to Panther Trl),0.47,funded,,,2.84,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",291,,,,
 55,SEG-0155,Great Hills Trl (N Capital of Texas Hwy to Agate Cove),0.54,little,,,3.25,6,"no spare width, and no traffic count",189,38.3,25.0,12.0,118.0
 55,SEG-0356,E Koenig Ln (Airport Blvd to Clayton Ln),0.3,frontage,,,0.18,4,"3 to 2 through lanes, 8,400 vehicles/day",747,,,,
 57,SEG-0870,Lakeline Blvd (near Lyndhurst St),0.28,little,,,1.65,6,"room for a road diet, but 9,600 vehicles/day is over the lane-removal cap",3922,0.0,0.0,0.0,0.0
 58,SEG-0319,E Anderson Ln (near Cameron Rd),0.33,frontage,,,1.86,6,55 mph is too fast for in-street lanes,1311,,,,
 59,SEG-0956,Burnet Rd (Kramer Ln to Esperanza Crossing),0.35,building,,,0.0,0,,,,,,
-60,SEG-0929,Oak Knoll Dr (Fireoak Dr to Jollyville Rd),0.35,later,122,54.95,0.21,5,remove 1 of 2 parking lanes,2258,,,,
+60,SEG-0929,Oak Knoll Dr (Fireoak Dr to Jollyville Rd),0.35,later,121,53.02,0.21,5,remove 1 of 2 parking lanes,2258,,,,
 60,SEG-0949,Burnet Rd (Doris Dr to Rockwood Ln),0.3,building,,,0.0,0,,,,,,
-62,SEG-0493,Masterson Pass (N Lamar Blvd to Georgian Dr),0.33,later,111,46.79,0.2,7,no recorded street width,456,,,,
+62,SEG-0493,Masterson Pass (N Lamar Blvd to Georgian Dr),0.33,later,113,49.9,0.2,7,no recorded street width,456,,,,
 63,SEG-0366,Morado Cir (Jollyville Rd to Misting Falls Trl),0.68,cost,,,4.11,6,"no spare width, and no traffic count",368,221.0,0.0,54.0,542.0
-64,SEG-0143,Montopolis Dr (Old Burleson Rd to Daffodil Dr),0.32,cost,,,1.89,6,"no spare width, and 25,400 vehicles/day is over the lane-removal cap",3787,146.7,39.0,78.0,764.0
-64,SEG-0876,Lakeline Mall Dr (near N Lake Creek Pkwy),0.31,later,130,59.0,0.18,1,35 to 30 mph with its striped lanes,3537,,,,
-64,SEG-1047,Arboretum Blvd (near Great Hills Trl),0.44,later,103,43.15,0.26,5,remove 2 of 2 parking lanes,1665,,,,
-64,SEG-0463,W Braker Ln (N Mopac Service Rd to Acequia Pass),0.35,later,112,50.73,2.06,6,"six car lanes, and 43,300 vehicles/day is over the lane-removal cap",425,,,,
+64,SEG-0143,Montopolis Dr (Old Burleson Rd to Daffodil Dr),0.32,cost,,,1.89,6,"no spare width, and 25,400 vehicles/day is over the lane-removal cap",3787,186.0,63.0,98.0,969.0
+64,SEG-0876,Lakeline Mall Dr (near N Lake Creek Pkwy),0.31,later,129,57.08,0.18,1,35 to 30 mph with its striped lanes,3537,,,,
+64,SEG-1047,Arboretum Blvd (near Great Hills Trl),0.44,later,102,41.22,0.26,5,remove 2 of 2 parking lanes,1665,,,,
+64,SEG-0463,W Braker Ln (N Mopac Service Rd to Acequia Pass),0.35,later,110,48.61,2.06,6,"six car lanes, and 43,300 vehicles/day is over the lane-removal cap",425,,,,
 64,SEG-0104,S Lamar Blvd (near Collier St),0.3,funded,,,1.62,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",3006,,,,
-69,SEG-0942,Balcones Woods Dr (Balcones Woods Cir to Santa Cruz Dr),0.13,second,45,15.32,0.08,3,42 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,1205,,,,
-70,SEG-0746,Elm Creek Dr (Blue Meadow Dr to E William Cannon Dr),0.41,later,110,46.59,0.24,7,no recorded street width,4793,,,,
+69,SEG-0942,Balcones Woods Dr (Balcones Woods Cir to Santa Cruz Dr),0.13,second,52,18.13,0.08,3,42 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,1205,,,,
+70,SEG-0746,Elm Creek Dr (Blue Meadow Dr to E William Cannon Dr),0.41,later,109,44.66,0.24,7,no recorded street width,4793,,,,
 71,SEG-0156,Great Hills Trl (near Rain Creek Pkwy),0.32,cost,,,1.89,6,"no spare width, and no traffic count",1155,109.2,7.0,58.0,569.0
-71,SEG-1043,W 24th St (Windsor Rd to Longview St),0.28,first,31,11.33,0.16,4,"4 to 2 through lanes, no continuous turn lane, 14,000 vehicles/day",1654,,,,
-73,SEG-0720,W Rundberg Ln (Singing Quail Dr to Hunters Trace),0.31,later,102,42.89,0.18,4,"4 to 2 through lanes, 9,000 vehicles/day",3899,,,,
+71,SEG-1043,W 24th St (Windsor Rd to Longview St),0.28,first,30,11.37,0.16,4,"4 to 2 through lanes, no continuous turn lane, 14,000 vehicles/day",1654,,,,
+73,SEG-0720,W Rundberg Ln (Singing Quail Dr to Hunters Trace),0.31,later,101,40.96,0.18,4,"4 to 2 through lanes, 9,000 vehicles/day",3899,,,,
 74,SEG-0793,Pecan Park Blvd (N FM 620 Rd Nb to Hope Ln),0.41,little,,,2.46,6,"no spare width, and no traffic count",4343,0.0,0.0,0.0,0.0
 75,SEG-0006,N Ranch Rd 620 (Broadmeade Ave to N FM 620 Rd Nb),0.66,frontage,,,3.97,6,55 mph is too fast for in-street lanes,1689,,,,
-75,SEG-0088,Jollyville Rd (Arboretum Blvd to Morado Cir),0.45,second,75,27.27,0.27,4,"4 to 2 through lanes plus a turn lane, 26,300 vehicles/day",277,,,,
+75,SEG-0088,Jollyville Rd (Arboretum Blvd to Morado Cir),0.45,second,74,27.19,0.27,4,"4 to 2 through lanes plus a turn lane, 26,300 vehicles/day",277,,,,
 77,SEG-0829,N Capital of Texas Hwy (near N Mopac Service Rd),0.3,little,,,1.66,6,"no spare width, and 27,523 vehicles/day is over the lane-removal cap",1485,0.0,0.0,0.0,0.0
 77,SEG-0066,E Riverside Dr (Kirksey Dr to Faro Dr),0.29,rail,,,1.77,6,"no spare width, and 33,201 vehicles/day is over the lane-removal cap",2417,,,,
 77,SEG-0554,W 6th St (N Lamar Blvd to Rio Grande St),0.32,first,7,2.62,0.38,4,"4 to 3 through lanes, and 1 of 2 parking lanes, 16,700 vehicles/day",1349,,,,
@@ -82,25 +82,25 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 80,SEG-0406,N Lamar Blvd (S Lamar Blvd to W 5th St),0.35,noplan,,,2.06,6,"no spare width, and 35,300 vehicles/day is over the lane-removal cap",1416,,,,
 82,SEG-0145,Montopolis Dr (near E Oltorf St),0.35,cost,,,2.13,6,"no spare width, and 19,500 vehicles/day is over the lane-removal cap",164,10.4,0.0,5.0,49.0
 82,SEG-0962,Burnet Rd (Houston St to Allandale Rd),0.41,cost,,,2.39,6,"no spare width, and 31,000 vehicles/day is over the lane-removal cap",3939,233.0,159.0,97.0,947.0
-84,SEG-1052,Staked Plains Dr (Lakeline Blvd to Abervil Trl),0.37,later,126,57.61,0.22,4,"4 to 2 through lanes, 4,500 vehicles/day",5187,,,,
-84,SEG-1010,Red River St (Duncan Ln to E 38th St),0.31,first,35,13.41,0.18,4,"4 to 2 through lanes plus a turn lane, 10,500 vehicles/day",1707,,,,
-86,SEG-0941,Balcones Woods Dr (Floral Park Dr to Balcones Woods Cir),0.31,second,45,15.32,0.18,4,"4 to 2 through lanes plus a turn lane, 5,300 vehicles/day",1206,,,,
+84,SEG-1052,Staked Plains Dr (Lakeline Blvd to Abervil Trl),0.37,later,125,55.68,0.22,4,"4 to 2 through lanes, 4,500 vehicles/day",5187,,,,
+84,SEG-1010,Red River St (Duncan Ln to E 38th St),0.31,first,35,13.63,0.18,4,"4 to 2 through lanes plus a turn lane, 10,500 vehicles/day",1707,,,,
+86,SEG-0941,Balcones Woods Dr (Floral Park Dr to Balcones Woods Cir),0.31,second,52,18.13,0.18,4,"4 to 2 through lanes plus a turn lane, 5,300 vehicles/day",1206,,,,
 87,SEG-0656,S Congress Ave (near W Slaughter Ln),0.35,cost,,,2.04,6,"no spare width, and 26,833 vehicles/day is over the lane-removal cap",659,0.0,0.0,0.0,0.0
-88,SEG-1044,W 24th St (Longview St to Pearl St),0.33,first,31,11.33,0.2,4,"4 to 2 through lanes, no continuous turn lane, 11,500 vehicles/day",1653,,,,
-88,SEG-1011,Red River St (E 38th St to E 41st St),0.34,first,35,13.41,0.2,4,"4 to 2 through lanes, no continuous turn lane, 11,300 vehicles/day",3555,,,,
+88,SEG-1044,W 24th St (Longview St to Pearl St),0.33,first,30,11.37,0.2,4,"4 to 2 through lanes, no continuous turn lane, 11,500 vehicles/day",1653,,,,
+88,SEG-1011,Red River St (E 38th St to E 41st St),0.34,first,35,13.63,0.2,4,"4 to 2 through lanes, no continuous turn lane, 11,300 vehicles/day",3555,,,,
 90,SEG-0354,W Howard Ln (Metric Blvd to N Interstate 35),0.23,cost,,,1.37,6,"no spare width, and 33,048 vehicles/day is over the lane-removal cap",538,224.5,34.0,164.0,1626.0
-91,SEG-0238,Stonelake Blvd (Research Blvd to N Capital of Texas Hwy),0.51,later,113,51.41,0.3,7,no recorded street width,257,,,,
+91,SEG-0238,Stonelake Blvd (Research Blvd to N Capital of Texas Hwy),0.51,later,111,49.28,0.3,7,no recorded street width,257,,,,
 92,SEG-0776,W Parmer Ln (Amherst Dr to Tamarack Trl),0.37,cost,,,2.19,6,55 mph is too fast for in-street lanes,3272,68.1,19.0,31.0,307.0
 93,SEG-0339,Anderson Square (W Anderson Ln to Research Blvd),0.31,noplan,,,0.17,1,35 to 30 mph in mixed traffic,334,,,,
 94,SEG-1064,Northland Dr (Louise Ln to Allandale Rd),0.36,cost,,,2.1,6,60 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,1971,30.6,44.0,15.0,142.0
-94,SEG-0737,Rutherford Ln (Brettonwoods Ln to Connor Ln),0.32,second,55,18.88,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1701,,,,
+94,SEG-0737,Rutherford Ln (Brettonwoods Ln to Connor Ln),0.32,second,53,18.99,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1701,,,,
 94,SEG-0750,Middle Fiskville Rd (Victor St to E Braker Ln),0.27,little,,,0.07,7,no recorded street width,773,13.2,6.0,188.0,81.0
 97,SEG-0881,N Lake Creek Pkwy (near N Ranch Rd 620),0.36,little,,,2.15,6,"no spare width, and no traffic count",1434,0.0,0.0,0.0,0.0
-98,SEG-0306,Nuckols Crossing Rd (E Stassney Ln to Spring Meadow Rd),0.33,cost,,,1.96,6,30 ft is too narrow for 14 ft of bike space,4794,320.3,105.0,163.0,1618.0
+98,SEG-0306,Nuckols Crossing Rd (E Stassney Ln to Spring Meadow Rd),0.33,cost,,,1.96,6,30 ft is too narrow for 14 ft of bike space,4794,321.0,105.0,164.0,1621.0
 99,SEG-0391,N Lamar Blvd (Cooper Dr to W Rundberg Ln),0.33,cost,,,1.91,6,"no spare width, and 28,200 vehicles/day is over the lane-removal cap",1313,29.3,14.0,15.0,148.0
 99,SEG-0893,Guadalupe St (W 28th St to W 30th St),0.36,rail,,,2.04,6,"no spare width, and 26,700 vehicles/day is over the lane-removal cap",1648,,,,
 101,SEG-0106,S Lamar Blvd (Juliet St to Butler Rd),0.37,funded,,,2.17,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",533,,,,
-102,SEG-0804,Hymeadow Dr (near Mellow Meadow Dr),0.35,later,116,52.16,0.21,7,no recorded street width,893,,,,
+102,SEG-0804,Hymeadow Dr (near Mellow Meadow Dr),0.35,later,114,50.15,0.21,7,no recorded street width,893,,,,
 102,SEG-1084,Burleson Rd (E Ben White Blvd to Chapman Ln),0.39,funded,,,0.23,3,62 ft = 2x10 travel + 2x10 turn + 0x8 parking + 14 bike,3077,,,,
 104,SEG-0024,N FM 620 Rd (Deerbrook Trl to N Ranch Rd 620),0.3,little,,,1.77,6,50 mph is too fast for in-street lanes,860,0.0,0.0,0.0,0.0
 104,SEG-0474,W Braker Ln (Jollyville Rd to Research Blvd),0.32,little,,,1.89,6,"room for a road diet, but 27,000 vehicles/day is over the lane-removal cap",426,0.0,0.0,0.0,0.0
@@ -109,63 +109,63 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 106,SEG-0250,Menchaca Rd (Valley View Rd to Edgeware Dr),0.31,cost,,,1.71,6,"room for a road diet, but 16,600 vehicles/day is over the lane-removal cap",1355,0.0,0.0,0.0,0.0
 109,SEG-0005,N Ranch Rd 620 (near Lyndhurst St),0.67,frontage,,,4.0,6,55 mph is too fast for in-street lanes,1826,,,,
 110,SEG-0287,Riata Vista Cir (Riata Park Ct to Diehl Trl),0.78,little,,,4.64,6,"no spare width, and no traffic count",290,105.6,89.0,23.0,226.0
-110,SEG-1045,W 24th St (Rio Grande St to Guadalupe St),0.23,first,31,11.33,0.13,4,"4 to 2 through lanes, no continuous turn lane, 4,200 vehicles/day",1652,,,,
+110,SEG-1045,W 24th St (Rio Grande St to Guadalupe St),0.23,first,30,11.37,0.13,4,"4 to 2 through lanes, no continuous turn lane, 4,200 vehicles/day",1652,,,,
 112,SEG-0897,Northcrest Blvd (E Anderson Ln to W Anderson Ln),0.13,funded,,,0.07,3,38 ft = 2x10 travel + 0x10 turn + 0x8 parking + 11 bike,1149,,,,
 113,SEG-0475,W Braker Ln (near Seton Center Pkwy),0.21,little,,,1.19,6,"six car lanes, and 30,800 vehicles/day is over the lane-removal cap",3198,0.0,0.0,0.0,0.0
 113,SEG-0146,Montopolis Dr (Grove Blvd to Carson Ridge),0.24,cost,,,1.37,6,"no spare width, and no traffic count",1717,3.8,0.0,3.0,27.0
-113,SEG-0464,W Braker Ln (Acequia Pass to Burnet Rd),0.32,later,112,50.73,1.89,6,"six car lanes, and 34,900 vehicles/day is over the lane-removal cap",1489,,,,
+113,SEG-0464,W Braker Ln (Acequia Pass to Burnet Rd),0.32,later,110,48.61,1.89,6,"six car lanes, and 34,900 vehicles/day is over the lane-removal cap",1489,,,,
 116,SEG-0784,W Parmer Ln (near N Ranch Rd 620),0.37,little,,,2.15,6,60 mph is too fast for in-street lanes,3306,0.0,0.0,0.0,0.0
 116,SEG-0091,Jollyville Rd (near Thunder Creek Rd),0.36,little,,,2.11,6,"no spare width, and no traffic count",4333,0.0,0.0,0.0,0.0
-116,SEG-0998,Metric Blvd (Segment 1),0.21,second,50,17.59,1.23,6,"no spare width, and 24,200 vehicles/day is over the lane-removal cap",3301,,,,
-119,SEG-0159,Quicksilver Blvd (Bluff Springs Rd to Jenibeth Ln),0.27,first,39,13.99,0.16,5,remove 2 of 2 parking lanes,192,,,,
-120,SEG-0053,W 5th St (Baylor St to W Ave),0.28,second,44,15.06,0.31,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 15,600 vehicles/day",1348,,,,
+116,SEG-0998,Metric Blvd (Segment 1),0.21,second,49,17.55,1.23,6,"no spare width, and 24,200 vehicles/day is over the lane-removal cap",3301,,,,
+119,SEG-0159,Quicksilver Blvd (Bluff Springs Rd to Jenibeth Ln),0.27,first,40,14.25,0.16,5,remove 2 of 2 parking lanes,192,,,,
+120,SEG-0053,W 5th St (Baylor St to W Ave),0.28,second,44,15.28,0.31,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 15,600 vehicles/day",1348,,,,
 121,SEG-0371,Farm to Market Rd 1825 (N Interstate 35 to Wells Branch Pkwy),0.31,little,,,1.53,6,24 ft = 1x11 travel + 0x10 turn + 0x8 parking + 7 bike,387,0.0,0.0,0.0,0.0
 122,SEG-0599,Brodie Ln (near Silk Oak Dr),0.35,little,,,2.06,6,"no spare width, and 20,000 vehicles/day is over the lane-removal cap",620,0.0,0.0,0.0,0.0
-123,SEG-0260,W Gate Blvd (W William Cannon Dr to Cornish Cir),0.4,second,70,24.34,0.24,4,"4 to 2 through lanes, 13,900 vehicles/day",3073,,,,
+123,SEG-0260,W Gate Blvd (W William Cannon Dr to Cornish Cir),0.4,second,67,22.32,0.24,4,"4 to 2 through lanes, 13,900 vehicles/day",3073,,,,
 123,SEG-0222,E Oltorf St (near Montopolis Dr),0.27,funded,,,0.16,4,"4 to 2 through lanes plus a turn lane, 8,900 vehicles/day",1743,,,,
 125,SEG-0828,N Capital of Texas Hwy (Research Blvd to Stonelake Blvd),0.35,little,,,2.1,6,"no spare width, and 27,523 vehicles/day is over the lane-removal cap",1417,0.1,0.0,0.0,0.0
 126,SEG-1049,Far W Blvd (near N Mopac Service Rd),0.2,first,2,0.4,0.12,4,"the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day",1686,,,,
 126,SEG-0221,E Oltorf St (near Alvin Devane Blvd),0.31,funded,,,0.18,4,"4 to 2 through lanes plus a turn lane, 7,700 vehicles/day",1742,,,,
-128,SEG-0337,Cooper Ln (Buckingham Pl to Armadillo Rd),0.17,first,29,10.67,0.09,7,no recorded street width,331,,,,
+128,SEG-0337,Cooper Ln (Buckingham Pl to Armadillo Rd),0.17,first,28,10.09,0.09,7,no recorded street width,331,,,,
 128,SEG-0948,Burnet Rd (Teakwood Dr to Doris Dr),0.32,building,,,0.0,0,,,,,,
 130,SEG-0802,Lake Creek Pkwy (near N Ranch Rd 620),0.49,little,,,2.92,6,"no spare width, and no traffic count",3020,0.0,0.0,0.0,0.0
 131,SEG-0004,N Ranch Rd 620 (Lake Creek Pkwy to N Lake Creek Pkwy),0.45,frontage,,,2.73,6,55 mph is too fast for in-street lanes,1825,,,,
-131,SEG-1163,Freidrich Ln (near Teri Rd),0.34,first,18,5.41,0.2,4,"remove the center turn lane, 5,200 vehicles/day",3582,,,,
-133,SEG-0307,Nuckols Crossing Rd (Spring Meadow Rd to Viewpoint Dr),0.28,cost,,,1.62,6,24 ft is too narrow for 14 ft of bike space,317,245.3,77.0,151.0,1460.0
+131,SEG-1163,Freidrich Ln (near Teri Rd),0.34,first,22,6.11,0.2,4,"remove the center turn lane, 5,200 vehicles/day",3582,,,,
+133,SEG-0307,Nuckols Crossing Rd (Spring Meadow Rd to Viewpoint Dr),0.28,cost,,,1.62,6,24 ft is too narrow for 14 ft of bike space,317,245.5,77.0,152.0,1461.0
 133,SEG-0749,Middle Fiskville Rd (N Interstate 35 to E Grady Dr),0.28,little,,,0.67,7,no recorded street width,4812,11.5,4.0,17.0,69.0
 133,SEG-0131,E Cesar Chavez St (Red River St to San Marcos St),0.31,rail,,,1.63,6,"no spare width, and 24,602 vehicles/day is over the lane-removal cap",1616,,,,
 136,SEG-0954,Burnet Rd (Bright Verde Way to W Braker Ln),0.3,building,,,0.0,0,,,,,,
 137,SEG-0219,E Oltorf St (Huntwick Dr to Sunridge Dr),0.33,funded,,,0.2,4,"4 to 2 through lanes plus a turn lane, 11,100 vehicles/day",1740,,,,
 137,SEG-1058,W 38th St (Tonkawa Trl to N Lamar Blvd),0.33,little,,,1.94,6,"no spare width, and 33,800 vehicles/day is over the lane-removal cap",2399,59.4,31.0,31.0,300.0
-139,SEG-0288,Riata Vista Cir (Diehl Trl to W Parmer Ln),0.25,first,36,13.56,0.15,4,"4 to 2 through lanes plus a turn lane, 6,600 vehicles/day",3490,,,,
+139,SEG-0288,Riata Vista Cir (Diehl Trl to W Parmer Ln),0.25,first,36,13.77,0.15,4,"4 to 2 through lanes plus a turn lane, 6,600 vehicles/day",3490,,,,
 139,SEG-0953,Burnet Rd (Rutland Dr to Mc Hale Ct),0.31,building,,,0.0,0,,,,,,
-141,SEG-0797,Ridgeline Blvd (near Rockstop Blvd),0.39,later,131,59.23,0.23,7,no recorded street width,874,,,,
-141,SEG-0333,Anderson Mill Rd (Red Sparrow St to Twisted Briar Ln),0.32,second,89,36.26,0.13,2,striped buffer already there,3319,,,,
+141,SEG-0797,Ridgeline Blvd (near Rockstop Blvd),0.39,later,130,57.31,0.23,7,no recorded street width,874,,,,
+141,SEG-0333,Anderson Mill Rd (Red Sparrow St to Twisted Briar Ln),0.32,second,87,34.14,0.13,2,striped buffer already there,3319,,,,
 141,SEG-0190,S 1st St (near Copeland St),0.37,first,5,1.26,0.22,4,"4 to 2 through lanes plus a turn lane, 23,300 vehicles/day",4366,,,,
 141,SEG-1006,E 8th St (Congress Ave to N Interstate 35),0.35,noplan,,,2.12,7,no recorded street width,1345,,,,
 145,SEG-1150,Dessau Rd (Bradbury Ln to Dessau Ridge Ln),0.4,cost,,,2.39,6,50 mph is too fast for in-street lanes,3120,41.5,4.0,17.0,173.0
-145,SEG-1201,Stonleigh Pl (Quicksilver Blvd to Blue Meadow Dr),0.32,later,99,42.25,0.19,7,no recorded street width,4720,,,,
-147,SEG-0863,E William Cannon Dr (Meadow Lake Blvd to S Pleasant Valley Rd),0.27,cost,,,1.29,6,"six car lanes, and 26,600 vehicles/day is over the lane-removal cap",3244,152.3,50.0,118.0,940.0
-148,SEG-0196,Meadow Lake Blvd (Blue Meadow Dr to E William Cannon Dr),0.37,later,100,42.47,0.22,5,remove 1 of 2 parking lanes,224,,,,
+145,SEG-1201,Stonleigh Pl (Quicksilver Blvd to Blue Meadow Dr),0.32,later,98,40.32,0.19,7,no recorded street width,4720,,,,
+147,SEG-0863,E William Cannon Dr (Meadow Lake Blvd to S Pleasant Valley Rd),0.27,cost,,,1.29,6,"six car lanes, and 26,600 vehicles/day is over the lane-removal cap",3244,159.5,52.0,124.0,985.0
+148,SEG-0196,Meadow Lake Blvd (Blue Meadow Dr to E William Cannon Dr),0.37,later,99,40.54,0.22,5,remove 1 of 2 parking lanes,224,,,,
 148,SEG-1133,Bee Caves Rd (Dellana Ln to S Mopac Service Rd),0.28,little,,,1.62,6,shoulder about 10 ft wide beside 11 ft lanes,2747,0.0,0.0,0.0,0.0
 150,SEG-0529,Redbud Trl (near Lake Austin Blvd),0.31,little,,,1.8,6,28 ft is too narrow for 14 ft of bike space,507,0.0,0.0,0.0,0.0
-151,SEG-0927,Pond Springs Rd (near Hunters Chase Dr),0.33,second,88,35.89,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1160,,,,
+151,SEG-0927,Pond Springs Rd (near Hunters Chase Dr),0.33,second,86,33.77,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1160,,,,
 151,SEG-0411,Monterey Oaks Blvd (near S Mopac Service Rd),0.39,little,,,0.23,7,no recorded street width,400,0.0,0.0,0.0,0.0
-153,SEG-0090,Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln),0.38,second,75,27.27,0.21,4,"4 to 2 through lanes plus a turn lane, 28,300 vehicles/day",2398,,,,
+153,SEG-0090,Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln),0.38,second,74,27.19,0.21,4,"4 to 2 through lanes plus a turn lane, 28,300 vehicles/day",2398,,,,
 153,SEG-0102,S Lamar Blvd (Bluebonnet Ln to Oxford Ave),0.37,funded,,,1.93,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",3257,,,,
 153,SEG-0378,N Lamar Blvd (W 45th St to W 46th St),0.31,cost,,,1.75,6,"no spare width, and 26,400 vehicles/day is over the lane-removal cap",1575,76.1,39.0,43.0,409.0
 156,SEG-0868,Lakeline Blvd (Research Blvd to N 183A Hwy Svrd Nb),0.41,little,,,2.45,6,"six car lanes, and 26,900 vehicles/day is over the lane-removal cap",1110,0.0,0.0,0.0,0.0
 156,SEG-0407,N Lamar Blvd (W 6th St to W 9th St),0.31,noplan,,,1.54,6,"no spare width, and 46,900 vehicles/day is over the lane-removal cap",1914,,,,
 156,SEG-0377,N Lamar Blvd (W 41st St to W 44th St),0.33,cost,,,1.95,6,"no spare width, and 34,200 vehicles/day is over the lane-removal cap",1576,0.0,0.0,0.0,0.0
 159,SEG-0229,Johnny Morris Rd (Craybrough Cir to Ellington Cir),0.31,cost,,,1.87,6,28 ft is too narrow for 14 ft of bike space,253,105.6,20.0,56.0,568.0
-159,SEG-0158,Great Hills Trl (near Stonelake Blvd),0.37,later,114,51.82,0.22,4,"4 to 2 through lanes, 7,700 vehicles/day",1483,,,,
-161,SEG-0708,W William Cannon Dr (Stage Coach Trl to Deatonhill Dr),0.43,cost,,,2.54,6,"no spare width, and 30,300 vehicles/day is over the lane-removal cap",4701,11.6,0.0,5.0,45.0
+159,SEG-0158,Great Hills Trl (near Stonelake Blvd),0.37,later,112,49.7,0.22,4,"4 to 2 through lanes, 7,700 vehicles/day",1483,,,,
+161,SEG-0708,W William Cannon Dr (Stage Coach Trl to Deatonhill Dr),0.43,cost,,,2.54,6,"no spare width, and 30,300 vehicles/day is over the lane-removal cap",4701,15.5,0.0,6.0,60.0
 161,SEG-0009,N Ranch Rd 620 (W Parmer Ln to Pearson Market Cir),0.2,frontage,,,1.15,6,55 mph is too fast for in-street lanes,3309,,,,
-161,SEG-0157,Great Hills Trl (Arboretum Blvd to Research Blvd),0.33,later,114,51.82,0.2,4,"4 to 2 through lanes, 14,500 vehicles/day",1484,,,,
+161,SEG-0157,Great Hills Trl (Arboretum Blvd to Research Blvd),0.33,later,112,49.7,0.2,4,"4 to 2 through lanes, 14,500 vehicles/day",1484,,,,
 161,SEG-0395,N Lamar Blvd (Provines Dr to Kramer Ln),0.3,cost,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5368,14.1,6.0,8.0,78.0
 161,SEG-0189,S 1st St (W Monroe St to W Gibson St),0.28,first,5,1.26,0.16,4,"4 to 2 through lanes plus a turn lane, 23,200 vehicles/day",4367,,,,
-166,SEG-0805,Hymeadow Dr (Research Blvd to Meadowheath Dr),0.09,later,116,52.16,0.05,7,no recorded street width,894,,,,
-166,SEG-0374,Hobby Horse Ct (Gault Ln to Gracy Farms Ln),0.14,later,133,59.64,0.08,1,35 to 30 mph in mixed traffic,388,,,,
+166,SEG-0805,Hymeadow Dr (Research Blvd to Meadowheath Dr),0.09,later,114,50.15,0.05,7,no recorded street width,894,,,,
+166,SEG-0374,Hobby Horse Ct (Gault Ln to Gracy Farms Ln),0.14,later,132,57.72,0.08,1,35 to 30 mph in mixed traffic,388,,,,
 168,SEG-0212,Center Ridge Dr (Center Line Rd to McCallen Pass),0.27,little,,,1.49,6,"no spare width, and no traffic count",235,0.0,0.0,0.0,0.0
 169,SEG-0696,W William Cannon Dr (Southwest Pkwy to Rialto Blvd),0.57,little,,,0.34,7,no recorded street width,1897,0.0,0.0,0.0,0.0
 169,SEG-1192,E Saint Elmo Rd (Segment 2),0.14,cost,,,0.84,6,25 ft is too narrow for 14 ft of bike space,4152,97.1,38.0,116.0,1156.0
@@ -175,25 +175,25 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 174,SEG-0605,Brodie Ln (Convict Hill Rd to W William Cannon Dr),0.3,little,,,1.78,6,"no spare width, and 29,000 vehicles/day is over the lane-removal cap",1145,0.2,1.0,0.0,1.0
 174,SEG-0105,S Lamar Blvd (Lamar Square Dr to Juliet St),0.31,funded,,,1.79,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",1894,,,,
 174,SEG-0130,E Cesar Chavez St (Congress Ave to Trinity St),0.32,cost,,,1.89,6,"no spare width, and 25,046 vehicles/day is over the lane-removal cap",160,70.7,41.0,37.0,368.0
-177,SEG-0981,Cross Park Dr (Future Dr to Cameron Rd),0.4,second,83,31.54,0.23,7,no recorded street width,3932,,,,
+177,SEG-0981,Cross Park Dr (Future Dr to Cameron Rd),0.4,second,83,31.75,0.23,7,no recorded street width,3932,,,,
 178,SEG-0025,N FM 620 Rd (near N Ranch Rd 620),0.18,little,,,1.05,6,50 mph is too fast for in-street lanes,11,0.0,0.0,0.0,0.0
-178,SEG-1030,Duval Rd (near Amherst Dr),0.38,second,80,30.91,2.28,6,"no spare width, and 19,100 vehicles/day is over the lane-removal cap",2096,,,,
+178,SEG-1030,Duval Rd (near Amherst Dr),0.38,second,80,30.64,2.28,6,"no spare width, and 19,100 vehicles/day is over the lane-removal cap",2096,,,,
 180,SEG-1148,Dessau Rd (near E Parmer Ln),0.3,cost,,,1.74,6,50 mph is too fast for in-street lanes,3089,101.5,42.0,58.0,564.0
 180,SEG-0706,W William Cannon Dr (near Brodie Ln),0.35,cost,,,2.07,6,"no spare width, and 34,500 vehicles/day is over the lane-removal cap",2897,0.0,0.0,0.0,0.0
-180,SEG-0923,Pond Springs Rd (Research Blvd to Eddystone St),0.34,second,88,35.89,0.2,1,35 to 30 mph with its striped lanes,3927,,,,
-183,SEG-1100,Wells Branch Pkwy (Drusilla's Dr to Strathaven Pass),0.36,later,119,52.89,0.14,2,striped lane about 10 ft wide beside 11 ft lanes,3099,,,,
+180,SEG-0923,Pond Springs Rd (Research Blvd to Eddystone St),0.34,second,86,33.77,0.2,1,35 to 30 mph with its striped lanes,3927,,,,
+183,SEG-1100,Wells Branch Pkwy (Drusilla's Dr to Strathaven Pass),0.36,later,118,50.96,0.14,2,striped lane about 10 ft wide beside 11 ft lanes,3099,,,,
 184,SEG-0360,Vega Ave (near Southwest Pkwy),0.17,little,,,0.1,1,40 to 30 mph in mixed traffic,1002,0.0,0.0,0.0,0.0
 184,SEG-0485,Southwest Pkwy (Tecoma Cir to Foster Ranch Rd),0.24,little,,,1.39,6,50 mph is too fast for in-street lanes,3356,0.0,0.0,0.0,0.0
 184,SEG-0800,Lake Creek Pkwy (Mellow Meadow Dr to Research Blvd),0.28,little,,,1.65,6,"no spare width, and no traffic count",1137,7.5,3.0,5.0,45.0
 184,SEG-0195,S Industrial Dr (Business Center Dr to E Ben White Blvd),0.2,noplan,,,0.12,1,40 to 30 mph in mixed traffic,222,,,,
 188,SEG-0777,W Parmer Ln (N Mopac Expy Svrd Sb to N Mopac Service Rd),0.38,cost,,,2.25,6,50 mph is too fast for in-street lanes,821,0.0,0.0,0.0,0.0
-188,SEG-0094,Jollyville Rd (Pavilion Blvd to Doubloon Cove),0.38,later,106,45.46,0.23,4,"4 to 2 through lanes plus a turn lane, 15,300 vehicles/day",4332,,,,
+188,SEG-0094,Jollyville Rd (Pavilion Blvd to Doubloon Cove),0.38,later,105,43.54,0.23,4,"4 to 2 through lanes plus a turn lane, 15,300 vehicles/day",4332,,,,
 188,SEG-0462,W Braker Ln (W Balcones Center Dr to N Mopac Service Rd),0.37,little,,,2.19,6,"six car lanes, and 25,800 vehicles/day is over the lane-removal cap",424,10.5,1.0,5.0,47.0
 188,SEG-1071,Mearns Meadow Blvd (Robinwood Cir to Boyer Blvd),0.26,funded,,,0.16,5,remove 1 of 2 parking lanes,3898,,,,
 192,SEG-0594,Brodie Ln (Treadsoft Cove to Indian Point Dr),0.34,little,,,2.01,6,"no spare width, and 22,900 vehicles/day is over the lane-removal cap",1424,12.6,0.0,6.0,62.0
 192,SEG-1191,E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd),0.33,funded,,,0.19,2,posts or curb on the buffered lanes of a 50 ft street,4151,,,,
 192,SEG-0951,Burnet Rd (Research Blvd to Helen Milton Smith Way),0.31,building,,,0.0,0,,,,,,
-195,SEG-0259,W Gate Blvd (Edenwood Dr to W William Cannon Dr),0.32,second,70,24.34,0.19,4,"4 to 2 through lanes, 12,600 vehicles/day",3071,,,,
+195,SEG-0259,W Gate Blvd (Edenwood Dr to W William Cannon Dr),0.32,second,67,22.32,0.19,4,"4 to 2 through lanes, 12,600 vehicles/day",3071,,,,
 196,SEG-0359,Vega Ave (near Eiger Rd),0.39,little,,,0.24,1,40 to 30 mph in mixed traffic,1001,0.0,0.0,0.0,0.0
 196,SEG-0147,Montopolis Dr (near E Riverside Dr),0.33,funded,,,0.19,4,"4 to 2 through lanes plus a turn lane, 13,800 vehicles/day",2412,,,,
 196,SEG-0643,E 7th St (Chicon St to Prospect Ave),0.31,little,,,1.73,6,"no spare width, and 23,000 vehicles/day is over the lane-removal cap",1799,0.0,0.0,0.0,0.0
@@ -209,15 +209,15 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 207,SEG-0670,Cripple Creek Dr (Sun Hill Dr to Ray Ave),0.2,noplan,,,1.23,7,no recorded street width,660,,,,
 207,SEG-0290,E 11th St (Sabine St to N Interstate 35),0.12,rail,,,0.61,6,28 ft is too narrow for 14 ft of bike space,309,,,,
 210,SEG-0230,Johnny Morris Rd (Ellington Cir to Breezy Hill Dr),0.48,little,,,2.9,6,"no spare width, and no traffic count",254,6.0,0.0,2.0,21.0
-210,SEG-0663,S Congress Ave (Eberhart Ln to Little Texas Ln),0.38,cost,,,2.18,6,"no spare width, and 25,223 vehicles/day is over the lane-removal cap",1891,288.6,190.0,132.0,1266.0
+210,SEG-0663,S Congress Ave (Eberhart Ln to Little Texas Ln),0.38,cost,,,2.18,6,"no spare width, and 25,223 vehicles/day is over the lane-removal cap",1891,295.9,192.0,136.0,1298.0
 212,SEG-0732,W 35th St (Jackson Ave to Kerbey Ln),0.34,little,,,1.91,6,"no spare width, and 32,900 vehicles/day is over the lane-removal cap",1687,30.8,43.0,16.0,151.0
 212,SEG-0666,S Congress Ave (E Milton St to W Gibson St),0.32,rail,,,1.83,6,"room for a road diet, but 22,600 vehicles/day is over the lane-removal cap",3212,,,,
 214,SEG-0316,E Anderson Ln (near N Interstate 35),0.3,frontage,,,1.79,6,"no spare width, and no traffic count",323,,,,
 214,SEG-0183,S 1st St (Normandy St to Post Rd Dr),0.34,cost,,,1.83,6,"no spare width, and 28,900 vehicles/day is over the lane-removal cap",1887,13.5,1.0,7.0,66.0
 216,SEG-0960,Burnet Rd (Hancock Dr to N St),0.28,cost,,,1.69,6,"no spare width, and 26,500 vehicles/day is over the lane-removal cap",1933,2.6,2.0,2.0,15.0
 217,SEG-0321,E Anderson Ln (Ridgepoint Dr to E US 290 Hwy Svrd Wb),0.33,frontage,,,2.0,6,55 mph is too fast for in-street lanes,1308,,,,
-218,SEG-0740,Rutherford Ln (Centre Park Dr to E Anderson Ln),0.21,second,55,18.88,0.11,3,60 ft = 2x10 travel + 1x10 turn + 2x8 parking + 14 bike,1705,,,,
-219,SEG-0727,Park Bend Dr (Waters Park Rd to Renfert Way),0.36,second,66,21.25,0.22,5,remove 1 of 2 parking lanes,738,,,,
+218,SEG-0740,Rutherford Ln (Centre Park Dr to E Anderson Ln),0.21,second,53,18.99,0.11,3,60 ft = 2x10 travel + 1x10 turn + 2x8 parking + 14 bike,1705,,,,
+219,SEG-0727,Park Bend Dr (Waters Park Rd to Renfert Way),0.36,second,65,21.38,0.22,5,remove 1 of 2 parking lanes,738,,,,
 219,SEG-0103,S Lamar Blvd (Kinney Ave to Hether St),0.35,funded,,,2.04,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",3007,,,,
 219,SEG-0385,N Lamar Blvd (W Saint John's Ave to Banyon St),0.17,little,,,0.97,6,"six car lanes, and 35,200 vehicles/day is over the lane-removal cap",1931,19.0,9.0,20.0,186.0
 222,SEG-0116,McCallen Pass (W Canyon Ridge Dr to E Parmer Ln),0.58,little,,,0.35,4,"4 to 2 through lanes, 8,500 vehicles/day",2130,31.5,0.0,90.0,90.0
@@ -226,12 +226,12 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 224,SEG-0247,Menchaca Rd (Frontier Trl to Cimarron Trl),0.32,cost,,,1.92,6,"no spare width, and 24,800 vehicles/day is over the lane-removal cap",3295,0.4,0.0,0.0,2.0
 224,SEG-0390,N Lamar Blvd (Deen Ave to Carpenter Ave),0.29,cost,,,1.64,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1163,14.8,10.0,9.0,85.0
 224,SEG-0640,E 7th St (Red River St to San Marcos St),0.24,rail,,,0.25,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 15,200 vehicles/day",1344,,,,
-228,SEG-0875,Lakeline Mall Dr (Research Blvd to N Lake Creek Pkwy),0.31,later,130,59.0,0.19,3,76 ft = 5x10 travel + 1x10 turn + 0x8 parking + 14 bike,1113,,,,
+228,SEG-0875,Lakeline Mall Dr (Research Blvd to N Lake Creek Pkwy),0.31,later,129,57.08,0.19,3,76 ft = 5x10 travel + 1x10 turn + 0x8 parking + 14 bike,1113,,,,
 229,SEG-0859,E William Cannon Dr (near Bluff Springs Rd),0.34,cost,,,2.01,6,"six car lanes, and 35,400 vehicles/day is over the lane-removal cap",2370,9.7,0.0,5.0,47.0
 230,SEG-0692,E Braker Ln (Musket Valley Trl to Dessau Rd),0.27,first,3,0.55,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,2616,,,,
 230,SEG-0994,FM 969 (near Decker Ln),0.26,funded,,,1.58,6,"no spare width, and 30,100 vehicles/day is over the lane-removal cap",1304,,,,
 230,SEG-0698,W William Cannon Dr (Vega Ave to W US Hwy 290 Frntg Rd),1.01,little,,,5.91,6,68 ft = 4x11 travel + 1x10 turn + 0x8 parking + 14 bike,1899,82.8,56.0,14.0,137.0
-230,SEG-0240,Stonelake Blvd (Great Hills Trl to W Braker Ln),0.41,later,113,51.41,0.25,7,no recorded street width,1495,,,,
+230,SEG-0240,Stonelake Blvd (Great Hills Trl to W Braker Ln),0.41,later,111,49.28,0.25,7,no recorded street width,1495,,,,
 230,SEG-1118,E 10th St (Congress Ave to Red River St),0.35,noplan,,,0.21,7,no recorded street width,2390,,,,
 235,SEG-0491,Southwest Pkwy (S Mopac Service Rd to W US 290 Frntg Rd),0.33,little,,,0.2,7,no recorded street width,430,0.0,0.0,0.0,0.0
 235,SEG-0413,Monterey Oaks Blvd (Staggerbrush Rd to W US 290 Frntg Rd),0.32,cost,,,1.87,6,"no spare width, and no traffic count",2372,60.2,24.0,32.0,314.0
@@ -243,38 +243,38 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 241,SEG-0857,E William Cannon Dr (S Congress Ave to Cir S Rd),0.36,cost,,,2.09,6,"six car lanes, and 30,600 vehicles/day is over the lane-removal cap",1047,12.6,1.0,6.0,58.0
 243,SEG-0596,Brodie Ln (Wyldwood Rd to Aspen Creek Pkwy),0.32,little,,,1.81,6,32 ft is too narrow for 14 ft of bike space,2922,42.2,9.0,23.0,220.0
 243,SEG-0144,Montopolis Dr (Daffodil Dr to E Ben White Blvd),0.3,cost,,,1.77,6,"no spare width, and 25,400 vehicles/day is over the lane-removal cap",1030,82.5,16.0,47.0,458.0
-243,SEG-1099,Wells Branch Pkwy (near Drusilla's Dr),0.18,later,119,52.89,0.07,2,striped buffer already there,3098,,,,
+243,SEG-1099,Wells Branch Pkwy (near Drusilla's Dr),0.18,later,118,50.96,0.07,2,striped buffer already there,3098,,,,
 243,SEG-0794,Pecan Park Blvd (near Research Blvd),0.56,little,,,3.32,6,"no spare width, and no traffic count",1115,0.0,0.0,0.0,0.0
 243,SEG-0449,E MLK Jr Blvd (Brazos St to N Interstate 35),0.39,little,,,1.83,6,"no spare width, and 24,900 vehicles/day is over the lane-removal cap",423,22.5,5.0,12.0,96.0
 248,SEG-0598,Brodie Ln (near W Slaughter Ln),0.33,little,,,1.97,6,"no spare width, and 20,800 vehicles/day is over the lane-removal cap",619,7.4,0.0,4.0,37.0
-248,SEG-0728,Park Bend Dr (Segment 2),0.34,second,66,21.25,0.21,5,remove 1 of 2 parking lanes,737,,,,
+248,SEG-0728,Park Bend Dr (Segment 2),0.34,second,65,21.38,0.21,5,remove 1 of 2 parking lanes,737,,,,
 250,SEG-0017,Avery Ranch Blvd (Avery Club Dr to Morgan Creek Dr),0.36,little,,,2.14,6,"no spare width, and no traffic count",4776,23.9,4.0,11.0,111.0
 250,SEG-0015,Avery Ranch Blvd (Quarry Oaks Trl to Casitas),0.37,little,,,2.23,6,"no spare width, and 18,148 vehicles/day is over the lane-removal cap",4820,5.1,0.0,2.0,23.0
-252,SEG-0926,Pond Springs Rd (Turtle Rock Rd to Cahill Dr),0.33,second,88,35.89,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1161,,,,
-252,SEG-1012,Red River St (Park Blvd to E 45th St),0.33,first,35,13.41,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,1986,,,,
+252,SEG-0926,Pond Springs Rd (Turtle Rock Rd to Cahill Dr),0.33,second,86,33.77,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1161,,,,
+252,SEG-1012,Red River St (Park Blvd to E 45th St),0.33,first,35,13.63,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,1986,,,,
 252,SEG-1059,W 38th St (W Ave to Guadalupe St),0.29,little,,,1.69,6,"room for a road diet, but 24,200 vehicles/day is over the lane-removal cap",1728,0.4,0.0,0.0,2.0
 255,SEG-0658,S Congress Ave (near Foremost Dr),0.28,cost,,,1.68,6,68 ft = 4x11 travel + 1x10 turn + 0x8 parking + 14 bike,3743,0.0,0.0,0.0,0.0
 255,SEG-0191,S 1st St (near W Riverside Dr),0.21,first,5,1.26,0.12,4,"4 to 2 through lanes plus a turn lane, 26,100 vehicles/day",1018,,,,
-257,SEG-0604,Brodie Ln (Harpers Ferry Ln to Convict Hill Rd),0.34,later,94,40.09,0.14,2,striped buffer already there,2679,,,,
+257,SEG-0604,Brodie Ln (Harpers Ferry Ln to Convict Hill Rd),0.34,second,94,38.48,0.14,2,striped buffer already there,2679,,,,
 257,SEG-0610,Brodie Ln (near W US 290 Frntg Rd),0.2,little,,,0.12,3,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,618,0.0,0.0,0.0,0.0
-257,SEG-0924,Pond Springs Rd (near Anderson Mill Rd),0.34,second,88,35.89,0.2,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1220,,,,
+257,SEG-0924,Pond Springs Rd (near Anderson Mill Rd),0.34,second,86,33.77,0.2,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1220,,,,
 260,SEG-0786,W Parmer Ln (Neenah Ave to Lakeline Blvd),0.52,little,,,3.14,6,60 mph is too fast for in-street lanes,3423,0.7,0.0,0.0,2.0
 260,SEG-0062,E Riverside Dr (S Lakeshore Blvd to Royal Crest Dr),0.31,rail,,,1.84,6,"six car lanes, and 28,900 vehicles/day is over the lane-removal cap",1746,,,,
 262,SEG-0965,Ralph Ablanedo Dr (Peaceful Hill Ln to Chick Pea Ln),0.29,cost,,,1.69,6,27 ft is too narrow for 14 ft of bike space,1215,52.9,6.0,31.0,304.0
 262,SEG-0243,Menchaca Rd (Berkett Dr to Independence Dr),0.28,cost,,,1.67,6,"no spare width, and 19,800 vehicles/day is over the lane-removal cap",3241,1.5,0.0,1.0,9.0
 264,SEG-0358,Vega Ave (W William Cannon Dr to Eiger Rd),0.26,little,,,1.53,7,no recorded street width,362,0.0,0.0,0.0,0.0
 264,SEG-0233,Johnny Morris Rd (Old Manor Rd to E US Hwy 290),0.39,little,,,2.26,6,50 mph is too fast for in-street lanes,2767,0.2,0.0,0.0,1.0
-264,SEG-0606,Brodie Ln (Allegro Lugar to Ben Garza Ln),0.35,little,,,2.11,6,"no spare width, and 27,800 vehicles/day is over the lane-removal cap",2454,23.3,0.0,11.0,111.0
-264,SEG-0879,N Lake Creek Pkwy (School House Ln to Mellow Meadows),0.18,second,64,20.74,0.11,4,"4 to 2 through lanes, 16,700 vehicles/day",1121,,,,
-264,SEG-0246,Menchaca Rd (Oakglen Dr to Frontier Trl),0.31,cost,,,1.85,6,"no spare width, and 25,100 vehicles/day is over the lane-removal cap",2901,137.5,66.0,74.0,739.0
+264,SEG-0606,Brodie Ln (Allegro Lugar to Ben Garza Ln),0.35,little,,,2.11,6,"no spare width, and 27,800 vehicles/day is over the lane-removal cap",2454,23.4,0.0,11.0,111.0
+264,SEG-0879,N Lake Creek Pkwy (School House Ln to Mellow Meadows),0.18,second,64,20.95,0.11,4,"4 to 2 through lanes, 16,700 vehicles/day",1121,,,,
+264,SEG-0246,Menchaca Rd (Oakglen Dr to Frontier Trl),0.31,cost,,,1.85,6,"no spare width, and 25,100 vehicles/day is over the lane-removal cap",2901,138.5,71.0,75.0,745.0
 269,SEG-0168,S 1st St (Taft Ln to Southpark Meadows Dr),0.4,funded,,,0.16,2,striped buffer already there,3118,,,,
 269,SEG-0704,W William Cannon Dr (near S Mopac Service Rd),0.18,cost,,,1.09,6,"six car lanes, and 31,600 vehicles/day is over the lane-removal cap",3302,0.0,0.0,0.0,0.0
-269,SEG-0434,W Dittmar Rd (near S Congress Ave),0.18,cost,,,1.09,6,20 ft is too narrow for 14 ft of bike space,414,123.0,76.0,113.0,1139.0
+269,SEG-0434,W Dittmar Rd (near S Congress Ave),0.18,cost,,,1.09,6,20 ft is too narrow for 14 ft of bike space,414,126.7,83.0,116.0,1173.0
 269,SEG-0107,S Lamar Blvd (Toomey Rd to N Lamar Blvd),0.22,bridge,,,1.29,6,"no spare width, and 38,217 vehicles/day is over the lane-removal cap",1675,,,,
-273,SEG-0035,River Pl Blvd (Merrywing Cir to Milky Way Dr),0.32,first,24,6.27,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2523,,,,
+273,SEG-0035,River Pl Blvd (Merrywing Cir to Milky Way Dr),0.32,first,24,6.48,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2523,,,,
 273,SEG-1098,Wells Branch Pkwy (N Interstate 35 to FM 1825 Rd),0.39,little,,,0.23,3,80 ft = 5x11 travel + 1x10 turn + 0x8 parking + 14 bike,2070,0.2,0.0,1.0,1.0
 273,SEG-0400,N Lamar Blvd (Walnut Park Crossing to W Yager Ln),0.36,cost,,,2.14,6,"no spare width, and 23,200 vehicles/day is over the lane-removal cap",3021,24.9,4.0,12.0,115.0
-273,SEG-0344,E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb),0.34,first,17,5.04,0.19,4,"4 to 2 through lanes, 24,500 vehicles/day",339,,,,
+273,SEG-0344,E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb),0.34,first,13,4.39,0.19,4,"4 to 2 through lanes, 24,500 vehicles/day",339,,,,
 273,SEG-1072,Boyer Blvd (near Metric Blvd),0.09,funded,,,0.05,3,58 ft = 2x10 travel + 0x10 turn + 2x8 parking + 14 bike,2071,,,,
 278,SEG-0935,Metropolis Dr (near Burleson Rd),0.34,noplan,,,2.04,7,no recorded street width,2217,,,,
 278,SEG-0187,S 1st St (W Oltorf St to W Live Oak St),0.35,cost,,,1.92,6,"no spare width, and 23,800 vehicles/day is over the lane-removal cap",3253,41.0,22.0,21.0,195.0
@@ -285,23 +285,23 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 284,SEG-0072,E Riverside Dr (Metro Center Dr to US Hwy 183 S),0.5,funded,,,2.92,6,"no spare width, and no traffic count",1007,,,,
 284,SEG-0310,Airport Commerce Dr (E Riverside Dr to John Glenn Dr),0.29,little,,,0.18,7,no recorded street width,319,0.0,0.0,0.0,0.0
 286,SEG-0029,N FM 620 Rd (near Anderson Mill Rd),0.33,little,,,1.87,6,55 mph is too fast for in-street lanes,3207,0.0,0.0,0.0,0.0
-286,SEG-1202,Stonleigh Pl (Blue Meadow Dr to E William Cannon Dr),0.46,little,,,0.27,7,no recorded street width,4719,30.7,11.0,114.0,111.0
+286,SEG-1202,Stonleigh Pl (Blue Meadow Dr to E William Cannon Dr),0.46,little,,,0.27,7,no recorded street width,4719,35.2,11.0,131.0,128.0
 286,SEG-0368,Riata Trace Pkwy (near Alameda Trace Cir),0.34,little,,,1.96,6,"no spare width, and no traffic count",993,0.0,0.0,0.0,0.0
 286,SEG-0946,Burnet Rd (St Joseph Blvd to Northcross Dr),0.32,building,,,0.0,0,,,,,,
 286,SEG-0185,S 1st St (Lightsey Rd to Sacramento Dr),0.33,cost,,,1.98,6,"no spare width, and 26,100 vehicles/day is over the lane-removal cap",3255,31.7,2.0,16.0,160.0
 286,SEG-0207,W 45th St (Bellvue Ave to Triangle Ave),0.3,little,,,1.74,6,"no spare width, and 19,000 vehicles/day is over the lane-removal cap",233,35.2,14.0,20.0,196.0
 292,SEG-0530,Turk Ln (Cullen Ln to S Interstate 35),0.17,noplan,,,0.1,4,"3 to 2 through lanes, no continuous turn lane, 3,400 vehicles/day",508,,,,
 293,SEG-0528,Centre Creek Dr (Rutherford Ln to Cross Park Dr),0.3,little,,,0.17,3,60 ft = 2x10 travel + 0x10 turn + 2x8 parking + 14 bike,493,5.2,0.0,31.0,29.0
-293,SEG-0880,N Lake Creek Pkwy (near Research Blvd),0.11,second,64,20.74,0.06,4,"4 to 2 through lanes, 16,700 vehicles/day",1120,,,,
-293,SEG-0324,W MLK Jr Blvd (University Ave to E MLK Jr Blvd),0.13,later,123,55.72,0.77,6,"no spare width, and 24,900 vehicles/day is over the lane-removal cap",325,,,,
+293,SEG-0880,N Lake Creek Pkwy (near Research Blvd),0.11,second,64,20.95,0.06,4,"4 to 2 through lanes, 16,700 vehicles/day",1120,,,,
+293,SEG-0324,W MLK Jr Blvd (University Ave to E MLK Jr Blvd),0.13,later,122,53.8,0.77,6,"no spare width, and 24,900 vehicles/day is over the lane-removal cap",325,,,,
 293,SEG-1005,E 15th St (Red River St to N Interstate 35),0.21,rail,,,1.2,6,"six car lanes, and 29,500 vehicles/day is over the lane-removal cap",1337,,,,
 297,SEG-0871,Lakeline Blvd (Segment 4),0.2,little,,,1.23,6,28 ft is too narrow for 14 ft of bike space,2994,0.0,0.0,0.0,0.0
 297,SEG-0873,Lakeline Blvd (Segment 1),0.49,little,,,2.92,6,28 ft is too narrow for 14 ft of bike space,2995,0.0,0.0,0.0,0.0
 297,SEG-0461,E MLK Jr Blvd (Tannehill Ln to Ed Bluestein Blvd),0.16,cost,,,0.98,6,"no spare width, and 24,701 vehicles/day is over the lane-removal cap",1668,281.6,87.0,287.0,2934.0
-297,SEG-0093,Jollyville Rd (Secrest Dr to Q Ranch Rd),0.29,later,106,45.46,0.17,4,"4 to 2 through lanes plus a turn lane, 16,300 vehicles/day",4331,,,,
+297,SEG-0093,Jollyville Rd (Secrest Dr to Q Ranch Rd),0.29,later,105,43.54,0.17,4,"4 to 2 through lanes plus a turn lane, 16,300 vehicles/day",4331,,,,
 297,SEG-0657,S Congress Ave (E Ralph Ablanedo Dr to Hubach Ln),0.31,cost,,,1.8,6,"no spare width, and 26,833 vehicles/day is over the lane-removal cap",658,0.0,0.0,0.0,0.0
 302,SEG-1214,Chatelaine Dr (Regents Park to Liberty Park Dr),0.06,noplan,,,0.36,7,no recorded street width,5258,,,,
-302,SEG-0799,Lake Creek Pkwy (School House Ln to Mellow Meadow Dr),0.17,later,121,53.19,0.1,4,"4 to 2 through lanes, 16,700 vehicles/day",879,,,,
+302,SEG-0799,Lake Creek Pkwy (School House Ln to Mellow Meadow Dr),0.17,later,120,51.27,0.1,4,"4 to 2 through lanes, 16,700 vehicles/day",879,,,,
 302,SEG-0747,Technology Blvd (near Research Blvd),0.37,little,,,2.21,6,"no spare width, and no traffic count",769,0.0,0.0,0.0,0.0
 302,SEG-1060,W 38th St (Guadalupe St to Ave B),0.13,little,,,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,4588,0.0,0.0,0.0,0.0
 306,SEG-0014,Avery Ranch Blvd (near Quarry Oaks Trl),0.3,little,,,1.83,6,"no spare width, and 18,148 vehicles/day is over the lane-removal cap",4821,0.0,0.0,0.0,0.0
@@ -313,8 +313,8 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 312,SEG-0833,S Pleasant Valley Rd (E William Cannon Dr to Brassiewood Dr),0.28,building,,,0.0,0,,,,,,
 312,SEG-0526,Boulder Ln (Cinnabar Trl to Chestnut Ridge Rd),0.72,little,,,0.43,7,no recorded street width,1202,20.6,5.0,48.0,48.0
 312,SEG-0188,S 1st St (W Live Oak St to W Annie St),0.3,first,5,1.26,0.16,4,"4 to 2 through lanes plus a turn lane, 23,200 vehicles/day",4368,,,,
-312,SEG-0054,W 5th St (W Ave to Lavaca St),0.26,second,44,15.06,0.31,4,"4 to 3 through lanes, 15,600 vehicles/day",1335,,,,
-316,SEG-0239,Stonelake Blvd (N Capital of Texas Hwy to Great Hills Trl),0.23,later,113,51.41,0.14,7,no recorded street width,256,,,,
+312,SEG-0054,W 5th St (W Ave to Lavaca St),0.26,second,44,15.28,0.31,4,"4 to 3 through lanes, 15,600 vehicles/day",1335,,,,
+316,SEG-0239,Stonelake Blvd (N Capital of Texas Hwy to Great Hills Trl),0.23,later,111,49.28,0.14,7,no recorded street width,256,,,,
 316,SEG-0642,E 7th St (Onion St to Chalmers Ave),0.3,little,,,1.74,6,"no spare width, and 21,600 vehicles/day is over the lane-removal cap",1806,27.6,25.0,16.0,153.0
 318,SEG-0484,Southwest Pkwy (Rialto Blvd to Tecoma Cir),0.36,little,,,2.16,6,50 mph is too fast for in-street lanes,3355,0.0,0.0,0.0,0.0
 318,SEG-0123,W 8th St (Guadalupe St to Congress Ave),0.13,noplan,,,0.79,7,no recorded street width,137,,,,
@@ -324,13 +324,13 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 322,SEG-0049,W Anderson Ln (Northwest Dr to Watson St),0.33,little,,,1.92,6,"no spare width, and 24,600 vehicles/day is over the lane-removal cap",2385,10.9,7.0,6.0,55.0
 324,SEG-0092,Jollyville Rd (Duval Rd to Bell Ave),0.32,little,,,1.92,6,"no spare width, and no traffic count",4330,6.6,0.0,3.0,35.0
 325,SEG-0803,Hunters Chase Dr (Research Blvd to Pond Springs Rd),0.36,little,,,0.21,5,remove 1 of 2 parking lanes,892,0.2,0.0,1.0,1.0
-326,SEG-0874,Lakeline Mall Dr (Pecan Park Blvd to Research Blvd),0.37,later,130,59.0,0.22,3,76 ft = 5x10 travel + 1x10 turn + 0x8 parking + 14 bike,1114,,,,
+326,SEG-0874,Lakeline Mall Dr (Pecan Park Blvd to Research Blvd),0.37,later,129,57.08,0.22,3,76 ft = 5x10 travel + 1x10 turn + 0x8 parking + 14 bike,1114,,,,
 326,SEG-0208,W 45th St (Triangle Ave to Ave B),0.33,little,,,1.94,6,"no spare width, and 17,900 vehicles/day is over the lane-removal cap",453,3.2,1.0,2.0,16.0
 326,SEG-1001,Brazos St (E 6th St to E 11th St),0.29,noplan,,,0.17,7,no recorded street width,2389,,,,
-329,SEG-1194,Westbank Dr (near S Capital of Texas Hwy),0.09,first,20,5.51,0.06,4,"4 to 2 through lanes, no continuous turn lane, 11,400 vehicles/day",4527,,,,
+329,SEG-1194,Westbank Dr (near S Capital of Texas Hwy),0.09,first,19,5.36,0.06,4,"4 to 2 through lanes, no continuous turn lane, 11,400 vehicles/day",4527,,,,
 330,SEG-0167,S 1st St (Island Oak Dr to Wye Oak St),0.29,funded,,,0.12,2,striped buffer already there,3119,,,,
 330,SEG-0855,W Slaughter Ln (near Brodie Ln),0.2,building,,,0.0,0,,,,,,
-330,SEG-0113,Convict Hill Rd (Lochinvar St to Brodie Ln),0.14,second,93,39.46,0.08,1,35 to 30 mph with its striped lanes,118,,,,
+330,SEG-0113,Convict Hill Rd (Lochinvar St to Brodie Ln),0.14,second,93,37.84,0.08,1,35 to 30 mph with its striped lanes,118,,,,
 330,SEG-1086,Burleson Rd (near Judson Rd),0.33,funded,,,0.13,2,striped buffer already there,3584,,,,
 330,SEG-0386,N Lamar Blvd (near Morrow St),0.13,little,,,0.64,6,"six car lanes, and 33,900 vehicles/day is over the lane-removal cap",1930,0.2,0.0,0.0,3.0
 330,SEG-0381,N Lamar Blvd (Houston St to W Koenig Ln),0.28,rail,,,1.32,6,"no spare width, and 33,700 vehicles/day is over the lane-removal cap",2051,,,,
@@ -343,13 +343,13 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 341,SEG-1103,W Riverside Dr (E Riverside Dr to S 1st St),0.23,little,,,1.21,6,"no spare width, and no traffic count",2134,5.1,4.0,4.0,37.0
 343,SEG-0186,S 1st St (El Paso St to Herndon Ln),0.28,cost,,,1.58,6,"no spare width, and 25,400 vehicles/day is over the lane-removal cap",3254,0.1,0.0,0.0,0.0
 344,SEG-0677,Ranch Rd 620 N (near Four Points Dr),0.32,little,,,1.72,6,55 mph is too fast for in-street lanes,3265,0.0,0.0,0.0,0.0
-344,SEG-0966,Ralph Ablanedo Dr (Chick Pea Ln to S Congress Ave),0.19,little,,,1.16,6,27 ft is too narrow for 14 ft of bike space,1214,0.7,0.0,1.0,6.0
-344,SEG-0184,S 1st St (Post Rd Dr to Lightsey Rd),0.29,cost,,,1.68,6,"no spare width, and 26,600 vehicles/day is over the lane-removal cap",3256,43.1,7.0,26.0,248.0
+344,SEG-0966,Ralph Ablanedo Dr (Chick Pea Ln to S Congress Ave),0.19,little,,,1.16,6,27 ft is too narrow for 14 ft of bike space,1214,0.8,0.0,1.0,7.0
+344,SEG-0184,S 1st St (Post Rd Dr to Lightsey Rd),0.29,cost,,,1.68,6,"no spare width, and 26,600 vehicles/day is over the lane-removal cap",3256,42.6,7.0,25.0,245.0
 344,SEG-0063,E Riverside Dr (Town Creek Dr to Willow Creek Dr),0.36,rail,,,2.14,6,"six car lanes, and 29,800 vehicles/day is over the lane-removal cap",1750,,,,
 348,SEG-1153,W FM 1626 (Wayne Riddell Loop to E FM 1626),0.23,little,,,1.37,6,55 mph is too fast for in-street lanes,3128,8.4,1.0,6.0,61.0
 348,SEG-0213,E Oltorf St (S Congress Ave to E Side Dr),0.32,little,,,1.9,6,"no spare width, and 20,100 vehicles/day is over the lane-removal cap",236,9.3,5.0,5.0,48.0
 350,SEG-0322,E Anderson Ln (E US 290 Hwy Svrd Wb to E US Hwy 290),0.1,frontage,,,0.62,6,55 mph is too fast for in-street lanes,1318,,,,
-350,SEG-0925,Pond Springs Rd (Sparkling Creek Dr to Roxie Dr),0.25,second,88,35.89,0.15,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1219,,,,
+350,SEG-0925,Pond Springs Rd (Sparkling Creek Dr to Roxie Dr),0.25,second,86,33.77,0.15,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1219,,,,
 350,SEG-0806,Hymeadow Dr (near Hymeadow Pass),0.19,little,,,0.11,7,no recorded street width,1448,3.0,1.0,27.0,26.0
 350,SEG-0943,Burnet Rd (Burnet Ln to Twin Oaks Dr),0.31,building,,,0.0,0,,,,,,
 354,SEG-0061,E Riverside Dr (S Interstate 35 to Summit St),0.28,rail,,,1.61,6,76 ft = 6x10 travel + 0x10 turn + 0x8 parking + 14 bike,2057,,,,
@@ -360,14 +360,14 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 358,SEG-0272,E 45th St (Barrow Ave to Red River St),0.32,little,,,1.87,6,"no spare width, and 16,300 vehicles/day is over the lane-removal cap",275,4.6,2.0,2.0,24.0
 360,SEG-0516,W Koenig Ln (Grover Ave to Old Koenig Ln),0.34,cost,,,1.95,6,"no spare width, and 29,500 vehicles/day is over the lane-removal cap",1405,101.7,58.0,52.0,499.0
 361,SEG-0791,Pecan Park Blvd (S Lakeline Blvd to Stonestop Blvd),0.34,little,,,2.05,6,"no spare width, and no traffic count",3920,0.0,0.0,0.0,0.0
-361,SEG-0334,Anderson Mill Rd (Tree Line Dr to Tilghman Trl),0.32,second,89,36.26,0.13,2,striped buffer already there,3222,,,,
-361,SEG-0771,W Parmer Ln (Delcour Dr to Riata Vista Cir),0.25,later,125,57.39,1.46,6,60 mph is too fast for in-street lanes,3165,,,,
+361,SEG-0334,Anderson Mill Rd (Tree Line Dr to Tilghman Trl),0.32,second,87,34.14,0.13,2,striped buffer already there,3222,,,,
+361,SEG-0771,W Parmer Ln (Delcour Dr to Riata Vista Cir),0.25,later,124,55.46,1.46,6,60 mph is too fast for in-street lanes,3165,,,,
 361,SEG-0068,E Riverside Dr (Grove Blvd to Montopolis Dr),0.25,rail,,,1.48,6,"no spare width, and 33,201 vehicles/day is over the lane-removal cap",1006,,,,
 361,SEG-0271,E 45th St (W 45th St to Barrow Ave),0.33,little,,,1.81,6,"no spare width, and 23,700 vehicles/day is over the lane-removal cap",274,0.0,0.0,0.0,0.0
 366,SEG-0140,E Cesar Chavez St (near E 7th St),0.17,little,,,1.02,7,no recorded street width,2127,0.0,0.0,0.0,0.0
 367,SEG-0597,Brodie Ln (Aspen Creek Pkwy to W Slaughter Ln),0.33,little,,,1.96,6,"no spare width, and 25,900 vehicles/day is over the lane-removal cap",2921,46.2,3.0,24.0,233.0
 367,SEG-0796,Ridgeline Blvd (near N FM 620 Rd),0.31,little,,,0.19,7,no recorded street width,1111,0.0,0.0,0.0,0.0
-367,SEG-0244,Menchaca Rd (Brookhill Dr to W Stassney Ln),0.35,cost,,,2.01,6,"no spare width, and 26,100 vehicles/day is over the lane-removal cap",3240,41.7,28.0,21.0,199.0
+367,SEG-0244,Menchaca Rd (Brookhill Dr to W Stassney Ln),0.35,cost,,,2.01,6,"no spare width, and 26,100 vehicles/day is over the lane-removal cap",3240,42.4,28.0,21.0,202.0
 370,SEG-0983,Old Manor Rd (Crystalbrook W to Ferguson Cutoff),0.37,little,,,2.24,6,24 ft is too narrow for 14 ft of bike space,1302,66.3,3.0,30.0,299.0
 370,SEG-1112,The Lakes Blvd (Segment 2),0.24,little,,,0.14,7,no recorded street width,3823,0.0,0.0,0.0,0.0
 370,SEG-0473,W Braker Ln (Hornsby St to E Braker Ln),0.15,little,,,0.86,6,"no spare width, and 24,800 vehicles/day is over the lane-removal cap",1011,15.6,4.0,18.0,173.0
@@ -378,11 +378,11 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 376,SEG-0957,Burnet Rd (Solaris St to Gault Ln),0.37,building,,,0.0,0,,,,,,
 376,SEG-0315,E Anderson Ln (W Anderson Ln to Chevy Chase Dr),0.33,frontage,,,1.98,6,43 ft = 3x11 travel + 0x10 turn + 0x8 parking + 7 bike,324,,,,
 379,SEG-0164,S 1st St (E FM 1626 to Desert Primrose Dr),0.33,funded,,,0.13,2,striped buffer already there,2294,,,,
-379,SEG-0264,W Gate Blvd (Ektom Dr to Choctaw Trl),0.29,little,,,1.73,7,no recorded street width,2434,33.6,3.0,19.0,193.0
+379,SEG-0264,W Gate Blvd (Ektom Dr to Choctaw Trl),0.29,little,,,1.73,7,no recorded street width,2434,35.0,3.0,20.0,201.0
 381,SEG-0993,FM 969 (Rogers Ln to Rogers Loop),0.4,funded,,,2.39,6,striped lane about 8 ft wide beside 11 ft lanes,3372,,,,
 381,SEG-0992,FM 969 (Sendero Hills Pkwy to Nixon Ln),0.29,funded,,,1.68,6,striped lane about 8 ft wide beside 11 ft lanes,3365,,,,
-381,SEG-0161,Quicksilver Blvd (Poinsetta Ln to Meadow Lake Blvd),0.3,later,97,40.76,0.18,5,remove 2 of 2 parking lanes,194,,,,
-381,SEG-0304,Nuckols Crossing Rd (S Pleasant Valley Rd to Palo Blanco Ln),0.39,little,,,2.34,6,24 ft is too narrow for 14 ft of bike space,4154,13.5,11.0,6.0,58.0
+381,SEG-0161,Quicksilver Blvd (Poinsetta Ln to Meadow Lake Blvd),0.3,second,96,38.83,0.18,5,remove 2 of 2 parking lanes,194,,,,
+381,SEG-0304,Nuckols Crossing Rd (S Pleasant Valley Rd to Palo Blanco Ln),0.39,little,,,2.34,6,24 ft is too narrow for 14 ft of bike space,4154,20.3,14.0,9.0,87.0
 381,SEG-0060,E Riverside Dr (Alta Vista Ave to S Interstate 35),0.37,rail,,,2.07,6,"no spare width, and 27,300 vehicles/day is over the lane-removal cap",59,,,,
 381,SEG-0376,N Lamar Blvd (W 38th St to W 40th St),0.3,cost,,,1.66,6,"no spare width, and 34,200 vehicles/day is over the lane-removal cap",1577,0.0,0.0,0.0,0.0
 387,SEG-1216,Brandt Rd (Brockman Ln to Bluff Springs Rd),0.41,little,,,2.44,6,27 ft is too narrow for 14 ft of bike space,5350,10.9,2.0,4.0,44.0
@@ -392,7 +392,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 387,SEG-0225,W Oltorf St (S 3rd St to Wilson St),0.3,cost,,,1.58,6,"no spare width, and 15,116 vehicles/day is over the lane-removal cap",238,138.5,54.0,88.0,770.0
 392,SEG-0916,Ranch Rd 2222 (Ranch Rd 620 N to FM 2222 Rd),0.36,little,,,2.12,6,"no spare width, and 40,646 vehicles/day is over the lane-removal cap",2798,0.0,0.0,0.0,0.0
 392,SEG-0112,Convict Hill Rd (Saffron St to Lochinvar St),0.31,little,,,0.18,1,35 to 30 mph with its striped lanes,4722,18.5,6.0,103.0,99.0
-392,SEG-0242,Menchaca Rd (Bissel Ln to Berkeley Ave),0.37,cost,,,2.23,6,"no spare width, and 19,400 vehicles/day is over the lane-removal cap",3242,22.2,1.0,10.0,100.0
+392,SEG-0242,Menchaca Rd (Bissel Ln to Berkeley Ave),0.37,cost,,,2.23,6,"no spare width, and 19,400 vehicles/day is over the lane-removal cap",3242,22.6,1.0,10.0,102.0
 392,SEG-0646,E 7th St (Allen St to Gunter St),0.38,little,,,2.12,6,"room for a road diet, but 18,600 vehicles/day is over the lane-removal cap",2124,5.9,0.0,3.0,26.0
 392,SEG-0375,N Lamar Blvd (W 32nd St to W 37th St),0.33,cost,,,1.99,6,"no spare width, and 27,600 vehicles/day is over the lane-removal cap",2405,46.8,24.0,24.0,236.0
 397,SEG-0840,E Slaughter Ln (Orchard Ridge Blvd to Old Lockhart Hwy),0.28,funded,,,1.64,6,"no spare width, and 38,104 vehicles/day is over the lane-removal cap",2104,,,,
@@ -402,22 +402,22 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 397,SEG-0795,Pecan Park Blvd (near Lake Creek Pkwy),0.17,little,,,0.95,6,"no spare width, and no traffic count",1116,0.0,0.0,0.0,0.0
 397,SEG-0369,Riata Trace Pkwy (Tapadera Trace Ln to Riata Vista Cir),0.35,little,,,2.07,6,"no spare width, and no traffic count",372,0.0,0.0,0.0,0.0
 403,SEG-0631,E Parmer Ln (near E Yager Ln),0.25,little,,,1.47,6,60 mph is too fast for in-street lanes,1054,2.7,0.0,2.0,18.0
-403,SEG-0713,W William Cannon Dr (Woodhue Dr to Mount Carrell Dr),0.32,cost,,,1.87,6,"six car lanes, and 25,600 vehicles/day is over the lane-removal cap",1213,75.8,49.0,41.0,395.0
+403,SEG-0713,W William Cannon Dr (Woodhue Dr to Mount Carrell Dr),0.32,cost,,,1.87,6,"six car lanes, and 25,600 vehicles/day is over the lane-removal cap",1213,76.7,51.0,41.0,400.0
 403,SEG-0251,Menchaca Rd (Edgeware Dr to S Lamar Blvd),0.33,cost,,,1.94,6,"room for a road diet, but 18,800 vehicles/day is over the lane-removal cap",259,3.8,3.0,2.0,19.0
 403,SEG-0961,Burnet Rd (W N Loop Blvd to Houston St),0.33,cost,,,1.86,6,"no spare width, and 22,400 vehicles/day is over the lane-removal cap",1934,36.3,29.0,20.0,183.0
 403,SEG-1070,Mearns Meadow Blvd (Mountain Quail Rd to Robinwood Cir),0.38,funded,,,0.23,5,remove 1 of 2 parking lanes,3897,,,,
 403,SEG-0959,Burnet Rd (W 45th St to W 49th St),0.36,cost,,,2.04,6,"no spare width, and 26,600 vehicles/day is over the lane-removal cap",1932,369.5,339.0,181.0,1711.0
 409,SEG-0917,Ranch Rd 2222 (FM 2222 Rd to Bonaventure Dr),0.32,little,,,1.85,6,"no spare width, and 40,646 vehicles/day is over the lane-removal cap",2797,0.0,0.0,0.0,0.0
-409,SEG-0809,San Felipe Blvd (near Los Indios Trl),0.09,first,43,14.26,0.05,5,remove 1 of 2 parking lanes,977,,,,
+409,SEG-0809,San Felipe Blvd (near Los Indios Trl),0.09,first,43,14.47,0.05,5,remove 1 of 2 parking lanes,977,,,,
 409,SEG-0668,Cripple Creek Dr (Quail Crest Dr to Neans Dr),0.36,noplan,,,2.19,7,no recorded street width,3812,,,,
-409,SEG-0837,E 6th St (Congress Ave to Red River St),0.32,second,58,19.42,0.38,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 14,700 vehicles/day",2403,,,,
+409,SEG-0837,E 6th St (Congress Ave to Red River St),0.32,second,57,19.53,0.38,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 14,700 vehicles/day",2403,,,,
 413,SEG-1210,Rex D Kitchens Pkwy (near S Interstate 35),0.43,noplan,,,0.26,1,35 to 30 mph in mixed traffic,5040,,,,
-413,SEG-0738,Rutherford Ln (Connor Ln to Cameron Rd),0.33,second,55,18.88,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1702,,,,
+413,SEG-0738,Rutherford Ln (Connor Ln to Cameron Rd),0.33,second,53,18.99,0.19,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1702,,,,
 413,SEG-0673,Alvin Devane Blvd (E Ben White Blvd to E Oltorf St),0.39,noplan,,,2.3,7,no recorded street width,676,,,,
-413,SEG-1068,Mearns Meadow Blvd (Quail Blvd to Neans Dr),0.31,first,21,5.7,0.19,5,remove 1 of 2 parking lanes,1768,,,,
+413,SEG-1068,Mearns Meadow Blvd (Quail Blvd to Neans Dr),0.31,first,20,5.55,0.19,5,remove 1 of 2 parking lanes,1768,,,,
 413,SEG-0408,N Lamar Blvd (W 10th St to Pkwy),0.23,noplan,,,1.23,6,"no spare width, and 29,900 vehicles/day is over the lane-removal cap",3176,,,,
 413,SEG-0548,W 15th St (near Enfield Rd),0.38,little,,,2.23,6,"no spare width, and 31,000 vehicles/day is over the lane-removal cap",536,0.0,0.0,0.0,0.0
-419,SEG-0020,Avery Ranch Blvd (Double Eagle Pass to Indina Hills Dr),0.25,later,108,46.21,0.14,4,"4 to 2 through lanes, 6,600 vehicles/day",954,,,,
+419,SEG-0020,Avery Ranch Blvd (Double Eagle Pass to Indina Hills Dr),0.25,later,108,44.42,0.14,4,"4 to 2 through lanes, 6,600 vehicles/day",954,,,,
 419,SEG-0498,Decker Ln (City Top Blvd to Larical Trl),0.39,noplan,,,2.34,6,55 mph is too fast for in-street lanes,1222,,,,
 421,SEG-0944,Burnet Rd (Addison Ave to Cullen Ave),0.33,building,,,0.0,0,,,,,,
 422,SEG-0851,W Slaughter Ln (Sendera Mesa Dr to Zuniga Dr),0.35,building,,,0.0,0,,,,,,
@@ -431,15 +431,15 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 427,SEG-0552,W 6th St (W Lynn St to Winflo Dr),0.32,first,7,2.62,0.05,2,striped lane about 7 ft wide beside 11 ft lanes,1975,,,,
 427,SEG-0896,Guadalupe St (W 41st St to W Guadalupe St),0.42,rail,,,0.25,4,"4 to 2 through lanes plus a turn lane, 12,800 vehicles/day",1148,,,,
 432,SEG-0755,Emma Browning Ave (near Metal Rd),0.37,noplan,,,2.16,7,no recorded street width,782,,,,
-432,SEG-0739,Rutherford Ln (Centre Creek Dr to Headway Cir),0.31,second,55,18.88,0.18,4,"remove the center turn lane, 8,900 vehicles/day",1704,,,,
+432,SEG-0739,Rutherford Ln (Centre Creek Dr to Headway Cir),0.31,second,53,18.99,0.18,4,"remove the center turn lane, 8,900 vehicles/day",1704,,,,
 432,SEG-0110,Convict Hill Rd (near Brush Country Rd),0.22,little,,,0.13,4,"4 to 2 through lanes, 5,600 vehicles/day",4679,2.0,0.0,15.0,15.0
 432,SEG-0269,Scofield Ridge Pkwy (Lamplight Village Ave to Utah Flats Dr),0.38,little,,,2.29,6,"no spare width, and 20,100 vehicles/day is over the lane-removal cap",266,30.5,12.0,13.0,134.0
-432,SEG-0263,W Gate Blvd (W Stassney Ln to Ektom Dr),0.37,little,,,0.22,7,no recorded street width,2900,27.9,2.0,127.0,126.0
+432,SEG-0263,W Gate Blvd (W Stassney Ln to Ektom Dr),0.37,little,,,0.22,7,no recorded street width,2900,29.9,4.0,136.0,135.0
 432,SEG-0641,E 7th St (San Marcos St to Onion St),0.32,little,,,1.88,6,"no spare width, and 21,300 vehicles/day is over the lane-removal cap",2409,19.0,15.0,10.0,99.0
 438,SEG-0854,W Slaughter Ln (near Wolftrap Dr),0.32,building,,,0.0,0,,,,,,
 438,SEG-0266,W Gate Blvd (near S Lamar Blvd),0.26,noplan,,,0.15,4,"4 to 2 through lanes plus a turn lane, 4,900 vehicles/day",1019,,,,
 438,SEG-0047,W Anderson Ln (Brockman St to Mullen Dr),0.32,little,,,1.72,6,"no spare width, and 24,600 vehicles/day is over the lane-removal cap",999,6.0,3.0,3.0,31.0
-438,SEG-1119,Rockwood Ln (W Anderson Ln to Firwood Dr),0.33,second,79,28.62,0.2,7,no recorded street width,2402,,,,
+438,SEG-1119,Rockwood Ln (W Anderson Ln to Firwood Dr),0.33,second,77,28.06,0.2,7,no recorded street width,2402,,,,
 442,SEG-0715,W William Cannon Dr (S 1st St to Bill Hughes Rd),0.35,cost,,,2.08,6,"six car lanes, and 28,100 vehicles/day is over the lane-removal cap",3287,0.0,0.0,0.0,0.0
 442,SEG-0454,E MLK Jr Blvd (Alexander Ave to Airport Blvd),0.33,cost,,,1.95,6,"no spare width, and 13,843 vehicles/day is over the lane-removal cap",2316,84.2,36.0,43.0,425.0
 444,SEG-1088,Burleson Rd (Silver Dollar Cir to Dime Cir),0.31,funded,,,1.88,6,"no spare width, and 26,600 vehicles/day is over the lane-removal cap",3083,,,,
@@ -464,41 +464,41 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 460,SEG-0824,Ed Bluestein Blvd (Harold Ct to Hudson St),0.18,noplan,,,1.1,6,55 mph is too fast for in-street lanes,4460,,,,
 460,SEG-0192,W 2nd St (San Antonio St to Congress Ave),0.29,noplan,,,1.72,7,no recorded street width,205,,,,
 460,SEG-1065,Colorado St (W Cesar Chavez St to W 6th St),0.34,noplan,,,0.2,7,no recorded street width,2400,,,,
-466,SEG-0970,La Crosse Ave (Dahlgreen Ave to Eclipse Ln),0.34,first,25,6.68,0.2,1,35 to 30 mph with its striped lanes,1328,,,,
+466,SEG-0970,La Crosse Ave (Dahlgreen Ave to Eclipse Ln),0.34,first,25,6.89,0.2,1,35 to 30 mph with its striped lanes,1328,,,,
 466,SEG-0932,Metropolis Dr (near Metlink Dr),0.33,noplan,,,1.93,7,no recorded street width,2219,,,,
 466,SEG-0002,N Ranch Rd 620 (N US 183 Hwy Svrd Sb to N US 183 Hwy Svrd Nb),0.52,frontage,,,3.1,6,50 mph is too fast for in-street lanes,1,,,,
 466,SEG-0209,W 45th St (Ave C to E 45th St),0.15,little,,,0.87,6,"no spare width, and 23,800 vehicles/day is over the lane-removal cap",452,1.9,1.0,2.0,21.0
 470,SEG-0152,Thornberry Rd (Bastrop Hwy to Crozier Ln),0.41,noplan,,,0.23,7,no recorded street width,165,,,,
 470,SEG-0037,River Pl Blvd (Bonaventure Dr to FM 2222 Rd),0.31,little,,,0.18,3,44 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,38,51.2,0.0,285.0,275.0
-470,SEG-0033,River Pl Blvd (Treasure Island Dr to Big View Dr),0.41,second,78,28.2,0.25,1,35 to 30 mph with its striped lanes,4321,,,,
+470,SEG-0033,River Pl Blvd (Treasure Island Dr to Big View Dr),0.41,second,79,28.35,0.25,1,35 to 30 mph with its striped lanes,4321,,,,
 470,SEG-0895,Guadalupe St (W 37th St to W 40th St),0.32,rail,,,1.93,6,"room for a road diet, but 18,800 vehicles/day is over the lane-removal cap",1725,,,,
 474,SEG-0327,Anderson Mill Rd (Windy Ridge Rd to N FM 620 Rd),0.39,noplan,,,2.32,6,"no spare width, and 23,413 vehicles/day is over the lane-removal cap",1956,,,,
 474,SEG-0283,Tuscany Way (Springdale Rd to E US Hwy 290),0.34,little,,,0.21,7,no recorded street width,2493,1.2,0.0,6.0,6.0
 474,SEG-0270,Scofield Ridge Pkwy (Utah Flats Dr to W Howard Ln),0.19,little,,,1.16,6,"no spare width, and 20,100 vehicles/day is over the lane-removal cap",267,0.0,0.0,0.0,0.0
-474,SEG-0653,Blue Meadow Dr (Bluff Springs Rd to Blue Dawn Trl),0.33,second,87,34.79,0.2,7,no recorded street width,5377,,,,
+474,SEG-0653,Blue Meadow Dr (Bluff Springs Rd to Blue Dawn Trl),0.33,second,88,34.34,0.2,7,no recorded street width,5377,,,,
 474,SEG-0421,Norwood Park Blvd (near N Interstate 35),0.2,noplan,,,1.15,7,no recorded street width,3935,,,,
 474,SEG-0355,E Koenig Ln (W Koenig Ln to Duval St),0.37,cost,,,2.2,6,"no spare width, and 21,736 vehicles/day is over the lane-removal cap",360,78.1,49.0,36.0,352.0
-480,SEG-0162,Quicksilver Blvd (Meadow Lake Blvd to S Pleasant Valley Rd),0.2,little,,,0.12,5,remove 2 of 2 parking lanes,195,15.4,0.0,128.0,128.0
+480,SEG-0162,Quicksilver Blvd (Meadow Lake Blvd to S Pleasant Valley Rd),0.2,little,,,0.12,5,remove 2 of 2 parking lanes,195,15.3,0.0,127.0,127.0
 480,SEG-1113,Saint Edward's Dr (E Side Dr to S Interstate 35),0.44,little,,,0.26,1,35 to 30 mph in mixed traffic,2282,26.5,8.0,102.0,101.0
 480,SEG-0206,W 45th St (Sinclair Ave to Bellvue Ave),0.31,little,,,1.78,6,"no spare width, and 19,500 vehicles/day is over the lane-removal cap",1813,16.9,20.0,9.0,91.0
 483,SEG-1152,S Heatherwilde Blvd (Thrasher Glade Dr to Wells Branch Pkwy),0.25,noplan,,,1.42,6,55 mph is too fast for in-street lanes,3096,,,,
 483,SEG-0111,Convict Hill Rd (Vermillion Dr to Saffron St),0.34,little,,,2.03,6,22 ft is too narrow for 14 ft of bike space,4756,5.8,1.0,3.0,28.0
-483,SEG-0176,S 1st St (W William Cannon Dr to Eberhart Ln),0.3,cost,,,1.76,6,"room for a road diet, but 19,900 vehicles/day is over the lane-removal cap",3228,7.6,3.0,4.0,42.0
+483,SEG-0176,S 1st St (W William Cannon Dr to Eberhart Ln),0.3,cost,,,1.76,6,"room for a road diet, but 19,900 vehicles/day is over the lane-removal cap",3228,7.9,3.0,4.0,44.0
 483,SEG-0612,Ohlen Rd (Contour Dr to Payton Gin Rd),0.28,first,4,0.6,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,639,,,,
 487,SEG-0486,Southwest Pkwy (near Foster Ranch Rd),0.44,little,,,2.61,6,50 mph is too fast for in-street lanes,2634,0.0,0.0,0.0,0.0
-487,SEG-0342,E Stassney Ln (Segment 1),0.41,first,17,5.04,0.24,4,"6 to 4 through lanes, 19,200 vehicles/day",1013,,,,
+487,SEG-0342,E Stassney Ln (Segment 1),0.41,first,13,4.39,0.24,4,"6 to 4 through lanes, 19,200 vehicles/day",1013,,,,
 489,SEG-1111,The Lakes Blvd (near N Interstate 35),0.29,little,,,0.17,7,no recorded street width,2227,0.0,0.0,0.0,0.0
 489,SEG-0822,Ed Bluestein Blvd (Ed Bluestein Nb To 290 Eb Ramp to E Anderson Ln),0.34,frontage,,,2.04,6,55 mph is too fast for in-street lanes,1317,,,,
-489,SEG-0223,W Oltorf St (S Lamar Blvd to S 6th St),0.44,cost,,,2.54,6,"no spare width, and 12,800 vehicles/day is over the lane-removal cap",1351,129.0,109.0,51.0,488.0
+489,SEG-0223,W Oltorf St (S Lamar Blvd to S 6th St),0.44,cost,,,2.54,6,"no spare width, and 12,800 vehicles/day is over the lane-removal cap",1351,127.2,109.0,50.0,482.0
 489,SEG-1023,E 12th St (Red River St to N Interstate 35),0.17,rail,,,0.1,4,"3 to 2 through lanes plus a turn lane, 6,400 vehicles/day",1457,,,,
 493,SEG-0850,W Slaughter Ln (Segment 5),0.37,funded,,,1.02,6,"no spare width, and 25,700 vehicles/day is over the lane-removal cap",2672,,,,
 493,SEG-0101,S Lamar Blvd (Menchaca Rd to Bluebonnet Ln),0.31,funded,,,1.63,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",3949,,,,
 493,SEG-0396,N Lamar Blvd (W Braker Ln to N Bend Dr),0.3,cost,,,1.67,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5369,28.5,5.0,17.0,159.0
 493,SEG-0662,S Congress Ave (E William Cannon Dr to Eberhart Ln),0.3,cost,,,1.77,6,striped buffer already there,2382,0.0,0.0,0.0,0.0
 493,SEG-0275,W 26th St (Leon St to Seton Ave),0.33,little,,,0.19,7,no recorded street width,1696,15.0,11.0,79.0,76.0
-493,SEG-0055,W 5th St (Lavaca St to Congress Ave),0.15,second,44,15.06,0.18,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 10,500 vehicles/day",1716,,,,
+493,SEG-0055,W 5th St (Lavaca St to Congress Ave),0.15,second,44,15.28,0.18,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 10,500 vehicles/day",1716,,,,
 493,SEG-0340,E 5th St (Congress Ave to Neches St),0.32,first,10,3.17,0.39,4,"3 to 2 through lanes, 10,300 vehicles/day",336,,,,
-500,SEG-0898,Balcones Dr (Parkcrest Dr to Northland Dr),0.34,later,129,58.41,0.2,4,"4 to 2 through lanes, no continuous turn lane, 13,100 vehicles/day",1150,,,,
+500,SEG-0898,Balcones Dr (Parkcrest Dr to Northland Dr),0.34,later,128,56.49,0.2,4,"4 to 2 through lanes, no continuous turn lane, 13,100 vehicles/day",1150,,,,
 500,SEG-0676,Ranch Rd 620 N (N FM 620 Rd to Ranch Rd 2222),0.33,little,,,1.9,6,55 mph is too fast for in-street lanes,3263,0.0,0.0,0.0,0.0
 500,SEG-0638,Manor Rd (Susquehanna Ln to Ed Bluestein Blvd),0.24,little,,,1.47,6,"no spare width, and 17,732 vehicles/day is over the lane-removal cap",644,36.1,10.0,25.0,250.0
 500,SEG-0317,E Anderson Ln (Clock Tower Dr to Norwood Park Blvd),0.32,frontage,,,1.91,6,"no spare width, and no traffic count",1309,,,,
@@ -509,19 +509,19 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 504,SEG-1073,E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd),0.45,funded,,,0.27,4,"4 to 2 through lanes, 5,000 vehicles/day",1819,,,,
 504,SEG-0450,E MLK Jr Blvd (near N Interstate 35),0.27,little,,,0.08,4,"4 to 2 through lanes, no continuous turn lane, 9,400 vehicles/day",1695,0.0,0.0,0.0,0.0
 510,SEG-0525,Boulder Ln (Corbe Dr to Cinnabar Trl),0.31,little,,,0.18,1,35 to 30 mph in mixed traffic,2626,1.3,0.0,7.0,7.0
-510,SEG-0601,Brodie Ln (near Davis Ln),0.33,later,94,40.09,0.19,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,3601,,,,
+510,SEG-0601,Brodie Ln (near Davis Ln),0.33,second,94,38.48,0.19,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,3601,,,,
 510,SEG-0488,Southwest Pkwy (near Mission Oaks Blvd),0.4,cost,,,2.38,6,50 mph is too fast for in-street lanes,1211,93.3,7.0,39.0,389.0
 510,SEG-0782,W Parmer Ln (Scofield Farms Dr to Rolling Hill Dr),0.33,cost,,,1.95,6,50 mph is too fast for in-street lanes,3110,13.9,7.0,7.0,70.0
-510,SEG-0900,Balcones Dr (Hart Ln to N Mopac Service Rd),0.34,later,129,58.41,0.2,3,34 ft = 2x10 travel + 0x10 turn + 0x8 parking + 7 bike,1367,,,,
+510,SEG-0900,Balcones Dr (Hart Ln to N Mopac Service Rd),0.34,later,128,56.49,0.2,3,34 ft = 2x10 travel + 0x10 turn + 0x8 parking + 7 bike,1367,,,,
 510,SEG-0887,Enfield Rd (Kent Ln to Forest Trl),0.16,cost,,,0.8,6,"room for a road diet, but 18,300 vehicles/day is over the lane-removal cap",1141,51.5,31.0,64.0,537.0
 510,SEG-0452,E MLK Jr Blvd (Poquito St to Singleton Ave),0.3,little,,,1.82,6,"no spare width, and 9,406 vehicles/day is over the lane-removal cap",1666,14.3,16.0,8.0,79.0
 510,SEG-0586,W Guadalupe St (Guadalupe St to N Lamar Blvd),0.35,rail,,,0.2,4,"4 to 2 through lanes plus a turn lane, 12,800 vehicles/day",606,,,,
 518,SEG-0564,Wayne Riddell Loop (W FM 1626 to Clubhouse Turn),0.41,little,,,0.25,1,35 to 30 mph in mixed traffic,576,25.1,1.0,101.0,102.0
-518,SEG-0258,W Gate Blvd (Manassas Dr to Hidden Oaks Dr),0.31,second,70,24.34,0.18,4,"4 to 2 through lanes, 9,500 vehicles/day",3901,,,,
+518,SEG-0258,W Gate Blvd (Manassas Dr to Hidden Oaks Dr),0.31,second,67,22.32,0.18,4,"4 to 2 through lanes, 9,500 vehicles/day",3901,,,,
 518,SEG-0779,W Parmer Ln (Silver Spur to Lamplight Village Ave),0.32,cost,,,1.91,6,50 mph is too fast for in-street lanes,3305,7.3,0.0,4.0,38.0
 518,SEG-0886,Enfield Rd (Exposition Blvd to Elton Ln),0.32,little,,,0.18,4,"4 to 2 through lanes, no continuous turn lane, 11,300 vehicles/day",1142,48.5,7.0,270.0,253.0
 518,SEG-0451,E MLK Jr Blvd (Comal St to Poquito St),0.35,little,,,0.21,4,"4 to 2 through lanes, no continuous turn lane, 9,400 vehicles/day",1674,2.0,4.0,9.0,9.0
-518,SEG-1117,W 7th St (Guadalupe St to Congress Ave),0.22,first,38,13.83,0.13,7,no recorded street width,2337,,,,
+518,SEG-1117,W 7th St (Guadalupe St to Congress Ave),0.22,first,37,13.9,0.13,7,no recorded street width,2337,,,,
 524,SEG-0901,Ranch Rd 2222 (Westslope Cir to Mount Bonnell Rd),0.37,little,,,2.19,6,"no spare width, and 21,737 vehicles/day is over the lane-removal cap",1152,25.8,7.0,12.0,116.0
 524,SEG-0165,S 1st St (near Wayne Riddell Loop),0.36,funded,,,0.14,2,striped buffer already there,2292,,,,
 524,SEG-0536,FM 973 S (Bill Price Rd to Bastrop Hwy),0.33,little,,,1.88,6,50 mph is too fast for in-street lanes,3513,7.3,2.0,4.0,37.0
@@ -530,12 +530,12 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 524,SEG-0323,W MLK Jr Blvd (W Ave to San Antonio St),0.24,cost,,,1.37,6,"no spare width, and 15,300 vehicles/day is over the lane-removal cap",3556,277.5,209.0,203.0,1927.0
 530,SEG-0622,E Parmer Ln (Segment 1),0.25,little,,,1.52,6,65 mph is too fast for in-street lanes,1863,0.0,0.0,0.0,0.0
 530,SEG-0166,S 1st St (Camperdown Elm Dr to Island Oak Dr),0.29,funded,,,0.12,2,striped buffer already there,2293,,,,
-530,SEG-0346,E Stassney Ln (Spoke Ct to Peppertree Pkwy),0.32,little,,,0.18,4,"4 to 2 through lanes, 14,800 vehicles/day",2392,10.0,3.0,56.0,52.0
+530,SEG-0346,E Stassney Ln (Spoke Ct to Peppertree Pkwy),0.32,missed,,,0.18,4,"4 to 2 through lanes, 14,800 vehicles/day",2392,112.3,76.0,624.0,585.0
 530,SEG-0453,E MLK Jr Blvd (Singleton Ave to Alexander Ave),0.35,little,,,2.11,6,"no spare width, and 13,843 vehicles/day is over the lane-removal cap",1667,13.1,15.0,6.0,62.0
 530,SEG-0276,W 26th St (Seton Ave to Guadalupe St),0.14,noplan,,,0.08,7,no recorded street width,279,,,,
 535,SEG-0849,W Slaughter Ln (near Beckett Rd),0.42,funded,,,2.5,6,"no spare width, and 25,800 vehicles/day is over the lane-removal cap",3380,,,,
 535,SEG-0154,Regency Dr (FM 969 to Garden View Dr),0.4,noplan,,,2.37,7,no recorded street width,186,,,,
-535,SEG-0036,River Pl Blvd (Milky Way Dr to Enclave Vista Cove),0.58,first,24,6.27,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,994,,,,
+535,SEG-0036,River Pl Blvd (Milky Way Dr to Enclave Vista Cove),0.58,first,24,6.48,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,994,,,,
 535,SEG-0226,W Oltorf St (Wilson St to S Congress Ave),0.25,cost,,,1.38,6,"no spare width, and 17,500 vehicles/day is over the lane-removal cap",3258,31.2,5.0,23.0,208.0
 539,SEG-0016,Avery Ranch Blvd (near W Parmer Ln),0.32,little,,,1.92,6,"no spare width, and 18,148 vehicles/day is over the lane-removal cap",1191,0.0,0.0,0.0,0.0
 539,SEG-0839,E Slaughter Ln (near Orchard Ridge Blvd),0.41,funded,,,2.45,6,"no spare width, and 38,104 vehicles/day is over the lane-removal cap",1044,,,,
@@ -543,13 +543,13 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 539,SEG-0082,Airport Blvd (Manor Rd to E 38½ St),0.35,little,,,1.89,6,"no spare width, and 36,207 vehicles/day is over the lane-removal cap",1015,0.8,0.0,0.0,4.0
 539,SEG-1046,W 51st St (N Lamar Blvd to Guadalupe St),0.16,little,,,0.1,3,"60 ft fits 5 ft painted lanes, with a 30 mph limit",1658,0.0,0.0,0.0,0.0
 544,SEG-1102,Wells Branch Pkwy (near N Mopac Service Rd),0.05,little,,,0.05,7,no recorded street width,3152,0.0,0.0,0.0,0.0
-544,SEG-0095,Jollyville Rd (Doubloon Cove to Argonne Forest Trl),0.3,later,106,45.46,0.18,4,"4 to 2 through lanes plus a turn lane, 8,100 vehicles/day",3943,,,,
+544,SEG-0095,Jollyville Rd (Doubloon Cove to Argonne Forest Trl),0.3,later,105,43.54,0.18,4,"4 to 2 through lanes plus a turn lane, 8,100 vehicles/day",3943,,,,
 544,SEG-0807,Pecan St (Jekel Cir to McNeil Dr),0.22,noplan,,,0.13,1,35 to 30 mph in mixed traffic,918,,,,
-544,SEG-0174,S 1st St (Elderberry Dr to Prince Valiant Dr),0.33,cost,,,1.99,6,"room for a road diet, but 16,900 vehicles/day is over the lane-removal cap",3226,17.1,6.0,9.0,87.0
+544,SEG-0174,S 1st St (Elderberry Dr to Prince Valiant Dr),0.33,cost,,,1.99,6,"room for a road diet, but 16,900 vehicles/day is over the lane-removal cap",3226,18.5,6.0,9.0,93.0
 544,SEG-0721,W Rundberg Ln (Hunters Trace to Grouse Meadow Ln),0.31,little,,,0.19,4,"4 to 2 through lanes, 8,900 vehicles/day",3107,20.5,17.0,108.0,110.0
 544,SEG-0383,N Lamar Blvd (Lamar Pl to Brentwood St),0.31,rail,,,1.58,6,"no spare width, and 23,400 vehicles/day is over the lane-removal cap",2055,,,,
 550,SEG-1195,Old San Antonio Rd (E FM 1626 to Brezza Ln),0.37,little,,,0.22,1,35 to 30 mph in mixed traffic,4809,0.0,0.0,0.0,0.0
-550,SEG-0299,Davis Ln (Coastal Dr to Brodie Ln),0.47,later,117,52.34,0.18,2,striped buffer already there,2887,,,,
+550,SEG-0299,Davis Ln (Coastal Dr to Brodie Ln),0.47,later,116,50.42,0.18,2,striped buffer already there,2887,,,,
 550,SEG-1134,Arterial A (near E US Hwy 290),0.05,noplan,,,0.05,1,35 to 30 mph in mixed traffic,2774,,,,
 550,SEG-0265,W Gate Blvd (Choctaw Trl to Windswept Cove),0.31,little,,,1.8,6,"no spare width, and 23,100 vehicles/day is over the lane-removal cap",2387,2.9,0.0,2.0,16.0
 550,SEG-0660,S Congress Ave (Bridgeford Dr to Meadow Lea Dr),0.28,cost,,,1.68,6,striped buffer already there,2380,0.0,0.0,0.0,0.0
@@ -560,37 +560,37 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 559,SEG-0030,N FM 620 Rd (near El Salido Pkwy),0.31,little,,,1.8,6,50 mph is too fast for in-street lanes,3208,0.0,0.0,0.0,0.0
 559,SEG-0171,S 1st St (Hyde Park Pl to Great Britain Blvd),0.29,little,,,1.72,6,"room for a road diet, but 17,000 vehicles/day is over the lane-removal cap",3146,0.0,0.0,0.0,0.0
 559,SEG-0877,Lakeline Mall Dr (near Lyndhurst St),0.27,little,,,0.16,1,35 to 30 mph with its striped lanes,3530,0.0,0.0,0.0,0.0
-559,SEG-0884,Windsor Rd (Hartford Rd to W 24th St),0.22,first,32,11.46,0.13,4,"4 to 2 through lanes, no continuous turn lane, 18,900 vehicles/day",1140,,,,
+559,SEG-0884,Windsor Rd (Hartford Rd to W 24th St),0.22,first,31,11.5,0.13,4,"4 to 2 through lanes, no continuous turn lane, 18,900 vehicles/day",1140,,,,
 563,SEG-0623,E Parmer Ln (Cameron Rd to Harris Branch Pkwy),0.32,little,,,1.93,6,65 mph is too fast for in-street lanes,1864,0.0,0.0,0.0,0.0
 563,SEG-0709,W William Cannon Dr (Deatonhill Dr to W Gate Blvd),0.21,cost,,,1.2,6,"no spare width, and 28,600 vehicles/day is over the lane-removal cap",3428,22.7,3.0,19.0,180.0
 563,SEG-1166,Center Lake Dr (near E Parmer Ln),0.43,noplan,,,2.48,7,no recorded street width,3644,,,,
 563,SEG-0311,Airport Commerce Dr (John Glenn Dr to E Ben White Blvd),0.3,little,,,0.18,7,no recorded street width,318,0.0,0.0,0.0,0.0
-563,SEG-1125,Vargas Rd (Cruz St to Porter St),0.13,later,118,52.61,0.07,5,remove 1 of 2 parking lanes,3870,,,,
+563,SEG-1125,Vargas Rd (Cruz St to Porter St),0.13,later,117,50.68,0.07,5,remove 1 of 2 parking lanes,3870,,,,
 563,SEG-0945,Burnet Rd (Greenlawn Pkwy to Richcreek Rd),0.31,building,,,0.0,0,,,,,,
 563,SEG-0045,W Anderson Ln (Rockwood Ln to Northcross Dr),0.31,little,,,1.81,6,"room for a road diet, but 23,100 vehicles/day is over the lane-removal cap",1026,1.9,0.0,1.0,10.0
 563,SEG-1008,Red River St (E 10th St to E 12th St),0.15,funded,,,0.08,4,"4 to 2 through lanes, no continuous turn lane, 3,900 vehicles/day",1346,,,,
-571,SEG-0274,Scotland Well Dr (Lockleven Loop to Spicewood Springs Rd),0.14,second,68,21.64,0.09,1,already calm if the City's lane count is right; check the record,278,,,,
-571,SEG-0974,Lost Creek Blvd (Wilson Heights Dr to S Capital of Texas Hwy),0.17,later,134,59.75,0.1,3,55 ft = 3x10 travel + 1x10 turn + 0x8 parking + 14 bike,1237,,,,
+571,SEG-0274,Scotland Well Dr (Lockleven Loop to Spicewood Springs Rd),0.14,second,69,22.72,0.09,1,already calm if the City's lane count is right; check the record,278,,,,
+571,SEG-0974,Lost Creek Blvd (Wilson Heights Dr to S Capital of Texas Hwy),0.17,later,133,57.82,0.1,3,55 ft = 3x10 travel + 1x10 turn + 0x8 parking + 14 bike,1237,,,,
 571,SEG-0726,Exchange Dr (Profit Centre Dr to Tuscany Way),0.35,little,,,0.21,7,no recorded street width,3930,0.0,0.0,0.0,0.0
-571,SEG-0693,Republic of Texas Blvd (Southwest Pkwy to Travis Country Cir),0.14,second,65,20.83,0.09,3,48 ft = 2x10 travel + 0x10 turn + 0x8 parking + 11 bike,690,,,,
-571,SEG-0664,S Congress Ave (E Mockingbird Ln to Ramble Ln),0.26,first,16,4.45,0.66,6,"the bridge has room for bikes beside its four car lanes, and a path is needed only south of it, 30,400 vehicles/day",2895,,,,
+571,SEG-0693,Republic of Texas Blvd (Southwest Pkwy to Travis Country Cir),0.14,second,66,21.46,0.09,3,48 ft = 2x10 travel + 0x10 turn + 0x8 parking + 11 bike,690,,,,
+571,SEG-0664,S Congress Ave (E Mockingbird Ln to Ramble Ln),0.26,first,17,5.26,0.66,6,"the bridge has room for bikes beside its four car lanes, and a path is needed only south of it, 30,400 vehicles/day",2895,,,,
 571,SEG-1007,Red River St (E 4th St to E 7th St),0.2,funded,,,0.12,4,"4 to 2 through lanes, no continuous turn lane, and 2 of 2 parking lanes, 4,000 vehicles/day",2416,,,,
-577,SEG-1003,Bluff Springs Rd (Brandt Rd to Mozelle Ln),0.41,little,,,0.25,3,44 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,4746,13.3,6.0,53.0,54.0
+577,SEG-1003,Bluff Springs Rd (Brandt Rd to Mozelle Ln),0.41,little,,,0.25,3,44 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,4746,13.5,8.0,54.0,55.0
 577,SEG-0758,Springdale Rd (Manor Rd to Duke Rd),0.36,little,,,0.21,7,no recorded street width,796,33.4,7.0,159.0,155.0
 579,SEG-0982,Old Manor Rd (Springdale Rd to Crystalbrook W),0.37,little,,,2.2,6,24 ft is too narrow for 14 ft of bike space,1414,0.9,0.0,0.0,4.0
-579,SEG-0722,W Rundberg Ln (Grouse Meadow Ln to Collinfield Dr),0.31,later,109,46.35,0.14,4,"4 to 2 through lanes, 11,400 vehicles/day",3106,,,,
+579,SEG-0722,W Rundberg Ln (Grouse Meadow Ln to Collinfield Dr),0.31,later,107,43.92,0.14,4,"4 to 2 through lanes, 11,400 vehicles/day",3106,,,,
 579,SEG-0382,N Lamar Blvd (Old Koenig Ln to Denson Dr),0.35,rail,,,1.95,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",1673,,,,
-582,SEG-0361,McKinney Falls Pkwy (Burleson Rd to Cedar Edge Dr),0.38,little,,,0.15,2,striped buffer already there,2136,30.7,10.0,205.0,135.0
+582,SEG-0361,McKinney Falls Pkwy (Burleson Rd to Cedar Edge Dr),0.38,little,,,0.15,2,striped buffer already there,2136,30.7,9.0,205.0,135.0
 582,SEG-0286,Tuscany Way (Exchange Dr to Ferguson Ln),0.51,little,,,0.3,7,no recorded street width,287,0.0,0.0,0.0,0.0
 582,SEG-0423,Presidential Blvd (near Spirit of Austin Ln),0.75,noplan,,,4.48,7,no recorded street width,1481,,,,
-582,SEG-1029,Stonehollow Dr (Gracy Farms Ln to Metric Blvd),0.32,second,49,16.36,0.19,7,no recorded street width,1498,,,,
+582,SEG-1029,Stonehollow Dr (Gracy Farms Ln to Metric Blvd),0.32,second,48,16.32,0.19,7,no recorded street width,1498,,,,
 586,SEG-0200,Giles Ln (near Blue Goose Rd),0.36,little,,,2.16,6,50 mph is too fast for in-street lanes,2480,0.0,0.0,0.0,0.0
 586,SEG-0867,RM 620 (near N FM 620 Rd Sb),0.21,noplan,,,1.23,6,55 mph is too fast for in-street lanes,5361,,,,
 588,SEG-0697,W William Cannon Dr (Segment 2),0.27,little,,,0.16,7,no recorded street width,1898,0.0,0.0,0.0,0.0
 588,SEG-0652,Allandale Rd (Woodview Ave to W Koenig Ln),0.21,cost,,,1.23,6,"no spare width, and 29,500 vehicles/day is over the lane-removal cap",651,85.0,59.0,69.0,674.0
 590,SEG-0482,Southwest Pkwy (near W William Cannon Dr),0.33,little,,,1.99,6,50 mph is too fast for in-street lanes,5448,0.0,0.0,0.0,0.0
 590,SEG-0455,E MLK Jr Blvd (Pershing Dr to E M Franklin Ave),0.33,little,,,0.13,2,striped buffer already there,3987,2.5,2.0,19.0,13.0
-590,SEG-0133,E Cesar Chavez St (Comal St to Chalmers Ave),0.3,later,132,59.56,0.17,3,36 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,3316,,,,
+590,SEG-0133,E Cesar Chavez St (Comal St to Chalmers Ave),0.3,later,131,57.64,0.17,3,36 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,3316,,,,
 590,SEG-0555,W 6th St (Rio Grande St to Lavaca St),0.28,first,7,2.62,0.32,4,"4 to 3 through lanes, 15,400 vehicles/day",1336,,,,
 594,SEG-0479,Southwest Pkwy (Amarra Dr to Terravista Dr),0.52,little,,,3.13,6,50 mph is too fast for in-street lanes,2642,1.3,1.0,0.0,4.0
 594,SEG-0523,Boulder Ln (Ranch Rd 620 N to Dona Villa Dr),0.38,little,,,0.23,1,35 to 30 mph in mixed traffic,492,0.0,0.0,0.0,0.0
@@ -598,7 +598,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 597,SEG-0172,S 1st St (Mairo St to Blue Valley Dr),0.32,little,,,1.78,6,"room for a road diet, but 19,800 vehicles/day is over the lane-removal cap",3147,3.5,0.0,2.0,18.0
 597,SEG-0027,N FM 620 Rd (Segment 2),0.13,frontage,,,0.76,6,55 mph is too fast for in-street lanes,1947,,,,
 599,SEG-1079,Levander Wb At Airport Trn (Airport Blvd to Ed Bluestein Blvd),0.09,noplan,,,0.53,6,shoulder about 12 ft wide beside 11 ft lanes,1927,,,,
-599,SEG-0899,Balcones Dr (near N Mopac Service Rd),0.29,later,129,58.41,0.17,1,40 to 30 mph with its striped lanes,1151,,,,
+599,SEG-0899,Balcones Dr (near N Mopac Service Rd),0.29,later,128,56.49,0.17,1,40 to 30 mph with its striped lanes,1151,,,,
 601,SEG-0397,N Lamar Blvd (N Bend Dr to Caddo St W),0.33,cost,,,1.89,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5370,39.2,2.0,21.0,198.0
 601,SEG-0150,Montopolis Dr (Club Ter to Richardson Ln),0.31,funded,,,0.18,4,"4 to 2 through lanes plus a turn lane, 12,000 vehicles/day",1926,,,,
 601,SEG-0836,S Pleasant Valley Rd (Village Ln to Village Walk),0.32,building,,,0.0,0,,,,,,
@@ -617,44 +617,44 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 610,SEG-0410,N Lamar Blvd (W 25th St to Shoal Creek Blvd),0.1,little,,,0.06,7,no recorded street width,5363,7.7,5.0,129.0,129.0
 617,SEG-0907,Ranch Rd 2222 (Lakewood Dr to Ranch to Market Rd 2222),0.39,little,,,2.33,6,55 mph is too fast for in-street lanes,1154,6.0,0.0,3.0,26.0
 617,SEG-1092,Burleson Rd (Shallowbrook Trl to McKinney Falls Pkwy),0.25,funded,,,1.52,6,"no spare width, and 16,401 vehicles/day is over the lane-removal cap",3078,,,,
-617,SEG-0602,Brodie Ln (Alexandria Dr to Elija St),0.33,later,94,40.09,0.2,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,2678,,,,
-617,SEG-0766,Latta Dr (near Islander Dr),0.18,second,57,19.03,0.11,1,35 to 30 mph with its striped lanes,811,,,,
+617,SEG-0602,Brodie Ln (Alexandria Dr to Elija St),0.33,second,94,38.48,0.2,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,2678,,,,
+617,SEG-0766,Latta Dr (near Islander Dr),0.18,second,59,19.86,0.11,1,35 to 30 mph with its striped lanes,811,,,,
 617,SEG-0979,Cross Park Dr (Forbes Dr to Chartre Ln),0.36,little,,,1.87,6,"no spare width, and no traffic count",1293,0.0,0.0,0.0,0.0
 617,SEG-0515,W Koenig Ln (Arroyo Seco to Woodrow Ave),0.3,cost,,,1.7,6,"no spare width, and 29,500 vehicles/day is over the lane-removal cap",2800,3.1,0.0,2.0,17.0
 623,SEG-0853,W Slaughter Ln (Norman Trl to Wolftrap Dr),0.47,building,,,0.0,0,,,,,,
 623,SEG-0285,Tuscany Way (Segment 3),0.45,little,,,0.27,1,35 to 30 mph in mixed traffic,288,0.6,0.0,2.0,2.0
 623,SEG-0533,FM 973 S (Segment 2),0.32,little,,,1.95,6,55 mph is too fast for in-street lanes,2436,0.0,0.0,0.0,0.0
-623,SEG-1173,Amherst Dr (Duval Rd to Scribe Dr),0.26,second,81,31.25,0.15,1,35 to 30 mph with its striped lanes,3712,,,,
+623,SEG-1173,Amherst Dr (Duval Rd to Scribe Dr),0.26,second,81,30.99,0.15,1,35 to 30 mph with its striped lanes,3712,,,,
 627,SEG-0731,W 35th St (Segment 3),0.34,little,,,2.01,6,"no spare width, and 21,800 vehicles/day is over the lane-removal cap",739,44.9,11.0,22.0,220.0
 627,SEG-0026,N FM 620 Rd (near N Ranch Rd 620),0.54,frontage,,,3.23,6,55 mph is too fast for in-street lanes,1091,,,,
-627,SEG-0261,W Gate Blvd (Dillionhill Dr to Dublin Dr),0.33,little,,,1.96,6,"no spare width, and 15,500 vehicles/day is over the lane-removal cap",3072,51.6,20.0,26.0,261.0
+627,SEG-0261,W Gate Blvd (Dillionhill Dr to Dublin Dr),0.33,little,,,1.96,6,"no spare width, and 15,500 vehicles/day is over the lane-removal cap",3072,53.0,23.0,27.0,268.0
 630,SEG-0583,Spicewood Springs Rd (N Capital of Texas Hwy to Old Spicewood Springs Rd),0.19,little,,,1.12,6,24 ft is too narrow for 14 ft of bike space,3039,0.0,0.0,0.0,0.0
 630,SEG-0513,Old Bee Caves Rd (Travis Cook Rd to Mountain Shadows Dr),0.38,noplan,,,0.23,1,35 to 30 mph with its striped lanes,474,,,,
-630,SEG-0969,La Crosse Ave (Rhett Butler Dr to Dahlgreen Ave),0.34,first,25,6.68,0.21,1,35 to 30 mph with its striped lanes,1229,,,,
+630,SEG-0969,La Crosse Ave (Rhett Butler Dr to Dahlgreen Ave),0.34,first,25,6.89,0.21,1,35 to 30 mph with its striped lanes,1229,,,,
 630,SEG-1204,RM 620 / RM 2222 Bypass (Ranch Rd 620 N to FM 2222 Rd),0.39,noplan,,,0.15,2,shoulder about 7 ft wide beside 11 ft lanes,4737,,,,
 630,SEG-0775,W Parmer Ln (Ganymede Dr to Amherst Dr),0.31,cost,,,1.79,6,55 mph is too fast for in-street lanes,1510,80.7,24.0,45.0,434.0
 630,SEG-0098,S Lamar Blvd (Sunset Trl to W Gate Blvd),0.48,frontage,,,0.28,4,"3 to 2 through lanes, 11,300 vehicles/day",531,,,,
 630,SEG-0205,W 45th St (Erin Ln to Sinclair Ave),0.32,little,,,0.19,4,"4 to 2 through lanes, no continuous turn lane, 17,900 vehicles/day",1814,24.1,14.0,127.0,126.0
 637,SEG-1145,Raines Pass (E Slaughter Ln to Old Lockhart Hwy),0.12,noplan,,,0.07,1,40 to 30 mph in mixed traffic,2990,,,,
 637,SEG-0559,Rialto Blvd (near Southwest Pkwy),0.19,little,,,0.11,1,35 to 30 mph in mixed traffic,555,0.0,0.0,0.0,0.0
-637,SEG-0096,Jollyville Rd (Argonne Forest Trl to Barrington Way),0.4,later,106,45.46,0.23,4,"4 to 2 through lanes plus a turn lane, 5,800 vehicles/day",3974,,,,
+637,SEG-0096,Jollyville Rd (Argonne Forest Trl to Barrington Way),0.4,later,105,43.54,0.23,4,"4 to 2 through lanes plus a turn lane, 5,800 vehicles/day",3974,,,,
 637,SEG-1107,Chapman Ln (Burleson Rd to E Ben White Blvd),0.16,noplan,,,0.89,7,no recorded street width,2214,,,,
 637,SEG-0866,RM 620 (N FM 620 Rd Nb to N FM 620 Rd Sb),0.26,noplan,,,1.59,6,55 mph is too fast for in-street lanes,1092,,,,
 642,SEG-1131,Pearson Ranch Rd (Regan Grace Dr to Avery Ranch Blvd),0.21,little,,,0.12,7,no recorded street width,2518,0.0,0.0,0.0,0.0
 642,SEG-0023,N FM 620 Rd (Ranch Rd 620 N to Blue Ridge Dr),0.34,little,,,2.0,6,50 mph is too fast for in-street lanes,3283,0.0,0.0,0.0,0.0
-642,SEG-0714,W William Cannon Dr (Mount Carrell Dr to Cooper Ln),0.29,cost,,,1.76,6,"six car lanes, and 28,100 vehicles/day is over the lane-removal cap",1212,97.7,52.0,56.0,562.0
+642,SEG-0714,W William Cannon Dr (Mount Carrell Dr to Cooper Ln),0.29,cost,,,1.76,6,"six car lanes, and 28,100 vehicles/day is over the lane-removal cap",1212,99.6,53.0,57.0,573.0
 642,SEG-0415,E Rundberg Ln (N Interstate 35 to Middle Fiskville Rd),0.41,little,,,0.33,6,"no spare width, and 31,000 vehicles/day is over the lane-removal cap",2180,0.5,0.0,2.0,2.0
 646,SEG-0296,Davis Ln (Mule Deer Dr to Copano Dr),0.45,little,,,0.11,2,striped buffer already there,3947,0.2,0.0,2.0,1.0
 646,SEG-1197,Old San Antonio Rd (near S Interstate 35),0.44,noplan,,,0.27,1,35 to 30 mph in mixed traffic,4574,,,,
 646,SEG-0181,S 1st St (Orland Blvd to Clover Ct),0.36,cost,,,2.1,6,"no spare width, and 22,600 vehicles/day is over the lane-removal cap",1889,2.8,1.0,1.0,13.0
 649,SEG-0153,Judson Rd (Burleson Rd to E Ben White Blvd),0.27,noplan,,,1.64,7,no recorded street width,174,,,,
-649,SEG-0568,Spicewood Springs Rd (W Anderson Ln to Hart Ln),0.4,second,53,17.97,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,596,,,,
+649,SEG-0568,Spicewood Springs Rd (W Anderson Ln to Hart Ln),0.4,second,54,19.04,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,596,,,,
 651,SEG-0510,Old Bee Caves Rd (Landscape Dr to Wier Hills Rd),0.28,noplan,,,0.17,1,35 to 30 mph with its striped lanes,477,,,,
 651,SEG-1048,Far W Blvd (Hart Ln to Wood Hollow Dr),0.33,first,2,0.4,0.2,4,"the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day",2113,,,,
-651,SEG-0182,S 1st St (W Saint Elmo Rd to Radam Ln),0.29,cost,,,1.65,6,"no spare width, and 24,000 vehicles/day is over the lane-removal cap",1888,56.6,37.0,34.0,325.0
-654,SEG-0729,W 35th St (Mount Bonnell Rd to Woodstone Square),0.4,second,85,32.45,0.23,4,"4 to 2 through lanes plus a turn lane, 7,500 vehicles/day",1776,,,,
-654,SEG-0603,Brodie Ln (Dalton St to Harpers Ferry Ln),0.27,later,94,40.09,0.11,2,striped buffer already there,2677,,,,
-654,SEG-0862,E William Cannon Dr (Rockridge Dr to Meadow Lake Blvd),0.3,cost,,,1.82,6,"six car lanes, and 26,800 vehicles/day is over the lane-removal cap",2396,20.5,12.0,11.0,114.0
+651,SEG-0182,S 1st St (W Saint Elmo Rd to Radam Ln),0.29,cost,,,1.65,6,"no spare width, and 24,000 vehicles/day is over the lane-removal cap",1888,57.1,38.0,35.0,328.0
+654,SEG-0729,W 35th St (Mount Bonnell Rd to Woodstone Square),0.4,second,84,31.98,0.23,4,"4 to 2 through lanes plus a turn lane, 7,500 vehicles/day",1776,,,,
+654,SEG-0603,Brodie Ln (Dalton St to Harpers Ferry Ln),0.27,second,94,38.48,0.11,2,striped buffer already there,2677,,,,
+654,SEG-0862,E William Cannon Dr (Rockridge Dr to Meadow Lake Blvd),0.3,cost,,,1.82,6,"six car lanes, and 26,800 vehicles/day is over the lane-removal cap",2396,19.8,12.0,11.0,110.0
 654,SEG-1000,Brazos St (E Cesar Chavez St to E 5th St),0.32,noplan,,,0.19,7,no recorded street width,1327,,,,
 658,SEG-0595,Brodie Ln (Indian Point Dr to Wyldwood Rd),0.24,little,,,1.43,6,32 ft is too narrow for 14 ft of bike space,4054,0.7,0.0,1.0,5.0
 658,SEG-0995,FM 969 (Park at Woodlands Dr to Bantom Woods Bend),0.33,cost,,,1.98,6,"no spare width, and 30,100 vehicles/day is over the lane-removal cap",1305,140.3,9.0,71.0,709.0
@@ -663,27 +663,27 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 658,SEG-0600,Brodie Ln (near Davis Ln),0.25,little,,,1.47,6,"no spare width, and 20,000 vehicles/day is over the lane-removal cap",4813,0.0,0.0,0.0,0.0
 658,SEG-0773,W Parmer Ln (Europa Ln to Adelphi Ln),0.26,cost,,,1.56,6,60 mph is too fast for in-street lanes,3778,0.0,0.0,0.0,0.0
 658,SEG-0570,Spicewood Springs Rd (Greenslope Dr to Spicewood Ln),0.43,little,,,0.25,4,"4 to 2 through lanes, 19,000 vehicles/day",599,1.1,1.0,5.0,4.0
-658,SEG-1120,Rockwood Ln (Firwood Dr to Crosscreek Dr),0.38,second,79,28.62,0.23,7,no recorded street width,2401,,,,
+658,SEG-1120,Rockwood Ln (Firwood Dr to Crosscreek Dr),0.38,second,77,28.06,0.23,7,no recorded street width,2401,,,,
 666,SEG-1177,Samsung Blvd (near E Parmer Ln),0.22,noplan,,,0.13,1,40 to 30 mph with its striped lanes,3782,,,,
 666,SEG-0527,Boulder Ln (Chestnut Ridge Rd to Appletree Ln),0.52,little,,,0.31,1,35 to 30 mph in mixed traffic,1203,0.0,0.0,0.0,0.0
 666,SEG-0373,Farm to Market Rd 1825 (Mangrum St to FM 1825 Rd),0.19,little,,,1.13,6,shoulder about 14 ft wide beside 11 ft lanes,5041,0.0,0.0,0.0,0.0
 666,SEG-0834,S Pleasant Valley Rd (Brassiewood Dr to Turnstone Dr),0.37,little,,,0.05,4,"4 to 2 through lanes, 4,600 vehicles/day",1720,0.0,0.0,0.0,0.0
 666,SEG-0136,E Cesar Chavez St (San Saba St to Linden St),0.3,little,,,0.17,3,36 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,3061,9.4,5.0,55.0,52.0
 666,SEG-0518,W Koenig Ln (Guadalupe St to E Koenig Ln),0.25,cost,,,1.46,6,"no spare width, and 21,736 vehicles/day is over the lane-removal cap",483,11.8,6.0,8.0,79.0
-672,SEG-0971,La Crosse Ave (Spruce Canyon Dr to Sky Rock Dr),0.49,second,60,19.94,0.3,1,35 to 30 mph with its striped lanes,3002,,,,
+672,SEG-0971,La Crosse Ave (Spruce Canyon Dr to Sky Rock Dr),0.49,second,60,20.16,0.3,1,35 to 30 mph with its striped lanes,3002,,,,
 672,SEG-0906,Ranch Rd 2222 (Segment 1),1.2,little,,,7.18,6,"no spare width, and 22,900 vehicles/day is over the lane-removal cap",1153,0.0,0.0,0.0,0.0
 672,SEG-0563,Old Lockhart Hwy (Raines Pass to Bluff Springs Rd),0.5,little,,,0.3,1,35 to 30 mph in mixed traffic,572,8.3,2.0,28.0,28.0
 672,SEG-0980,Cross Park Dr (Forbes Dr to Wall St),0.39,little,,,2.32,6,"no spare width, and no traffic count",3931,0.0,0.0,0.0,0.0
 672,SEG-0752,Emma Browning Ave (near Burleson Rd),0.26,noplan,,,1.5,7,no recorded street width,4571,,,,
 672,SEG-0753,Emma Browning Ave (Segment 2),0.4,noplan,,,2.42,7,no recorded street width,784,,,,
 672,SEG-0754,Emma Browning Ave (Segment 3),0.31,noplan,,,1.85,7,no recorded street width,783,,,,
-672,SEG-0699,W William Cannon Dr (Escarpment Blvd to Ridge Oak Rd),0.34,later,124,55.92,0.2,3,84 ft = 6x11 travel + 0x10 turn + 0x8 parking + 14 bike,2438,,,,
+672,SEG-0699,W William Cannon Dr (Escarpment Blvd to Ridge Oak Rd),0.34,later,123,54.0,0.2,3,84 ft = 6x11 travel + 0x10 turn + 0x8 parking + 14 bike,2438,,,,
 672,SEG-0241,Menchaca Rd (Matthews Ln to Bissel Ln),0.3,cost,,,1.72,6,"no spare width, and 45,400 vehicles/day is over the lane-removal cap",3070,23.3,11.0,14.0,130.0
 681,SEG-1021,Four Points Dr (Segment 2),0.39,little,,,0.23,4,"4 to 2 through lanes, 9,400 vehicles/day",1452,0.0,0.0,0.0,0.0
 681,SEG-1110,Escarpment Blvd (Estana Ln to Antigo Ln),0.39,little,,,0.23,1,35 to 30 mph in mixed traffic,2222,6.3,0.0,28.0,27.0
 681,SEG-1109,Escarpment Blvd (near Padua Dr),0.32,little,,,0.19,1,35 to 30 mph in mixed traffic,2223,1.4,0.0,7.0,7.0
 681,SEG-0532,FM 973 S (near Pearce Ln),0.31,little,,,1.84,6,55 mph is too fast for in-street lanes,3219,0.0,0.0,0.0,0.0
-681,SEG-0348,E Stassney Ln (S Pleasant Valley Rd to Acorn Cove),0.35,second,77,27.95,0.21,4,"4 to 2 through lanes, 9,900 vehicles/day",2393,,,,
+681,SEG-0348,E Stassney Ln (S Pleasant Valley Rd to Acorn Cove),0.35,second,82,31.52,0.21,4,"4 to 2 through lanes, 9,900 vehicles/day",2393,,,,
 681,SEG-0931,Oak Knoll Dr (Research Park Loop to McNeil Dr),0.37,noplan,,,2.21,7,no recorded street width,2253,,,,
 681,SEG-0556,W 6th St (Colorado St to Congress Ave),0.14,first,7,2.62,0.17,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 7,100 vehicles/day",1805,,,,
 688,SEG-0711,W William Cannon Dr (Whispering Oaks Dr to Menchaca Rd),0.32,cost,,,1.9,6,"no spare width, and 27,600 vehicles/day is over the lane-removal cap",2659,0.0,0.0,0.0,0.0
@@ -717,7 +717,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 716,SEG-0978,Cross Park Dr (E US Hwy 290 to Exchange Dr),0.36,little,,,0.21,4,"4 to 2 through lanes, 6,600 vehicles/day",1292,0.0,0.0,0.0,0.0
 716,SEG-0122,Decker Lake Rd (near Hog Eye Rd),0.32,noplan,,,1.92,6,50 mph is too fast for in-street lanes,132,,,,
 718,SEG-0774,W Parmer Ln (Adelphi Ln to Ganymede Dr),0.31,cost,,,1.85,6,60 mph is too fast for in-street lanes,3777,0.0,0.0,0.0,0.0
-718,SEG-1162,Lamplight Village Ave (Lamplight Village Cir to Scofield Ln),0.32,second,51,17.79,0.19,5,remove 1 of 2 parking lanes,3580,,,,
+718,SEG-1162,Lamplight Village Ave (Lamplight Village Cir to Scofield Ln),0.32,second,50,17.75,0.19,5,remove 1 of 2 parking lanes,3580,,,,
 718,SEG-0780,W Parmer Ln (Rampart St to Metric Blvd),0.35,cost,,,2.03,6,50 mph is too fast for in-street lanes,1094,33.6,4.0,17.0,160.0
 721,SEG-0178,S 1st St (Bramble Dr to W Stassney Ln),0.36,cost,,,2.07,6,"no spare width, and 36,001 vehicles/day is over the lane-removal cap",3231,3.3,2.0,2.0,15.0
 722,SEG-0436,Harris Branch Pkwy (Farmhaven Rd to Dundegan St),0.5,little,,,0.3,3,54 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,417,9.4,0.0,31.0,31.0
@@ -728,9 +728,9 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 727,SEG-0437,Harris Branch Pkwy (Dundegan St to Culloden Dr),0.26,little,,,0.16,3,54 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,416,0.0,0.0,0.0,0.0
 727,SEG-1183,Sprinkle Cutoff Rd (Blazeby Dr to Samsung Blvd),0.21,noplan,,,0.13,3,38 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,3951,,,,
 727,SEG-0936,Metropolis Dr (Segment 1),0.52,noplan,,,3.12,7,no recorded street width,2218,,,,
-727,SEG-0109,Convict Hill Rd (Woodcreek Rd to Flaming Oak Pl),0.5,second,72,26.24,0.3,1,35 to 30 mph with its striped lanes,3900,,,,
+727,SEG-0109,Convict Hill Rd (Woodcreek Rd to Flaming Oak Pl),0.5,second,75,27.49,0.3,1,35 to 30 mph with its striped lanes,3900,,,,
 727,SEG-0647,E 7th St (near Springdale Rd),0.27,little,,,0.62,6,"no spare width, and 21,500 vehicles/day is over the lane-removal cap",1240,0.0,0.0,0.0,0.0
-727,SEG-0179,S 1st St (Gate Tree Ln to Emerald Wood Dr),0.32,cost,,,1.85,6,"no spare width, and 21,300 vehicles/day is over the lane-removal cap",2894,14.5,6.0,8.0,75.0
+727,SEG-0179,S 1st St (Gate Tree Ln to Emerald Wood Dr),0.32,cost,,,1.85,6,"no spare width, and 21,300 vehicles/day is over the lane-removal cap",2894,16.1,8.0,9.0,84.0
 733,SEG-1188,Pearce Ln (Ross Rd to Las Alas Trl),0.43,building,,,0.0,0,,,,,,
 733,SEG-1175,Samsung Blvd (near E Braker Ln),0.29,noplan,,,0.17,1,40 to 30 mph with its striped lanes,3954,,,,
 733,SEG-0504,Decker Ln (Lindell Ln to Harris Branch Pkwy),0.28,noplan,,,1.67,6,60 mph is too fast for in-street lanes,2780,,,,
@@ -738,9 +738,9 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 733,SEG-0119,McCallen Pass (Mc Callen Pass to S Heatherwilde Blvd),0.27,noplan,,,0.16,4,"4 to 2 through lanes, 12,100 vehicles/day",2374,,,,
 733,SEG-0126,E Ave (River St to N Interstate 35),0.07,rail,,,0.05,3,34 ft = 2x11 travel + 0x10 turn + 0x8 parking + 7 bike,144,,,,
 739,SEG-0860,E William Cannon Dr (Elm Creek Dr to Stonleigh Pl),0.32,cost,,,1.94,6,"six car lanes, and 28,300 vehicles/day is over the lane-removal cap",4718,0.0,0.0,0.0,0.0
-739,SEG-1050,W Dean Keeton St (near University Ave),0.07,second,54,18.02,0.05,2,striped lane about 7 ft wide beside 11 ft lanes,1697,,,,
+739,SEG-1050,W Dean Keeton St (near University Ave),0.07,second,55,19.09,0.05,2,striped lane about 7 ft wide beside 11 ft lanes,1697,,,,
 741,SEG-0587,Thompson Ln (near Bastrop Hwy),0.31,noplan,,,1.69,7,no recorded street width,610,,,,
-741,SEG-0314,Wheless Ln (Wheless Cove to Manor Rd),0.18,later,96,40.58,0.11,7,no recorded street width,322,,,,
+741,SEG-0314,Wheless Ln (Wheless Cove to Manor Rd),0.18,second,89,34.64,0.11,7,no recorded street width,322,,,,
 743,SEG-1176,Samsung Blvd (Segment 2),0.44,noplan,,,0.26,1,40 to 30 mph with its striped lanes,3955,,,,
 743,SEG-1185,Sprinkle Cutoff Rd (Armargosa Pass to Bruneau Trl),0.21,noplan,,,0.12,1,35 to 30 mph in mixed traffic,3953,,,,
 743,SEG-1083,Burleson Rd (near Elroy Rd),0.15,little,,,0.06,2,shoulder about 10 ft wide beside 11 ft lanes,2906,0.0,0.0,0.0,0.0
@@ -750,23 +750,23 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 747,SEG-0351,W Howard Ln (near McNeil-Merriltown Rd),0.4,little,,,0.24,4,"4 to 2 through lanes, 17,000 vehicles/day",539,0.0,0.0,0.0,0.0
 747,SEG-0001,N Ranch Rd 620 (N FM 620 Rd to Pecan Park Blvd),0.33,little,,,1.98,6,50 mph is too fast for in-street lanes,0,0.0,0.0,0.0,0.0
 747,SEG-0636,E Parmer Ln (McCallen Pass to Center Lake Dr),0.4,little,,,2.37,6,50 mph is too fast for in-street lanes,1053,0.0,0.0,0.0,0.0
-747,SEG-0584,W 12th St (N Lamar Blvd to Nueces St),0.32,second,91,39.3,0.19,4,"4 to 2 through lanes, 5,500 vehicles/day",1338,,,,
+747,SEG-0584,W 12th St (N Lamar Blvd to Nueces St),0.32,second,91,37.68,0.19,4,"4 to 2 through lanes, 5,500 vehicles/day",1338,,,,
 753,SEG-0679,Ranch Rd 620 N (Vista Parke Dr to Rock Harbour Dr),0.33,little,,,1.98,6,55 mph is too fast for in-street lanes,3267,0.0,0.0,0.0,0.0
 753,SEG-1217,Hotel Dr (Segment 1),0.04,noplan,,,0.26,7,no recorded street width,5439,,,,
 755,SEG-0984,Old Manor Rd (Segment 3),0.4,little,,,2.42,6,24 ft is too narrow for 14 ft of bike space,2768,0.0,0.0,0.0,0.0
 756,SEG-0120,W Yager Ln (N Lamar Blvd to N Interstate 35),0.38,cost,,,2.26,6,24 ft is too narrow for 14 ft of bike space,129,268.2,54.0,119.0,1176.0
-756,SEG-0736,Rutherford Ln (N Interstate 35 to Brettonwoods Ln),0.32,second,55,18.88,0.19,4,"remove the center turn lane, 8,700 vehicles/day",750,,,,
+756,SEG-0736,Rutherford Ln (N Interstate 35 to Brettonwoods Ln),0.32,second,53,18.99,0.19,4,"remove the center turn lane, 8,700 vehicles/day",750,,,,
 756,SEG-0456,E MLK Jr Blvd (Deloney St to Victoria Dr),0.31,cost,,,1.84,6,"no spare width, and 20,200 vehicles/day is over the lane-removal cap",3062,13.9,6.0,8.0,75.0
 756,SEG-0414,E Rundberg Ln (W Rundberg Ln to N Creek Dr),0.32,building,,,0.0,0,,,,,,
 756,SEG-0085,Airport Blvd (Rowood Rd to Parkwood Rd),0.42,rail,,,2.5,6,"no spare width, and 45,600 vehicles/day is over the lane-removal cap",714,,,,
-761,SEG-0579,Spicewood Springs Rd (Old Lampasas Trl to Bintliff Dr),0.51,second,67,21.55,0.31,4,"5 to 2 through lanes, 7,100 vehicles/day",601,,,,
+761,SEG-0579,Spicewood Springs Rd (Old Lampasas Trl to Bintliff Dr),0.51,second,68,22.63,0.31,4,"5 to 2 through lanes, 7,100 vehicles/day",601,,,,
 761,SEG-0541,FM 973 S (Segment 3),0.2,noplan,,,1.18,6,55 mph is too fast for in-street lanes,3217,,,,
 761,SEG-0759,Springdale Rd (Andtree Blvd to Commercial Park Dr),0.27,little,,,1.59,6,"no spare width, and 27,633 vehicles/day is over the lane-removal cap",1812,0.0,0.0,0.0,0.0
 761,SEG-0659,S Congress Ave (Foremost Dr to Bridgeford Dr),0.34,cost,,,2.03,6,striped buffer already there,2381,0.1,0.0,0.0,0.0
 765,SEG-0848,W Slaughter Ln (near Escarpment Blvd),0.37,funded,,,2.23,6,"no spare width, and 18,016 vehicles/day is over the lane-removal cap",1365,,,,
 765,SEG-1196,Old San Antonio Rd (Segment 2),0.33,noplan,,,0.2,1,35 to 30 mph in mixed traffic,4808,,,,
 765,SEG-0180,S 1st St (Emerald Wood Dr to Orland Blvd),0.27,cost,,,1.5,6,"no spare width, and 22,500 vehicles/day is over the lane-removal cap",1890,15.8,4.0,11.0,97.0
-765,SEG-1200,Old Koenig Ln (W Koenig Ln to Sunshine Dr),0.06,second,56,18.93,0.05,4,"4 to 2 through lanes plus a turn lane, 1,800 vehicles/day",4714,,,,
+765,SEG-1200,Old Koenig Ln (W Koenig Ln to Sunshine Dr),0.06,second,56,19.14,0.05,4,"4 to 2 through lanes plus a turn lane, 1,800 vehicles/day",4714,,,,
 769,SEG-1127,Cameron Rd (near Curly Dock Dr),0.4,noplan,,,0.24,1,40 to 30 mph in mixed traffic,2423,,,,
 769,SEG-1143,Old Hwy 20 (near E Parmer Ln),0.06,noplan,,,0.38,7,no recorded street width,2953,,,,
 769,SEG-0194,S Industrial Dr (E Saint Elmo Rd to Commercial Center Dr),0.33,noplan,,,0.2,1,40 to 30 mph in mixed traffic,4305,,,,
@@ -777,10 +777,10 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 773,SEG-1087,Burleson Rd (near E Stassney Ln),0.32,funded,,,1.93,6,"no spare width, and 15,300 vehicles/day is over the lane-removal cap",3084,,,,
 773,SEG-0078,Airport Blvd (Gunter St to Oak Springs Dr),0.31,building,,,0.0,0,,,,,,
 778,SEG-1126,Cameron Rd (E Yager Ln to Curly Dock Dr),0.45,noplan,,,0.27,1,40 to 30 mph in mixed traffic,2422,,,,
-778,SEG-0197,Old Manchaca Rd (Menchaca Rd to Gamma Way),0.35,cost,,,2.09,6,"remove the center turn lane, 4,300 vehicles/day",228,254.7,72.0,122.0,1213.0
+778,SEG-0197,Old Manchaca Rd (Menchaca Rd to Gamma Way),0.35,cost,,,2.09,6,"remove the center turn lane, 4,300 vehicles/day",228,254.7,71.0,122.0,1213.0
 778,SEG-0169,S 1st St (Segment 6),0.34,funded,,,0.14,2,striped buffer already there,3117,,,,
 778,SEG-0487,Southwest Pkwy (Segment 9),0.2,little,,,1.18,6,50 mph is too fast for in-street lanes,5374,0.0,0.0,0.0,0.0
-778,SEG-1108,N Hampton Dr (Wheless Ln to Northeast Dr),0.3,first,30,10.84,0.17,5,remove 2 of 2 parking lanes,2221,,,,
+778,SEG-1108,N Hampton Dr (Wheless Ln to Northeast Dr),0.3,first,34,12.97,0.17,5,remove 2 of 2 parking lanes,2221,,,,
 778,SEG-0549,W 15th St (W Ave to Guadalupe St),0.34,little,,,2.03,6,"no spare width, and 29,300 vehicles/day is over the lane-removal cap",1872,0.7,1.0,0.0,3.0
 784,SEG-0580,Spicewood Springs Rd (Bintliff Dr to Spicewood Springs Cove),0.37,little,,,0.22,4,"5 to 2 through lanes, 7,100 vehicles/day",602,4.1,0.0,19.0,19.0
 784,SEG-1171,Brezza Ln (near Old San Antonio Rd),0.22,little,,,0.13,1,35 to 30 mph in mixed traffic,4810,0.0,0.0,0.0,0.0
@@ -788,40 +788,40 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 784,SEG-0964,Ralph Ablanedo Dr (S 1st St to Francia Trl),0.35,little,,,2.11,6,27 ft is too narrow for 14 ft of bike space,1216,4.3,0.0,2.0,21.0
 788,SEG-1128,Cameron Rd (near E Parmer Ln),0.18,noplan,,,0.11,1,40 to 30 mph in mixed traffic,5228,,,,
 788,SEG-0611,Brodie Ln (W FM 1626 to Sully Creek Dr),0.27,little,,,1.64,6,32 ft is too narrow for 14 ft of bike space,5365,0.0,0.0,0.0,0.0
-788,SEG-0313,Wheless Ln (Gaston Pl Dr to Derby Cove),0.33,later,96,40.58,0.2,7,no recorded street width,321,,,,
+788,SEG-0313,Wheless Ln (Gaston Pl Dr to Derby Cove),0.33,second,89,34.64,0.2,7,no recorded street width,321,,,,
 791,SEG-0227,McNeil Dr (near N Mopac Service Rd),0.05,noplan,,,0.05,1,35 to 30 mph in mixed traffic,248,,,,
 791,SEG-0352,W Howard Ln (N Mopac Expy Svrd Sb to N Mopac Service Rd),0.25,little,,,1.48,6,"no spare width, and 16,700 vehicles/day is over the lane-removal cap",341,0.0,0.0,0.0,0.0
 791,SEG-0489,Southwest Pkwy (Boston Ln to Republic of Texas Blvd),0.31,cost,,,1.84,6,50 mph is too fast for in-street lanes,1210,116.4,15.0,63.0,626.0
-791,SEG-1180,Thompkins Dr (Larkins Ln to Gatehouse Dr),0.25,second,47,15.69,0.15,7,no recorded street width,3923,,,,
+791,SEG-1180,Thompkins Dr (Larkins Ln to Gatehouse Dr),0.25,second,46,15.65,0.15,7,no recorded street width,3923,,,,
 791,SEG-0798,Ridgeline Blvd (near S Lakeline Blvd),0.1,little,,,0.06,7,no recorded street width,1112,0.0,0.0,0.0,0.0
 791,SEG-1040,E Dean Keeton St (Beanna St to Oldham St),0.28,first,12,3.58,0.16,2,striped lane about 12 ft wide beside 11 ft lanes,1694,,,,
 797,SEG-0442,Harris Branch Pkwy (near Decker Ln),0.33,little,,,1.99,6,60 mph is too fast for in-street lanes,2787,0.0,0.0,0.0,0.0
 797,SEG-0490,Southwest Pkwy (near Republic of Texas Blvd),0.42,little,,,2.45,6,50 mph is too fast for in-street lanes,1009,31.2,2.0,13.0,124.0
 799,SEG-0435,Farmhaven Rd (Bellingham Dr to Boyce Ln),0.43,little,,,0.26,1,40 to 30 mph in mixed traffic,415,0.4,0.0,1.0,1.0
 799,SEG-0417,E Rundberg Ln (Aberdeen Way to Cameron Rd),0.35,little,,,0.16,6,"no spare width, and 31,000 vehicles/day is over the lane-removal cap",5315,0.0,0.0,0.0,0.0
-799,SEG-0585,W 12th St (Nueces St to Colorado St),0.24,second,91,39.3,0.15,4,"4 to 2 through lanes, 4,200 vehicles/day",605,,,,
+799,SEG-0585,W 12th St (Nueces St to Colorado St),0.24,second,91,37.68,0.15,4,"4 to 2 through lanes, 4,200 vehicles/day",605,,,,
 802,SEG-0768,Dalton Ln (Hawkins Ln to Sherman Rd),0.32,noplan,,,0.19,1,40 to 30 mph in mixed traffic,813,,,,
 802,SEG-0989,FM 969 (FM 969 Rd to Craigwood Dr),0.31,funded,,,1.85,6,68 ft = 4x11 travel + 1x10 turn + 0x8 parking + 14 bike,1669,,,,
 802,SEG-0569,Spicewood Springs Rd (Hart Ln to Greenslope Dr),0.45,little,,,0.27,3,28 ft = 2x10 travel + 0x10 turn + 0x8 parking + 7 bike,600,68.2,9.0,252.0,252.0
 805,SEG-0910,Ranch Rd 2222 (near Jester Blvd),0.31,little,,,1.85,6,55 mph is too fast for in-street lanes,1678,0.0,0.0,0.0,0.0
 805,SEG-1154,Bullick Hollow Rd (near Ranch Rd 2222),0.08,little,,,0.05,1,40 to 30 mph in mixed traffic,3288,0.0,0.0,0.0,0.0
 805,SEG-1155,Bullick Hollow Rd (Segment 1),0.32,little,,,1.91,6,"no spare width, and 5,400 vehicles/day is over the lane-removal cap",3291,0.0,0.0,0.0,0.0
-805,SEG-1181,Thompkins Dr (Trotwood Dr to E Yager Ln),0.21,second,48,15.81,0.11,7,no recorded street width,3924,,,,
+805,SEG-1181,Thompkins Dr (Trotwood Dr to E Yager Ln),0.21,second,47,15.77,0.11,7,no recorded street width,3924,,,,
 805,SEG-0769,W Parmer Ln (McNeil Dr to Melrose Trl),0.39,cost,,,2.35,6,60 mph is too fast for in-street lanes,1090,0.1,1.0,0.0,0.0
 810,SEG-0922,Ranch Rd 2222 (Segment 1),0.59,little,,,3.52,6,55 mph is too fast for in-street lanes,3351,0.0,0.0,0.0,0.0
 810,SEG-0915,Ranch Rd 2222 (Segment 9),0.36,little,,,2.19,6,55 mph is too fast for in-street lanes,1680,0.0,0.0,0.0,0.0
 810,SEG-0329,Anderson Mill Rd (Bristle Oak Trl to Randy Rd),0.36,little,,,0.22,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,3277,0.0,0.0,0.0,0.0
 810,SEG-0073,Airport Blvd (Ed Bluestein Blvd to E 7th St),0.21,funded,,,1.26,6,shoulder about 12 ft wide beside 11 ft lanes,1663,,,,
 814,SEG-0284,Tuscany Way (near E US Hwy 290),0.33,little,,,0.2,7,no recorded street width,289,0.0,0.0,0.0,0.0
-814,SEG-1164,Freidrich Ln (Sponberg Dr to E Saint Elmo Rd),0.27,first,18,5.41,0.16,4,"remove the center turn lane, 8,300 vehicles/day",3581,,,,
+814,SEG-1164,Freidrich Ln (Sponberg Dr to E Saint Elmo Rd),0.27,first,22,6.11,0.16,4,"remove the center turn lane, 8,300 vehicles/day",3581,,,,
 814,SEG-0076,Airport Blvd (Segment 4),0.33,funded,,,1.99,6,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,1923,,,,
-814,SEG-0134,E Cesar Chavez St (Chicon St to Robert T Martinez Junior St),0.3,later,132,59.56,0.16,3,36 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,2410,,,,
+814,SEG-0134,E Cesar Chavez St (Chicon St to Robert T Martinez Junior St),0.3,later,131,57.64,0.16,3,36 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,2410,,,,
 818,SEG-1020,Four Points Dr (River Pl Blvd to Twisted Elm Dr),0.37,little,,,2.19,6,"no spare width, and no traffic count",1451,0.0,0.0,0.0,0.0
-818,SEG-1121,Pleasant Valley Rd (E Cesar Chavez St to E 5th St),0.33,first,34,12.75,0.19,4,"4 to 2 through lanes plus a turn lane, 10,800 vehicles/day",3060,,,,
+818,SEG-1121,Pleasant Valley Rd (E Cesar Chavez St to E 5th St),0.33,first,33,12.8,0.19,4,"4 to 2 through lanes plus a turn lane, 10,800 vehicles/day",3060,,,,
 820,SEG-0921,Ranch Rd 2222 (near Ribelin Ranch Dr),0.14,little,,,0.83,6,66 ft = 4x11 travel + 0x10 turn + 0x8 parking + 14 bike,3350,0.0,0.0,0.0,0.0
 820,SEG-0835,S Pleasant Valley Rd (Hammermill Run to Palo Blanco Ln),0.32,building,,,0.0,0,,,,,,
 820,SEG-0517,W Koenig Ln (near N Lamar Blvd),0.19,cost,,,1.15,6,"no spare width, and 21,736 vehicles/day is over the lane-removal cap",1404,4.9,1.0,4.0,43.0
-823,SEG-0521,Ladera Norte (Far W Blvd to Backtrail Dr),0.14,first,15,3.78,0.08,7,no recorded street width,485,,,,
+823,SEG-0521,Ladera Norte (Far W Blvd to Backtrail Dr),0.14,first,16,4.59,0.08,7,no recorded street width,485,,,,
 823,SEG-0520,E FM 1626 (Farrah Ln to S Interstate 35),0.22,little,,,1.33,6,55 mph is too fast for in-street lanes,5175,32.2,0.0,24.0,244.0
 823,SEG-0471,W Braker Ln (Segment 10),0.31,little,,,1.87,6,"no spare width, and 23,807 vehicles/day is over the lane-removal cap",3017,0.0,0.0,0.0,0.0
 826,SEG-0680,Ranch Rd 620 N (near Rock Harbour Dr),0.26,little,,,1.49,6,55 mph is too fast for in-street lanes,3268,0.0,0.0,0.0,0.0
@@ -852,7 +852,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 848,SEG-0607,Brodie Ln (Ben Garza Ln to Country White Ln),0.27,little,,,1.64,6,"no spare width, and 26,400 vehicles/day is over the lane-removal cap",1146,1.3,1.0,1.0,8.0
 848,SEG-0460,E MLK Jr Blvd (Oldfort Hill Dr to Tannehill Ln),0.35,cost,,,2.09,6,"no spare width, and 24,701 vehicles/day is over the lane-removal cap",2453,15.7,9.0,7.0,75.0
 848,SEG-1076,Rollingwood Dr (near S Mopac Service Rd),0.05,little,,,0.3,7,no recorded street width,1915,0.8,0.0,3.0,27.0
-848,SEG-0613,Ohlen Rd (Burnet Rd to Bowling Green Dr),0.06,second,82,31.3,0.05,4,"3 to 2 through lanes, no continuous turn lane, 4,800 vehicles/day",5026,,,,
+848,SEG-0613,Ohlen Rd (Burnet Rd to Bowling Green Dr),0.06,second,78,28.11,0.05,4,"3 to 2 through lanes, no continuous turn lane, 4,800 vehicles/day",5026,,,,
 855,SEG-0497,Decker Ln (Valleyfield Dr to City Top Blvd),0.22,noplan,,,1.34,6,55 mph is too fast for in-street lanes,3440,,,,
 855,SEG-0919,Ranch Rd 2222 (FM 2222 Rd to Sitio del Rio Blvd),0.34,little,,,2.02,6,shoulder about 14 ft wide beside 11 ft lanes,2796,7.6,0.0,4.0,37.0
 855,SEG-0562,Old Lockhart Hwy (Bradshaw Rd to Raines Pass),0.4,little,,,0.24,1,40 to 30 mph in mixed traffic,571,5.7,1.0,24.0,24.0
@@ -862,8 +862,8 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 860,SEG-0282,Hergotz Ln (Thompson Ln to Edwin Ln),0.97,little,,,5.8,6,28 ft is too narrow for 14 ft of bike space,286,11.0,2.0,2.0,19.0
 860,SEG-0588,Thompson Ln (near Hergotz Ln),0.45,noplan,,,0.27,1,35 to 30 mph in mixed traffic,609,,,,
 860,SEG-0976,Concordia University Dr (near Ranch Rd 620 N),0.24,noplan,,,0.14,1,35 to 30 mph in mixed traffic,1251,,,,
-860,SEG-0347,E Stassney Ln (Palo Blanco Ln to Village Trl),0.35,little,,,0.2,4,"4 to 2 through lanes, 13,500 vehicles/day",2394,0.9,1.0,4.0,4.0
-860,SEG-1051,Coronado Hills Dr (Berkman Dr to Brookhollow Dr),0.27,second,73,26.4,0.16,7,no recorded street width,1703,,,,
+860,SEG-0347,E Stassney Ln (Palo Blanco Ln to Village Trl),0.35,little,,,0.2,4,"4 to 2 through lanes, 13,500 vehicles/day",2394,1.0,1.0,5.0,5.0
+860,SEG-1051,Coronado Hills Dr (Berkman Dr to Brookhollow Dr),0.27,second,73,26.49,0.16,7,no recorded street width,1703,,,,
 866,SEG-0744,Bradshaw Rd (Vienna Ave to Old Lockhart Hwy),0.35,noplan,,,0.21,1,40 to 30 mph in mixed traffic,5286,,,,
 866,SEG-0934,Metropolis Dr (near US Hwy 183 S),0.24,noplan,,,1.42,7,no recorded street width,1168,,,,
 866,SEG-0651,Allandale Rd (Northland Dr to Woodview Ave),0.33,cost,,,1.96,6,"no spare width, and 29,500 vehicles/day is over the lane-removal cap",652,53.0,45.0,27.0,268.0
@@ -879,7 +879,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 876,SEG-0138,E Cesar Chavez St (Red Bluff Rd to Spencer Ln),0.28,funded,,,0.16,7,no recorded street width,1801,,,,
 879,SEG-0914,Ranch Rd 2222 (Segment 8),0.37,little,,,2.25,6,55 mph is too fast for in-street lanes,1679,0.0,0.0,0.0,0.0
 879,SEG-0575,Spicewood Springs Rd (near Yucca Mountain Rd),0.19,noplan,,,0.11,1,40 to 30 mph in mixed traffic,3056,,,,
-879,SEG-0972,Walsh Tarlton Ln (Sanderling Trl to Bee Caves Rd),0.4,later,127,57.85,0.24,4,"4 to 2 through lanes, no continuous turn lane, 14,500 vehicles/day",1236,,,,
+879,SEG-0972,Walsh Tarlton Ln (Sanderling Trl to Bee Caves Rd),0.4,later,126,55.92,0.24,4,"4 to 2 through lanes, no continuous turn lane, 14,500 vehicles/day",1236,,,,
 879,SEG-0655,Blue Meadow Dr (Granger Dr to Meadow Lake Blvd),0.15,little,,,0.09,7,no recorded street width,657,3.4,0.0,38.0,38.0
 879,SEG-0139,E Cesar Chavez St (Shady Ln to Levander Loop),0.21,funded,,,0.12,7,no recorded street width,2126,,,,
 879,SEG-0077,Airport Blvd (Springdale Rd to Goodwin Ave),0.29,building,,,0.0,0,,,,,,
@@ -889,8 +889,8 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 885,SEG-0847,W Slaughter Ln (near Vinemont Dr),0.32,funded,,,0.19,4,"4 to 2 through lanes, 14,700 vehicles/day",4531,,,,
 885,SEG-0363,McKinney Falls Pkwy (McCall Ln to US Hwy 183 S),0.27,little,,,0.11,2,striped buffer already there,607,0.0,0.0,0.0,0.0
 885,SEG-0295,Davis Ln (Fulbright Ln to La Cresada Dr),0.36,little,,,2.17,6,"no spare width, and no traffic count",2997,0.6,0.0,0.0,3.0
-891,SEG-1137,City Park Rd (Glenlake Dr to Westminster Glen Ave),0.38,first,23,6.12,0.22,1,35 to 30 mph in mixed traffic,4477,,,,
-891,SEG-0712,W William Cannon Dr (near Cannonleague Dr),0.35,cost,,,2.11,6,"six car lanes, and 27,800 vehicles/day is over the lane-removal cap",2138,8.6,1.0,4.0,41.0
+891,SEG-1137,City Park Rd (Glenlake Dr to Westminster Glen Ave),0.38,first,23,6.33,0.22,1,35 to 30 mph in mixed traffic,4477,,,,
+891,SEG-0712,W William Cannon Dr (near Cannonleague Dr),0.35,cost,,,2.11,6,"six car lanes, and 27,800 vehicles/day is over the lane-removal cap",2138,9.0,1.0,4.0,43.0
 891,SEG-0748,Technology Blvd (near McNeil Dr),0.2,little,,,1.15,6,"no spare width, and no traffic count",948,0.0,0.0,0.0,0.0
 891,SEG-0204,W 45th St (Bull Creek Rd to Chiappero Trl),0.26,little,,,1.56,6,"no spare width, and 18,600 vehicles/day is over the lane-removal cap",1234,1.4,0.0,1.0,9.0
 891,SEG-0125,Newfield Ln (W 10th St to Enfield Rd),0.31,noplan,,,0.18,3,36 ft = 2x11 travel + 0x10 turn + 0x8 parking + 7 bike,140,,,,
@@ -902,7 +902,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 896,SEG-0717,W William Cannon Dr (Skynook Dr to S Congress Ave),0.15,cost,,,0.89,6,"six car lanes, and 29,500 vehicles/day is over the lane-removal cap",729,0.6,0.0,1.0,6.0
 896,SEG-0137,E Cesar Chavez St (Linden St to Red Bluff Rd),0.38,funded,,,0.22,7,no recorded street width,1974,,,,
 903,SEG-0199,Giles Ln (Segment 2),0.24,little,,,1.44,6,50 mph is too fast for in-street lanes,2481,0.0,0.0,0.0,0.0
-903,SEG-0842,E Slaughter Ln (Goodnight Ranch Blvd to Vertex Blvd),0.18,second,59,19.65,0.07,2,striped lane about 18 ft wide beside 11 ft lanes,2884,,,,
+903,SEG-0842,E Slaughter Ln (Goodnight Ranch Blvd to Vertex Blvd),0.18,second,58,19.76,0.07,2,striped lane about 18 ft wide beside 11 ft lanes,2884,,,,
 903,SEG-1170,Brezza Ln (near S Interstate 35),0.16,little,,,0.09,1,35 to 30 mph in mixed traffic,3651,0.0,0.0,0.0,0.0
 903,SEG-0821,Ed Bluestein Blvd (Dubuque Ln to Langston Dr),0.16,frontage,,,0.98,6,55 mph is too fast for in-street lanes,4721,,,,
 907,SEG-0038,River Pl Blvd (FM 2222 Rd to Twisted Elm Dr),0.4,little,,,2.3,6,"no spare width, and no traffic count",1973,0.0,0.0,0.0,0.0
@@ -914,36 +914,36 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 908,SEG-0422,Presidential Blvd (near Service Ave),1.36,noplan,,,8.06,7,no recorded street width,1980,,,,
 908,SEG-0987,Old Manor Rd (Segment 6),0.32,noplan,,,0.19,1,35 to 30 mph in mixed traffic,2771,,,,
 908,SEG-0654,Blue Meadow Dr (Stonleigh Pl to Branchwood Dr),0.28,little,,,0.17,7,no recorded street width,656,3.4,3.0,20.0,20.0
-908,SEG-1028,Stonehollow Dr (Metric Blvd to Gracy Farms Ln),0.6,second,49,16.36,0.36,1,35 to 30 mph in mixed traffic,1499,,,,
+908,SEG-1028,Stonehollow Dr (Metric Blvd to Gracy Farms Ln),0.6,second,48,16.32,0.36,1,35 to 30 mph in mixed traffic,1499,,,,
 908,SEG-0756,W 11th St (Lavaca St to Colorado St),0.1,first,11,3.23,0.06,4,"4 to 2 through lanes plus a turn lane, 10,200 vehicles/day",794,,,,
 918,SEG-0620,E Parmer Ln (near E US 290 Hwy Svrd Wb),0.42,little,,,2.53,6,65 mph is too fast for in-street lanes,819,0.0,0.0,0.0,0.0
 918,SEG-0621,E Parmer Ln (Segment 5),0.25,little,,,1.53,6,65 mph is too fast for in-street lanes,2623,0.0,0.0,0.0,0.0
 918,SEG-0506,Old Bee Caves Rd (Segment 2),0.38,noplan,,,0.23,1,35 to 30 mph with its striped lanes,473,,,,
-918,SEG-0608,Brodie Ln (Lovegrass Ln to Home Depot Blvd),0.29,little,,,0.17,7,no recorded street width,1199,18.0,0.0,106.0,103.0
+918,SEG-0608,Brodie Ln (Lovegrass Ln to Home Depot Blvd),0.29,little,,,0.17,7,no recorded street width,1199,18.4,0.0,108.0,106.0
 918,SEG-0724,W Rundberg Ln (Slayton Dr to E Rundberg Ln),0.18,building,,,0.0,0,,,,,,
 923,SEG-0500,Decker Ln (near Daffan Ln),0.43,noplan,,,2.51,6,60 mph is too fast for in-street lanes,3376,,,,
 923,SEG-0542,FM 973 S (Segment 4),0.26,noplan,,,1.57,6,55 mph is too fast for in-street lanes,3216,,,,
 923,SEG-0763,Latta Dr (Muskdeer Dr to Alta Loma Dr),0.28,funded,,,0.16,1,35 to 30 mph with its striped lanes,4755,,,,
-923,SEG-0254,W Gate Blvd (Cohoba Dr to Davis Ln),0.34,first,14,3.7,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2764,,,,
+923,SEG-0254,W Gate Blvd (Cohoba Dr to Davis Ln),0.34,first,15,4.51,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2764,,,,
 923,SEG-0128,Brockton Dr (near Burnet Rd),0.27,little,,,0.16,7,no recorded street width,153,42.8,43.0,267.0,264.0
 923,SEG-0135,E Cesar Chavez St (Mildred St to San Saba St),0.3,little,,,0.16,5,remove 1 of 1 parking lanes,3317,0.0,0.0,0.0,0.0
 929,SEG-0499,Decker Ln (Larical Trl to W Crest Ln),0.27,noplan,,,1.6,6,60 mph is too fast for in-street lanes,1221,,,,
 929,SEG-0545,Rock Harbour Dr (near Ranch Rd 620 N),0.3,little,,,0.18,1,40 to 30 mph in mixed traffic,516,0.0,0.0,0.0,0.0
 929,SEG-0865,E William Cannon Dr (Janes Ranch Rd to McKinney Falls Pkwy),0.32,building,,,0.0,0,,,,,,
-929,SEG-0262,W Gate Blvd (Blarwood Dr to W Stassney Ln),0.34,little,,,0.2,4,"4 to 2 through lanes plus a turn lane, 17,800 vehicles/day",2896,32.1,11.0,161.0,158.0
+929,SEG-0262,W Gate Blvd (Blarwood Dr to W Stassney Ln),0.34,little,,,0.2,4,"4 to 2 through lanes plus a turn lane, 17,800 vehicles/day",2896,33.6,14.0,168.0,165.0
 929,SEG-0634,E Parmer Ln (Tech Ridge Blvd to Parmer Ridge Dr),0.3,little,,,1.8,6,55 mph is too fast for in-street lanes,3092,0.0,0.0,0.0,0.0
 929,SEG-1038,Clayton Ln (near E Koenig Ln),0.05,little,,,0.05,3,44 ft = 3x11 travel + 0x10 turn + 0x8 parking + 7 bike,1617,0.0,0.0,0.0,0.0
 929,SEG-0723,W Rundberg Ln (Quail Field Dr to N Lamar Blvd),0.34,building,,,0.0,0,,,,,,
 929,SEG-0645,E 7th St (Calles St to Pleasant Valley Rd),0.25,little,,,1.39,6,"no spare width, and 20,800 vehicles/day is over the lane-removal cap",2748,2.9,3.0,2.0,19.0
-937,SEG-1174,Amherst Dr (Scribe Dr to Cassady Dr),0.32,second,81,31.25,0.19,1,35 to 30 mph with its striped lanes,3711,,,,
+937,SEG-1174,Amherst Dr (Scribe Dr to Cassady Dr),0.32,second,81,30.99,0.19,1,35 to 30 mph with its striped lanes,3711,,,,
 937,SEG-0203,W 45th St (Perry Ln to Bull Creek Rd),0.3,noplan,,,1.78,6,"no spare width, and 11,900 vehicles/day is over the lane-removal cap",457,,,,
 937,SEG-0781,W Parmer Ln (Metric Blvd to Scofield Farms Dr),0.29,cost,,,1.65,6,50 mph is too fast for in-street lanes,3109,2.8,1.0,2.0,16.0
-937,SEG-0468,W Braker Ln (Ptarmigan Dr to Bittern Hollow),0.34,later,120,53.09,0.2,7,no recorded street width,2330,,,,
+937,SEG-0468,W Braker Ln (Ptarmigan Dr to Bittern Hollow),0.34,later,119,51.16,0.2,7,no recorded street width,2330,,,,
 937,SEG-0975,W 35th St Cutoff (near Crawford Ave),0.05,little,,,0.31,6,"no spare width, and 32,400 vehicles/day is over the lane-removal cap",1250,1.8,1.0,6.0,60.0
-942,SEG-0034,River Pl Blvd (Big View Dr to Merrywing Cir),0.3,first,24,6.27,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2524,,,,
+942,SEG-0034,River Pl Blvd (Big View Dr to Merrywing Cir),0.3,first,24,6.48,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2524,,,,
 942,SEG-0578,Spicewood Springs Rd (Segment 1),0.67,noplan,,,0.4,1,40 to 30 mph in mixed traffic,2558,,,,
 942,SEG-0280,Harrisglenn Dr (Weatherford Dr to E Howard Ln),0.24,little,,,0.13,7,no recorded street width,282,19.5,0.0,150.0,136.0
-942,SEG-1101,Wells Branch Pkwy (Strathaven Pass to S Heatherwilde Blvd),0.18,later,119,52.89,0.07,2,striped lane about 10 ft wide beside 11 ft lanes,3097,,,,
+942,SEG-1101,Wells Branch Pkwy (Strathaven Pass to S Heatherwilde Blvd),0.18,later,118,50.96,0.07,2,striped lane about 10 ft wide beside 11 ft lanes,3097,,,,
 946,SEG-1090,Burleson Rd (Smith School Rd to Felter Ln),0.27,funded,,,1.64,6,"no spare width, and 24,917 vehicles/day is over the lane-removal cap",3080,,,,
 946,SEG-0405,N Lamar Blvd (near N Interstate 35),0.26,funded,,,0.16,3,48 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,399,,,,
 946,SEG-0075,Airport Blvd (Shady Ln to Gullett St),0.31,funded,,,1.48,6,"no spare width, and 27,500 vehicles/day is over the lane-removal cap",2064,,,,
@@ -957,12 +957,12 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 950,SEG-0177,S 1st St (Eberhart Ln to Turtle Creek Blvd),0.28,cost,,,1.67,6,"no spare width, and 36,001 vehicles/day is over the lane-removal cap",3227,5.2,2.0,3.0,31.0
 957,SEG-0864,E William Cannon Dr (Running Water Dr to Janes Ranch Rd),0.38,building,,,0.0,0,,,,,,
 958,SEG-0618,E Parmer Ln (Wildhorse Ranch Trl to Old Hwy 20),0.41,little,,,0.16,2,striped lane about 10 ft wide beside 11 ft lanes,642,12.9,0.0,80.0,52.0
-958,SEG-0362,McKinney Falls Pkwy (Aspen Glenn Blvd to McCall Ln),0.39,little,,,0.15,2,striped buffer already there,365,9.8,0.0,66.0,42.0
+958,SEG-0362,McKinney Falls Pkwy (Aspen Glenn Blvd to McCall Ln),0.39,little,,,0.15,2,striped buffer already there,365,17.9,0.0,119.0,76.0
 958,SEG-0539,FM 973 S (Segment 1),0.45,little,,,2.71,6,55 mph is too fast for in-street lanes,2435,0.0,0.0,0.0,0.0
 958,SEG-0540,FM 973 S (Moores Bridge Rd to Burleson Rd),0.23,little,,,1.36,6,55 mph is too fast for in-street lanes,3218,0.0,0.0,0.0,0.0
 958,SEG-0544,FM 973 S (near McAngus Rd),0.54,little,,,3.24,6,55 mph is too fast for in-street lanes,4139,0.0,0.0,0.0,0.0
 958,SEG-0531,FM 973 S (FM 812 to McAngus Rd),0.1,little,,,0.6,6,55 mph is too fast for in-street lanes,515,0.0,0.0,0.0,0.0
-958,SEG-0841,E Slaughter Ln (Old Lockhart Hwy to Alderman Dr),0.15,second,59,19.65,0.06,2,striped lane about 18 ft wide beside 11 ft lanes,2983,,,,
+958,SEG-0841,E Slaughter Ln (Old Lockhart Hwy to Alderman Dr),0.15,second,58,19.76,0.06,2,striped lane about 18 ft wide beside 11 ft lanes,2983,,,,
 958,SEG-0018,Avery Ranch Blvd (Morgan Creek Dr to Loxley Ln),0.29,little,,,0.17,4,"4 to 2 through lanes, 6,600 vehicles/day",4777,0.0,0.0,0.0,0.0
 966,SEG-1211,Boyce Ln (Farmhaven Rd to Bellingham Dr),0.42,noplan,,,0.25,1,40 to 30 mph in mixed traffic,5085,,,,
 967,SEG-1161,S Lakeline Blvd (near Research Blvd),0.13,little,,,0.75,6,"no spare width, and 37,600 vehicles/day is over the lane-removal cap",3925,0.0,0.0,0.0,0.0
@@ -982,14 +982,14 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 981,SEG-0443,Harris Branch Pkwy (Decker Ln to E US Hwy 290),0.22,little,,,0.13,3,74 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,2786,0.0,0.0,0.0,0.0
 981,SEG-0808,Jekel Cir (Pecan St to McNeil Dr),0.53,noplan,,,0.32,1,35 to 30 mph in mixed traffic,959,,,,
 983,SEG-1016,FM 1327 (near Bradshaw Rd),1.04,noplan,,,6.25,6,65 mph is too fast for in-street lanes,2151,,,,
-983,SEG-0582,Spicewood Springs Rd (Yaupon Dr to Pilgrims Pl),0.24,second,76,27.42,0.15,4,"4 to 2 through lanes, 12,000 vehicles/day",3371,,,,
+983,SEG-0582,Spicewood Springs Rd (Yaupon Dr to Pilgrims Pl),0.24,second,76,27.63,0.15,4,"4 to 2 through lanes, 12,000 vehicles/day",3371,,,,
 983,SEG-0292,Davis Ln (Empress Blvd to Menchaca Rd),0.22,cost,,,1.29,6,22 ft is too narrow for 14 ft of bike space,310,90.5,30.0,70.0,686.0
 983,SEG-1167,Center Lake Dr (near McCallen Pass),0.33,noplan,,,1.95,7,no recorded street width,3643,,,,
 983,SEG-1209,Exposition Blvd (Lake Austin Blvd to W 8th St),0.09,building,,,0.0,0,,,,,,
-983,SEG-0716,W William Cannon Dr (Bill Hughes Rd to Skynook Dr),0.29,cost,,,1.74,6,"six car lanes, and 29,300 vehicles/day is over the lane-removal cap",3286,12.4,4.0,7.0,71.0
+983,SEG-0716,W William Cannon Dr (Bill Hughes Rd to Skynook Dr),0.29,cost,,,1.74,6,"six car lanes, and 29,300 vehicles/day is over the lane-removal cap",3286,13.0,4.0,7.0,75.0
 983,SEG-1106,E 51st St (Mueller Blvd to Aldrich St),0.27,funded,,,0.15,3,64 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,3285,,,,
-990,SEG-0349,E Stassney Ln (Acorn Cove to Hickory Dr),0.29,second,77,27.95,0.17,4,"4 to 2 through lanes, 11,700 vehicles/day",3232,,,,
-990,SEG-0160,Quicksilver Blvd (Jenibeth Ln to Poinsetta Ln),0.35,little,,,0.21,5,remove 2 of 2 parking lanes,193,49.8,14.0,237.0,237.0
+990,SEG-0349,E Stassney Ln (Acorn Cove to Hickory Dr),0.29,second,82,31.52,0.17,4,"4 to 2 through lanes, 11,700 vehicles/day",3232,,,,
+990,SEG-0160,Quicksilver Blvd (Jenibeth Ln to Poinsetta Ln),0.35,little,,,0.21,5,remove 2 of 2 parking lanes,193,50.2,14.0,239.0,239.0
 992,SEG-1165,Golf Cove (near River Plantation Dr),0.14,little,,,0.09,1,40 to 30 mph in mixed traffic,3606,0.0,0.0,0.0,0.0
 992,SEG-0151,Montopolis Dr (Ponca St to Bastrop Hwy),0.37,funded,,,2.2,6,"room for a road diet, but 18,300 vehicles/day is over the lane-removal cap",1925,,,,
 994,SEG-0626,E Parmer Ln (Innovar Cir to Samsung Blvd),0.33,little,,,1.93,6,65 mph is too fast for in-street lanes,3066,0.0,0.0,0.0,0.0
@@ -1009,22 +1009,22 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1004,SEG-0129,Governors Row (Directors Blvd to E Ben White Blvd),0.18,noplan,,,1.04,7,no recorded street width,154,,,,
 1009,SEG-1135,City Park Rd (Bridge Point Pkwy to W Courtyard Dr),0.5,little,,,0.3,1,35 to 30 mph with its striped lanes,2881,0.0,0.0,0.0,0.0
 1009,SEG-1139,City Park Rd (Westcliff Pl to Bridge Point Pkwy),0.43,little,,,0.26,1,35 to 30 mph in mixed traffic,4479,0.0,0.0,0.0,0.0
-1009,SEG-0141,Tech Ridge Blvd (near N Interstate 35),0.05,first,41,14.09,0.05,2,striped buffer already there,161,,,,
-1009,SEG-0343,E Stassney Ln (near Mira Dr),0.28,first,17,5.04,0.16,4,"6 to 4 through lanes, 23,900 vehicles/day",1012,,,,
+1009,SEG-0141,Tech Ridge Blvd (near N Interstate 35),0.05,first,38,13.95,0.05,2,striped buffer already there,161,,,,
+1009,SEG-0343,E Stassney Ln (near Mira Dr),0.28,first,13,4.39,0.16,4,"6 to 4 through lanes, 23,900 vehicles/day",1012,,,,
 1013,SEG-1138,City Park Rd (near Westcliff Pl),1.0,little,,,0.6,1,35 to 30 mph in mixed traffic,4478,5.0,0.0,8.0,8.0
 1013,SEG-1218,Braker Ln (True Valor Dr to Realitos Bend),0.31,noplan,,,0.19,1,35 to 30 mph in mixed traffic,5536,,,,
 1013,SEG-0905,Ranch Rd 2222 (Dry Creek Dr to Northland Dr),0.36,cost,,,2.11,6,"no spare width, and 27,804 vehicles/day is over the lane-removal cap",1800,498.7,215.0,236.0,2309.0
-1013,SEG-1122,Pleasant Valley Rd (E 7th St to Prado St),0.32,first,34,12.75,0.18,4,"3 to 2 through lanes plus a turn lane, 10,800 vehicles/day",2415,,,,
+1013,SEG-1122,Pleasant Valley Rd (E 7th St to Prado St),0.32,first,33,12.8,0.18,4,"3 to 2 through lanes plus a turn lane, 10,800 vehicles/day",2415,,,,
 1017,SEG-0481,Southwest Pkwy (near Mirador Dr),0.33,little,,,1.93,6,50 mph is too fast for in-street lanes,2637,0.0,0.0,0.0,0.0
-1017,SEG-0565,Wayne Riddell Loop (Clubhouse Turn to Lord Derby Dr),0.13,second,92,39.38,0.08,1,35 to 30 mph in mixed traffic,577,,,,
-1017,SEG-1123,Pleasant Valley Rd (Prado St to Halcyon Dr),0.26,first,19,5.46,0.05,2,striped lane about 9 ft wide beside 11 ft lanes,2858,,,,
+1017,SEG-0565,Wayne Riddell Loop (Clubhouse Turn to Lord Derby Dr),0.13,second,92,37.76,0.08,1,35 to 30 mph in mixed traffic,577,,,,
+1017,SEG-1123,Pleasant Valley Rd (Prado St to Halcyon Dr),0.26,first,18,5.31,0.05,2,striped lane about 9 ft wide beside 11 ft lanes,2858,,,,
 1020,SEG-0908,Ranch Rd 2222 (2222 To Cap Tx Sb Ramp to Ranch to Market Rd 2222),0.25,little,,,1.49,6,55 mph is too fast for in-street lanes,3759,0.0,0.0,0.0,0.0
 1021,SEG-1130,Pearson Ranch Rd (Iveans Way to Rattlesnake Trl),0.35,little,,,0.21,7,no recorded street width,2517,0.1,0.0,0.0,0.0
 1022,SEG-0581,Spicewood Springs Rd (Spicewood Springs Cove to Yaupon Dr),0.35,little,,,0.2,4,"4 to 2 through lanes, 7,600 vehicles/day",603,1.1,0.0,5.0,5.0
 1022,SEG-0297,Davis Ln (Copano Dr to Corran Ferry Dr),0.25,little,,,0.1,2,striped buffer already there,4752,6.3,3.0,63.0,42.0
 1022,SEG-0418,Purple Sage Dr (Lazy Creek Dr to Tumbleweed Dr),0.44,little,,,2.66,7,no recorded street width,411,45.1,5.0,17.0,171.0
 1022,SEG-0825,Ed Bluestein Blvd (Hudson St to Bluestein Dr),0.16,noplan,,,0.95,6,55 mph is too fast for in-street lanes,4459,,,,
-1022,SEG-0609,Brodie Ln (near Ernest Robles Way),0.33,little,,,0.19,7,no recorded street width,3327,19.8,0.0,104.0,100.0
+1022,SEG-0609,Brodie Ln (near Ernest Robles Way),0.33,little,,,0.19,7,no recorded street width,3327,20.8,0.0,110.0,105.0
 1027,SEG-1041,San Antonio St (W 11th St to W 15th St),0.32,noplan,,,1.85,7,no recorded street width,1916,,,,
 1028,SEG-0511,Old Bee Caves Rd (near Fletcher Ln),0.28,noplan,,,0.17,1,35 to 30 mph with its striped lanes,476,,,,
 1028,SEG-0591,Brodie Ln (Winding Brook Dr to Edwards Hollow Run),0.57,little,,,3.43,6,30 ft is too narrow for 14 ft of bike space,4770,1.1,0.0,0.0,3.0
@@ -1038,21 +1038,21 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1035,SEG-1018,Palm Way (N Mopac Service Rd to Domain Blvd),0.41,noplan,,,0.24,1,35 to 30 mph in mixed traffic,1369,,,,
 1038,SEG-1203,Ranch to Market Rd 1826 (near Appaloosa Run),0.25,noplan,,,1.52,6,50 mph is too fast for in-street lanes,4727,,,,
 1038,SEG-0477,Green Emerald Ter (Corner Brook Pass to Silmarillion Trl),0.23,little,,,0.14,1,35 to 30 mph in mixed traffic,428,0.4,1.0,3.0,3.0
-1040,SEG-0021,Avery Ranch Blvd (Pearson Ranch Rd to Lisi Anne Dr),0.31,later,108,46.21,0.18,4,"4 to 2 through lanes, 3,500 vehicles/day",4965,,,,
+1040,SEG-0021,Avery Ranch Blvd (Pearson Ranch Rd to Lisi Anne Dr),0.31,later,108,44.42,0.18,4,"4 to 2 through lanes, 3,500 vehicles/day",4965,,,,
 1040,SEG-0011,Avery Ranch Blvd (N Lake Creek Pkwy to Harpster Bend),0.25,noplan,,,1.45,6,"no spare width, and 18,148 vehicles/day is over the lane-removal cap",1138,,,,
 1040,SEG-0933,Metropolis Dr (Segment 2),0.33,noplan,,,1.95,7,no recorded street width,2220,,,,
 1043,SEG-1037,Circuit Of The Americas Blvd (near Elroy Rd),0.48,noplan,,,0.29,1,35 to 30 mph in mixed traffic,1570,,,,
 1043,SEG-1035,Circuit Of The Americas Blvd (Segment 3),0.35,noplan,,,0.21,1,35 to 30 mph in mixed traffic,1572,,,,
 1043,SEG-0201,Giles Ln (Blue Goose Rd to Harris Branch Pkwy),0.24,little,,,1.42,6,"no spare width, and no traffic count",231,0.0,0.0,0.0,0.0
-1043,SEG-1189,Pearce Ln (Ross Rd to Alomar Cove),0.21,later,115,51.9,0.08,2,shoulder about 7 ft wide beside 11 ft lanes,4140,,,,
+1043,SEG-1189,Pearce Ln (Ross Rd to Alomar Cove),0.21,later,115,50.23,0.08,2,shoulder about 7 ft wide beside 11 ft lanes,4140,,,,
 1043,SEG-0590,Brodie Ln (Sully Creek Dr to Winding Brook Dr),0.65,little,,,3.85,6,32 ft is too narrow for 14 ft of bike space,1423,2.1,1.0,1.0,5.0
 1043,SEG-0268,Scofield Ridge Pkwy (Winwick Way to Lamplight Village Ave),0.29,little,,,1.72,6,"no spare width, and 20,100 vehicles/day is over the lane-removal cap",265,0.0,0.0,0.0,0.0
 1049,SEG-1136,City Park Rd (W Courtyard Dr to Ranch Rd 2222),0.45,little,,,0.27,1,35 to 30 mph with its striped lanes,2882,0.0,0.0,0.0,0.0
 1049,SEG-1033,Circuit Of The Americas Blvd (near Farm-to-Market Rd 812),0.41,noplan,,,0.24,1,35 to 30 mph in mixed traffic,1574,,,,
 1049,SEG-1034,Circuit Of The Americas Blvd (Segment 2),0.3,noplan,,,0.18,1,35 to 30 mph in mixed traffic,1573,,,,
 1049,SEG-0424,Presidential Blvd (near E State Hwy 71 Service Rd),0.24,noplan,,,1.42,7,no recorded street width,1480,,,,
-1049,SEG-0252,W Gate Blvd (W Slaughter Ln to Nesbit Dr),0.39,second,46,15.54,0.22,3,64 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,264,,,,
-1049,SEG-0350,E Stassney Ln (Birch Creek Rd to Meadow Crest),0.26,second,77,27.95,0.16,4,"4 to 2 through lanes, 12,600 vehicles/day",2395,,,,
+1049,SEG-0252,W Gate Blvd (W Slaughter Ln to Nesbit Dr),0.39,second,45,15.5,0.22,3,64 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,264,,,,
+1049,SEG-0350,E Stassney Ln (Birch Creek Rd to Meadow Crest),0.26,second,82,31.52,0.16,4,"4 to 2 through lanes, 12,600 vehicles/day",2395,,,,
 1049,SEG-0492,Atlanta St (Veterans Dr to Winsted Ln),0.29,frontage,,,1.64,6,24 ft is too narrow for 7 ft of bike space,454,,,,
 1056,SEG-0852,W Slaughter Ln (Zuniga Dr to Bremner Dr),0.27,building,,,0.0,0,,,,,,
 1057,SEG-0902,Ranch Rd 2222 (near Mount Bonnell Rd),0.34,little,,,2.06,6,"no spare width, and 22,200 vehicles/day is over the lane-removal cap",3300,4.8,0.0,2.0,23.0
@@ -1060,7 +1060,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1059,SEG-0496,Decker Ln (near Colony Loop Dr),0.3,noplan,,,1.82,6,55 mph is too fast for in-street lanes,5074,,,,
 1059,SEG-1140,Kellam Rd (Elroy Rd to Burmakany Dr),0.25,little,,,0.15,1,35 to 30 mph in mixed traffic,2889,0.0,0.0,0.0,0.0
 1059,SEG-1097,River Hills Rd (Segment 1),0.07,noplan,,,0.05,1,35 to 30 mph in mixed traffic,1990,,,,
-1059,SEG-1055,Thaxton Rd (Nuckols Crossing Rd to Salt Springs Dr),0.4,little,,,2.41,6,18 ft is too narrow for 14 ft of bike space,3933,37.3,15.0,15.0,155.0
+1059,SEG-1055,Thaxton Rd (Nuckols Crossing Rd to Salt Springs Dr),0.4,little,,,2.41,6,18 ft is too narrow for 14 ft of bike space,3933,39.8,23.0,17.0,166.0
 1059,SEG-0478,Green Emerald Ter (near Saddle Mountain Trl),0.14,little,,,0.09,1,35 to 30 mph in mixed traffic,427,0.8,0.0,8.0,9.0
 1059,SEG-0535,FM 973 S (near Bill Price Rd),0.25,little,,,1.49,6,50 mph is too fast for in-street lanes,3902,6.0,0.0,4.0,40.0
 1059,SEG-1212,Briarwick Dr (Segment 1),0.08,noplan,,,0.5,7,no recorded street width,5093,,,,
@@ -1082,14 +1082,14 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1081,SEG-0616,E Parmer Ln (Blue Bluff Rd to Indian Pony Dr),0.42,little,,,0.16,2,striped lane about 10 ft wide beside 11 ft lanes,640,0.0,0.0,0.0,0.0
 1081,SEG-1142,Blue Bluff Rd (Lindell Ln to E Parmer Ln),0.47,little,,,0.28,3,56 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,2951,1.2,0.0,4.0,4.0
 1081,SEG-1081,Burleson Rd (near Emma Browning Ave),0.44,little,,,0.17,2,shoulder about 8 ft wide beside 11 ft lanes,3201,0.0,0.0,0.0,0.0
-1084,SEG-0114,Convict Hill Rd (Breezy Pass to Shadowridge Run),0.33,first,22,5.9,0.2,1,35 to 30 mph with its striped lanes,4724,,,,
+1084,SEG-0114,Convict Hill Rd (Breezy Pass to Shadowridge Run),0.33,first,21,5.75,0.2,1,35 to 30 mph with its striped lanes,4724,,,,
 1084,SEG-0087,Jollyville Rd (Research Blvd to N Mopac Expy Svrd Sb),0.09,frontage,,,0.05,2,shoulder about 11 ft wide beside 11 ft lanes,75,,,,
 1086,SEG-0121,Decker Lake Rd (Blue Bluff Rd to FM 973 N),0.68,noplan,,,4.06,6,50 mph is too fast for in-street lanes,130,,,,
 1086,SEG-0761,Vista Parke Dr (Ranch Rd 620 N to Woodbay Parke Dr),0.33,noplan,,,0.2,1,40 to 30 mph with its striped lanes,809,,,,
 1086,SEG-0701,W William Cannon Dr (Beckett Rd to McCarty Ln),0.29,little,,,0.18,3,84 ft = 6x11 travel + 0x10 turn + 0x8 parking + 14 bike,2629,1.6,3.0,9.0,9.0
 1086,SEG-0470,W Braker Ln (Milbanks Dr to Plains Trl),0.34,little,,,0.21,7,no recorded street width,2332,15.9,4.0,76.0,78.0
 1090,SEG-1215,Vertex Blvd (near E Slaughter Ln),0.05,noplan,,,0.29,7,no recorded street width,5340,,,,
-1090,SEG-0022,Avery Ranch Blvd (Meyrick Park Trl to O'Connor Dr),0.31,later,108,46.21,0.18,4,"4 to 2 through lanes, 3,500 vehicles/day",3572,,,,
+1090,SEG-0022,Avery Ranch Blvd (Meyrick Park Trl to O'Connor Dr),0.31,later,108,44.42,0.18,4,"4 to 2 through lanes, 3,500 vehicles/day",3572,,,,
 1092,SEG-0762,Vista Parke Dr (near Wilson Parke Ave),0.27,noplan,,,0.16,1,40 to 30 mph with its striped lanes,810,,,,
 1092,SEG-0419,Purple Sage Dr (Tumbleweed Dr to Crystalbrook Dr),0.17,noplan,,,1.04,7,no recorded street width,3887,,,,
 1092,SEG-1160,S Lakeline Blvd (near Pecan Park Blvd),0.31,little,,,1.79,6,"no spare width, and 37,600 vehicles/day is over the lane-removal cap",3919,0.0,0.0,0.0,0.0
@@ -1105,19 +1105,19 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1103,SEG-0074,Airport Blvd (Levander Loop to Glissman Rd),0.23,funded,,,1.39,6,70 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1922,,,,
 1105,SEG-0509,Old Bee Caves Rd (near Landscape Dr),0.32,noplan,,,0.19,1,35 to 30 mph with its striped lanes,478,,,,
 1105,SEG-0810,Ed Bluestein Blvd (Bastrop Hwy to Airport Blvd),0.19,frontage,,,1.12,6,50 mph is too fast for in-street lanes,998,,,,
-1105,SEG-0558,Barrington Way (Parliament Pl to Research Blvd),0.23,second,52,17.92,0.13,5,remove 1 of 2 parking lanes,851,,,,
+1105,SEG-0558,Barrington Way (Parliament Pl to Research Blvd),0.23,second,51,17.88,0.13,5,remove 1 of 2 parking lanes,851,,,,
 1105,SEG-0937,Lyndhurst St (N Ranch Rd 620 to Lakeline Mall Dr),0.35,noplan,,,0.21,1,40 to 30 mph with its striped lanes,3529,,,,
 1105,SEG-0041,Berkman Dr (near E US Hwy 290),0.04,little,,,0.05,2,striped buffer already there,41,11.5,5.0,231.0,481.0
 1110,SEG-0816,Ed Bluestein Blvd (Segment 2),0.12,frontage,,,0.74,6,55 mph is too fast for in-street lanes,4180,,,,
 1110,SEG-1132,Cir Bend Dr (Titian Dr to Eubank Dr),0.11,noplan,,,0.66,7,no recorded street width,2571,,,,
 1110,SEG-1075,Barbara Jordan Blvd (Lancaster Dr to Mueller Blvd),0.28,little,,,0.17,7,no recorded street width,1892,44.3,43.0,261.0,264.0
 1110,SEG-1077,W Cesar Chavez St (Segment 1),0.32,little,,,0.19,7,no recorded street width,1920,1.2,0.0,6.0,6.0
-1114,SEG-0615,Bilbrook Pl (Messinger Way to W Slaughter Ln),0.32,later,95,40.28,0.18,1,35 to 30 mph with its striped lanes,5025,,,,
+1114,SEG-0615,Bilbrook Pl (Messinger Way to W Slaughter Ln),0.32,second,95,38.66,0.18,1,35 to 30 mph with its striped lanes,5025,,,,
 1114,SEG-0861,E William Cannon Dr (Stonleigh Pl to Rockridge Dr),0.34,cost,,,2.06,6,"six car lanes, and 25,600 vehicles/day is over the lane-removal cap",2397,0.0,0.0,0.0,0.0
 1116,SEG-1208,Innovar Cir (near Estoria Ln),0.45,noplan,,,2.68,7,no recorded street width,5019,,,,
-1116,SEG-0686,Woodward St (E Saint Elmo Rd to Freidrich Ln),0.24,first,37,13.7,0.14,4,"4 to 2 through lanes, no continuous turn lane, 10,100 vehicles/day",688,,,,
+1116,SEG-0686,Woodward St (E Saint Elmo Rd to Freidrich Ln),0.24,first,39,14.1,0.14,4,"4 to 2 through lanes, no continuous turn lane, 10,100 vehicles/day",688,,,,
 1118,SEG-0700,W William Cannon Dr (Ridge Oak Rd to Beckett Rd),0.43,little,,,0.26,3,84 ft = 6x11 travel + 0x10 turn + 0x8 parking + 14 bike,4377,3.9,3.0,15.0,15.0
-1119,SEG-1105,Onion Creek Pkwy (Segment 1),0.05,little,,,0.05,1,already calm if the City's lane count is right; check the record,2194,14.1,2.0,282.0,470.0
+1119,SEG-1105,Onion Creek Pkwy (Segment 1),0.05,little,,,0.05,1,already calm if the City's lane count is right; check the record,2194,14.1,2.0,283.0,471.0
 1119,SEG-1042,San Antonio St (W 16th St to W MLK Jr Blvd),0.25,noplan,,,1.45,7,no recorded street width,1651,,,,
 1121,SEG-0576,Spicewood Springs Rd (Segment 5),0.4,noplan,,,0.23,1,40 to 30 mph in mixed traffic,3057,,,,
 1121,SEG-0690,E Braker Ln (Dawes Pl to Worn Sole Dr),0.22,first,3,0.55,0.05,2,striped lane about 8 ft wide beside 11 ft lanes,2614,,,,
@@ -1155,7 +1155,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1154,SEG-0228,McNeil Dr (Segment 1),0.05,little,,,0.05,7,no recorded street width,5045,0.0,0.0,0.0,0.0
 1154,SEG-0115,Convict Hill Rd (Shadowridge Run to Escarpment Blvd),0.38,little,,,0.23,1,35 to 30 mph with its striped lanes,4723,13.5,1.0,59.0,59.0
 1154,SEG-0294,Davis Ln (Farrell Pl to Fulbright Ln),0.34,little,,,2.05,6,"no spare width, and no traffic count",2998,6.4,4.0,3.0,31.0
-1157,SEG-0257,W Gate Blvd (Ranch Rd to Manassas Dr),0.41,second,70,24.34,0.25,4,"4 to 2 through lanes, 5,200 vehicles/day",260,,,,
+1157,SEG-0257,W Gate Blvd (Ranch Rd to Manassas Dr),0.41,second,67,22.32,0.25,4,"4 to 2 through lanes, 5,200 vehicles/day",260,,,,
 1157,SEG-0674,W Highland Mall Blvd (Airport Blvd to E Highland Mall Blvd),0.08,funded,,,0.05,4,"4 to 2 through lanes, 3,400 vehicles/day",677,,,,
 1157,SEG-0277,Reinli St (E Koenig Ln to N Interstate 35),0.21,noplan,,,0.11,5,remove 1 of 2 parking lanes,280,,,,
 1160,SEG-0056,Levander Loop (E 7th St to Levander To Airport Nb Ramp),0.51,noplan,,,0.2,2,shoulder about 12 ft wide beside 11 ft lanes,53,,,,
@@ -1166,27 +1166,27 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1165,SEG-0820,Ed Bluestein Blvd (Manor Rd to Dubuque Ln),0.24,frontage,,,1.47,6,55 mph is too fast for in-street lanes,1924,,,,
 1165,SEG-1078,W Cesar Chavez St (Segment 2),0.18,little,,,0.11,7,no recorded street width,1919,0.0,0.0,0.0,0.0
 1167,SEG-1157,Ranch Rd 1826 (near Lewis Mountain Dr),0.58,noplan,,,3.46,6,50 mph is too fast for in-street lanes,3549,,,,
-1168,SEG-1056,Thaxton Rd (Panadero Dr to Bramble Bush Dr),0.3,second,74,26.58,0.18,5,remove 2 of 2 parking lanes,1723,,,,
+1168,SEG-1056,Thaxton Rd (Panadero Dr to Bramble Bush Dr),0.3,second,71,24.73,0.18,5,remove 2 of 2 parking lanes,1723,,,,
 1168,SEG-0253,W Gate Blvd (Nesbit Dr to Cohoba Dr),0.23,little,,,0.13,3,64 ft = 4x10 travel + 0x10 turn + 0x8 parking + 14 bike,263,0.0,0.0,0.0,0.0
-1168,SEG-0977,Lancaster Dr (Barbara Jordan Blvd to E 51st St),0.13,first,13,3.65,0.07,3,46 ft = 3x10 travel + 0x10 turn + 0x8 parking + 14 bike,1269,,,,
-1171,SEG-0300,Davis Ln (W Gate Blvd to Parker Ranch Cir),0.04,first,40,14.04,0.05,1,already calm if the City's lane count is right; check the record,3491,,,,
+1168,SEG-0977,Lancaster Dr (Barbara Jordan Blvd to E 51st St),0.13,first,14,4.46,0.07,3,46 ft = 3x10 travel + 0x10 turn + 0x8 parking + 14 bike,1269,,,,
+1171,SEG-0300,Davis Ln (W Gate Blvd to Parker Ranch Cir),0.04,first,41,14.3,0.05,1,already calm if the City's lane count is right; check the record,3491,,,,
 1172,SEG-0814,Ed Bluestein Blvd (Smith Rd to Thurgood Ave),0.11,noplan,,,0.64,6,55 mph is too fast for in-street lanes,4346,,,,
 1173,SEG-0757,W 11th St (W Ave to Rio Grande St),0.07,little,,,0.05,5,remove 2 of 2 parking lanes,2384,0.1,0.0,2.0,2.0
 1174,SEG-0617,E Parmer Ln (Indian Pony Dr to American Mustang Loop),0.44,little,,,0.17,2,striped lane about 10 ft wide beside 11 ft lanes,641,0.0,0.0,0.0,0.0
 1174,SEG-0255,W Gate Blvd (Davis Ln to Sea Jay Dr),0.37,little,,,0.22,4,"4 to 2 through lanes, 6,100 vehicles/day",262,45.9,14.0,208.0,207.0
 1174,SEG-0818,Ed Bluestein Blvd (near Turner Ln),0.17,frontage,,,0.99,6,55 mph is too fast for in-street lanes,4833,,,,
-1177,SEG-1093,Burleson Rd (near Norwood Ln),0.27,little,,,1.6,6,"no spare width, and 16,401 vehicles/day is over the lane-removal cap",3200,35.4,14.0,22.0,218.0
+1177,SEG-1093,Burleson Rd (near Norwood Ln),0.27,little,,,1.6,6,"no spare width, and 16,401 vehicles/day is over the lane-removal cap",3200,35.4,22.0,22.0,219.0
 1178,SEG-0735,Chappell Ln (Menchaca Rd to James Haller Dr),0.24,noplan,,,0.14,1,35 to 30 mph in mixed traffic,748,,,,
 1178,SEG-0193,Tamarron Blvd (near S Mopac Service Rd),0.25,little,,,0.15,7,no recorded street width,213,5.3,6.0,35.0,35.0
 1178,SEG-0057,Levander Loop (Levander Wb At Airport Trn to Ed Bluestein Blvd),0.53,little,,,3.21,6,50 mph is too fast for in-street lanes,57,0.0,0.0,0.0,0.0
 1181,SEG-0501,Decker Ln (Segment 7),0.21,noplan,,,1.25,6,60 mph is too fast for in-street lanes,3377,,,,
 1181,SEG-0817,Ed Bluestein Blvd (near Loyola Ln),0.16,frontage,,,0.95,6,55 mph is too fast for in-street lanes,4834,,,,
 1183,SEG-1186,Wilhelmina Delco Dr (near Thomas Hatfield Way),0.15,noplan,,,0.91,7,no recorded street width,3981,,,,
-1184,SEG-1057,Thaxton Rd (Bramble Bush Dr to Alum Rock Dr),0.26,little,,,0.16,5,remove 2 of 2 parking lanes,1724,21.2,3.0,133.0,136.0
+1184,SEG-1057,Thaxton Rd (Bramble Bush Dr to Alum Rock Dr),0.26,little,,,0.16,5,remove 2 of 2 parking lanes,1724,22.1,5.0,138.0,141.0
 1185,SEG-0365,McKinney Falls Pkwy (near Colton-Bluff Springs Rd),0.27,little,,,1.62,6,55 mph is too fast for in-street lanes,3182,0.0,0.0,0.0,0.0
 1186,SEG-1116,Northeast Dr (Betty Cook Dr to Manor Rd),0.33,little,,,0.2,7,no recorded street width,2335,12.1,5.0,60.0,61.0
 1186,SEG-0890,Winsted Ln (near Enfield Rd),0.12,frontage,,,0.05,2,shoulder about 7 ft wide beside 11 ft lanes,1143,,,,
-1188,SEG-1096,E 53½ St (Harmon Ave to N Interstate 35),0.08,second,61,19.99,0.05,1,35 to 30 mph with its striped lanes,1985,,,,
+1188,SEG-1096,E 53½ St (Harmon Ave to N Interstate 35),0.08,second,61,20.21,0.05,1,35 to 30 mph with its striped lanes,1985,,,,
 1189,SEG-1172,Halcyon Dr (Pleasant Valley Rd to Euphoria Bend),0.04,little,,,0.05,1,35 to 30 mph with its striped lanes,3686,0.0,0.0,0.0,0.0
 1190,SEG-1094,Burleson Rd (US Hwy 183 S to Lockhart Hwy),0.18,little,,,1.01,6,"no spare width, and 21,800 vehicles/day is over the lane-removal cap",3199,0.0,0.0,0.0,0.0
 1190,SEG-1013,Center Line Rd (near Center Ridge Dr),0.3,little,,,1.79,6,"no spare width, and no traffic count",1363,0.0,0.0,0.0,0.0
@@ -1205,7 +1205,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 1204,SEG-0325,Woodbay Parke Dr (Vista Parke Dr to Wilson Parke Ave),0.33,noplan,,,0.19,1,40 to 30 mph in mixed traffic,328,,,,
 1204,SEG-0042,Techni Center Dr (Ed Bluestein Blvd to Semi Conductor Dr),0.12,little,,,0.07,3,60 ft = 2x10 travel + 0x10 turn + 2x8 parking + 14 bike,42,0.0,0.0,0.0,0.0
 1206,SEG-1129,Blue Goose Rd (Giles Ln to Harris Branch Pkwy),0.17,little,,,0.1,4,"4 to 2 through lanes, 2,100 vehicles/day",2494,0.0,0.0,0.0,0.0
-1206,SEG-0843,E Slaughter Ln (Vertex Blvd to Comanche Moon Trl),0.25,second,59,19.65,0.1,2,shoulder about 18 ft wide beside 11 ft lanes,4162,,,,
+1206,SEG-0843,E Slaughter Ln (Vertex Blvd to Comanche Moon Trl),0.25,second,58,19.76,0.1,2,shoulder about 18 ft wide beside 11 ft lanes,4162,,,,
 1208,SEG-0032,N FM 620 Rd (Ranch Rd 620 N to Ranch Rd 2222),0.06,little,,,0.35,6,55 mph is too fast for in-street lanes,3715,0.0,0.0,0.0,0.0
 1208,SEG-1062,N Hills Dr (near Balcones Dr),0.05,noplan,,,0.05,3,38 ft = 2x10 travel + 0x10 turn + 0x8 parking + 14 bike,1759,,,,
 1210,SEG-1104,Jones Rd (Segment 1),0.06,noplan,,,0.05,1,35 to 30 mph in mixed traffic,2150,,,,
