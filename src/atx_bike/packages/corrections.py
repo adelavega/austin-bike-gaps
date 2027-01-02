@@ -52,7 +52,8 @@ REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton
 # Ave. from Mockingbird Ln. to Wasson Rd.": posts on the pavement across the bridge, then 510 ft of raised path south of it. The rest of the
 # 0.24 miles pays the in-street rate. Traffic (30,400 cars a day) is over our limit for in-street lanes, but no path fits behind a bridge rail.
 # East Stassney from South Congress to I-35 is a road diet by choice, like ``DIET_ANYWAY``. The block by Mira Dr has the same six lanes as the
-# one beside it, and was priced as a path only because the state's file had no count for it.
+# one beside it, and was priced as a path only because the state's file had no count for it. So was the four-lane block east of I-35,
+# which carries 16,700 cars a day and is under our limit.
 SHOULDERS = "the bridge has room for bikes beside its four car lanes, and a path is needed only south of it, 30,400 vehicles/day"
 SHOULDERS_RATE = round((510 / 5280 * PATH_PER_MILE + (0.239 - 510 / 5280) * 0.6) / 0.239, 2)
 TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
@@ -60,7 +61,8 @@ IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)":
              "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street"),
              "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES),
              "S Congress Ave (E Mockingbird Ln to Ramble Ln)": (6, SHOULDERS_RATE, SHOULDERS),
-             "E Stassney Ln (near Mira Dr)": (4, 0.6, "6 to 4 through lanes, 23,900 vehicles/day")}
+             "E Stassney Ln (near Mira Dr)": (4, 0.6, "6 to 4 through lanes, 23,900 vehicles/day"),
+             "E Stassney Ln (Conestoga Trl to Jacaranda Dr)": (4, 0.6, "4 to 2 through lanes, 16,700 vehicles/day")}
 AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
 # When a street is too busy for a road diet (``research/road_diets.md``). ``buildability`` decides what fits on the network's own
 # traffic counts, and many of those are far too low. These two rules look again with the better counts in ``traffic``.

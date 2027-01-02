@@ -74,10 +74,10 @@ class OneList(unittest.TestCase):
         said = {(r["name"], r["from"]) for r in self.rows if r["question_or_catch"].startswith("Borderline: ")}
         self.assertEqual(said, {("S 1st St", "W Riverside Dr"), ("Jollyville Rd", "Arboretum Blvd"), ("Windsor Rd", "Hartford Rd"), ("E Stassney Ln", "S Congress Ave")})
 
-    def test_east_stassney_is_one_road_diet_to_i35(self):
-        """All three blocks, with the six-lane one by Mira Dr, at $0.6M a mile."""
+    def test_east_stassney_is_one_road_diet_to_jacaranda(self):
+        """All four blocks, across I-35, at $0.6M a mile."""
         r = next(r for r in self.lanes if (r["name"], r["from"]) == ("E Stassney Ln", "S Congress Ave"))
-        self.assertEqual((r["to"], set(r["units"].split()), r["work"]), ("I-35", {"1013", "1012", "339"}, "road diet"))
+        self.assertEqual((r["to"], set(r["units"].split()), r["work"]), ("Jacaranda Dr", {"1013", "1012", "339", "2902"}, "road diet"))
         self.assertAlmostEqual(float(r["cost_musd"]) / float(r["miles"]), 0.6, places=1)
         self.assertNotIn("E Stassney Ln", {h["street"] for h in read("high_cost_projects.csv")})
 
