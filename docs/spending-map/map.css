@@ -14,6 +14,8 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap .g{stroke:var(--sm-gap);stroke-width:3}
 .smap svg.sm .h{display:none;stroke:var(--sm-high);stroke-width:4;stroke-linecap:butt;stroke-dasharray:7 3}.smap svg.sm.high .h{display:inline}
 .smap .picked{stroke:var(--sm-high)}
+.smap .rank{pointer-events:none}.smap .stem{pointer-events:none;fill:none;stroke:var(--sm-high);stroke-width:1.5;vector-effect:non-scaling-stroke}.smap .rank circle{r:10.5px;fill:var(--sm-high);stroke:var(--sm-land);stroke-width:1.5}
+.smap .rank text{font-size:13px;font-weight:700;fill:#fff;stroke:none;dominant-baseline:central}html.dark .smap .rank text{fill:#11161b}
 .smap svg.sm .f{display:none;stroke:var(--sm-ink);stroke-width:6}.smap svg.sm .f.in{stroke:var(--sm-land);stroke-width:2.5}.smap svg.sm.paid .f,.smap svg.sm .f.top{display:inline}.smap svg.sm .f.top{stroke:var(--sm-land)}
 .smap .s{stroke:var(--sm-lane);stroke-width:2;opacity:.42}
 .smap .s.q,.smap .s.t-nb{stroke:var(--sm-quiet)}.smap .s.t-off{stroke:var(--sm-high)}.smap .s.off{opacity:.13}
@@ -39,6 +41,8 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .smap-steps button{min-height:46px;font-weight:600;font-size:15px}.smap-steps button+button{border-left:1px solid var(--border)}
 .smap-steps button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+.smap .high-row{background:color-mix(in srgb,var(--sm-high) 9%,transparent)}.smap .high-row:hover{background:color-mix(in srgb,var(--sm-high) 16%,transparent)}
+.smap .high-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--sm-high);color:#fff;font-size:13px;font-weight:700}html.dark .smap .high-num{color:#11161b}
 .smap-types{grid-template-columns:repeat(4,minmax(0,1fr))}.smap-types button{padding:6px 4px;line-height:1.25}
 .smap-switch{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;text-align:left;font-size:16px;font-weight:600;line-height:1.3}
 .smap-switch i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--muted-foreground);transition:background-color .15s}

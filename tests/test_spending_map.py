@@ -111,7 +111,7 @@ class Funded(unittest.TestCase):
 
 
 class HighCost(unittest.TestCase):
-    """The switch on the landing map: left off for their price alone, and worth a lot."""
+    """Left off for their price alone, and worth a lot. Numbered by people helped. The landing map's switch adds only the top 10."""
 
     def setUp(self):
         self.high, self.gaps = read("high_cost_projects.csv"), {r["segment_id"]: r for r in read("gap_status.csv")}
@@ -121,6 +121,22 @@ class HighCost(unittest.TestCase):
         for r in self.high:
             self.assertGreaterEqual(float(r["commuters"]), 100, r["street"])
             self.assertLess(float(r["adds_per_musd"]), float(r["adds_per_musd_quick"]), r["street"])
+
+    def test_they_are_numbered_by_people_helped(self):
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        shown = [(h["s"], h["n"]) for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]]
+        self.assertEqual(shown, [(r["street"], round(float(r["commuters"]))) for r in self.high])
+        self.assertEqual([n for _, n in shown], sorted((n for _, n in shown), reverse=True))
+        page = (DOCS / "spending-plan.html").read_text()
+        rows = json.JSONDecoder().raw_decode(page, page.index("const SPEND_DATA = ") + 19)[0]["high"]                  # the orange rows of the one table
+        self.assertEqual([(r["n"], r["name"], r["comm"]) for r in rows], [(i, *x) for i, x in enumerate(shown, 1)])
+        self.assertTrue(all(r["dist"] for r in rows))
+
+    def test_the_landing_map_shows_only_the_top_ones(self):
+        js, page = (DOCS / "spending-map" / "map.js").read_text(), (DOCS / "index.html").read_text()
+        self.assertIn("const TOP = 10, known = i => DETAIL || i < TOP", js)
+        self.assertIn("Show top high-cost, high-impact projects", page)
+        self.assertIn("N Lamar Blvd", [r["street"] for r in self.high[:10]])
 
     def test_none_is_on_the_list_or_held_back(self):
         taken = {u for r in read("one_list.csv") for u in r["units"].split()}
@@ -188,21 +204,18 @@ class AAAMap(unittest.TestCase):
         self.assertEqual(len(said), len(self.off))
         self.assertLessEqual({"S 1st St", "W 24th St", "N Lamar Blvd"}, {x["s"] for x in said})
 
-    def test_landing_page_links_open_the_right_streets(self):
-        page = (DOCS / "index.html").read_text()
-        links = {show: name for spot, show, name in re.findall(r'href="#([^"]+)" data-show="([^"]+)"[^>]*>([^<]+)</a>', page[page.index('id="aaa"'):]) if spot == show}
-        want = {"South 1st": "S 1st St", "West 24th": "W 24th St", "North Lamar": "N Lamar Blvd"}
-        self.assertEqual(set(links.values()), set(want))
-        rows = {r["show"]: r["street"] for r in self.off}
-        for show, name in links.items():
-            self.assertEqual(rows.get(show), want[name], name)
+    def test_only_the_bike_plan_page_talks_about_it(self):
+        for name in ("index.html", "spending-plan.html"):
+            page = (DOCS / name).read_text()
+            self.assertNotIn("missing from the City's AAA map</h2>", page)
+            self.assertNotIn('id="not-on-aaa"', page)
 
-    def test_details_page_has_the_section(self):
-        page = (DOCS / "spending-plan.html").read_text()
-        part = page[page.index('id="not-on-aaa"'):page.index('id="project-list"')]
+    def test_bike_plan_page_has_the_table(self):
+        page = (DOCS / "evaluation.html").read_text()
+        part = page[page.index('id="not-on-aaa"'):page.index("end of missing from the AAA map")]
         for r in self.off:
             named = r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= 90 and float(r["state_road_share"]) < 0.5
-            self.assertEqual(f'data-show="{r["show"]}"' in part, named, r["street"])
+            self.assertEqual(f'href="spending-plan.html#{r["show"]}"' in part, named, r["street"])
 
 
 class Pages(unittest.TestCase):
@@ -229,17 +242,18 @@ class Pages(unittest.TestCase):
                 self.assertIn("behind", r["work"], r["name"])
             self.assertTrue(x["h"])
         self.assertIn('id="build-types"', page)
-        self.assertEqual(page.count("data-high="), len(d["high"]))
 
     def test_high_prices_name_the_real_limit(self):
-        """Burnet is 40 feet wide with about 11,000 cars a day: width is the limit there, not traffic. An earlier version blamed traffic."""
+        """Burnet has room for a road diet, but too many cars for one. East William Cannon has six car lanes."""
         js = (DOCS / "spending-map" / "data.js").read_text()
         high = {(h["s"], h["a"]): h for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]}
         burnet = next(h for (s, _), h in high.items() if s == "Burnet Rd")
-        self.assertIn("40 feet wide", burnet["w"])
-        self.assertNotIn("too many to take out a lane", burnet["w"])
+        self.assertIn("too many to take out a lane", burnet["w"])
+        cannon = [h for (s, _), h in high.items() if "William Cannon" in s]
+        self.assertTrue(cannon)
+        self.assertTrue(any("six car lanes" in h["w"] for h in cannon))
         for h in high.values():
-            self.assertEqual("close call" in h["w"], bool(h["near"]), h["s"])
+            self.assertEqual("borderline" in h["w"], bool(h["near"]), h["s"])
             self.assertIn("separate path behind the curb", h["w"], h["s"])
 
     def test_every_bikeway_has_a_page(self):

@@ -6,7 +6,8 @@ An independent street-by-street review found these (``research/red_team_built.md
   2. a floor of $50,000 a job
   3. unnamed links under 100 m are map detail, not projects: passable from the start, except freeway ramps
   4. a few blocks with specific evidence are repriced, called calm, or taken off the menu
-  5. streets that light rail or the I-35 rebuild will tear up are off the menu. They get no credit either: a rider still
+  5. road diets on streets too busy for one are priced as a path, by better traffic counts than the network has (``no_diet``)
+  6. streets that light rail or the I-35 rebuild will tear up are off the menu. They get no credit either: a rider still
      finds them as they are today. For light rail that is the first phase plus its priority extension north: Guadalupe to
      where it joins N Lamar, then N Lamar to Crestview. N Lamar south of there stays on the menu
 
@@ -17,11 +18,13 @@ itself. What counts as already done is set in ``baseline``: finished or under co
 from __future__ import annotations
 
 import copy
+import re
 
 import numpy as np
 import pandas as pd
 
 from atx_bike.config import load_config
+from atx_bike.packages import traffic
 from atx_bike.packages.problem import Problem
 
 PATH_PER_MILE = 6.0            # $M; was 4.7. Recent City projects run about $5.4M to $8.5M
@@ -47,6 +50,16 @@ IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)":
              "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street"),
              "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES)}
 AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
+# When a street is too busy for a road diet (``research/road_diets.md``). ``buildability`` decides what fits on the network's own
+# traffic counts, and many of those are far too low. These two rules look again with the better counts in ``traffic``.
+DIET_CARS = 18_000             # a two-way street with one lane each way left. Austin's finished conversions carried up to about 15,500
+#                                and FHWA says 20,000 or less. One-way streets keep two or three lanes, so they are not held to this
+#                                and no road goes from six lanes to four: we found no Austin street where the City has done it
+DIET_ANYWAY = ("S 1st St (near W Riverside Dr)", "S 1st St (near Copeland St)", "S 1st St (W Monroe St to W Gibson St)", "S 1st St (W Live Oak St to W Annie St)",
+               "Jollyville Rd (Arboretum Blvd to Morado Cir)", "Jollyville Rd (Morado Cir to Hamilton Ln)", "Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln)",
+               "Windsor Rd (Hartford Rd to W 24th St)")   # over the line, kept as road diets by choice, with a note on the list
+SAME_JOB = ("Menchaca Rd (Valley View Rd to Edgeware Dr)", "Menchaca Rd (Gathright Cove to Prather Ln)", "S 1st St (Hyde Park Pl to Great Britain Blvd)",
+            "S 1st St (Elderberry Dr to Prince Valiant Dr)", "Lakeline Blvd (near Lyndhurst St)", "Lakeline Blvd (near N Lake Creek Pkwy)")   # quieter blocks of a street that is over the line, built as one job with the rest
 
 
 def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
@@ -85,6 +98,20 @@ def rebuilt(u: pd.DataFrame) -> np.ndarray:
     return (u["active_project"].fillna("").str.contains(REBUILT) | lab.isin(RAIL_BLOCKS) | lab.str.contains(RAIL_NORTH) | north).to_numpy()
 
 
+def _blocks() -> pd.DataFrame:
+    return pd.read_parquet(load_config().outputs_dir / "packages" / "buildability" / "units_buildability.parquet")
+
+
+def no_diet(b: pd.DataFrame | None = None) -> pd.Series:
+    """Blocks where ``buildability`` would take out a car lane and the traffic says no. By unit: "six", "cars", or empty."""
+    b = _blocks() if b is None else b
+    lab, diet = b["label"].fillna(""), b["treatment_class"] == 4
+    six = b["treatment_reason"].fillna("").str.startswith("6 to 4")
+    two_way = ~b["cross_section"].fillna("").str.startswith("OW")
+    busy = (two_way & (traffic.cars().reindex(b.index) >= DIET_CARS)) | lab.isin(SAME_JOB)
+    return pd.Series(np.select([~diet | lab.isin(DIET_ANYWAY + tuple(IN_STREET)), six, busy], ["", "six", "cars"], ""), b.index)
+
+
 def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=None, keep_rail: bool = False) -> tuple[Problem, pd.DataFrame]:
     """Corrected copies of the problem and the cost table (``opt_dollars.load``)."""
     p, c, u = copy.copy(prob), c.copy(), prob.units.copy()
@@ -110,7 +137,7 @@ def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=No
         rate = c["cost"].to_numpy() / np.maximum(mi, 1e-9)
         path = np.isclose(rate, 4.7, atol=0.01)
         busy = np.isin(k, (2, 3, 4)) & (u["aadt"].to_numpy() > INSTREET_MAX_AADT)
-        busy |= lab.isin(AS_PATH).to_numpy()
+        busy |= lab.isin(AS_PATH).to_numpy() | no_diet().reindex(u.index).fillna("").ne("").to_numpy()
         if one_way is not None:
             w = np.zeros(n, bool); w[one_way] = True
             rate = np.where(w & ~busy, 2 * rate, rate)
@@ -135,9 +162,16 @@ def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=No
 
 
 def reasons() -> pd.Series:
-    """Why each unit got its treatment: from ``buildability``, with the streets in ``IN_STREET`` put right."""
-    b = pd.read_parquet(load_config().outputs_dir / "packages" / "buildability" / "units_buildability.parquet")
-    return b["label"].map({k: v[2] for k, v in IN_STREET.items()}).fillna(b["treatment_reason"]).rename("treatment_reason")
+    """Why each unit got its treatment: from ``buildability``, with the better traffic counts, and with the streets in ``IN_STREET``
+    and ``no_diet`` put right."""
+    b = _blocks()
+    cars, why, no = traffic.cars().reindex(b.index), b["treatment_reason"].fillna(""), no_diet(b)
+    # a street that was too busy for a road diet stays too busy, so a lower number does not replace a higher one there
+    say = cars.where(~(why.str.contains("over the lane-removal cap") & (cars < b["aadt"])), b["aadt"])
+    why = pd.Series([w if n != n else re.sub(r"[\d,]+(?= vehicles/day)", f"{n:,.0f}", w) for w, n in zip(why, say)], b.index)
+    why = why.mask(no == "six", [f"six car lanes, and {n:,.0f} vehicles/day is over the lane-removal cap" for n in cars.fillna(0)])
+    why = why.mask(no == "cars", [f"room for a road diet, but {n:,.0f} vehicles/day is over the lane-removal cap" for n in cars.fillna(0)])
+    return b["label"].map({k: v[2] for k, v in IN_STREET.items()}).fillna(why).rename("treatment_reason")
 
 
 def for_page(prob: Problem) -> Problem:

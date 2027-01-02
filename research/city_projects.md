@@ -25,7 +25,7 @@ We take each project off the map, one at a time. The trips that used it find the
 
 Each project is measured in three settings, because one can look useless only because its neighbors are missing or already there: with everything built, funded or planned; with the whole Bike Plan; and with random halves of the other projects. It keeps its best. Projects near the city limits are also measured with commutes that start or end outside Austin, and keep the better result.
 
-**The bar** is benefit per dollar of the last $5M of projects into our first $40M ([`one_list.md`](one_list.md)). "Weak" means under half of it on both scores.
+**The bar** is benefit per dollar of the last $5M of projects into our first $40M, as the list stood on January 1, 2027 ([`one_list.md`](one_list.md)). Taking [busy road diets](road_diets.md) off the list since then lowered it 12%. By that bar, four of the 15 weak projects would be just over half: Furness, Zach Scott, Eberhart and Justin. "Weak" means under half of it on both scores.
 
 ## Costs
 

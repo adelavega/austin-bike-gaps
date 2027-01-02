@@ -1,7 +1,8 @@
 /* The spending map. Data comes from data.js (scripts/20_build_spending_map.py); streets.js adds detail when zoomed in.
    It runs on two pages. The landing page colors projects by what this budget buys. The details page (<svg data-mode="type">) colors them by how they
    would be built: in the street, off the street, or as a Neighborhood Bikeway. City projects that likely have money already are never in the budgets.
-   Both pages hide them until the visitor turns on a switch. */
+   Both pages hide them until the visitor turns on a switch. High-cost projects are numbered by how many people they would help. The landing page's
+   switch adds only the top ones; the details page has them all. */
 (() => {
 "use strict";
 const $ = i => document.getElementById(i), NS = "http://www.w3.org/2000/svg";
@@ -9,17 +10,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const num = n => n.toLocaleString("en-US"), usd = c => c < 0.995 ? `$${Math.round(c * 1000)}k` : `$${c.toFixed(1)}M`;
 const L = D.list, G = D.gaps, X = D.high, F = D.paid, T = D.t, svg = $("map"), ALL = 999, DETAIL = svg.dataset.mode === "type";
 let cap = DETAIL ? ALL : 15, high = DETAIL, paid = false, type = "all", sel = null;     // sel: {k: "p" project, "h" high-cost project, "f" funded City project or "g" gap, i: index}
+const TOP = 10, known = i => DETAIL || i < TOP;     // the high-cost projects this map shows
 const TYPE = { in: "Fits in the street", off: "Path off the street", nb: "Neighborhood Bikeway" };
 
 svg.innerHTML = `<path class="city" d="${D.city}"/><path class="lake" d="${D.lake}"/><path class="fw" transform="scale(.1)" d="${D.fw}"/><g class="tiles"></g>`
-  + `<g transform="scale(.1)">${F.map(f => `<path class="f" d="${f.p}"/><path class="f in" d="${f.p}"/>`).join("")}${X.map(h => `<path class="h" d="${h.p}"/>`).join("")}${L.map((r, i) => r.e ? `<path class="s q e" data-e="${i}" d="${r.e}"/>` : "").join("")}`
+  + `<g transform="scale(.1)">${F.map(f => `<path class="f" d="${f.p}"/><path class="f in" d="${f.p}"/>`).join("")}${X.filter((h, i) => known(i)).map(h => `<path class="h" d="${h.p}"/>`).join("")}${L.map((r, i) => r.e ? `<path class="s q e" data-e="${i}" d="${r.e}"/>` : "").join("")}`
   + `${L.map((r, i) => `<path id="s${i}" d="${r.p}"/>`).join("")}<path class="halo" id="halo"/><path class="sel" id="sel"/><path id="selTop"/></g>`
-  + Object.entries(D.at).map(([k, p]) => `<text class="pl" x="${p[0]}" y="${p[1]}">${esc(k)}</text>`).join("") + `<g id="streetNames"></g>`
+  + X.map(() => `<path class="stem"/>`).join("") + Object.entries(D.at).map(([k, p]) => `<text class="pl" x="${p[0]}" y="${p[1]}">${esc(k)}</text>`).join("") + `<g id="streetNames"></g>` + X.map((h, i) => `<g class="rank"><circle/><text>${i + 1}</text></g>`).join("")
   + L.map(r => `<text class="nm ${DETAIL ? "t-" + r.y : r.k === "q" ? "q" : ""}">${esc(r.s)}</text>`).join("") + X.map(h => `<text class="hn">${esc(h.s)}</text>`).join("") + F.map(f => `<text class="fn">${esc(f.s)}</text>`).join("") + `<text class="nm" id="gapName" style="fill:var(--sm-gap)"></text>`;
 
 // ---- the view: center x and y in map units (10 m each), and k map units per screen pixel. k0 shows the whole city
 const V = { x: D.w / 2, y: D.h / 2, k: 0 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-const names = [...svg.querySelectorAll(".nm:not(#gapName)")], highNames = [...svg.querySelectorAll(".hn")], paidNames = [...svg.querySelectorAll(".fn")], places = [...svg.querySelectorAll(".pl")], layer = svg.querySelector(".tiles"), byLength = L.map((r, i) => i).sort((a, b) => L[b].m - L[a].m);
+const names = [...svg.querySelectorAll(".nm:not(#gapName)")], highNames = [...svg.querySelectorAll(".hn")], paidNames = [...svg.querySelectorAll(".fn")], ranks = [...svg.querySelectorAll(".rank")], stems = [...svg.querySelectorAll(".stem")], places = [...svg.querySelectorAll(".pl")], layer = svg.querySelector(".tiles"), byLength = L.map((r, i) => i).sort((a, b) => L[b].m - L[a].m);
+const ASIDE = [[0, 0], ...[20, 32, 44].flatMap(r => [-90, 90, 180, 0, -135, -45, 135, 45].map(a => [Math.round(r * Math.cos(a * Math.PI / 180)), Math.round(r * Math.sin(a * Math.PI / 180))]))];     // where a number can go when its line is crowded, in pixels
 let tiles = [], W = 0, H = 0, k0 = 1, aim = null, frame = 0, soon = 0;
 const inside = v => { v.k = clamp(v.k, 0.4, k0); const f = 1 - v.k / k0, a = f * (D.w / 2 + W * v.k * 0.3), b = f * (D.h / 2 + H * v.k * 0.3); v.x = clamp(v.x, D.w / 2 - a, D.w / 2 + a); v.y = clamp(v.y, D.h / 2 - b, D.h / 2 + b); return v; };
 const pool = [];
@@ -49,11 +52,25 @@ function paint() {
     if (px < 0 || b[1] < 0 || b[3] > H || used.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return null;
     used.push(b); return x + (px - W / 2) * k;
   };
+  if (!near) places.forEach(t => fits(...(t.p = t.p || [+t.getAttribute("x"), +t.getAttribute("y")]), t.textContent.length));
   const put = (t, at, ty) => { t.style.display = at == null ? "none" : ""; if (at != null) { t.setAttribute("font-size", 13 * k); t.setAttribute("x", at); t.setAttribute("y", ty); } };
   const gn = $("gapName"); put(gn, null);
   if (sel && sel.k === "g") { const g = G[sel.i], t = g.s.replace(/ \(.*/, ""); gn.textContent = t; put(gn, fits(g.o[0], g.o[1] - 11 * k, t.length), g.o[1] - 11 * k); }
   const mine = sel && sel.k === "p" ? sel.i : -1;
-  const extraName = (c, i) => { const [S, N, on] = c === "h" ? [X, highNames, high] : [F, paidNames, paid], o = S[i].o; put(N[i], on && (k < k0 * 0.6 || sel && sel.k === c && sel.i === i) ? fits(o[0], o[1] - 11 * k, S[i].s.length) : null, o[1] - 11 * k); };
+  // the numbers of the high-cost projects, each on its line or tied to it by a short stroke. The top ones come first, the rest once zoomed in
+  const picked = (c, i) => sel && sel.k === c && sel.i === i, dashed = svg.classList.contains("high");
+  X.map((h, i) => i).sort((a, b) => picked("h", b) - picked("h", a) || a - b).forEach(i => {
+    const g = ranks[i], h = X[i], ok = picked("h", i) || dashed && known(i) && (i < TOP || k < k0 * 0.6), a = (h.mid[0] - x) / k + W / 2, b = (h.mid[1] - y) / k + H / 2;
+    const d = ok && ASIDE.find(([p, q]) => a + p > 11 && a + p < W - 11 && b + q > 11 && b + q < H - 11 && !used.some(o => a + p - 11 < o[2] && a + p + 11 > o[0] && b + q - 11 < o[3] && b + q + 11 > o[1]));
+    g.style.display = stems[i].style.display = d ? "" : "none"; h.at = d ? [a + d[0], b + d[1]] : null; if (!d) return;
+    used.push([h.at[0] - 11, h.at[1] - 11, h.at[0] + 11, h.at[1] + 11]);
+    stems[i].setAttribute("d", `M${h.mid[0]} ${h.mid[1]}l${d[0] * k} ${d[1] * k}`);                 // under the place names, so it never cuts through one
+    g.setAttribute("transform", `translate(${h.mid[0] + d[0] * k} ${h.mid[1] + d[1] * k}) scale(${k})`);
+  });
+  const extraName = (c, i) => {
+    const [S, N, on] = c === "h" ? [X, highNames, high && known(i) || picked(c, i)] : [F, paidNames, paid], h = S[i], up = h.at ? 17 : 11, o = h.at ? [x + (h.at[0] - W / 2) * k, y + (h.at[1] - H / 2) * k] : h.o;
+    put(N[i], on && (k < k0 * 0.6 || picked(c, i)) ? fits(o[0], o[1] - up * k, h.s.length) : null, o[1] - up * k);
+  };
   if (sel && (sel.k === "h" || sel.k === "f")) extraName(sel.k, sel.i);
   if (mine >= 0) put(names[mine], fits(L[mine].o[0], L[mine].o[1] - 11 * k, L[mine].s.length), L[mine].o[1] - 11 * k);
   places.forEach(t => { t.p = t.p || [+t.getAttribute("x"), +t.getAttribute("y")]; put(t, near && k < 1.4 ? null : near ? fits(...t.p, t.textContent.length) : t.p[0], t.p[1]); });
@@ -91,6 +108,7 @@ const span = r => !r.a && !r.b ? "" : r.b === "end" || r.a === "end" ? `Near ${r
 const WORK = { "posts or curb on existing lane": "posts or curb on the painted lane", "narrower travel lanes": "narrower car lanes to make room", "path behind curb or rebuild": "a path behind the curb, or a rebuild", "speed limit or calming": "a lower speed limit or traffic calming", "use a parking lane": "protected lanes in place of a parking lane", "cannot tell": "treatment not known yet, placeholder price" };
 const work = r => { const t = r.k === "q" ? r.t : r.t.split(" + ").map(x => WORK[x] || x).join(", "); return t[0].toUpperCase() + t.slice(1) + (/[.?]$/.test(t) ? "" : "."); };
 const city26 = r => (r.na ? `<p><b>${esc(r.na)}.</b></p>` : "") + (r.cp ? `<p class="soft">${esc(r.cp)}</p>` : "");
+const edge = r => /^Borderline: /.test(r.q) ? `<p><b>Borderline.</b> ${esc(r.q[12].toUpperCase() + r.q.slice(13))}</p>` : "";
 const REPORT = { "South 5th": "south-5th/" };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const stage = r => r.r <= 15 ? "In the first $15M" : r.r <= 40 ? "In the first $40M" : "Later, after the first $40M";
@@ -99,19 +117,20 @@ function card() {
   const box = $("info"), whole = `<button type="button" class="smap-btn" id="whole">Whole city</button>`;
   if (!sel) {
     const key = (c, h, o, t, dash) => `<span><i class="${dash ? dash === 1 ? "dash" : dash : ""}" style="--c:var(--sm-${c});height:${h}px;opacity:${o}"></i>${t}</span>`;
-    const keys = DETAIL ? key("lane", 5, 1, "Fits in the street, about $0.6M a mile") + key("high", 5, 1, "Path off the street, about $6M a mile") + key("quiet", 5, 1, "Neighborhood Bikeway, about $0.6M a mile") + key("high", 4, 1, "Path off the street, left off the list for its cost", 1)
-      : key("lane", 5, 1, "Protected lane") + key("quiet", 5, 1, "Neighborhood Bikeway") + (cap < ALL ? key("lane", 2, 0.5, "On the list, but later") : "") + (high ? key("high", 4, 1, "High cost, high impact", 1) : "");
-    box.innerHTML = `<div class="smap-row"><div style="flex:1"><div class="smap-keys">${keys}${paid ? key("ink", 7, 1, "Funded or in-progress City project", "hollow") : ""}</div><p class="soft" style="margin:10px 0 0">${DETAIL ? "Tap any line to see what would be built there and why." : paid && high ? "Tap any line to see what it is." : paid ? "Tap a hollow line to see what the City plans there." : high ? "Tap a dashed line to see why it costs so much." : "Tap any line to see why."} Pinch or press + to zoom in.</p></div>${whole}</div>`;
+    const keys = DETAIL ? key("lane", 5, 1, "Fits in the street, ~$0.6M a mile") + key("high", 5, 1, "Path off the street, ~$6M a mile") + key("quiet", 5, 1, "Neighborhood Bikeway, ~$0.6M a mile") + key("high", 4, 1, "Path off the street, left off the list for its cost", 1)
+      : key("lane", 5, 1, "Protected lane") + key("quiet", 5, 1, "Neighborhood Bikeway") + (cap < ALL ? key("lane", 2, 0.5, "On the list, but later") : "") + (high ? key("high", 4, 1, `High cost, high impact: the top ${TOP}`, 1) : "");
+    box.innerHTML = `<div class="smap-row"><div style="flex:1"><div class="smap-keys">${keys}${paid ? key("ink", 7, 1, "Funded or in-progress City project", "hollow") : ""}</div><p class="soft" style="margin:10px 0 0">${DETAIL ? `Tap any line to see what would be built there and why. Numbers mark the ${TOP} high-cost projects that would help the most people. Zoom in for the rest.` : paid && high ? "Tap any line to see what it is." : paid ? "Tap a hollow line to see what the City plans there." : high ? "Tap a dashed line to see why it costs so much. Number 1 would help the most people." : "Tap any line to see why."} Pinch or press + to zoom in.</p></div>${whole}</div>`;
   } else if (sel.k === "p") {
     const r = L[sel.i], n = r.n < 5 ? "" : ` It would give about ${people(r.n)} more commuters an easy ride.`, where = span(r) ? esc(span(r)) + ". " : "", mi = `${r.m.toFixed(r.m < 1 ? 2 : 1)} miles, about ${usd(r.c)}`;
     box.innerHTML = `<div class="smap-row"><h3>${sel.i + 1}. ${esc(r.s)}</h3>${whole}</div>`
       + (DETAIL ? `<p>${where}</p><p><b>${TYPE[r.y]}.</b> ${esc(r.h)}</p><p>${mi}, or ${usd(r.c / r.m)} a mile. ${stage(r)}.${n}</p>`
-        : `<p>${where}${r.k === "q" ? "Neighborhood Bikeway" : "Protected lane"}, ${mi}.</p><p><b>${stage(r)}.</b>${n}</p><p class="soft">${esc(work(r))}${r.q && r.k === "l" ? ` Open question: ${esc(r.q)}` : ""}</p>`)
+        : `<p>${where}${r.k === "q" ? "Neighborhood Bikeway" : "Protected lane"}, ${mi}.</p><p><b>${stage(r)}.</b>${n}</p><p class="soft">${esc(work(r))}${r.q && r.k === "l" && !edge(r) ? ` Open question: ${esc(r.q)}` : ""}</p>`)
+      + edge(r)
       + city26(r)
       + (r.k === "q" ? `<p><a href="${REPORT[r.s] || "bikeways/" + slug(r.s) + ".html"}">Read the ${esc(r.s)} report</a></p>` : "");
   } else if (sel.k === "h") {
     const h = X[sel.i];
-    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact.</b> It would give about ${people(h.n)} more commuters an easy ride.</p><p><b>High cost.</b> ${esc(h.w)}</p>${city26(h)}`;
+    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact: number ${sel.i + 1} of ${X.length}</b> by people helped. It would give about ${people(h.n)} more commuters an easy ride.</p><p><b>High cost.</b> ${esc(h.w)}</p>${city26(h)}`;
   } else if (sel.k === "f") {
     const f = F[sel.i], end = t => t ? " " + esc(t) + "." : "";
     box.innerHTML = `<div class="smap-row"><h3>${esc(f.s)}</h3>${whole}</div><p>${esc(span(f))}. City project: ${esc(f.h[0].toLowerCase() + f.h.slice(1))}.</p><p><b>Likely funded already,</b> so it is not in our budgets.${end(f.c)}</p><p>${esc(f.w)}.${end(f.t)}${f.n < 5 ? "" : ` It would give about ${people(f.n)} more commuters an easy ride.`}</p>`
@@ -158,19 +177,28 @@ if ($("steps")) {
 if ($("types")) $("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.v; if (sel && (sel.k === "p" ? !shown(L[sel.i]) : type !== "all" && type !== "off")) sel = null; draw(); };
 function showHigh(on) { high = on; if (!on && sel && sel.k === "h") sel = null; draw(); }
 if ($("high")) $("high").onclick = () => showHigh(!high);
-if ($("highNote")) $("highNote").textContent = `${X.length} projects (about $${Math.round(X.reduce((s, h) => s + h.c, 0))}M total) that would have high impact, but high construction costs keep them off this cost-ranked list.`;
+if ($("highNote")) $("highNote").textContent = `The top ${TOP} of ${X.length} projects that would have high impact, but high construction costs keep them off this cost-ranked list.`;
 
 function showPaid(on) { paid = on; if (!on && sel && sel.k === "f") sel = null; draw(); }
 if ($("paid")) $("paid").onclick = () => showPaid(!paid);
-if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects with funding or on the 2026 mobility plan.`;
+if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects that would close gaps on our map, and are already funded or in progress.`;
 
 // ---- which line is under a point: every line as runs of points in map units
 const runs = d => d.split("M").slice(1).map(s => { const n = s.match(/-?\d+/g).map(Number), p = [n[0] / 10, n[1] / 10]; for (let i = 2, x = n[0], y = n[1]; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; p.push(x / 10, y / 10); } return p; });
+/** The point halfway along a line's longest run. */
+const middle = d => {
+  const len = (p, i) => Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]), sum = p => { let s = 0; for (let i = 2; i < p.length; i += 2) s += len(p, i); return s; };
+  const p = runs(d).reduce((a, b) => sum(b) > sum(a) ? b : a); let left = sum(p) / 2, i = 2;
+  while (i < p.length - 2 && left > len(p, i)) { left -= len(p, i); i += 2; }
+  const t = left / (len(p, i) || 1); return [p[i - 2] + (p[i] - p[i - 2]) * t, p[i - 1] + (p[i + 1] - p[i - 1]) * t];
+};
+X.forEach(h => { h.mid = middle(h.p); });
 const LINES = [...L.map((r, i) => ({ k: "p", i, o: r.o, p: runs(r.p) })), ...X.map((h, i) => ({ k: "h", i, o: h.o, p: runs(h.p) })), ...F.map((f, i) => ({ k: "f", i, o: f.o, p: runs(f.p) }))];
 function under(px, py, reach) {
   const x = V.x + (px - W / 2) * V.k, y = V.y + (py - H / 2) * V.k; let best = null, bd = reach * V.k;
+  const num = X.findIndex(h => h.at && Math.hypot(h.at[0] - px, h.at[1] - py) < 12); if (num >= 0) return { k: "h", i: num };     // a number is a target too
   for (const l of LINES) {
-    if (l.k === "h" ? !svg.classList.contains("high") : l.k === "f" ? !paid : DETAIL && !shown(L[l.i])) continue;
+    if (l.k === "h" ? !svg.classList.contains("high") || !known(l.i) : l.k === "f" ? !paid : DETAIL && !shown(L[l.i])) continue;
     const on = l.k !== "p" || L[l.i].r <= cap, extra = (on ? 0 : 5) * V.k;     // what this budget buys wins a close call
     if (Math.hypot(x - l.o[0], y - l.o[1]) - l.o[2] > bd) continue;
     for (const p of l.p) for (let i = 0; i + 3 < p.length; i += 2) {
