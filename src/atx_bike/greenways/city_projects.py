@@ -335,11 +335,11 @@ def estimate(r, in_street: float) -> float:
     return r["miles"] / (lane + path + r["mi_nb"]) * (lane * PER_MILE["lane"] + r["mi_nb"] * PER_MILE["nb"] + path * PER_MILE["path"])
 
 
-def hurt(shapes) -> list[int]:
-    """People walking, biking or scootering who were killed or seriously hurt along each project."""
+def hurt(shapes, what=HURT) -> list[int]:
+    """People walking, biking or scootering who were killed or seriously hurt along each project, since 2021."""
     v = gpd.read_parquet(load_config().raw_dir / "coa" / "vision_zero_crashes.parquet").to_crs(load_config().metric_crs)
     v = v[~v["is_deleted"].astype(str).str.lower().eq("true")]
-    n, near = v[HURT].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).to_numpy(), v.sindex
+    n, near = v[list(what)].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).to_numpy(), v.sindex
     return [int(n[near.query(g.buffer(NEAR_CRASH), predicate="contains")].sum()) for g in shapes]
 
 

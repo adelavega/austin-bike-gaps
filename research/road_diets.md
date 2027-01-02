@@ -61,7 +61,7 @@ These 13 came off the list. Their old places are in front. East Stassney from So
 
 Borderline means a traffic study could well show that a road diet works. We count six-lane streets up to 25,000 cars a day, streets with a median up to 20,000, and other streets up to 28,000, about what Barton Springs Road carried.
 
-Those that still help the most people are on the [high-cost list](high_cost_projects.csv), which has every project that would help at least 100 commuters and would make the first $40M at the lower price.
+Those that still help the most people are on the [high-cost list](high_cost_projects.csv), which has every project that would help at least 100 commuters and would make the first $40M at the lower price, plus North Lamar from Parmer to US 183, which is there for safety.
 
 ## Four we kept
 

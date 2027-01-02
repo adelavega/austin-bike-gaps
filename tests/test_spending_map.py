@@ -122,6 +122,12 @@ class HighCost(unittest.TestCase):
             self.assertGreaterEqual(float(r["commuters"]), 100, r["street"])
             self.assertLess(float(r["adds_per_musd"]), float(r["adds_per_musd_quick"]), r["street"])
 
+    def test_north_lamar_stays_for_safety(self):
+        r, = [r for r in self.high if r["street"] == "N Lamar Blvd" and "Parmer" in r["from"]]
+        self.assertEqual(int(r["killed_or_seriously_hurt"]), max(int(x["killed_or_seriously_hurt"]) for x in self.high))
+        self.assertEqual({self.gaps[s]["treatment_class"] for s in r["segments"].split()}, {"6"})                       # a path behind the curb
+        self.assertEqual({x["street"] for x in self.high if x["kept_for"]} - {"N Lamar Blvd"}, set())
+
     def test_they_are_numbered_by_people_helped(self):
         js = (DOCS / "spending-map" / "data.js").read_text()
         shown = [(h["s"], h["n"]) for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]]

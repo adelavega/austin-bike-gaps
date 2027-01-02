@@ -453,10 +453,12 @@ def build_spending_plan() -> None:
     assert [h["n"] for h in high] == sorted((h["n"] for h in high), reverse=True)
     dist = pd.read_parquet(ROOT / "data/outputs/packages/buildability/units_buildability.parquet", columns=["council_district"])["council_district"].dropna().astype(int)
     with (RESEARCH / "high_cost_projects.csv").open(encoding="utf-8") as fh:
+        high_csv = list(csv.DictReader(fh))
+    with (RESEARCH / "high_cost_projects.csv").open(encoding="utf-8") as fh:
         high_dist = ["/".join(str(d) for d in sorted(set(dist.reindex([int(u) for u in r["units"].split()]).dropna().astype(int)) - {0})) for r in csv.DictReader(fh)]
     high_rows = [{"n": i, "high": True, "nb": False, "name": h["s"], "from": h["a"], "to": h["b"], "mi": h["m"], "cost": h["c"], "comm": h["n"], "y": "off", "dist": d, "near": h["near"],
-                  "how": "A separate path behind the curb", "note": f"Lanes in the street would cost about ${0.6 * h['m']:.1f}M, if they fit", "city": h.get("cp", ""), "aaa": h.get("na", ""), "proj": "", "tx": 0}
-                 for i, (h, d) in enumerate(zip(high, high_dist, strict=True), 1)]
+                  "how": "A separate path behind the curb", "note": f"On the list for safety: {x['killed_or_seriously_hurt']} people killed or seriously hurt since 2021" if x["kept_for"] == "safety" else f"Lanes in the street would cost about ${0.6 * h['m']:.1f}M, if they fit", "city": h.get("cp", ""), "aaa": h.get("na", ""), "proj": "", "tx": 0}
+                 for i, (h, d, x) in enumerate(zip(high, high_dist, high_csv, strict=True), 1)]
     data_json = json.dumps({"one": one_rows, "high": high_rows, "lane40": lane40_rows}, separators=(",", ":"))
     header = make_header("spending-plan.html")
 
@@ -491,6 +493,11 @@ def build_spending_plan() -> None:
     near, part = [h["s"] for h in high if h["near"] == 1], [h["s"] for h in high if h["near"] == 2]
     assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St"}, (near, part)          # named in the text below
     lamar = next(h for h in high if h["s"] == "N Lamar Blvd")
+    kept, = [(h, x) for h, x in zip(high, high_csv, strict=True) if x["kept_for"] == "safety"]                                      # named in the text below
+    hurt = lambda x: int(x["killed_or_seriously_hurt"])
+    assert kept[0]["s"] == "N Lamar Blvd" and hurt(kept[1]) == max(map(hurt, high_csv)), kept
+    safety = f"""
+          <p><strong class="text-[var(--foreground)]">North Lamar, {esc(kept[0]["a"])} to {esc(kept[0]["b"])},</strong> is here for safety. Since 2021, {hurt(kept[1])} people walking, biking or scootering have been killed or seriously hurt along it, {kept[1]["killed"]} of them killed. That is more than on any other project in this group. Our scores don't count safety, and on price alone it would just miss.</p>"""
     s5 = next(r for r in one_rows if r["name"] == "South 5th")
     report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "Report &rarr;"} for r in nbs}
 
@@ -659,7 +666,7 @@ def build_spending_plan() -> None:
       <details id="high-notes" class="border-b border-[var(--border)] pb-3">
         <summary class="cursor-pointer min-h-[44px] flex items-center justify-between gap-3 text-base font-semibold"><span>About the high-cost projects and the borderline ones</span><span class="chev text-[var(--muted-foreground)]">&rsaquo;</span></summary>
         <div class="space-y-3 pt-1 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          <p>They are numbered by how many potential cyclists each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
+          <p>They are numbered by how many potential cyclists each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street, except the one we keep for safety.</p>{safety}
           <p>We count each project's potential cyclists with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
           <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Converting to two car lanes and a turn lane would leave about 10 feet. Our standard width for protected lanes on both sides is 14 feet, but 10 feet can fit a two-way bike lane on one side. Metric has the width, though the remaining car lanes would sit slightly above our traffic limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit with narrower car lanes.</p>

@@ -307,6 +307,9 @@ def money(c: float) -> str:
     return f"${c * 1000:,.0f}k" if c < 0.995 else f"${c:.1f}M"
 
 
+SAFETY = {s for r in csv.DictReader((RESEARCH / "high_cost_projects.csv").open(encoding="utf-8")) if r.get("kept_for") == "safety" for s in r["segments"].split()}
+
+
 def reason(r, units: pd.DataFrame) -> str:
     """One or two plain sentences on where a gap stands."""
     mi, c = r.miles, r.cost_musd
@@ -329,7 +332,7 @@ def reason(r, units: pd.DataFrame) -> str:
     diet = units["treatment_reason"].str.contains("^(?:six car lanes|room for a road diet)").any()
     why = off_street(units) + (f". It is borderline: {near}" if near and diet else f". {partly(units)}" if not near and partly(units) else "")
     end = f"That costs about {money(c)} for {mi:.1f} miles and would give an easy ride to {few} more commuters."
-    return f"{why}. {end}" + (" At a quick-build price it would make the first $40M." if r.status == "cost" else " Even at a quick-build price it would miss the first $40M.")
+    return f"{why}. {end}" + (" We keep it on the high-cost list for safety, as part of a longer project." if r.segment_id in SAFETY else " At a quick-build price it would make the first $40M." if r.status == "cost" else " Even at a quick-build price it would miss the first $40M.")
 
 
 def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
@@ -344,6 +347,10 @@ def gaps(P, geo, st: pd.DataFrame, plan) -> list[dict]:
     return out
 
 
+def hurt_since(r) -> str:
+    return f"Since 2021, {r['killed_or_seriously_hurt']} people walking, biking or scootering have been killed or seriously hurt along it, {r['killed']} of them killed"
+
+
 def high_cost(P, geo, plan) -> list[dict]:
     """Projects that help many people and would be on the list if they did not need a path behind the curb. Most commuters first."""
     out, b, aaa = [], street_facts(P), missing_from_aaa()
@@ -352,6 +359,8 @@ def high_cost(P, geo, plan) -> list[dict]:
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
         mi, c = float(r["miles"]), float(r["cost_musd"])
         why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(0.6 * mi)}, and at that price it would make the first $40M."
+        if r["kept_for"] == "safety":                                          # ``gaps.SAFETY``
+            why = f"{off_street(b.loc[ids])}. It is here for safety. {hurt_since(r)}. On price alone it just misses our cutoff for this list."
         part = "" if near else partly(b.loc[ids])
         if near:
             why += f" But it is borderline: {near}."

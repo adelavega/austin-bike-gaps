@@ -31,6 +31,7 @@ from atx_bike.greenways import city_maps as cm
 from atx_bike.greenways import funded as fu
 from atx_bike.greenways import search as se
 from atx_bike.greenways import together as tg
+from atx_bike.greenways.city_projects import HURT, hurt
 from atx_bike.packages import corrections as cr
 
 OUT, BIG = "research/gap_status.csv", "research/high_cost_projects.csv"
@@ -38,6 +39,7 @@ FIRST, SECOND = 15.0, 40.0          # $M
 QUICK = 0.6                         # $M a mile for posts, curb or a road diet
 HIGHWAY = 60                        # mph: a state road this fast is TxDOT's highway, not a street of ours
 ENOUGH = 100                        # commuters a high-cost project must help to count as high impact
+SAFETY = ("N Lamar Blvd",)          # stays on the high-cost list by choice even below the price cutoff, because so many people are killed or hurt on it
 JOIN_M = (60.0, 400.0)              # gaps this close on one street can be one project: touching, or with a short finished stretch between
 
 
@@ -170,7 +172,8 @@ def far_ends(g, line, called, main) -> tuple[str, str]:
 
 
 def big() -> pd.DataFrame:
-    """Left-out projects that help many people and would make the first $40M at a quick-build price. Not TxDOT's highways, like East Parmer at 65 mph."""
+    """Left-out projects that help many people and would make the first $40M at a quick-build price. Not TxDOT's highways, like East Parmer at 65 mph.
+    Streets in ``SAFETY`` stay even if they miss the cutoff, marked in ``kept_for``."""
     import geopandas as gpd
     import shapely
 
@@ -206,7 +209,7 @@ def big() -> pd.DataFrame:
                      "best_gap_rank": int(x["gap_rank"].min()), "why_this_price": main_reason(f.P, w, [u for k in i for u in units[k]]), "segments": " ".join(x["segment_id"]), "units": " ".join(str(u) for k in i for u in units[k]), "i": i})
     every = pd.DataFrame(rows).sort_values("commuters", ascending=False)
     keep, used = [], set()
-    for r in every[(every["commuters"] >= ENOUGH) & (every["adds_per_musd_quick"] >= cut)].itertuples():
+    for r in every[(every["commuters"] >= ENOUGH) & ((every["adds_per_musd_quick"] >= cut) | every["street"].isin(SAFETY))].itertuples():
         if not used & set(r.i):
             keep.append(r.Index)
             used |= set(r.i)
@@ -214,6 +217,9 @@ def big() -> pd.DataFrame:
     ends = [far_ends(shapely.union_all([shape[k] for k in i]), line, called, main) for i in d["i"]]
     d.insert(1, "from", [a for a, _ in ends])
     d.insert(2, "to", [b for _, b in ends])
+    along = [shapely.union_all([shape[k] for k in i]) for i in d["i"]]
+    d["killed_or_seriously_hurt"], d["killed"] = hurt(along), hurt(along, [c for c in HURT if c.endswith("death_count")])
+    d["kept_for"] = np.where(d["adds_per_musd_quick"] < cut, "safety", "")
     d.drop(columns="i").to_csv(BIG, index=False)
     every_gap = pd.read_csv(OUT, keep_default_na=False, na_values={"commuters": [""]})
     every_gap.loc[every_gap["segment_id"].isin(" ".join(d["segments"]).split()), "status"] = "cost"          # as part of the whole project
