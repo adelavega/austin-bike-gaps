@@ -30,11 +30,12 @@ class OneList(unittest.TestCase):
         self.lanes = [r for r in self.rows if r["kind"] == "protected lane"]
 
     def test_every_lane_stretch_is_there_once(self):
-        """Only streets where the City likely has money already, freeway frontage roads, and road diets on streets too busy for one are left out."""
+        """Only streets where the City likely has money already, freeway frontage roads, state highways at 60 mph or more, and road diets on streets too busy for one are left out."""
         funded = {u for r in read("funded_projects.csv") for u in r["units"].split()}
+        highway = lambda r: (r["street"], r["from"]) == ("W Parmer Ln", "Delcour Dr")
         frontage = lambda r: (r["street"], r["from"]) in FRONTAGE or r["street"] == "S Mopac Service Rd"
         busy = lambda r: "behind curb" not in r["treatment"] and set(r["units"].split()) & TOO_BUSY
-        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE and not frontage(r) and not busy(r) for u in r["units"].split() if u not in funded]
+        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE and not frontage(r) and not highway(r) and not busy(r) for u in r["units"].split() if u not in funded]
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 

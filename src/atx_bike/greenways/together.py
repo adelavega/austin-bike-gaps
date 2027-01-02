@@ -58,6 +58,7 @@ ASK = {("E Stassney Ln", "S Congress Ave"): "Borderline: is traffic low enough t
        ("S 1st St", "W Riverside Dr"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 13,000 to 30,000 cars a day. If it is too high, a path behind the curb would cost about $6.6M, and there is little room for one. The right of way is only about 55 to 70 feet wide on most of it, and the City wants 80. South 5th, a few blocks west, may then be the better through route.",
        ("Jollyville Rd", "Arboretum Blvd"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 23,000 to 34,000 cars a day. If it is too high, it needs a path behind the curb, at about $7M.",
        ("Windsor Rd", "Hartford Rd"): "Borderline: is traffic low enough to take out a car lane? It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000. If it is too high, a path behind the curb would cost about $1.3M. It leads straight into West 24th, and the two help about twice as many people together as West 24th does alone."}
+HIGHWAY = 60                                     # mph: a state road this fast is TxDOT's highway, not a street of ours
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 
 
@@ -73,17 +74,22 @@ def model(share=1.0, seed=0, funded=True):
     return m
 
 
+def highways(u: pd.DataFrame) -> pd.Series:
+    """Blocks that are state highways. A project that is mostly on them is neither on the list nor a high-cost one (``gaps.big``)."""
+    return (u["txdot_share"] >= 0.5) & (u["speed_mph"] >= HIGHWAY)
+
+
 def stretches(m, added: bool = True) -> list[dict]:
     """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project."""
     net, _ = cr.load()
     taken, no = fu.units(), cr.no_diet()
-    no = set(no.index[no != ""])
+    no, fast = set(no.index[no != ""]), highways(net.units)
     g = m.n.piece.geometry.to_numpy()
     rows = []
     for f, new in ((LANES, False), (ADDED, True))[: 1 + added]:
         for i, r in enumerate(csv.DictReader(open(f)), 1):
             units = {int(u) for u in r["units"].split()}
-            if r["street"] in PRIVATE or taken & units or cm.is_frontage(units) or units & no and "behind curb" not in r["treatment"]:
+            if r["street"] in PRIVATE or taken & units or cm.is_frontage(units) or fast[list(units)].mean() >= 0.5 or units & no and "behind curb" not in r["treatment"]:
                 continue
             e = net.edge_id[np.isin(net.edge_unit, [int(u) for u in r["units"].split()])]
             pc = np.unique(m.n.edge_piece[e])
