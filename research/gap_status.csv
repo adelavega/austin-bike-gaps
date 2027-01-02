@@ -10,8 +10,8 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 9,SEG-0217,E Oltorf St (Burton Dr to Willow Creek Dr),0.37,funded,,,2.02,6,"no spare width, and 27,700 vehicles/day is over the lane-removal cap",2391,,,,
 10,SEG-0058,E Riverside Dr (S Congress Ave to Newning Ave),0.31,rail,,,1.73,6,"no spare width, and 31,600 vehicles/day is over the lane-removal cap",2135,,,,
 11,SEG-0718,W Rundberg Ln (near Metric Blvd),0.48,little,,,0.29,4,"4 to 2 through lanes, 5,600 vehicles/day",730,17.8,7.0,61.0,62.0
-12,SEG-0392,N Lamar Blvd (Rutland Dr to W Longspur Blvd),0.33,little,,,1.81,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",1095,38.4,17.0,21.0,194.0
-13,SEG-0388,N Lamar Blvd (W Powell Ln to Thurmond St),0.33,little,,,1.81,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,398,26.6,8.0,15.0,134.0
+12,SEG-0392,N Lamar Blvd (Rutland Dr to W Longspur Blvd),0.33,cost,,,1.81,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",1095,38.4,17.0,21.0,194.0
+13,SEG-0388,N Lamar Blvd (W Powell Ln to Thurmond St),0.33,cost,,,1.81,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,398,26.6,8.0,15.0,134.0
 14,SEG-0249,Menchaca Rd (Gathright Cove to Prather Ln),0.29,cost,,,1.67,6,"room for a road diet, but 17,300 vehicles/day is over the lane-removal cap",1356,85.4,48.0,51.0,491.0
 15,SEG-0215,E Oltorf St (Schriber St to S I-35 Svrd Nb),0.33,second,70,24.55,1.84,6,"no spare width, and 26,500 vehicles/day is over the lane-removal cap",1621,,,,
 16,SEG-0952,Burnet Rd (Longhorn Blvd to McNeil Rd),0.32,building,,,0.0,0,,,,,,
@@ -32,10 +32,10 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 30,SEG-0858,E William Cannon Dr (N Bluff Dr to S Interstate 35),0.36,cost,,,2.02,6,"six car lanes, and 35,700 vehicles/day is over the lane-removal cap",1058,153.6,57.0,76.0,711.0
 32,SEG-0044,W Anderson Ln (Spicewood Springs Rd to Shoal Creek Blvd),0.35,little,,,2.02,6,"room for a road diet, but 29,200 vehicles/day is over the lane-removal cap",1235,50.1,0.0,25.0,239.0
 33,SEG-0958,Burnet Rd (Gault Ln to N Mopac Service Rd),0.2,building,,,0.0,0,,,,,,
-33,SEG-0389,N Lamar Blvd (Thurmond St to Fairfield Dr),0.33,little,,,1.73,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1164,13.4,9.0,8.0,67.0
+33,SEG-0389,N Lamar Blvd (Thurmond St to Fairfield Dr),0.33,cost,,,1.73,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1164,13.4,9.0,8.0,67.0
 35,SEG-0387,N Lamar Blvd (Segment 13),0.51,noplan,,,3.05,6,shoulder about 12 ft wide beside 11 ft lanes,2377,,,,
 36,SEG-1026,Domain Dr (near W Braker Ln),0.12,little,,,0.07,7,no recorded street width,1488,0.0,0.0,0.0,0.0
-37,SEG-0393,N Lamar Blvd (Ken St to Masterson Pass),0.31,little,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5442,7.1,3.0,4.0,38.0
+37,SEG-0393,N Lamar Blvd (Ken St to Masterson Pass),0.31,cost,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5442,7.1,3.0,4.0,38.0
 38,SEG-0379,N Lamar Blvd (W 47th St to W 51st St),0.36,rail,,,2.09,6,"no spare width, and 25,300 vehicles/day is over the lane-removal cap",1025,,,,
 39,SEG-0930,Oak Knoll Dr (Jollyville Rd to Research Park Loop),0.26,later,122,52.31,0.16,4,"4 to 2 through lanes plus a turn lane, 10,300 vehicles/day",1166,,,,
 40,SEG-0639,E 7th St (Congress Ave to Red River St),0.28,later,106,42.75,0.34,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 8,300 vehicles/day",645,,,,
@@ -43,7 +43,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 41,SEG-0672,Victory Dr (W Ben White Blvd to Prather Ln),0.34,funded,,,0.2,1,35 to 30 mph with its striped lanes,675,,,,
 43,SEG-1074,Banister Ln (Marcy St to W Ben White Blvd),0.12,later,129,55.31,0.07,4,"3 to 2 through lanes, no continuous turn lane, 8,500 vehicles/day",1874,,,,
 44,SEG-0928,Pond Springs Rd (San Felipe Blvd to Research Blvd),0.3,second,88,34.78,0.17,3,46 ft = 2x10 travel + 1x10 turn + 0x8 parking + 14 bike,1159,,,,
-44,SEG-0394,N Lamar Blvd (Neans Dr to W Grady Dr),0.3,little,,,1.73,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5443,10.1,5.0,6.0,56.0
+44,SEG-0394,N Lamar Blvd (Neans Dr to W Grady Dr),0.3,cost,,,1.73,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5443,10.1,5.0,6.0,56.0
 46,SEG-0332,Anderson Mill Rd (near Pond Springs Rd),0.29,second,89,35.15,0.11,2,striped buffer already there,3318,,,,
 46,SEG-1031,Duval Rd (N Mopac Service Rd to Burnet Rd),0.32,first,29,10.88,0.79,6,"room for a road diet, but 22,900 vehicles/day is over the lane-removal cap",1508,,,,
 48,SEG-0688,E Braker Ln (N Interstate 35 to Bluff Bend Dr),0.26,little,,,1.5,6,"no spare width, and 30,400 vehicles/day is over the lane-removal cap",3173,38.4,5.0,26.0,246.0
@@ -97,7 +97,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 94,SEG-0750,Middle Fiskville Rd (Victor St to E Braker Ln),0.27,little,,,0.07,7,no recorded street width,773,13.2,6.0,188.0,81.0
 97,SEG-0881,N Lake Creek Pkwy (near N Ranch Rd 620),0.36,little,,,2.15,6,"six car lanes, and 15,500 vehicles/day is over the lane-removal cap",1434,0.0,0.0,0.0,0.0
 98,SEG-0306,Nuckols Crossing Rd (E Stassney Ln to Spring Meadow Rd),0.33,cost,,,1.96,6,30 ft is too narrow for 14 ft of bike space,4794,321.0,105.0,164.0,1621.0
-99,SEG-0391,N Lamar Blvd (Cooper Dr to W Rundberg Ln),0.33,little,,,1.91,6,"no spare width, and 28,200 vehicles/day is over the lane-removal cap",1313,29.3,14.0,15.0,148.0
+99,SEG-0391,N Lamar Blvd (Cooper Dr to W Rundberg Ln),0.33,cost,,,1.91,6,"no spare width, and 28,200 vehicles/day is over the lane-removal cap",1313,29.3,14.0,15.0,148.0
 99,SEG-0893,Guadalupe St (W 28th St to W 30th St),0.36,rail,,,2.04,6,"no spare width, and 26,700 vehicles/day is over the lane-removal cap",1648,,,,
 101,SEG-0106,S Lamar Blvd (Juliet St to Butler Rd),0.37,funded,,,2.17,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",533,,,,
 102,SEG-0804,Hymeadow Dr (near Mellow Meadow Dr),0.35,later,116,50.94,0.21,7,no recorded street width,893,,,,
@@ -162,7 +162,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 161,SEG-0708,W William Cannon Dr (Stage Coach Trl to Deatonhill Dr),0.43,cost,,,2.54,6,"no spare width, and 30,300 vehicles/day is over the lane-removal cap",4701,15.5,0.0,6.0,60.0
 161,SEG-0009,N Ranch Rd 620 (W Parmer Ln to Pearson Market Cir),0.2,frontage,,,1.15,6,55 mph is too fast for in-street lanes,3309,,,,
 161,SEG-0157,Great Hills Trl (Arboretum Blvd to Research Blvd),0.33,second,78,28.66,0.2,4,"4 to 2 through lanes, 14,500 vehicles/day",1484,,,,
-161,SEG-0395,N Lamar Blvd (Provines Dr to Kramer Ln),0.3,little,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5368,14.1,6.0,8.0,78.0
+161,SEG-0395,N Lamar Blvd (Provines Dr to Kramer Ln),0.3,cost,,,1.72,6,"no spare width, and 25,200 vehicles/day is over the lane-removal cap",5368,14.1,6.0,8.0,78.0
 161,SEG-0189,S 1st St (W Monroe St to W Gibson St),0.28,first,5,1.26,0.16,4,"4 to 2 through lanes plus a turn lane, 23,200 vehicles/day",4367,,,,
 166,SEG-0805,Hymeadow Dr (Research Blvd to Meadowheath Dr),0.09,later,116,50.94,0.05,7,no recorded street width,894,,,,
 166,SEG-0374,Hobby Horse Ct (Gault Ln to Gracy Farms Ln),0.14,later,134,57.11,0.08,1,35 to 30 mph in mixed traffic,388,,,,
@@ -224,7 +224,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 222,SEG-0231,Johnny Morris Rd (Daffan Ln to Daffan Gin Rd),0.36,little,,,2.1,6,55 mph is too fast for in-street lanes,3907,0.3,0.0,0.0,1.0
 224,SEG-0278,Harrisglenn Dr (E Parmer Ln to Latchwood Ln),0.36,little,,,0.21,7,no recorded street width,284,0.1,0.0,0.0,0.0
 224,SEG-0247,Menchaca Rd (Frontier Trl to Cimarron Trl),0.32,cost,,,1.92,6,"no spare width, and 24,800 vehicles/day is over the lane-removal cap",3295,0.4,0.0,0.0,2.0
-224,SEG-0390,N Lamar Blvd (Deen Ave to Carpenter Ave),0.29,little,,,1.64,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1163,14.8,10.0,9.0,85.0
+224,SEG-0390,N Lamar Blvd (Deen Ave to Carpenter Ave),0.29,cost,,,1.64,6,66 ft = 4x10 travel + 1x10 turn + 0x8 parking + 14 bike,1163,14.8,10.0,9.0,85.0
 224,SEG-0640,E 7th St (Red River St to San Marcos St),0.24,rail,,,0.25,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 15,200 vehicles/day",1344,,,,
 228,SEG-0875,Lakeline Mall Dr (Research Blvd to N Lake Creek Pkwy),0.31,later,131,56.47,0.19,3,76 ft = 5x10 travel + 1x10 turn + 0x8 parking + 14 bike,1113,,,,
 229,SEG-0859,E William Cannon Dr (near Bluff Springs Rd),0.34,cost,,,2.01,6,"six car lanes, and 35,400 vehicles/day is over the lane-removal cap",2370,9.7,0.0,5.0,47.0
@@ -273,7 +273,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 269,SEG-0107,S Lamar Blvd (Toomey Rd to N Lamar Blvd),0.22,bridge,,,1.29,6,"no spare width, and 38,217 vehicles/day is over the lane-removal cap",1675,,,,
 273,SEG-0035,River Pl Blvd (Merrywing Cir to Milky Way Dr),0.32,first,24,6.48,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,2523,,,,
 273,SEG-1098,Wells Branch Pkwy (N Interstate 35 to FM 1825 Rd),0.39,little,,,0.23,3,80 ft = 5x11 travel + 1x10 turn + 0x8 parking + 14 bike,2070,0.2,0.0,1.0,1.0
-273,SEG-0400,N Lamar Blvd (Walnut Park Crossing to W Yager Ln),0.36,little,,,2.14,6,"no spare width, and 23,200 vehicles/day is over the lane-removal cap",3021,24.9,4.0,12.0,115.0
+273,SEG-0400,N Lamar Blvd (Walnut Park Crossing to W Yager Ln),0.36,cost,,,2.14,6,"no spare width, and 23,200 vehicles/day is over the lane-removal cap",3021,24.9,4.0,12.0,115.0
 273,SEG-0344,E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb),0.34,first,13,4.39,0.19,4,"4 to 2 through lanes, 24,500 vehicles/day",339,,,,
 273,SEG-1072,Boyer Blvd (near Metric Blvd),0.09,funded,,,0.05,3,58 ft = 2x10 travel + 0x10 turn + 2x8 parking + 14 bike,2071,,,,
 278,SEG-0935,Metropolis Dr (near Burleson Rd),0.34,noplan,,,2.04,7,no recorded street width,2217,,,,
@@ -306,7 +306,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 302,SEG-1060,W 38th St (Guadalupe St to Ave B),0.13,little,,,0.05,2,striped lane about 10 ft wide beside 11 ft lanes,4588,0.0,0.0,0.0,0.0
 306,SEG-0014,Avery Ranch Blvd (near Quarry Oaks Trl),0.3,little,,,1.83,6,"no spare width, and 18,148 vehicles/day is over the lane-removal cap",4821,0.0,0.0,0.0,0.0
 306,SEG-0118,McCallen Pass (near Center Ridge Dr),0.32,noplan,,,0.19,4,"4 to 2 through lanes, 12,500 vehicles/day",2373,,,,
-306,SEG-0398,N Lamar Blvd (Little Oak Dr to Oakbrook Dr),0.29,little,,,1.62,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5371,0.2,0.0,0.0,1.0
+306,SEG-0398,N Lamar Blvd (Little Oak Dr to Oakbrook Dr),0.29,cost,,,1.62,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5371,0.2,0.0,0.0,1.0
 306,SEG-0553,W 6th St (Winflo Dr to Baylor St),0.33,first,7,2.62,0.39,5,remove 1 of 1 parking lanes,1350,,,,
 310,SEG-0770,W Parmer Ln (near Riata Vista Cir),0.29,cost,,,1.73,6,60 mph is too fast for in-street lanes,3164,0.3,0.0,0.0,2.0
 310,SEG-0514,W Koenig Ln (Allandale Rd to William Holland Ave),0.34,cost,,,2.02,6,"no spare width, and 29,500 vehicles/day is over the lane-removal cap",2801,101.4,52.0,50.0,497.0
@@ -426,7 +426,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 422,SEG-0889,Enfield Rd (Pease Rd to W 15th St),0.4,little,,,2.33,6,"no spare width, and 27,600 vehicles/day is over the lane-removal cap",1493,14.0,3.0,6.0,58.0
 422,SEG-0380,N Lamar Blvd (Zennia St to Nelray Blvd),0.31,rail,,,1.82,6,"no spare width, and 33,217 vehicles/day is over the lane-removal cap",2050,,,,
 427,SEG-0494,Decker Ln (near FM 969),0.23,noplan,,,1.41,6,55 mph is too fast for in-street lanes,471,,,,
-427,SEG-0399,N Lamar Blvd (near Walnut Park Crossing),0.33,little,,,2.0,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",3022,0.0,0.0,0.0,0.0
+427,SEG-0399,N Lamar Blvd (near Walnut Park Crossing),0.33,cost,,,2.0,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",3022,0.0,0.0,0.0,0.0
 427,SEG-0665,S Congress Ave (E Live Oak St to E Annie St),0.33,rail,,,1.9,6,"room for a road diet, but 32,400 vehicles/day is over the lane-removal cap",3213,,,,
 427,SEG-0552,W 6th St (W Lynn St to Winflo Dr),0.32,first,7,2.62,0.05,2,striped lane about 7 ft wide beside 11 ft lanes,1975,,,,
 427,SEG-0896,Guadalupe St (W 41st St to W Guadalupe St),0.42,rail,,,0.25,4,"4 to 2 through lanes plus a turn lane, 12,800 vehicles/day",1148,,,,
@@ -493,7 +493,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 489,SEG-1023,E 12th St (Red River St to N Interstate 35),0.17,rail,,,0.1,4,"3 to 2 through lanes plus a turn lane, 6,400 vehicles/day",1457,,,,
 493,SEG-0850,W Slaughter Ln (Segment 5),0.37,funded,,,1.02,6,"no spare width, and 25,700 vehicles/day is over the lane-removal cap",2672,,,,
 493,SEG-0101,S Lamar Blvd (Menchaca Rd to Bluebonnet Ln),0.31,funded,,,1.63,6,"no spare width, and 37,215 vehicles/day is over the lane-removal cap",3949,,,,
-493,SEG-0396,N Lamar Blvd (W Braker Ln to N Bend Dr),0.3,little,,,1.67,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5369,28.5,5.0,17.0,159.0
+493,SEG-0396,N Lamar Blvd (W Braker Ln to N Bend Dr),0.3,cost,,,1.67,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5369,28.5,5.0,17.0,159.0
 493,SEG-0662,S Congress Ave (E William Cannon Dr to Eberhart Ln),0.3,cost,,,1.77,6,striped buffer already there,2382,0.0,0.0,0.0,0.0
 493,SEG-0275,W 26th St (Leon St to Seton Ave),0.33,little,,,0.19,7,no recorded street width,1696,15.0,11.0,79.0,76.0
 493,SEG-0055,W 5th St (Lavaca St to Congress Ave),0.15,second,44,15.28,0.18,4,"4 to 3 through lanes, and 2 of 2 parking lanes, 10,500 vehicles/day",1716,,,,
@@ -599,7 +599,7 @@ gap_rank,segment_id,street,miles,status,list_place,running_cost_musd,cost_musd,t
 597,SEG-0027,N FM 620 Rd (Segment 2),0.13,frontage,,,0.76,6,55 mph is too fast for in-street lanes,1947,,,,
 599,SEG-1079,Levander Wb At Airport Trn (Airport Blvd to Ed Bluestein Blvd),0.09,noplan,,,0.53,6,shoulder about 12 ft wide beside 11 ft lanes,1927,,,,
 599,SEG-0899,Balcones Dr (near N Mopac Service Rd),0.29,later,130,55.88,0.17,1,40 to 30 mph with its striped lanes,1151,,,,
-601,SEG-0397,N Lamar Blvd (N Bend Dr to Caddo St W),0.33,little,,,1.89,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5370,39.2,2.0,21.0,198.0
+601,SEG-0397,N Lamar Blvd (N Bend Dr to Caddo St W),0.33,cost,,,1.89,6,"no spare width, and 24,105 vehicles/day is over the lane-removal cap",5370,39.2,2.0,21.0,198.0
 601,SEG-0150,Montopolis Dr (Club Ter to Richardson Ln),0.31,funded,,,0.18,4,"4 to 2 through lanes plus a turn lane, 12,000 vehicles/day",1926,,,,
 601,SEG-0836,S Pleasant Valley Rd (Village Ln to Village Walk),0.32,building,,,0.0,0,,,,,,
 604,SEG-0466,W Braker Ln (near Kramer Ln),0.48,little,,,2.85,6,"six car lanes, and 26,900 vehicles/day is over the lane-removal cap",2333,0.0,0.0,0.0,0.0
