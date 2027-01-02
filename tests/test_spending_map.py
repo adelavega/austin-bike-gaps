@@ -202,14 +202,10 @@ class AAAMap(unittest.TestCase):
         self.assertEqual(len(said), len(self.off))
         self.assertLessEqual({"S 1st St", "W 24th St", "N Lamar Blvd"}, {x["s"] for x in said})
 
-    def test_landing_page_links_open_the_right_streets(self):
+    def test_only_the_details_page_talks_about_it(self):
         page = (DOCS / "index.html").read_text()
-        links = {show: name for spot, show, name in re.findall(r'href="#([^"]+)" data-show="([^"]+)"[^>]*>([^<]+)</a>', page[page.index('id="aaa"'):]) if spot == show}
-        want = {"South 1st": "S 1st St", "West 24th": "W 24th St", "North Lamar": "N Lamar Blvd"}
-        self.assertEqual(set(links.values()), set(want))
-        rows = {r["show"]: r["street"] for r in self.off}
-        for show, name in links.items():
-            self.assertEqual(rows.get(show), want[name], name)
+        self.assertNotIn("Missing from the City's AAA map", page)
+        self.assertNotIn("data-show=", page)
 
     def test_details_page_has_the_section(self):
         page = (DOCS / "spending-plan.html").read_text()

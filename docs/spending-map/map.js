@@ -181,7 +181,7 @@ if ($("highNote")) $("highNote").textContent = `The top ${TOP} of ${X.length} pr
 
 function showPaid(on) { paid = on; if (!on && sel && sel.k === "f") sel = null; draw(); }
 if ($("paid")) $("paid").onclick = () => showPaid(!paid);
-if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects, big and small, that would close gaps on our maps. They have funding or are on the City's 2026 mobility plan, so we count them as built and leave them off our ranking.`;
+if ($("paidNote")) $("paidNote").textContent = `${F.length} City projects that would close gaps on our map, and are already funded or in progress.`;
 
 // ---- which line is under a point: every line as runs of points in map units
 const runs = d => d.split("M").slice(1).map(s => { const n = s.match(/-?\d+/g).map(Number), p = [n[0] / 10, n[1] / 10]; for (let i = 2, x = n[0], y = n[1]; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; p.push(x / 10, y / 10); } return p; });
