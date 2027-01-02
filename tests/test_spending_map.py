@@ -151,6 +151,16 @@ class Frontage(unittest.TestCase):
         for s in ("W Koenig Ln", "N Lamar Blvd", "Burnet Rd (Allandale", "E MLK Jr Blvd"):                    # state or busy roads, but not beside a freeway
             self.assertFalse([k for k, v in by.items() if k.startswith(s) and v == "frontage"], s)
 
+    def test_the_bike_plan_page_does_not_name_them_as_gaps(self):
+        page, gaps = (DOCS / "evaluation.html").read_text(), read("gap_status.csv")
+        named = re.findall(r'\{ rk: \d+, name: "([^"]+)"', page[page.index("const BLIND"):page.index("let activeGrad")])
+        self.assertEqual(len(named), 16)
+        for n in named:
+            self.assertNotRegex(n, r"^[EW] Anderson Ln|^N Ranch Rd 620")
+        top = [g for g in gaps if int(g["gap_rank"]) <= 100 and g["status"] == "frontage"]
+        self.assertTrue(top)
+        self.assertNotIn("frontage-free", page)
+
 
 class AAAMap(unittest.TestCase):
     """Projects that are mostly missing from the City's All Ages and Abilities map, and the three the landing page names."""

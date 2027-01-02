@@ -198,7 +198,7 @@
         <div class="max-w-[65ch] space-y-1.5">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Priority score gradient by plan and delivery tier</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Mean segment priority score across all 1,219 frontage-free ~3-block high-stress city streets. A well-targeted plan steps down from the funded pipeline to omitted roads, and Austin's does.
+            Mean segment priority score across all 1,219 ~3-block high-stress city streets. A well-targeted plan steps down from the funded pipeline to omitted roads, and Austin's does.
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-sm shrink-0 self-start" role="group" aria-label="Chart metric lens">
@@ -293,11 +293,11 @@
         <div class="max-w-[65ch] space-y-1.5">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">What the AAA map left out: concrete street examples</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Top-ranked ~3-block gaps under No-Alt Gaps (Bike-first, Area Demand) that are either missing from the AAA Priority Network or omitted from the Bike Plan entirely.
+            Top-ranked ~3-block gaps under No-Alt Gaps (Bike-first, Area Demand) that are either missing from the AAA Priority Network or omitted from the Bike Plan entirely. Four more of the Top 100 are freeway frontage roads, on Anderson Ln and N Ranch Rd 620. TxDOT plans those, so they are not shown.
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-sm shrink-0 self-start" role="group" aria-label="Blind spot category">
-          <button data-bt="notaaa" class="bt-btn px-3 py-1.5 font-medium nav-tr">Bike Plan, not AAA (12)</button>
+          <button data-bt="notaaa" class="bt-btn px-3 py-1.5 font-medium nav-tr">Bike Plan, not AAA (8)</button>
           <button data-bt="omitted" class="bt-btn px-3 py-1.5 font-medium nav-tr">Not in plan (3)</button>
         </div>
       </div>
@@ -333,7 +333,7 @@
           Finish the adopted map, starting with the gaps that matter most.
         </p>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          The 2023 Bike Plan already covers 97% of the city's worst high-stress gaps, yet three-quarters of the commute-access payoff sits inside the unfunded backlog. Delivering active projects, adding the missing 12% of top gaps to the AAA Priority Network (like W Anderson Ln and S Lamar at Ben White), and pairing arterial lanes with calm parallel streets is how Austin closes the gap fastest.
+          The 2023 Bike Plan already covers 97% of the city's worst high-stress gaps, yet three-quarters of the commute-access payoff sits inside the unfunded backlog. Delivering active projects, adding the top gaps it is missing to the AAA Priority Network (like W 24th St and S Lamar at Ben White), and pairing arterial lanes with calm parallel streets is how Austin closes the gap fastest.
         </p>
       </div>
       <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-3">
@@ -351,7 +351,7 @@
       <div class="space-y-2 max-w-[65ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">How street importance scores work</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          We split Austin's high-stress city streets (excluding highway frontage roads) into <strong class="text-[var(--foreground)]">1,219 uniform ~3-block segments</strong> and compute a 0&ndash;100 Importance Score across six weighted factors, then optionally scale by surrounding 1.5-mile cycling potential (0.35&times; to 1.35&times;).
+          We split Austin's high-stress city streets (excluding streets named as highway frontage roads) into <strong class="text-[var(--foreground)]">1,219 uniform ~3-block segments</strong> and compute a 0&ndash;100 Importance Score across six weighted factors, then optionally scale by surrounding 1.5-mile cycling potential (0.35&times; to 1.35&times;). 54 of the segments turned out to be freeway frontage roads with an ordinary street name, like E Anderson Ln beside US 183. Without them, the Bike Plan still covers 97 of the Top 100 gaps, and 10 instead of 12 are missing from the AAA map.
         </p>
       </div>
 
@@ -422,14 +422,14 @@ const SCATTER_DATA = {"r_prop":0.261,"r_main":-0.208,"pts":[[42.1,70.3,90.3,"Bat
 
     const BLIND = {
       notaaa: [
-        { rk: 21, name: "W Anderson Ln (Guadalupe St to E Anderson Ln)", d: 4, mi: 0.46, rat: 3.7, ex: 2008, sc: 51.0, ksi: 3, bp: 0 },
         { rk: 24, name: "S Lamar Blvd (at W Ben White Blvd)", d: 5, mi: 0.31, rat: 5.0, ex: 2052, sc: 50.3, ksi: 3, bp: 0 },
         { rk: 39, name: "Oak Knoll Dr (Jollyville Rd to Research Park Loop)", d: 10, mi: 0.26, rat: 5.9, ex: 2052, sc: 46.9, ksi: 0, bp: 0 },
-        { rk: 41, name: "N Ranch Rd 620 (at FM 620)", d: 6, mi: 0.38, rat: 4.8, ex: 2052, sc: 46.7, ksi: 0, bp: 0 },
         { rk: 49, name: "E Riverside Dr (Newning Ave to Alta Vista Ave)", d: 9, mi: 0.31, rat: 2.5, ex: 840, sc: 45.7, ksi: 6, bp: 2 },
-        { rk: 58, name: "E Anderson Ln (near Cameron Rd)", d: 1, mi: 0.33, rat: 4.7, ex: 2052, sc: 44.8, ksi: 6, bp: 1 },
         { rk: 64, name: "Arboretum Blvd (near Great Hills Trl)", d: 10, mi: 0.44, rat: 3.9, ex: 2052, sc: 44.0, ksi: 0, bp: 0 },
         { rk: 64, name: "W Braker Ln (MoPac to Acequia Pass)", d: 7, mi: 0.35, rat: 4.7, ex: 2052, sc: 44.0, ksi: 0, bp: 0 },
+        { rk: 87, name: "S Congress Ave (near W Slaughter Ln)", d: 2, mi: 0.35, rat: 4.7, ex: 2052, sc: 42.4, ksi: 4, bp: 0 },
+        { rk: 88, name: "W 24th St (Longview St to Pearl St)", d: 9, mi: 0.33, rat: 1.5, ex: 251, sc: 42.2, ksi: 0, bp: 0 },
+        { rk: 90, name: "W Howard Ln (Metric Blvd to I-35)", d: 7, mi: 0.23, rat: 4.4, ex: 2052, sc: 41.9, ksi: 1, bp: 0 },
       ],
       omitted: [
         { rk: 35, name: "N Lamar Blvd (at US 183; ends partly planned)", d: 4, mi: 0.51, rat: 3.5, ex: 2052, sc: 48.0, ksi: 1, bp: 1 },
