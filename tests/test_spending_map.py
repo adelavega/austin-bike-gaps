@@ -127,8 +127,10 @@ class HighCost(unittest.TestCase):
         shown = [(h["s"], h["n"]) for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]]
         self.assertEqual(shown, [(r["street"], round(float(r["commuters"]))) for r in self.high])
         self.assertEqual([n for _, n in shown], sorted((n for _, n in shown), reverse=True))
-        rows = re.findall(r'data-high="(\d+)"[^>]*>([^<]+)</a>', (DOCS / "spending-plan.html").read_text())
-        self.assertEqual(rows, [(str(i), s) for i, (s, _) in enumerate(shown)])
+        page = (DOCS / "spending-plan.html").read_text()
+        rows = json.JSONDecoder().raw_decode(page, page.index("const SPEND_DATA = ") + 19)[0]["high"]                  # the orange rows of the one table
+        self.assertEqual([(r["n"], r["name"], r["comm"]) for r in rows], [(i, *x) for i, x in enumerate(shown, 1)])
+        self.assertTrue(all(r["dist"] for r in rows))
 
     def test_the_landing_map_shows_only_the_top_ones(self):
         js, page = (DOCS / "spending-map" / "map.js").read_text(), (DOCS / "index.html").read_text()
@@ -239,7 +241,6 @@ class Pages(unittest.TestCase):
                 self.assertIn("behind", r["work"], r["name"])
             self.assertTrue(x["h"])
         self.assertIn('id="build-types"', page)
-        self.assertEqual(page.count("data-high="), len(d["high"]))
 
     def test_high_prices_name_the_real_limit(self):
         """Burnet has room for a road diet, but too many cars for one. East William Cannon has six car lanes."""

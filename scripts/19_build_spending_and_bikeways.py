@@ -33,6 +33,8 @@ import subprocess
 from html import escape as esc
 from pathlib import Path
 
+import pandas as pd
+
 from atx_bike.packages.corrections import no_diet
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -459,7 +461,15 @@ def build_spending_plan() -> None:
 
     with (RESEARCH / "one_list_added.csv").open(encoding="utf-8") as fh:
         n_new = sum(1 for _ in csv.DictReader(fh))
-    data_json = json.dumps({"one": one_rows, "lane40": lane40_rows}, separators=(",", ":"))
+    high = on_map["high"]                                                      # most commuters first, the order the maps number them in
+    assert [h["n"] for h in high] == sorted((h["n"] for h in high), reverse=True)
+    dist = pd.read_parquet(ROOT / "data/outputs/packages/buildability/units_buildability.parquet", columns=["council_district"])["council_district"].dropna().astype(int)
+    with (RESEARCH / "high_cost_projects.csv").open(encoding="utf-8") as fh:
+        high_dist = ["/".join(str(d) for d in sorted(set(dist.reindex([int(u) for u in r["units"].split()]).dropna().astype(int)) - {0})) for r in csv.DictReader(fh)]
+    high_rows = [{"n": i, "high": True, "nb": False, "name": h["s"], "from": h["a"], "to": h["b"], "mi": h["m"], "cost": h["c"], "comm": h["n"], "y": "off", "dist": d, "near": h["near"],
+                  "how": "A separate path behind the curb", "note": f"Lanes in the street would cost about ${0.6 * h['m']:.1f}M, if they fit", "city": h.get("cp", ""), "aaa": h.get("na", ""), "proj": "", "tx": 0}
+                 for i, (h, d) in enumerate(zip(high, high_dist, strict=True), 1)]
+    data_json = json.dumps({"one": one_rows, "high": high_rows, "lane40": lane40_rows}, separators=(",", ":"))
     header = make_header("spending-plan.html")
 
     # every count and total on the page comes from the list
@@ -495,21 +505,9 @@ def build_spending_plan() -> None:
     always = [r for r in one_rows if r["t20"] == 6]
     kinds = {k: [r for r in one_rows if r["y"] == k] for k in ("in", "off", "nb")}
     said = {k: f"{len(q)} projects, {sum(r['mi'] for r in q):.0f} miles, ${sum(r['cost'] for r in q):.0f}M" for k, q in kinds.items()}
-    high = on_map["high"]                                                      # most commuters first, the order the maps number them in
-    assert [h["n"] for h in high] == sorted((h["n"] for h in high), reverse=True)
-    span = lambda h: f"Near {h['a']}" if h["a"] == h["b"] else f"{h['a']} to {h['b']}"
     near, part = [h["s"] for h in high if h["near"] == 1], [h["s"] for h in high if h["near"] == 2]
     assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St", "E Stassney Ln"}, (near, part)          # named in the text below
     lamar = next(h for h in high if h["s"] == "N Lamar Blvd")
-    per = lambda h: h["n"] / h["c"]
-    high_rows = "\n".join(f"""            <tr class="align-top" data-n="{h["n"]}" data-per="{per(h):.2f}">
-              <td class="py-3 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">{i}</td>
-              <td class="py-3 pr-3"><a href="#high-{i}" data-high="{i - 1}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(h["s"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(span(h))}, {h["m"]:.1f} miles{["", '. <strong class="font-semibold">Borderline</strong>', '. <strong class="font-semibold">Partly borderline</strong>'][h["near"]]}</div></td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">${h["c"]:.1f}M</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap hidden sm:table-cell">${0.6 * h["m"]:.1f}M</td>
-              <td class="ppl py-3 px-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+{round(h["n"], -1):,}</td>
-              <td class="per py-3 pl-2 text-right tabular-nums whitespace-nowrap">{per(h):.0f}</td>
-            </tr>""" for i, h in enumerate(high, 1))
     s5 = next(r for r in one_rows if r["name"] == "South 5th")
     report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "Report &rarr;"} for r in nbs}
 
@@ -601,38 +599,6 @@ def build_spending_plan() -> None:
             <div class="smap-osm">&copy; OpenStreetMap contributors</div>
           </div>
           <div id="info" class="smap-info" aria-live="polite"></div>
-        </div>
-      </div>
-
-      <div id="high-cost" class="space-y-3 scroll-mt-20">
-        <h3 class="text-[1.15rem] font-bold tracking-[-0.015em]">High-cost, high-impact projects</h3>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          These {len(high)} projects are not on the list. Each would help at least 100 commuters, and each would make the first $40M if it fit in the street. It does not, so the price is what keeps it off. Number 1 would help the most people. The <a href="index.html#high" class="text-[var(--link)] underline underline-offset-2">spending map</a> shows only the top 10. Tap one to see it on the map above.
-        </p>
-        <div>
-          <div id="highSortLabel" class="text-[15px] font-semibold mb-1.5">Sort by</div>
-          <div id="highSort" class="smap-steps" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:380px" role="group" aria-labelledby="highSortLabel"><button type="button" data-by="n" aria-pressed="true">Most people</button><button type="button" data-by="per" aria-pressed="false">Most per dollar</button></div>
-        </div>
-        <table id="highTable" data-by="n" class="high-table w-full text-base border-collapse">
-          <thead>
-            <tr class="border-b border-[var(--border)] text-left text-[15px] text-[var(--muted-foreground)]">
-              <th class="py-2 pr-2 font-medium">#</th>
-              <th class="py-2 pr-3 font-medium">Street</th>
-              <th class="py-2 px-2 text-right font-medium">Cost</th>
-              <th class="py-2 px-2 text-right font-medium hidden sm:table-cell">If it fit in the street</th>
-              <th class="ppl py-2 px-2 text-right font-medium">Commuters</th>
-              <th class="per py-2 pl-2 text-right font-medium">Commuters per $1M</th>
-            </tr>
-          </thead>
-          <tbody id="highRows" class="divide-y divide-[var(--border)]">
-{high_rows}
-          </tbody>
-        </table>
-        <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          <p><strong class="text-[var(--foreground)]">North Lamar</strong> is on this table between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
-          <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Going to two car lanes and a turn lane would leave about 10 feet. We ask for 14, a protected lane on each side, but 10 is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit if the car lanes were narrower.</p>
-          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but more cars than we count on for one. A traffic study could settle it.</p>
-          <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
         </div>
       </div>
     </section>
@@ -731,13 +697,21 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[62ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Full ranked project list</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Filter by budget cap, how it would be built, or Council District. Switch tabs to inspect the protected-lanes-only $40M package featured in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>.
+            The {n_all} projects on our list come first, in the order we would build them. The {len(high)} high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 commuters, but needs a path behind the curb at about ten times the price. Sort by most people to see where they would land on impact alone.
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="List mode">
-          <button type="button" data-list="one" class="list-btn px-3 py-1.5 font-medium nav-tr">Combined plan ({n_all})</button>
+          <button type="button" data-list="one" class="list-btn px-3 py-1.5 font-medium nav-tr">All projects ({n_all + len(high)})</button>
           <button type="button" data-list="lane40" class="list-btn px-3 py-1.5 font-medium nav-tr">Protected lanes $40M ({len(lane40_rows)})</button>
         </div>
+      </div>
+
+      <div id="high-cost" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-x-8 gap-y-3 scroll-mt-20">
+        <div>
+          <div id="sortLabel" class="text-[15px] font-semibold mb-1.5">Sort by</div>
+          <div id="sortBy" class="smap-steps" style="grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100vw - 32px))" role="group" aria-labelledby="sortLabel"><button type="button" data-by="per" aria-pressed="true">Most per dollar</button><button type="button" data-by="comm" aria-pressed="false">Most people</button></div>
+        </div>
+        <button type="button" id="highOnly" class="smap-switch" style="width:auto" role="switch" aria-checked="false"><i></i><span>Show only high-cost, high-impact projects</span></button>
       </div>
 
       <!-- Filter Bar -->
@@ -748,8 +722,8 @@ def build_spending_plan() -> None:
           <option value="10">First $10M</option>
           <option value="15">First $15M (Phase 1)</option>
           <option value="25">First $25M</option>
-          <option value="40" selected>First $40M</option>
-          <option value="999">All projects</option>
+          <option value="40">First $40M</option>
+          <option value="999" selected>Any budget</option>
         </select>
         <select id="typeFilter" aria-label="Filter by facility type" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-sm text-[var(--foreground)]">
           <option value="all">All types</option>
@@ -797,9 +771,21 @@ def build_spending_plan() -> None:
         <button type="button" id="showAllBtn" class="hidden px-3.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] font-medium nav-tr">Show all matching rows</button>
         <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)] ml-auto">
           <a href="data/one_list.csv" class="text-[var(--link)] hover:underline font-semibold">Download combined list (CSV) &darr;</a>
+          <a href="data/high_cost_projects.csv" class="text-[var(--link)] hover:underline font-semibold">Download high-cost list (CSV) &darr;</a>
           <a href="data/first_40M_list.csv" class="text-[var(--link)] hover:underline font-semibold">Download $40M lane list (CSV) &darr;</a>
         </div>
       </div>
+      <details id="high-notes" class="border-b border-[var(--border)] pb-3">
+        <summary class="cursor-pointer min-h-[44px] flex items-center text-base font-semibold">About the high-cost projects and the borderline ones</summary>
+        <div class="space-y-3 pt-1 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
+          <p>They are numbered by how many commuters each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
+          <p>We count each project's commuters with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
+          <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
+          <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Going to two car lanes and a turn lane would leave about 10 feet. We ask for 14, a protected lane on each side, but 10 is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit if the car lanes were narrower.</p>
+          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but more cars than we count on for one. A traffic study could settle it.</p>
+          <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
+        </div>
+      </details>
     </section>
 
     <!-- Five Complementary Strategies -->
@@ -943,6 +929,8 @@ const SPEND_DATA = {data_json};
     let activeTier = 15;
     let activeCb = 15;
     let activeList = "one";
+    let sortBy = "per";          // "per": our list in order, then the high-cost projects by commuters per dollar. "comm": most commuters first
+    let highOnly = false;
     let expanded = false;
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({{ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }}[c]));
@@ -1036,9 +1024,16 @@ const SPEND_DATA = {data_json};
       const tf = typeSel.value;
       const df = document.getElementById("distFilter").value;
 
-      const src = isOne ? SPEND_DATA.one : SPEND_DATA.lane40;
+      const only = isOne && highOnly;
+      document.getElementById("high-cost").style.display = isOne ? "" : "none";
+      document.getElementById("capFilter").disabled = only;
+      document.getElementById("highOnly").setAttribute("aria-checked", only);
+      document.querySelectorAll("#sortBy button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.by === sortBy));
+      const perM = (r) => r.comm / r.cost;
+      const src = !isOne ? SPEND_DATA.lane40 : only ? [...SPEND_DATA.high] : [...SPEND_DATA.one, ...SPEND_DATA.high];
+      if (isOne) src.sort(sortBy === "comm" ? (a, b) => b.comm - a.comm : (a, b) => (a.high ? 1 : 0) - (b.high ? 1 : 0) || (a.high ? perM(b) - perM(a) : a.rk - b.rk));
       const filtered = src.filter((r) => {{
-        if (r.cum > cap + 0.01) return false;
+        if (!only && (r.high ? cap < 999 : r.cum > cap + 0.01)) return false;
         if (tf === "city" ? !r.city : tf === "aaa" ? !r.aaa : tf !== "all" && r.y !== tf) return false;
         if (df !== "all") {{
           const parts = String(r.dist || "").split("/");
@@ -1069,11 +1064,14 @@ const SPEND_DATA = {data_json};
 
       document.getElementById("projBody").innerHTML = rows.map((r) => {{
         const [color, kind] = TYPES[r.y];
-        const badge = `<span class="inline-flex items-center gap-1.5 text-[13px] font-semibold leading-tight"><i class="shrink-0 w-3 h-3 rounded-[3px]" style="background:var(--sm-${{color}})"></i>${{kind}}</span>`;
+        const badge = r.high
+          ? `<span class="inline-flex items-start gap-1.5 text-[13px] font-semibold leading-tight"><i class="shrink-0 w-3 h-3 mt-px rounded-[3px]" style="background:repeating-linear-gradient(90deg,var(--sm-high) 0 3px,transparent 3px 5px)"></i><span>High cost<span class="sm:block font-normal"><span class="sm:hidden">, </span>path off the street</span></span></span>`
+          : `<span class="inline-flex items-center gap-1.5 text-[13px] font-semibold leading-tight"><i class="shrink-0 w-3 h-3 rounded-[3px]" style="background:var(--sm-${{color}})"></i>${{kind}}</span>`;
         const col7 = isOne
           ? `<span class="font-semibold" style="color:${{r.comm >= 300 ? "var(--success)" : "var(--foreground)"}}">+${{r.comm.toLocaleString()}}</span>`
           : r.paid ? `<span class="text-xs font-semibold text-[var(--foreground)]">Likely funded</span>` : r.hi ? `<span class="text-xs font-semibold text-[var(--foreground)]">Now high cost</span>` : (r.proj ? `<span class="text-xs text-[var(--link)]">Active City</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Unfunded</span>`);
         const extra = [];
+        if (r.near) extra.push(`<strong class="font-semibold text-[var(--foreground)]">${{r.near === 1 ? "Borderline" : "Partly borderline"}}</strong>`);
         if (r.aaa) extra.push(`<strong class="font-semibold text-[var(--foreground)]">${{esc(r.aaa)}}</strong>`);
         if (r.city) extra.push(`<span class="text-[var(--foreground)]">${{esc(r.city)}}</span>`);
         else if (r.proj) extra.push(`${{isOne ? "Active in the City's tracker, but not on its 2026 plan" : "Active City project"}}: ${{esc(r.proj)}}`);
@@ -1083,16 +1081,16 @@ const SPEND_DATA = {data_json};
           ? ` <a href="${{NB_LINK[r.name].href}}" class="text-[var(--link)] hover:underline font-medium whitespace-nowrap">${{NB_LINK[r.name].text}}</a>`
           : "";
         return `
-          <tr class="hover:bg-[var(--card)] nav-tr align-top">
-            <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${{r.rk}}</td>
+          <tr class="nav-tr align-top ${{r.high ? "high-row" : "hover:bg-[var(--card)]"}}">
+            <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${{r.high ? `<span class="high-num" title="High-cost project ${{r.n}}">${{r.n}}</span>` : r.rk}}</td>
             <td class="py-2.5 px-2 min-w-[180px]">
-              <div class="font-semibold text-[var(--foreground)]">${{isOne ? `<a href="index.html#p${{r.rk}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
+              <div class="font-semibold text-[var(--foreground)]">${{r.high ? `<a href="#high-${{r.n}}" data-high="${{r.n - 1}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : isOne ? `<a href="index.html#p${{r.rk}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${{esc(r.from)}} &rarr; ${{esc(r.to)}}</div>
             </td>
             <td class="py-2.5 px-2">${{badge}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" mi">${{r.mi.toFixed(2)}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{fmtM(r.cost)}}</td>
-            <td class="total py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${{fmtM(r.cum)}}</td>
+            <td class="total py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${{r.high ? "&mdash;" : fmtM(r.cum)}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${{isOne ? ` data-unit=" commuters"` : ""}}>${{col7}}</td>
             <td class="py-2.5 px-2 tabular-nums whitespace-nowrap text-xs text-[var(--muted-foreground)]">${{r.dist ? "D" + esc(r.dist) : "&mdash;"}}</td>
             <td class="py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
@@ -1117,28 +1115,29 @@ const SPEND_DATA = {data_json};
       document.getElementById(id).addEventListener("input", () => {{ expanded = false; renderTable(); }});
       document.getElementById(id).addEventListener("change", () => {{ expanded = false; renderTable(); }});
     }});
+    document.getElementById("sortBy").addEventListener("click", (e) => {{
+      const b = e.target.closest("button");
+      if (b) {{ sortBy = b.dataset.by; expanded = false; renderTable(); }}
+    }});
+    const showHighOnly = (on) => {{ highOnly = on; sortBy = on ? "comm" : "per"; expanded = false; renderTable(); }};
+    document.getElementById("highOnly").addEventListener("click", () => showHighOnly(!highOnly));
     document.getElementById("showAllBtn").addEventListener("click", () => {{ expanded = true; renderTable(); }});
 
     renderTier();
     renderCompare();
     renderNbLand();
-    renderTable();
+    showHighOnly(location.hash === "#high-cost");
   }})();
   </script>
   <script src="spending-map/data.js?v=4"></script>
   <script src="spending-map/map.js?v=4"></script>
   <script>
-  document.querySelectorAll("a[data-high]").forEach((a) => a.addEventListener("click", (e) => {{
+  document.getElementById("projBody").addEventListener("click", (e) => {{
+    const a = e.target.closest("a[data-high]");
+    if (!a) return;
     e.preventDefault();
     SpendingMap.pick({{ k: "h", i: Number(a.dataset.high) }}, true);
     document.getElementById("map").scrollIntoView({{ block: "start" }});
-  }}));
-  document.getElementById("highSort").addEventListener("click", (e) => {{
-    const b = e.target.closest("button"), t = document.getElementById("highRows");
-    if (!b) return;
-    document.querySelectorAll("#highSort button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    document.getElementById("highTable").dataset.by = b.dataset.by;
-    t.append(...[...t.children].sort((p, q) => q.dataset[b.dataset.by] - p.dataset[b.dataset.by]));
   }});
   document.querySelectorAll("a[data-paid]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
@@ -1152,6 +1151,7 @@ const SPEND_DATA = {data_json};
 """
     (DOCS / "spending-plan.html").write_text(html, encoding="utf-8")
     shutil.copy2(RESEARCH / "one_list.csv", DOCS_DATA / "one_list.csv")
+    shutil.copy2(RESEARCH / "high_cost_projects.csv", DOCS_DATA / "high_cost_projects.csv")
     shutil.copy2(RESEARCH / "first_40M_list.csv", DOCS_DATA / "first_40M_list.csv")
     print(f"[Build] Wrote docs/spending-plan.html ({len(html) / 1024:.1f} KB)")
 
