@@ -347,7 +347,7 @@ def aaa_section(n_all: int) -> str:
     on_list = [r for r in off if r["kind"] != "high cost"]
     top = sorted((r for r in off if r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= AAA_MIN and float(r["state_road_share"]) < 0.5), key=lambda r: -float(r["more_easy_commuters"]))
     gone = lambda r: "all of it" if float(r["on_aaa_map"]) < 0.05 else f"about {round(100 - 100 * float(r['on_aaa_map']), -1):.0f}%"
-    place = lambda r: f"#{r['rank']} on our list" if r["rank"] else "High cost, so not on our list"
+    place = lambda r: f"#{r['rank']} on our list" if r["rank"] else "Off the list due to cost"
     near = lambda s: " ".join({"West": "W", "East": "E", "South": "S", "North": "N", "Street": "St", "Road": "Rd", "Avenue": "Ave"}.get(w, w) for w in s.split())
     money = lambda c: f"${float(c):.1f}M"
     people = lambda r: round(float(r["more_easy_commuters"]), -1)
@@ -365,7 +365,7 @@ def aaa_section(n_all: int) -> str:
       <div class="space-y-2 max-w-[68ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Good projects missing from the City's AAA map</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          The City plans its next bike projects from its All Ages and Abilities (AAA) map. Of our {n_all} projects, {n_all - len(on_list)} are mostly or fully on it. The streets below are in the Bike Plan and would help many people, but most of each one is missing from the AAA map, so they are easy to pass over. <strong class="text-[var(--foreground)]">We suggest adding them.</strong>
+          The City plans its next bike projects from its All Ages and Abilities (AAA) map. Of our {n_all} projects, {n_all - len(on_list)} are mostly or fully on it. The streets below are in the Bike Plan and would serve hundreds of commuters, but are largely missing from the AAA map, making them easy to overlook. <strong class="text-[var(--foreground)]">We recommend adding them.</strong>
         </p>
       </div>
       <table class="w-full text-base border-collapse">
@@ -382,9 +382,9 @@ def aaa_section(n_all: int) -> str:
         </tbody>
       </table>
       <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-        <p><strong class="text-[var(--foreground)]">South 1st</strong> is the clearest case: it is cheap, and it helps the most people. Much of South 1st south of Live Oak is on the AAA map, but the part that reaches the river is not. South 5th, a few blocks west, is on the map, but it does not replace South 1st. Even with South 5th built first, South 1st would help about {round(S1_BESIDE_S5, -1)} more.</p>
+        <p><strong class="text-[var(--foreground)]">South 1st</strong> is the clearest case: it is cheap, and it helps the most people. Much of South 1st south of Live Oak is on the AAA map, but the part that reaches the river is not. South 5th, a few blocks west, is on the map, but it does not replace South 1st. Even with South 5th built first, South 1st would help about {round(S1_BESIDE_S5, -1)} more commuters.</p>
         <p><strong class="text-[var(--foreground)]">West 24th</strong> is on the map only at its west end, near Windsor. The rest of the way to Guadalupe is missing. The City once had a bond project here and cancelled it.</p>
-        <p><strong class="text-[var(--foreground)]">North Lamar</strong>, from West 34th up to where Guadalupe joins it, costs far more: {money(lamar["cost_musd"])}, because the bike path has to go behind the curb. It is still worth putting on the map. It would help about {people(lamar):,.0f} more commuters, and none of it is on there now.</p>
+        <p><strong class="text-[var(--foreground)]">North Lamar</strong>, from West 34th up to where Guadalupe joins it, costs far more: {money(lamar["cost_musd"])}, because the bike path has to go behind the curb. It is still worth putting on the map. It would help about {people(lamar):,.0f} more commuters, and none of it is on the AAA map today.</p>
         <p class="text-[15px]">Monroe, a Neighborhood Bikeway, is missing too. State highways are not in this table, because TxDOT plans those. To see every project on our list that is mostly missing, including the small ones, pick "Missing from the AAA map" in the <a href="#project-list" class="text-[var(--link)] underline underline-offset-2">full list</a>.</p>
       </div>
     </section>

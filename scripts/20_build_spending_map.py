@@ -199,7 +199,7 @@ def built(units: pd.DataFrame) -> tuple[str, str]:
 
 def missing_from_aaa() -> dict[tuple[str, str], str]:
     """For each project mostly missing from the City's AAA map: how much of it is missing."""
-    say = lambda on: "None of it is on the City's AAA map" if on < 0.05 else f"About {round(100 - 100 * on, -1):.0f}% of it is missing from the City's AAA map"
+    say = lambda on: "Not on the City's AAA map" if on < 0.05 else f"About {round(100 - 100 * on, -1):.0f}% missing from the City's AAA map"
     return {(r["street"], short(r["from"])): say(float(r["on_aaa_map"])) for r in csv.DictReader((RESEARCH / "off_aaa_map.csv").open(encoding="utf-8"))}
 
 
