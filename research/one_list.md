@@ -47,7 +47,7 @@ Rebuild with `python -m atx_bike.greenways.funded`.
 
 ## Freeway frontage roads are left out
 
-A frontage road is TxDOT's to plan, along with its freeway. So none is on the list, and none counts as a gap our money should close. A block is a frontage road when both hold: it is a state road, and it runs within 100 m of a freeway's main lanes, in the same direction, for most of its length. The street's name does not matter.
+Freeway frontage roads are planned by TxDOT along with their freeways, so none are on the list or counted as gaps for Austin's bike budget. A block is a frontage road when both hold: it is a state road, and it runs within 100 m of a freeway's main lanes, in the same direction, for most of its length. The street's name does not matter.
 
 That took four projects off in January 2027: East Anderson beside US 183 (it was on the high-cost list, 2.3 miles at $13.8M for about 440 commuters), a piece of the South MoPac service road, a piece of the US 290 frontage, and East Koenig beside US 290. The first $15M is the same 49 projects as before. A few near-ties further down traded places.
 
@@ -185,6 +185,6 @@ Two university-adjacent corridors—**San Jacinto to Hemphill Park** and **21st 
 - **Traffic-diverter assumption:** Citywide scoring assumes Neighborhood Bikeway diverters halve cut-through motor vehicle volume; actual reductions depend on block-level design (modeled in detail, one route at a time, for all nine corridors).
 - **Planning-level costs:** Budgets reflect typical per-mile planning rates rather than project-specific engineering estimates.
 - **One route priced low:** Medical Parkway to Woodrow is scored as if Woodrow south of Koenig already had painted lanes, as our citywide data says. The City's bikeway map shows none there. The 0.9 miles of protected lane it needs would add about $0.65M.
-- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview. The 23 City projects that likely have money already are out too, East 51st from Cameron to Berkman among them. Freeway frontage roads are left out as TxDOT's to plan (see [below](#freeway-frontage-roads-are-left-out)).
+- **Exclusions:** Private Domain streets (`Kramer Ln` and `Esperanza Crossing`) are excluded from `one_list.csv`, and ~18 miles slated for Project Connect light rail or I-35 reconstruction are omitted, including Guadalupe up to North Lamar and North Lamar from there to Crestview. The 23 City projects that likely have money already are out too, East 51st from Cameron to Berkman among them. Freeway frontage roads are omitted because TxDOT plans them (see [above](#freeway-frontage-roads-are-left-out)).
 
 To rebuild the combined ranking from local pipeline data, follow the commands documented at the top of `src/atx_bike/greenways/together.py`.
