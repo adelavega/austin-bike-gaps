@@ -463,7 +463,6 @@ def build_spending_plan() -> None:
     gain = lambda b: sum(r["comm"] for r in upto(b))
     lanes_in = lambda b: sum(not r["nb"] for r in upto(b))
     nbs = [r for r in one_rows if r["nb"]]
-    nb15 = [r for r in nbs if r["cum"] <= 15]
     nb_cost = sum(r["cost"] for r in nbs)
     tiers = {}
     for key, budget, label in ((5, 5, "$5M"), (10, 10, "$10M"), (15, 15, "$15M"), (25, 25, "$25M"), (40, 40, "$40M"), (999, 999, f"All ${total:.1f}M")):
@@ -513,22 +512,6 @@ def build_spending_plan() -> None:
         <h1 class="text-[2rem] sm:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.08] text-[var(--foreground)]">
           The spending plan in detail
         </h1>
-      </div>
-
-      <!-- Compact Take-Home Strip -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-[var(--border)] py-4 text-sm">
-        <div>
-          <div class="font-semibold text-[var(--foreground)]">Mix both tools early</div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">Protected lanes for short gaps on big streets. Neighborhood Bikeways for long parallel routes.</p>
-        </div>
-        <div>
-          <div class="font-semibold text-[var(--foreground)]">The first $15M goes furthest</div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">{lanes_in(15)} protected-lane gaps and {len(nb15)} Neighborhood Bikeways bring {100 * gain(15) / gain(999):.0f}% of what the full ${total:.1f}M would.</p>
-        </div>
-        <div>
-          <div class="font-semibold text-[var(--foreground)]">Then finish whole neighborhoods</div>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">After $15M, finishing the network Downtown or in Central East reaches 2&ndash;3&times; as many people as going down the list. <a href="#areas" class="text-[var(--link)] hover:underline">Compare areas &darr;</a></p>
-        </div>
       </div>
     </header>
 
@@ -740,7 +723,7 @@ def build_spending_plan() -> None:
       </div>
 
       <!-- Strategy 1: Finish One Concentrated Area -->
-      <div id="areas" class="space-y-3 scroll-mt-20">
+      <div class="space-y-3">
         <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, finish one neighborhood network</h3>
         <p class="text-sm text-[var(--muted-foreground)] max-w-[68ch] leading-relaxed">
             Each row compares two ways to spend the next ~$10M&ndash;$17M: finishing the network inside one 1.5-mile-radius area, or going further down the citywide list. Downtown &amp; UT and Central East would reach two to three times as many commuters. In Crestview and the areas below it, the citywide list reaches more.
