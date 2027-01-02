@@ -9,6 +9,8 @@ can lose from dropping it, so only those are routed again.
 
 Streets that likely have City money already (``funded``) are taken as built before anything is ranked, and are not ranked.
 Freeway frontage roads (``city_maps``) are TxDOT's to plan, so they are not ranked either, and get no credit.
+Road diets on streets too busy for one (``corrections.no_diet``) need a path at ten times the price. They are judged with the
+other gaps that price keeps off the list (``gaps``).
 
     python -m atx_bike.greenways.together order main           # the order itself, on every trip
     python -m atx_bike.greenways.together order CASE 0.25      # once for each of CASES, on a quarter of the trips, to test the order
@@ -51,6 +53,9 @@ ENDS = {"Red River St 5": ("E Dean Keeton St", "E 45th St"), "S 1st St 8": ("W R
         "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way"),
         "E Slaughter Ln 60": ("Old Lockhart Hwy", "Comanche Moon Trl")}
 APART = {"Duval Rd"}                              # one block each side of MoPac. The east one does far more for its price, so they stay two projects
+# a road diet kept by choice on a street over our traffic line (``corrections.DIET_ANYWAY``)
+ASK = {("S 1st St", "W Riverside Dr"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 13,000 to 30,000 cars a day. If it is too high, a path behind the curb would cost about $6.6M, and there is little room for one. The right of way is only about 55 to 70 feet wide on most of it, and the City wants 80. South 5th, a few blocks west, may then be the better through route.",
+       ("Jollyville Rd", "Arboretum Blvd"): "Borderline: is traffic low enough to take out a car lane? Estimates run from about 23,000 to 34,000 cars a day. If it is too high, it needs a path behind the curb, at about $7M."}
 CASES = ["main", "signs", "green", "lane", "lanes2x", "green2x"]
 
 
@@ -69,13 +74,14 @@ def model(share=1.0, seed=0, funded=True):
 def stretches(m, added: bool = True) -> list[dict]:
     """Lane stretches from the $40M list, and the ones a free search on this yardstick added. Touching stretches of one street become one project."""
     net, _ = cr.load()
-    taken = fu.units()
+    taken, no = fu.units(), cr.no_diet()
+    no = set(no.index[no != ""])
     g = m.n.piece.geometry.to_numpy()
     rows = []
     for f, new in ((LANES, False), (ADDED, True))[: 1 + added]:
         for i, r in enumerate(csv.DictReader(open(f)), 1):
             units = {int(u) for u in r["units"].split()}
-            if r["street"] in PRIVATE or taken & units or cm.is_frontage(units):
+            if r["street"] in PRIVATE or taken & units or cm.is_frontage(units) or units & no and "behind curb" not in r["treatment"]:
                 continue
             e = net.edge_id[np.isin(net.edge_unit, [int(u) for u in r["units"].split()])]
             pc = np.unique(m.n.edge_piece[e])
@@ -420,7 +426,7 @@ def write(m, d, r):
         if p["kind"] == "lane":
             q = pd.concat([old.iloc[[i - 1 for i in p["old"]]], new.iloc[[i - 1 for i in p["new"]]]])
             row |= {"work": " + ".join(dict.fromkeys(t for x in q["treatment"] for t in str(x).split(" + "))), "council_district": "/".join(sorted({z for x in q["council_district"] for z in str(x).split("/") if z not in ("", "0")}, key=int)),
-                    "question_or_catch": joined(q.fillna(""), "ask_the_city", " "), "active_city_project": joined(q, "active_city_project", "; "), "state_road_share": round(float((q["txdot_share"].astype(float) * q["miles"]).sum() / q["miles"].sum()), 2),
+                    "question_or_catch": ASK.get((p["name"], p["from"])) or joined(q.fillna(""), "ask_the_city", " "), "active_city_project": joined(q, "active_city_project", "; "), "state_road_share": round(float((q["txdot_share"].astype(float) * q["miles"]).sum() / q["miles"].sum()), 2),
                     "source": "both" if p["old"] and p["new"] else "$40M list" if p["old"] else "new", "place_in_own_list": " ".join(map(str, p["old"])), "units": joined(q, "units", " ")}
         else:
             g = f.loc[p["old"][0]]

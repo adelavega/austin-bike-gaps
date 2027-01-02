@@ -8,8 +8,12 @@ import json
 import unittest
 from pathlib import Path
 
+from atx_bike.packages.corrections import no_diet
+
 ROOT = Path(__file__).resolve().parents[1] / "research"
 PRIVATE = {"Kramer Ln", "Esperanza Crossing"}
+no = no_diet()
+TOO_BUSY = {str(u) for u in no.index[no != ""]}
 FRONTAGE = {("E US Hwy 290", "Enterprise Ct"), ("E Koenig Ln", "Airport Blvd")}          # with the MoPac service road, the ones ``city_maps.frontage`` finds
 
 
@@ -24,10 +28,11 @@ class OneList(unittest.TestCase):
         self.lanes = [r for r in self.rows if r["kind"] == "protected lane"]
 
     def test_every_lane_stretch_is_there_once(self):
-        """Only streets where the City likely has money already, and freeway frontage roads, are left out."""
+        """Only streets where the City likely has money already, freeway frontage roads, and road diets on streets too busy for one are left out."""
         funded = {u for r in read("funded_projects.csv") for u in r["units"].split()}
         frontage = lambda r: (r["street"], r["from"]) in FRONTAGE or r["street"] == "S Mopac Service Rd"
-        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE and not frontage(r) for u in r["units"].split() if u not in funded]
+        busy = lambda r: "behind curb" not in r["treatment"] and set(r["units"].split()) & TOO_BUSY
+        want = [u for f in ("first_40M_list.csv", "one_list_added.csv") for r in read(f) if r["street"] not in PRIVATE and not frontage(r) and not busy(r) for u in r["units"].split() if u not in funded]
         have = [u for r in self.lanes for u in r["units"].split()]
         self.assertEqual(sorted(want), sorted(have))
 
@@ -55,6 +60,17 @@ class OneList(unittest.TestCase):
         r = next(r for r in self.lanes if r["name"] == "Far W Blvd")
         self.assertEqual(r["work"], "right-turn lanes become bike lanes")
         self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 1)
+
+    def test_no_road_diet_on_a_street_too_busy_for_one(self):
+        """``research/road_diets.md``: these 16 came off the list. South 1st by the river and Jollyville stay, and say they are borderline."""
+        for r in self.lanes:
+            if "behind curb" not in r["work"]:
+                self.assertFalse(TOO_BUSY & set(r["units"].split()), r["name"])
+        have = {r["name"] for r in self.lanes}
+        self.assertFalse({"E William Cannon Dr", "W William Cannon Dr", "W Anderson Ln", "Windsor Rd", "Enfield Rd", "W 38th St", "Lakeline Blvd", "N Lake Creek Pkwy"} & have)
+        self.assertEqual([r["from"] for r in self.lanes if r["name"] == "S 1st St"], ["W Riverside Dr"])
+        said = {(r["name"], r["from"]) for r in self.rows if r["question_or_catch"].startswith("Borderline: ")}
+        self.assertEqual(said, {("S 1st St", "W Riverside Dr"), ("Jollyville Rd", "Arboretum Blvd")})
 
     def test_private_streets_are_left_out(self):
         self.assertFalse(PRIVATE & {r["name"] for r in self.rows})

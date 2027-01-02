@@ -111,7 +111,7 @@ class Funded(unittest.TestCase):
 
 
 class HighCost(unittest.TestCase):
-    """The switch on the landing map: left off for their price alone, and worth a lot."""
+    """Left off for their price alone, and worth a lot. Numbered by people helped. The landing map's switch adds only the top 10."""
 
     def setUp(self):
         self.high, self.gaps = read("high_cost_projects.csv"), {r["segment_id"]: r for r in read("gap_status.csv")}
@@ -121,6 +121,20 @@ class HighCost(unittest.TestCase):
         for r in self.high:
             self.assertGreaterEqual(float(r["commuters"]), 100, r["street"])
             self.assertLess(float(r["adds_per_musd"]), float(r["adds_per_musd_quick"]), r["street"])
+
+    def test_they_are_numbered_by_people_helped(self):
+        js = (DOCS / "spending-map" / "data.js").read_text()
+        shown = [(h["s"], h["n"]) for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]]
+        self.assertEqual(shown, [(r["street"], round(float(r["commuters"]))) for r in self.high])
+        self.assertEqual([n for _, n in shown], sorted((n for _, n in shown), reverse=True))
+        rows = re.findall(r'data-high="(\d+)"[^>]*>([^<]+)</a>', (DOCS / "spending-plan.html").read_text())
+        self.assertEqual(rows, [(str(i), s) for i, (s, _) in enumerate(shown)])
+
+    def test_the_landing_map_shows_only_the_top_ones(self):
+        js, page = (DOCS / "spending-map" / "map.js").read_text(), (DOCS / "index.html").read_text()
+        self.assertIn("const TOP = 10, known = i => DETAIL || i < TOP", js)
+        self.assertIn("Show top high-cost, high-impact projects", page)
+        self.assertIn("N Lamar Blvd", [r["street"] for r in self.high[:10]])
 
     def test_none_is_on_the_list_or_held_back(self):
         taken = {u for r in read("one_list.csv") for u in r["units"].split()}
@@ -232,14 +246,14 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.count("data-high="), len(d["high"]))
 
     def test_high_prices_name_the_real_limit(self):
-        """Burnet is 40 feet wide with about 11,000 cars a day: width is the limit there, not traffic. An earlier version blamed traffic."""
+        """Burnet is 40 feet wide, so lanes would not fit even if traffic were low. East William Cannon has the width, but six busy car lanes."""
         js = (DOCS / "spending-map" / "data.js").read_text()
         high = {(h["s"], h["a"]): h for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]}
         burnet = next(h for (s, _), h in high.items() if s == "Burnet Rd")
         self.assertIn("40 feet wide", burnet["w"])
         self.assertNotIn("too many to take out a lane", burnet["w"])
         for h in high.values():
-            self.assertEqual("close call" in h["w"], bool(h["near"]), h["s"])
+            self.assertEqual("borderline" in h["w"], bool(h["near"]), h["s"])
             self.assertIn("separate path behind the curb", h["w"], h["s"])
 
     def test_every_bikeway_has_a_page(self):

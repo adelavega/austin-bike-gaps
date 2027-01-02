@@ -27,7 +27,7 @@ The City of Austin's project tracker labels many corridors as "Active," a catego
 
 The City's 2026 Local Mobility Annual Plan is a sharper test: only about 11% of the tracker's active miles are on it. [`mobility_plan_2026.md`](mobility_plan_2026.md) compares it with our list.
 
-The combined list goes one step further. It counts 23 City projects that likely have money as built and leaves them off ([`one_list.md`](one_list.md#what-likely-has-money-already)). The list on this page does not: 13 of its 143 segments, $3.0M in all, belong to those City projects. The combined list also leaves off freeway frontage roads, which are TxDOT's to plan. Two segments here are frontage roads, on US 290 and on East Koenig beside it ($0.4M).
+The combined list goes one step further. It counts 23 City projects that likely have money as built and leaves them off ([`one_list.md`](one_list.md#what-likely-has-money-already)). The list on this page does not: 13 of its 143 segments, $3.0M in all, belong to those City projects. The combined list also leaves off freeway frontage roads, which are TxDOT's to plan. Two segments here are frontage roads, on US 290 and on East Koenig beside it ($0.4M). And 18 segments ($5.4M) are road diets on streets that turned out to carry too many cars for one, like William Cannon ([`road_diets.md`](road_diets.md)). The combined list prices those as a path behind the curb, which takes them off it.
 
 - This stricter baseline removes 68 miles of high-stress arterials—including stretches of North Lamar, East Riverside, US 290, South Lamar, and South 1st—from the assumed starting network.
 - Baseline short-commute coverage shifts from **58.4%** (used in the site's Bike Plan evaluation, which counts Active City projects as part of the funded pipeline) down to **49.6%** (after resolving a handful of minor map-stitching links).
@@ -113,6 +113,7 @@ In addition, five projects listed as "Active" in the City tracker that are curre
 | [`greenways/five_streets.md`](greenways/five_streets.md) | Block-by-block traffic-calming plans for the other eight Neighborhood Bikeways, plus the dropped Grover plan |
 | `first_40M_list.csv` | Segment-by-segment $40M protected-lane priority list with costs, treatments, and City confirmation notes |
 | `high_cost_projects.csv` | Left-out projects with a big impact that only their price keeps off the list (`python -m atx_bike.greenways.gaps big`) |
+| [`road_diets.md`](road_diets.md), `traffic_counts.csv` | When a street is too busy for a road diet, which ones came off the combined list, and the best traffic count for each block |
 | `gap_status.csv` | Where each of the 1,219 street gaps stands on the combined list, and why the rest were left out (`python -m atx_bike.greenways.gaps`) |
 | [`city_projects.md`](city_projects.md), `city_project_facts.csv` | How much each finished, funded or planned City bikeway adds for its cost, scored two ways, and what was not ranked |
 | `off_aaa_map.csv` | Projects that are mostly missing from the City's AAA map (`python -m atx_bike.greenways.city_maps`) |

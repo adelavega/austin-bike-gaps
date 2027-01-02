@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="spending-map/map.css?v=2" rel="stylesheet" />
+  <link href="spending-map/map.css?v=3" rel="stylesheet" />
   <style>
     :root {
       --background: #ffffff;
@@ -157,7 +157,7 @@
           </p>
         </div>
         <div>
-          <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show high-cost, high-impact projects</span></button>
+          <button type="button" id="high" class="smap-switch" role="switch" aria-checked="false" aria-describedby="highNote"><i></i><span>Show top high-cost, high-impact projects</span></button>
           <p id="highNote" class="text-[15px] text-[var(--muted-foreground)] leading-snug"></p>
         </div>
         <div>
@@ -168,7 +168,7 @@
 
       <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 min-w-0">
         <div class="smap-frame">
-          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add high-cost, high-impact projects, and City projects that likely have money already. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
+          <svg id="map" class="sm" tabindex="0" role="application" aria-label="Map of Austin with every project on the spending list. Two switches add the top high-cost, high-impact projects, and City projects that likely have money already. Neither is on the list. Arrow keys move, plus and minus zoom."></svg>
           <div class="smap-zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
           <div class="smap-osm">&copy; OpenStreetMap contributors</div>
         </div>
@@ -326,8 +326,8 @@
     </footer>
 
   </main>
-  <script src="spending-map/data.js?v=3"></script>
-  <script src="spending-map/map.js?v=3"></script>
+  <script src="spending-map/data.js?v=4"></script>
+  <script src="spending-map/map.js?v=4"></script>
   <script>document.getElementById("door").addEventListener("submit", e => { e.preventDefault(); const c = document.getElementById("corner").value.trim(); location.href = "front-door.html" + (c ? "#corner=" + encodeURIComponent(c) : ""); });</script>
   <script>document.addEventListener("DOMContentLoaded",function(){if(window.syncThemeIcon)window.syncThemeIcon();});</script>
 </body>

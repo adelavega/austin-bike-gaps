@@ -14,6 +14,8 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap .g{stroke:var(--sm-gap);stroke-width:3}
 .smap svg.sm .h{display:none;stroke:var(--sm-high);stroke-width:4;stroke-linecap:butt;stroke-dasharray:7 3}.smap svg.sm.high .h{display:inline}
 .smap .picked{stroke:var(--sm-high)}
+.smap .rank{pointer-events:none}.smap .rank path{stroke:var(--sm-high);stroke-width:1.5}.smap .rank circle{r:10.5px;fill:var(--sm-high);stroke:var(--sm-land);stroke-width:1.5}
+.smap .rank text{font-size:13px;font-weight:700;fill:#fff;stroke:none;dominant-baseline:central}html.dark .smap .rank text{fill:#11161b}
 .smap svg.sm .f{display:none;stroke:var(--sm-ink);stroke-width:6}.smap svg.sm .f.in{stroke:var(--sm-land);stroke-width:2.5}.smap svg.sm.paid .f,.smap svg.sm .f.top{display:inline}.smap svg.sm .f.top{stroke:var(--sm-land)}
 .smap .s{stroke:var(--sm-lane);stroke-width:2;opacity:.42}
 .smap .s.q,.smap .s.t-nb{stroke:var(--sm-quiet)}.smap .s.t-off{stroke:var(--sm-high)}.smap .s.off{opacity:.13}
@@ -29,7 +31,7 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-osm{position:absolute;left:0;bottom:0;padding:2px 8px;font-size:12px;color:var(--sm-soft);background:color-mix(in srgb,var(--background) 80%,transparent)}
 .smap-info{border:1px solid var(--border);border-top:0;border-radius:0 0 8px 8px;padding:14px 16px;min-height:118px;font-size:15px;line-height:1.5}
 .smap-info h3{font-size:17px;font-weight:700;line-height:1.3;margin:0 0 4px}.smap-info p{margin:0 0 6px}.smap-info .soft{color:var(--muted-foreground)}
-.smap-info a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.smap-info a,.smap a.more{color:var(--link);text-decoration:underline;text-underline-offset:2px}
 .smap-row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
 .smap-btn{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--background);font-weight:600;font-size:15px}
 .smap-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:6px 16px}
@@ -39,6 +41,7 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .smap-steps button{min-height:46px;font-weight:600;font-size:15px}.smap-steps button+button{border-left:1px solid var(--border)}
 .smap-steps button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+@media (max-width:639px){.high-table[data-by=n] .per,.high-table[data-by=per] .ppl{display:none}}
 .smap-types{grid-template-columns:repeat(4,minmax(0,1fr))}.smap-types button{padding:6px 4px;line-height:1.25}
 .smap-switch{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;text-align:left;font-size:16px;font-weight:600;line-height:1.3}
 .smap-switch i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--muted-foreground);transition:background-color .15s}
