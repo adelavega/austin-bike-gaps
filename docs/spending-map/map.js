@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const num = n => n.toLocaleString("en-US"), usd = c => c < 0.995 ? `$${Math.round(c * 1000)}k` : `$${c.toFixed(1)}M`;
 const L = D.list, G = D.gaps, X = D.high, F = D.paid, T = D.t, svg = $("map"), ALL = 999, DETAIL = svg.dataset.mode === "type";
 let cap = DETAIL ? ALL : 15, high = DETAIL, paid = false, type = "all", sel = null;     // sel: {k: "p" project, "h" high-cost project, "f" funded City project or "g" gap, i: index}
-const TOP = 10, known = i => DETAIL || i < TOP, ALL_HIGH = `<a class="more" href="${DETAIL ? "" : "spending-plan.html"}#high-cost">See all ${X.length}, ranked</a>`;     // the high-cost projects this map shows
+const TOP = 10, known = i => DETAIL || i < TOP;     // the high-cost projects this map shows
 const TYPE = { in: "Fits in the street", off: "Path off the street", nb: "Neighborhood Bikeway" };
 
 svg.innerHTML = `<path class="city" d="${D.city}"/><path class="lake" d="${D.lake}"/><path class="fw" transform="scale(.1)" d="${D.fw}"/><g class="tiles"></g>`
@@ -130,7 +130,7 @@ function card() {
       + (r.k === "q" ? `<p><a href="${REPORT[r.s] || "bikeways/" + slug(r.s) + ".html"}">Read the ${esc(r.s)} report</a></p>` : "");
   } else if (sel.k === "h") {
     const h = X[sel.i];
-    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact: number ${sel.i + 1} of ${X.length}</b> by people helped. It would give about ${people(h.n)} more commuters an easy ride.${DETAIL ? "" : ` ${ALL_HIGH}.`}</p><p><b>High cost.</b> ${esc(h.w)}</p>${city26(h)}`;
+    box.innerHTML = `<div class="smap-row"><h3>${esc(h.s)}</h3>${whole}</div><p>${span(h) ? esc(span(h)) + ". " : ""}Path off the street, ${h.m.toFixed(1)} miles, about ${usd(h.c)}.</p><p><b>High impact: number ${sel.i + 1} of ${X.length}</b> by people helped. It would give about ${people(h.n)} more commuters an easy ride.</p><p><b>High cost.</b> ${esc(h.w)}</p>${city26(h)}`;
   } else if (sel.k === "f") {
     const f = F[sel.i], end = t => t ? " " + esc(t) + "." : "";
     box.innerHTML = `<div class="smap-row"><h3>${esc(f.s)}</h3>${whole}</div><p>${esc(span(f))}. City project: ${esc(f.h[0].toLowerCase() + f.h.slice(1))}.</p><p><b>Likely funded already,</b> so it is not in our budgets.${end(f.c)}</p><p>${esc(f.w)}.${end(f.t)}${f.n < 5 ? "" : ` It would give about ${people(f.n)} more commuters an easy ride.`}</p>`
@@ -177,7 +177,7 @@ if ($("steps")) {
 if ($("types")) $("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.v; if (sel && (sel.k === "p" ? !shown(L[sel.i]) : type !== "all" && type !== "off")) sel = null; draw(); };
 function showHigh(on) { high = on; if (!on && sel && sel.k === "h") sel = null; draw(); }
 if ($("high")) $("high").onclick = () => showHigh(!high);
-if ($("highNote")) $("highNote").innerHTML = `The top ${TOP} of ${X.length} projects that would have high impact, but high construction costs keep them off this cost-ranked list. ${ALL_HIGH}.`;
+if ($("highNote")) $("highNote").textContent = `The top ${TOP} of ${X.length} projects that would have high impact, but high construction costs keep them off this cost-ranked list.`;
 
 function showPaid(on) { paid = on; if (!on && sel && sel.k === "f") sel = null; draw(); }
 if ($("paid")) $("paid").onclick = () => showPaid(!paid);
