@@ -8,13 +8,13 @@ Rebuild with `python -m atx_bike.greenways.city_projects build`, then `everythin
 
 | 179 projects, 220 miles, about $217M | Easier riding | Connections |
 |---|---:|---:|
-| Beat our bar | 133 | 148 |
-| At least half of it | 26 | 16 |
-| Under half | 20 | 15 |
+| Beat our bar | 132 | 148 |
+| At least half of it | 25 | 16 |
+| Under half | 22 | 15 |
 
 - **148 projects beat the bar on at least one score. 15 fall under half on both.** Nine of the 15 are finished and six are on the way. They cost about $39M for what about $7M buys on our list.
-- **Airport Boulevard is about half of that money.** Its three weak pieces cost $20.2M. The first piece, North Lamar to 55th, beats the bar. Taken as one five-mile route, Airport reaches 19% to 29% of the bar at what the City pays, and 36% to 56% at the price of a plain path.
-- **Five projects look weak on the first score and better on the second:** Great Northern, Jain, Buffalo Pass, Clarkson and the Neils Thompson path.
+- **Airport Boulevard is about half of that money.** Its three weak pieces cost $20.2M. The first piece, North Lamar to 55th, beats the bar. Taken as one five-mile route, Airport reaches 18% to 28% of the bar at what the City pays, and 35% to 54% at the price of a plain path.
+- **Seven projects look weak on the first score and better on the second:** Great Northern, Jain, Buffalo Pass, Clarkson, Pershing, the Neils Thompson path and the south end of Zach Scott.
 
 ## The two scores
 
@@ -25,7 +25,7 @@ We take each project off the map, one at a time. The trips that used it find the
 
 Each project is measured in three settings, because one can look useless only because its neighbors are missing or already there: with everything built, funded or planned; with the whole Bike Plan; and with random halves of the other projects. It keeps its best. Projects near the city limits are also measured with commutes that start or end outside Austin, and keep the better result.
 
-**The bar** is benefit per dollar of the last $5M of projects into our first $40M, as the list stood on January 1, 2027 ([`one_list.md`](one_list.md)). Taking [busy road diets](road_diets.md) off the list since then lowered it 12%. By that bar, four of the 15 weak projects would be just over half: Furness, Zach Scott, Eberhart and Justin. "Weak" means under half of it on both scores.
+**The bar** is benefit per dollar of the last $5M of projects into our first $40M, as the list stood after the re-rank of January 2, 2027 ([`one_list.md`](one_list.md)). It moves a little whenever the list changes. In the first days of January it ranged from 14% below this to where it is now. At the low end, Furness, Zach Scott, Eberhart and Justin would be just over half. "Weak" means under half of it on both scores.
 
 ## Costs
 

@@ -13,8 +13,8 @@ and in three settings, because a project can look useless only because its neigh
   half1 .. half6  a random half of the other projects is there (three pairs, each pair covering every project once)
 
 A project keeps its best setting. Near the city's edge it is also measured with commutes that start or end outside Austin, and keeps the better result.
-The bar is what the last projects into our first $40M added per dollar on January 1, 2027 (``BAR``, from ``gaps.cuts``). It stays put when
-the list changes, so the page's words still hold. Taking busy road diets off the list a day later brought it down 12%.
+The bar is what the last projects into our first $40M add per dollar (``BAR``, copied from ``gaps.cuts`` on January 2, 2027). It is not read live, so
+the page's words hold until someone moves it. After a re-rank: copy the new value, run ``write``, and update the words the tests point to.
 
     python -m atx_bike.greenways.city_projects build               # match City projects to streets (~1 min)
     python -m atx_bike.greenways.city_projects measure all 0 2     # one setting, part 0 of 2; add "wide" for the trips beyond the city (1 to 4 min each)
@@ -54,7 +54,7 @@ RESEARCH, DOCS = ROOT / "research", ROOT / "docs"
 FACTS, OUT, LEFT = RESEARCH / "city_project_facts.csv", DOCS / "data" / "city_projects.csv", DOCS / "data" / "city_projects_not_ranked.csv"
 TABLE, RUNS = ch.OUT / "city_projects.pkl", ch.OUT / "city_projects"
 MILE = 1609.344
-BAR = 336.4438                                             # benefit per $M
+BAR = 349.8640                                             # benefit per $M
 SINCE, SHORTEST = 2015, 0.25                                    # first year counted; shorter pieces cannot be scored fairly per mile
 PER_MILE = {"lane": 0.60, "nb": 0.25, "path": 2.5}              # $M. Paths: what the City's own plain path projects have cost, not our $6M for building one from scratch
 OTHERS = {"private": "Private", "agency": "Texas Dep|Mobility Auth|State|Travis|Capital Metro|University"}

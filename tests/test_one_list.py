@@ -5,10 +5,12 @@ Run with: PYTHONPATH=src python -m unittest discover tests
 
 import csv
 import json
+import re
 import unittest
 from pathlib import Path
 
-from atx_bike.packages.corrections import no_diet
+from atx_bike.greenways.city_projects import BAR
+from atx_bike.packages.corrections import no_diet, recount
 
 ROOT = Path(__file__).resolve().parents[1] / "research"
 PRIVATE = {"Kramer Ln", "Esperanza Crossing"}
@@ -85,6 +87,25 @@ class OneList(unittest.TestCase):
         """Lanes across the creek bridge, and a path only on the 510 feet south of it."""
         r = next(r for r in self.lanes if r["units"] == "2895")
         self.assertAlmostEqual(float(r["cost_musd"]), 510 / 5280 * 6 + (0.239 - 510 / 5280) * 0.6, places=2)
+
+    def test_blocks_that_had_no_count_are_priced_with_the_better_ones(self):
+        again = recount()
+        diet = {str(u) for u in again.index[again.str.contains(" through lanes")]}
+        for name in ("Morado Cir", "Great Hills Trl", "Monterey Oaks Blvd"):
+            r, = [r for r in self.lanes if r["name"] == name]
+            self.assertTrue(set(r["units"].split()) & diet, name)
+        for r in self.lanes:
+            if set(r["units"].split()) & diet:
+                self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 1, r["name"])
+
+    def test_pages_built_on_the_list_are_up_to_date(self):
+        """From Your Door opens the first $40M, and City Projects measures against the last $5M of it. Rebuild both after a re-rank."""
+        cost = lambda r: float(r["running_cost_musd"])
+        page = (ROOT.parent / "docs/front-door.html").read_text(encoding="utf-8")
+        miles = float(re.search(r'"pkg":\{"label":"The first \$40M of our list","miles":([\d.]+)\}', page)[1])
+        self.assertAlmostEqual(miles, sum(float(r["miles"]) for r in self.rows if cost(r) <= 40), delta=0.06)
+        last = [r for r in self.rows if 35 <= cost(r) <= 40]
+        self.assertAlmostEqual(BAR, sum(float(r["benefit"]) for r in last) / sum(float(r["cost_musd"]) for r in last), places=2)
 
     def test_private_streets_are_left_out(self):
         self.assertFalse(PRIVATE & {r["name"] for r in self.rows})

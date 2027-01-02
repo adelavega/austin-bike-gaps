@@ -256,7 +256,7 @@ RANK_CORRELATION = "0.89&ndash;0.97"
 OTHER_PLANS = {"merged": {15: 10_116, 40: 12_804}, "lanes": {15: 6_442, 40: 8_767}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 30.6
+LANES_COST = 29.2
 AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
 UNFUNDED_SAME = 40                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
