@@ -45,19 +45,30 @@ REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton
 # Far West is the one stressful 30 mph street where the City's width records show a right-turn lane along both curbs
 # (``TL-T-T-MED-T-T-TL``, 64 ft). The general rule only asks whether a through lane can go. Giving the two turn lanes to bikes keeps all
 # four through lanes and leaves 24 ft, where we need 14. OpenStreetMap shows the same lanes, and a bike path that already crosses MoPac.
+# South Congress at Williamson Creek: our street data counts only the four car lanes (48 ft). The state's bridge record has 71.8 ft from curb
+# to curb, so a bike lane fits on each shoulder and the bridge does not have to be widened. The City's tracker has the same design, "Congress
+# Ave. from Mockingbird Ln. to Wasson Rd.": posts on the pavement across the bridge, then 510 ft of raised path south of it. The rest of the
+# 0.24 miles pays the in-street rate. Traffic (30,400 cars a day) is over our limit for in-street lanes, but no path fits behind a bridge rail.
+# East Stassney from South Congress to I-35 is a road diet by choice, like ``DIET_ANYWAY``. The block by Mira Dr has the same six lanes as the
+# one beside it, and was priced as a path only because the state's file had no count for it.
+SHOULDERS = "the bridge's wide shoulders become bike lanes, and a path is needed only south of it, 30,400 vehicles/day"
+SHOULDERS_RATE = round((510 / 5280 * PATH_PER_MILE + (0.239 - 510 / 5280) * 0.6) / 0.239, 2)
 TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
 IN_STREET = {"E Highland Mall Blvd (Highland Campus Dr to Middle Fiskville Rd)": (4, 0.6, "4 to 2 through lanes, 5,000 vehicles/day"),
              "E Saint Elmo Rd (S Industrial Dr to S Pleasant Valley Rd)": (2, 0.6, "posts or curb on the buffered lanes of a 50 ft street"),
-             "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES)}
+             "Far W Blvd (Hart Ln to Wood Hollow Dr)": (4, 0.6, TURN_LANES), "Far W Blvd (near N Mopac Service Rd)": (4, 0.6, TURN_LANES),
+             "S Congress Ave (E Mockingbird Ln to Ramble Ln)": (6, SHOULDERS_RATE, SHOULDERS),
+             "E Stassney Ln (near Mira Dr)": (4, 0.6, "6 to 4 through lanes, 23,900 vehicles/day")}
 AS_PATH = ("Old Manchaca Rd (Menchaca Rd to Gamma Way)",)   # two lanes, so there is none to remove
 # When a street is too busy for a road diet (``research/road_diets.md``). ``buildability`` decides what fits on the network's own
 # traffic counts, and many of those are far too low. These two rules look again with the better counts in ``traffic``.
 DIET_CARS = 18_000             # a two-way street with one lane each way left. Austin's finished conversions carried up to about 15,500
 #                                and FHWA says 20,000 or less. One-way streets keep two or three lanes, so they are not held to this
-#                                and no road goes from six lanes to four: we found no Austin street where the City has done it
+#                                and no road goes from six lanes to four: we found no Austin street where the City has done it.
+#                                East Stassney is the one exception
 DIET_ANYWAY = ("S 1st St (near W Riverside Dr)", "S 1st St (near Copeland St)", "S 1st St (W Monroe St to W Gibson St)", "S 1st St (W Live Oak St to W Annie St)",
                "Jollyville Rd (Arboretum Blvd to Morado Cir)", "Jollyville Rd (Morado Cir to Hamilton Ln)", "Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln)",
-               "Windsor Rd (Hartford Rd to W 24th St)")   # over the line, kept as road diets by choice, with a note on the list
+               "Windsor Rd (Hartford Rd to W 24th St)", "E Stassney Ln (Segment 1)", "E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb)")   # over the line, kept as road diets by choice, with a note on the list
 SAME_JOB = ("Menchaca Rd (Valley View Rd to Edgeware Dr)", "Menchaca Rd (Gathright Cove to Prather Ln)", "S 1st St (Hyde Park Pl to Great Britain Blvd)",
             "S 1st St (Elderberry Dr to Prince Valiant Dr)", "Lakeline Blvd (near Lyndhurst St)", "Lakeline Blvd (near N Lake Creek Pkwy)")   # quieter blocks of a street that is over the line, built as one job with the rest
 
