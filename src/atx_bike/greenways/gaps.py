@@ -40,6 +40,7 @@ QUICK = 0.6                         # $M a mile for posts, curb or a road diet
 HIGHWAY = 60                        # mph: a state road this fast is TxDOT's highway, not a street of ours
 ENOUGH = 100                        # commuters a high-cost project must help to count as high impact
 SAFETY = ("N Lamar Blvd",)          # stays on the high-cost list by choice even below the price cutoff, because so many people are killed or hurt on it
+CITY_REBUILD = ("13232.005",)        # City projects that would rebuild the whole road with bike paths: Nuckols Crossing and E St Elmo. A bike-only path there makes no sense, so they are not high-cost projects of ours
 JOIN_M = (60.0, 400.0)              # gaps this close on one street can be one project: touching, or with a short finished stretch between
 
 
@@ -180,6 +181,8 @@ def big() -> pd.DataFrame:
     cfg = load_config()
     q = pd.read_csv(OUT, keep_default_na=False, na_values={"commuters": [""]})
     q = q[q["status"].isin(["cost", "little"]) & (q["treatment_class"] == 6)]
+    city = {u for r in fu.left() if set(r["city_numbers"].split()) & set(CITY_REBUILD) for u in r["units"].split()}
+    q = q[[not city & set(str(u).split()) for u in q["units"]]]
     f = Adds()
     e = gpd.read_parquet(cfg.processed_dir / "austin_network_edges.parquet", columns=["edge_id", "name", "highway", "geometry"]).to_crs(cfg.metric_crs).set_index("edge_id").loc[f.P.edge_id]
     line, called, main = e.geometry.to_numpy(), e["name"].map(str).to_numpy(), e["highway"].astype(str).str.contains("trunk|primary|secondary|tertiary").to_numpy()

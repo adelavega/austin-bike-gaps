@@ -83,6 +83,14 @@ class OneList(unittest.TestCase):
         self.assertAlmostEqual(float(r["cost_musd"]) / float(r["miles"]), 0.6, places=1)
         self.assertNotIn("E Stassney Ln", {h["street"] for h in read("high_cost_projects.csv")})
 
+    def test_west_braker_and_nuckols_crossing(self):
+        """Braker by the Domain is a path that misses the first $40M on price, so it goes with the high-cost projects. Nuckols Crossing and
+        E St Elmo are on neither list: the City has a design to rebuild the whole road with bike paths."""
+        high = read("high_cost_projects.csv")
+        self.assertFalse([r for r in self.lanes if {"425", "1489"} & set(r["units"].split())])
+        self.assertTrue([h for h in high if {"425", "1489"} <= set(h["units"].split())])
+        self.assertFalse({"Nuckols Crossing Rd", "E Saint Elmo Rd"} & {h["street"] for h in high})
+
     def test_south_congress_bridge_is_mostly_in_the_street(self):
         """Lanes across the creek bridge, and a path only on the 510 feet south of it."""
         r = next(r for r in self.lanes if r["units"] == "2895")
