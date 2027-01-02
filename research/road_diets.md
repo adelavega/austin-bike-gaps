@@ -72,7 +72,16 @@ This one is not a road diet, but the same kind of check changed it. We had price
 
 That leaves out the shoulders. The state's bridge record has the bridge at 71.8 feet from curb to curb, so after four 12-foot car lanes about 24 feet are left, and the bridge does not have to be widened. The City's project tracker has the same idea: an in-street path behind posts across the bridge, then about 500 feet of raised path south of it. At our usual rates that costs about $0.7M.
 
-- A local rider says there is room on one side and less on the other. So either the car lanes shift over to even it out, or both directions share a path on the wide side. The second needs a safe way to cross at each end. We have not measured the shoulders.
+- A local rider says there is room on one side and less on the other, and aerial photos from November 2025 agree. We measured them to within about a foot:
+
+  | | South end | North end |
+  |---|---:|---:|
+  | West (southbound) shoulder | 11 ft | 7 ft |
+  | East (northbound) shoulder | 10.5 ft | 5.5 ft |
+  | Striped strip between the two directions | 0 to 1 ft | about 11 ft |
+  | Four car lanes | about 48 ft | about 48 ft |
+
+  A protected lane on each side needs about 7 feet. The east shoulder is too narrow for that toward the north end. Shifting the car lanes into the striped strip would fix it, and all four keep their width.
 - The bridge has no sidewalks, so people walking would need part of the space too.
 - It carries about 30,400 cars a day at 45 mph. That is over our limit for lanes in the street, so a concrete barrier would be better than posts. It would cost more.
 - It is a state road, so TxDOT has to agree.

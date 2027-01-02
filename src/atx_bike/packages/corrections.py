@@ -46,8 +46,9 @@ REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton
 # (``TL-T-T-MED-T-T-TL``, 64 ft). The general rule only asks whether a through lane can go. Giving the two turn lanes to bikes keeps all
 # four through lanes and leaves 24 ft, where we need 14. OpenStreetMap shows the same lanes, and a bike path that already crosses MoPac.
 # South Congress at Williamson Creek: our street data counts only the four car lanes (48 ft). The state's bridge record has 71.8 ft from curb
-# to curb, so bike space fits beside the car lanes and the bridge does not have to be widened. A rider reports more room on one side than the
-# other, so the car lanes may have to shift, or both directions share the wide side. The City's tracker has an in-street path there, "Congress
+# to curb, so bike space fits beside the car lanes and the bridge does not have to be widened. Measured on November 2025 aerial photos, the
+# shoulders go from 11 and 10.5 ft at the south end to 7 and 5.5 ft at the north end, while a striped strip between the two directions goes
+# from nothing to 11 ft. Shifting the car lanes into that strip makes the room. The City's tracker has an in-street path there, "Congress
 # Ave. from Mockingbird Ln. to Wasson Rd.": posts on the pavement across the bridge, then 510 ft of raised path south of it. The rest of the
 # 0.24 miles pays the in-street rate. Traffic (30,400 cars a day) is over our limit for in-street lanes, but no path fits behind a bridge rail.
 # East Stassney from South Congress to I-35 is a road diet by choice, like ``DIET_ANYWAY``. The block by Mira Dr has the same six lanes as the
