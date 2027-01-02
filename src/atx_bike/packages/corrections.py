@@ -7,6 +7,7 @@ An independent street-by-street review found these (``research/red_team_built.md
   3. unnamed links under 100 m are map detail, not projects: passable from the start, except freeway ramps
   4. a few blocks with specific evidence are repriced, called calm, or taken off the menu
   5. road diets on streets too busy for one are priced as a path, by better traffic counts than the network has (``no_diet``)
+     and blocks priced as a path for want of a count are tested again now that there is one (``recount``)
   6. streets that light rail or the I-35 rebuild will tear up are off the menu. They get no credit either: a rider still
      finds them as they are today. For light rail that is the first phase plus its priority extension north: Guadalupe to
      where it joins N Lamar, then N Lamar to Crestview. N Lamar south of there stays on the menu
@@ -25,9 +26,11 @@ import pandas as pd
 
 from atx_bike.config import load_config
 from atx_bike.packages import traffic
+from atx_bike.packages.buildability import Assume, parse_section
 from atx_bike.packages.problem import Problem
 
 PATH_PER_MILE = 6.0            # $M; was 4.7. Recent City projects run about $5.4M to $8.5M
+DIET_PER_MILE = 0.6            # $M, the same as in ``opt_dollars``
 MIN_JOB = 0.05                 # $M; a 200-foot link still needs a crew, signs and traffic control
 INSTREET_MAX_AADT = 25_000     # above this, lanes and diets are priced as a path instead
 SHORT_LINK_MI = 0.0625         # 100 m
@@ -52,8 +55,8 @@ REPRICE = {"E Dean Keeton St (W Dean Keeton St to Park Pl)": 0.6, "E Dean Keeton
 # Ave. from Mockingbird Ln. to Wasson Rd.": posts on the pavement across the bridge, then 510 ft of raised path south of it. The rest of the
 # 0.24 miles pays the in-street rate. Traffic (30,400 cars a day) is over our limit for in-street lanes, but no path fits behind a bridge rail.
 # East Stassney from South Congress to I-35 is a road diet by choice, like ``DIET_ANYWAY``. The block by Mira Dr has the same six lanes as the
-# one beside it, and was priced as a path only because the state's file had no count for it. So was the four-lane block east of I-35,
-# which carries 16,700 cars a day and is under our limit.
+# one beside it, and was priced as a path only because the state's file had no count for it. So was the four-lane block east of I-35. It
+# carries 16,700 cars a day: under ``DIET_CARS``, but over the 15,000 that ``buildability`` allows on a street with a median.
 SHOULDERS = "the bridge has room for bikes beside its four car lanes, and a path is needed only south of it, 30,400 vehicles/day"
 SHOULDERS_RATE = round((510 / 5280 * PATH_PER_MILE + (0.239 - 510 / 5280) * 0.6) / 0.239, 2)
 TURN_LANES = "the right-turn lane along each curb becomes a bike lane, and all 4 through lanes stay, 16,145 vehicles/day"
@@ -74,7 +77,8 @@ DIET_ANYWAY = ("S 1st St (near W Riverside Dr)", "S 1st St (near Copeland St)", 
                "Jollyville Rd (Arboretum Blvd to Morado Cir)", "Jollyville Rd (Morado Cir to Hamilton Ln)", "Jollyville Rd (Balcones Woods Dr to Taylor Draper Ln)",
                "Windsor Rd (Hartford Rd to W 24th St)", "E Stassney Ln (Segment 1)", "E Stassney Ln (S Interstate 35 to S I-35 Svrd Nb)")   # over the line, kept as road diets by choice, with a note on the list
 SAME_JOB = ("Menchaca Rd (Valley View Rd to Edgeware Dr)", "Menchaca Rd (Gathright Cove to Prather Ln)", "S 1st St (Hyde Park Pl to Great Britain Blvd)",
-            "S 1st St (Elderberry Dr to Prince Valiant Dr)", "Lakeline Blvd (near Lyndhurst St)", "Lakeline Blvd (near N Lake Creek Pkwy)")   # quieter blocks of a street that is over the line, built as one job with the rest
+            "S 1st St (Elderberry Dr to Prince Valiant Dr)", "Lakeline Blvd (near Lyndhurst St)", "Lakeline Blvd (near N Lake Creek Pkwy)",
+            "Montopolis Dr (Grove Blvd to Carson Ridge)")   # quieter blocks of a street that is over the line, built as one job with the rest
 
 
 def short_links(prob: Problem) -> tuple[np.ndarray, np.ndarray]:
@@ -127,6 +131,40 @@ def no_diet(b: pd.DataFrame | None = None) -> pd.Series:
     return pd.Series(np.select([~diet | lab.isin(DIET_ANYWAY + tuple(IN_STREET)), six, busy], ["", "six", "cars"], ""), b.index)
 
 
+def recount(b: pd.DataFrame | None = None) -> pd.Series:
+    """Blocks ``buildability`` priced as a path only because the network had no traffic count for them, tested again with the counts
+    in ``traffic``. Same width and traffic rules as there, plus the two in ``no_diet``. By unit: the reason in words, starting with
+    "4 to 2 through lanes" and the like where a road diet fits. Blocks that still have no count, or no lanes on record with the City
+    (mostly freeway frontage roads), are left out."""
+    b = _blocks() if b is None else b
+    A, cars = Assume(), traffic.cars().reindex(b.index)
+    b = b[b["treatment_reason"].fillna("").str.contains("no traffic count") & ~b["label"].fillna("").isin(IN_STREET) & cars.notna()]
+    say = {}
+    for i, r in b.iterrows():
+        n, s = cars[i], parse_section(r["cross_section"])
+        if s is None:
+            continue
+        over = f"{n:,.0f} vehicles/day is over the lane-removal cap"
+        lanes, one = s["nT"], s["one_way"]
+        left = max(lanes - 1, 1) if one else {3: 2, 4: 2, 5: 2, 6: 4, 7: 4, 8: 6}.get(lanes, lanes)
+        undivided = lanes <= 4 and not (s["nC"] or s["med"] or one)
+        turn = max(s["nC"], 0 if s["med"] or one else 1)
+        spare = r["pavement_width_ft"] - (A.lane_fast if r["speed_mph"] > 40 else A.lane) * left - A.turn * turn
+        if left == lanes:
+            say[i] = "no spare width, and no through lane to take out"
+        elif spare < A.side * (1 if one else 2):
+            say[i] = "no spare width, even with a car lane taken out"
+        elif lanes == 6 and not one:
+            say[i] = f"six car lanes, and {over}"
+        elif r["label"] in SAME_JOB or (n >= DIET_CARS and not one):
+            say[i] = f"room for a road diet, but {over}"
+        elif n > left * (A.diet_4u if undivided else A.diet_other):
+            say[i] = f"no spare width, and {over}"
+        else:
+            say[i] = f"{lanes} to {left} through lanes" + (" plus a turn lane" if turn else "") + f", {n:,.0f} vehicles/day"
+    return pd.Series(say, dtype=object)
+
+
 def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=None, keep_rail: bool = False) -> tuple[Problem, pd.DataFrame]:
     """Corrected copies of the problem and the cost table (``opt_dollars.load``)."""
     p, c, u = copy.copy(prob), c.copy(), prob.units.copy()
@@ -157,12 +195,15 @@ def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=No
             w = np.zeros(n, bool); w[one_way] = True
             rate = np.where(w & ~busy, 2 * rate, rate)
         rate = np.where(path | busy, PATH_PER_MILE, rate)
+        again = recount()
+        again = u.index.isin(again.index[again.str.contains(" through lanes")])   # a road diet after all
+        rate = np.where(again, DIET_PER_MILE, rate)
         rate = lab.map(REPRICE | {k: v[1] for k, v in IN_STREET.items()}).fillna(pd.Series(rate, index=u.index)).to_numpy()
         old = c["cost"].to_numpy()
         c["cost"] = rate * mi
         for s in ("low", "high"):
             c[s] = c[s] * np.where(old > 0, c["cost"] / np.maximum(old, 1e-12), 1.0)
-        c["treatment_class"] = lab.map({k: v[0] for k, v in IN_STREET.items()}).fillna(pd.Series(np.where(busy, 6, k), index=u.index)).to_numpy()
+        c["treatment_class"] = lab.map({k: v[0] for k, v in IN_STREET.items()}).fillna(pd.Series(np.where(again, 4, np.where(busy, 6, k)), index=u.index)).to_numpy()
         for s in ("sb441_blocked_low", "sb441_blocked_high"):   # a path behind the curb takes no traffic lane
             c[s] = c[s].fillna(False).astype(bool) & ~busy
     for s in ("cost", "low", "high", "miles"):
@@ -177,13 +218,15 @@ def corrected(prob: Problem, c: pd.DataFrame, *, prices: bool = True, one_way=No
 
 
 def reasons() -> pd.Series:
-    """Why each unit got its treatment: from ``buildability``, with the better traffic counts, and with the streets in ``IN_STREET``
-    and ``no_diet`` put right."""
+    """Why each unit got its treatment: from ``buildability``, with the better traffic counts, and with the streets in ``IN_STREET``,
+    ``no_diet`` and ``recount`` put right."""
     b = _blocks()
     cars, why, no = traffic.cars().reindex(b.index), b["treatment_reason"].fillna(""), no_diet(b)
     # a street that was too busy for a road diet stays too busy, so a lower number does not replace a higher one there
     say = cars.where(~(why.str.contains("over the lane-removal cap") & (cars < b["aadt"])), b["aadt"])
     why = pd.Series([w if n != n else re.sub(r"[\d,]+(?= vehicles/day)", f"{n:,.0f}", w) for w, n in zip(why, say)], b.index)
+    again = recount(b)
+    why.loc[again.index] = again
     why = why.mask(no == "six", [f"six car lanes, and {n:,.0f} vehicles/day is over the lane-removal cap" for n in cars.fillna(0)])
     why = why.mask(no == "cars", [f"room for a road diet, but {n:,.0f} vehicles/day is over the lane-removal cap" for n in cars.fillna(0)])
     return b["label"].map({k: v[2] for k, v in IN_STREET.items()}).fillna(why).rename("treatment_reason")

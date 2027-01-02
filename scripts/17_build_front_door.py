@@ -11,8 +11,9 @@ What this script does:
   3. Names every buildable link and marks the proposed first package.
   4. Writes the page and checks its inline JavaScript with ``node --check``.
 
-The first package is read from data/outputs/packages/final_package.json ({"units": [...], "label": "...",
-"miles": N}). Until that file exists, the first 50 miles of the site ranking stand in for it.
+The first package is what the Spending Plan pays for first: the projects in research/one_list.csv up to $40M, plus the City
+projects that likely have money already (``atx_bike.greenways.funded``), which that list takes as built. A Neighborhood Bikeway
+counts for the fast blocks it covers. Most of its streets are calm here already.
 
 The network counts a project once it is finished or under construction (``atx_bike.packages.baseline``), not when the City
 only lists it as active, and opens the tiny map links in ``atx_bike.packages.corrections``. ``--published`` leaves those out.
@@ -50,9 +51,9 @@ from shapely.ops import linemerge
 import atx_bike.packages.problem as pp
 from atx_bike.analysis.segment_grid_scorer import _canonical_corridor_key, _short_street
 from atx_bike.config import load_config
+from atx_bike.greenways import funded
 from atx_bike.packages.corrections import for_page
 from atx_bike.packages.problem import load_problem
-from atx_bike.packages.referee import eligible, take
 from atx_bike.spatial import load_austin_boundary
 
 pp.N_THREADS = 2
@@ -60,7 +61,8 @@ pp.N_THREADS = 2
 ROOT = Path(__file__).resolve().parents[1]
 OUT_HTML = ROOT / "docs" / "front-door.html"
 WORK = ROOT / "data" / "outputs" / "packages" / "front_door"
-PACKAGE_JSON = ROOT / "data" / "outputs" / "packages" / "final_package.json"
+LIST_CSV, ROUTES = ROOT / "research" / "one_list.csv", ROOT / "research" / "greenways" / "routes.geojson"
+PACKAGE_MUSD = 40.0    # how far down the list the first package goes
 
 UNIT = 2.0             # coordinate grid, meters
 LEN_UNIT = 0.2         # edge length grid, meters
@@ -640,15 +642,20 @@ def fit_projection(cfg, bounds, origin):
 
 
 def load_package(prob):
-    if PACKAGE_JSON.exists():
-        p = json.loads(PACKAGE_JSON.read_text())
-        units = np.asarray(p["units"], np.int64)
-        miles = float(p.get("miles") or prob.units["miles"].to_numpy()[units].sum())
-        return units, str(p["label"]), miles, PACKAGE_JSON.name
-    can = eligible(prob, "plan")
-    rk = prob.units.loc[can, "bike_first_prop_rank"].dropna().sort_values()
-    units = take(prob, rk.index.to_numpy(), 50.0)
-    return units, "First 50 miles of this site's street ranking", float(prob.units["miles"].to_numpy()[units].sum()), "stand-in"
+    """Blocks the first $40M of the list would make calm, with the City projects that list takes as built. Miles are the list's own."""
+    q = pd.read_csv(LIST_CSV, keep_default_na=False)
+    q = q[q["running_cost_musd"].astype(float) <= PACKAGE_MUSD]
+    units = {int(u) for r in q["units"] for u in str(r).split()} | set(funded.units())
+    nb = set(q.loc[q["kind"] == "quiet street", "name"])
+    routes = [f["properties"] for f in json.loads(ROUTES.read_text(encoding="utf-8"))["features"]]
+    assert nb <= {r["name"] for r in routes}, "a Neighborhood Bikeway on the list has no route"
+    edges = {e for r in routes if r["name"] in nb for e in r["streets_built"].split()}
+    on = pd.Series(prob.edge_id).astype(str).isin(edges).to_numpy() & (prob.edge_unit >= 0)
+    n = len(prob.units)
+    share = np.bincount(prob.edge_unit[on], prob.edge_miles[on], n) / np.maximum(np.bincount(prob.edge_unit[prob.edge_unit >= 0], prob.edge_miles[prob.edge_unit >= 0], n), 1e-9)
+    covered = np.flatnonzero(share >= 0.5)
+    print(f"  Neighborhood Bikeways cover {len(covered)} fast blocks: {prob.units['label'].iloc[covered].fillna('unnamed').tolist()}")
+    return np.array(sorted(units | set(covered.tolist())), np.int64), f"The first ${PACKAGE_MUSD:.0f}M of our list", float(q["miles"].astype(float).sum()), LIST_CSV.name
 
 
 def font_css() -> str:
@@ -1791,7 +1798,7 @@ const linkName = k => U[k].street + (U[k].span ? (/^at |^near /.test(U[k].span) 
 const said = t => esc(t).replace(/H-E-B/g, '<span class="nb">H-E-B</span>'), stop = t => /[!?]$/.test(t) ? t : t + ".";
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 function adds(v) { return ORDER.filter(c => v[c] > 0).map(c => `${fmt(v[c])} ${CAT[M.cats[c]][v[c] === 1 ? 1 : 2]}`); }
-const NETWORDS = ["today", "once work under construction is done", "with the $40M Priority Plan built", "with the full plan built"];
+const NETWORDS = ["today", "once work under construction is done", "with the first $40M of our list built", "with the full plan built"];
 
 // ---------------------------------------------------------------- results
 let TOP = { key: "", list: [], pair: null };
@@ -1913,10 +1920,10 @@ function legend() {
 const NOTES = [
   "Streets, trails and bike lanes open as of December 2026.",
   "Assumes every project now under construction gets finished.",
-  `${M.pkg.label}${/\bmiles?\b/i.test(M.pkg.label) ? "" : `, ${M.pkg.miles} miles`}. Built after the work now under construction.`,
+  `${M.pkg.label}, ${Math.round(M.pkg.miles)} miles, on top of City projects that are under construction or likely have money.`,
   "Assumes everything in the adopted Bike Plan is built.",
 ];
-const SHORT = ["Today", "Construction done", "Plus $40M Plan", "Full Bike Plan"];
+const SHORT = ["Today", "Construction done", "Plus our first $40M", "Full Bike Plan"];
 function paint() {
   const s = S.net, c = counts[s], w = S.want;
   $("nets").innerHTML = NETS.map((k, i) => `<button type="button" data-i="${i}" aria-pressed="${i === s}"><span class="pct num">${P0(pct(counts[i], w))}%</span><span class="lbl">${SHORT[i]}</span></button>`).join("");

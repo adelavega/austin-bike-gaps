@@ -5,15 +5,15 @@ protected lane,30,W 24th St,Windsor Rd,Guadalupe St,0.82,0.492,11.37,241,0.22,0.
 protected lane,38,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.05,0.05,13.95,33,0.12,0.0,p38
 protected lane,42,E 51st St,Airport Blvd,Clarkson Ave,0.02,0.111,14.42,59,0.0,0.0,p42
 protected lane,56,Old Koenig Ln,W Koenig Ln,Sunshine Dr,0.06,0.05,19.14,12,0.4,1.0,p56
-protected lane,82,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,31.52,71,0.01,0.0,p82
-protected lane,84,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,31.98,47,0.0,0.0,p84
-protected lane,102,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,41.22,41,0.16,0.0,p102
-quiet street,104,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,42.74,122,0.01,0,p104
-protected lane,110,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,48.61,180,0.0,0.0,p110
-protected lane,114,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,50.15,7,0.11,0.0,p114
-protected lane,118,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,50.96,1,0.25,0.0,p118
-protected lane,119,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,51.16,11,0.0,0.0,p119
-protected lane,122,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,53.8,5,0.09,0.0,p122
+protected lane,81,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,29.49,71,0.01,0.0,p81
+protected lane,86,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,33.27,47,0.0,0.0,p86
+protected lane,94,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,38.8,42,0.16,0.0,p94
+quiet street,107,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,43.93,122,0.01,0,p107
+protected lane,113,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,50.24,180,0.0,0.0,p113
+protected lane,116,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,50.94,7,0.11,0.0,p116
+protected lane,120,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,51.67,11,0.0,0.0,p120
+protected lane,121,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,51.95,1,0.25,0.0,p121
+protected lane,125,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,53.39,5,0.09,0.0,p125
 high cost,,N Lamar Blvd,West Guadalupe Street,West 34th Street,1.27,7.35,,535,0.0,0.0,SEG-0378
 high cost,,S Congress Ave,Little Texas Lane,West Slaughter Lane,2.58,15.17,,328,0.02,1.0,SEG-0656
 high cost,,E MLK Jr Blvd,E M Franklin Avenue,US 183,1.71,10.11,,196,0.13,1.0,SEG-0461

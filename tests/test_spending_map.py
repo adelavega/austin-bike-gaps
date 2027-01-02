@@ -122,6 +122,12 @@ class HighCost(unittest.TestCase):
             self.assertGreaterEqual(float(r["commuters"]), 100, r["street"])
             self.assertLess(float(r["adds_per_musd"]), float(r["adds_per_musd_quick"]), r["street"])
 
+    def test_north_lamar_stays_for_safety(self):
+        r, = [r for r in self.high if r["street"] == "N Lamar Blvd" and "Parmer" in r["from"]]
+        self.assertEqual(int(r["killed_or_seriously_hurt"]), max(int(x["killed_or_seriously_hurt"]) for x in self.high))
+        self.assertEqual({self.gaps[s]["treatment_class"] for s in r["segments"].split()}, {"6"})                       # a path behind the curb
+        self.assertEqual({x["street"] for x in self.high if x["kept_for"]} - {"N Lamar Blvd"}, set())
+
     def test_they_are_numbered_by_people_helped(self):
         js = (DOCS / "spending-map" / "data.js").read_text()
         shown = [(h["s"], h["n"]) for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]]
@@ -242,6 +248,12 @@ class Pages(unittest.TestCase):
                 self.assertIn("behind", r["work"], r["name"])
             self.assertTrue(x["h"])
         self.assertIn('id="build-types"', page)
+
+    def test_project_names_open_on_the_same_page_s_map(self):
+        """The list on Spending Details sits under its own map, so its links stay there. The City's funded ones do the same by script."""
+        page = (ROOT / "docs/spending-plan.html").read_text(encoding="utf-8")
+        self.assertIn('<a href="#${at(r)}" data-show="${at(r)}"', page)
+        self.assertNotIn('href="index.html#p', page)
 
     def test_high_prices_name_the_real_limit(self):
         """Burnet has room for a road diet, but too many cars for one. East William Cannon has six car lanes."""

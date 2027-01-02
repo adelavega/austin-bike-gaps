@@ -248,19 +248,26 @@ $("stack").setAttribute("aria-label", "The 300 worst gaps: " + SHARE.map(x => `$
 $("stackKey").innerHTML = SHARE.map(x => `<li><i style="background:${x[1]};opacity:${x[2]}"></i><b>${x[0]}</b><span>${x[3]}</span></li>`).join("");
 }
 
-// ---- links like #p25 (place on the list), #SEG-0378 (a gap), #high (the high-cost projects) and #funded (City projects with money) open that, here or from another page
-function open(h) {
-  h = h.replace(/^#/, ""); const p = /^p(\d+)$/.exec(h), x = X.findIndex(x => x.g.includes(h)), f = F.findIndex(f => f.g.includes(h)), i = p ? +p[1] - 1 : x >= 0 ? x : f >= 0 ? f : G.findIndex(g => g.i === h);
+// ---- links like #p25 (place on the list), #h3 (number on the high-cost list), #SEG-0378 (a gap), #high (the high-cost projects) and #funded (City projects with money) open that, here or from another page
+function open(h, scroll = true) {
+  h = h.replace(/^#/, ""); const p = /^([ph])(\d+)$/.exec(h), x = X.findIndex(x => x.g.includes(h)), f = F.findIndex(f => f.g.includes(h)), i = p ? +p[2] - 1 : x >= 0 ? x : f >= 0 ? f : G.findIndex(g => g.i === h);
   if (h === "high") { sel = null; showHigh(true); city(); }
   else if (h === "funded" && !DETAIL) { sel = null; showPaid(true); city(); }
-  else if (i < 0 || p && i >= L.length) return false;
-  else pick({ k: p ? "p" : x >= 0 ? "h" : f >= 0 ? "f" : "g", i }, true);
-   svg.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }); return true;
+  else if (i < 0 || p && i >= (p[1] === "p" ? L : X).length) return false;
+  else pick({ k: p ? p[1] : x >= 0 ? "h" : f >= 0 ? "f" : "g", i }, true);
+  if (scroll) svg.scrollIntoView({ block: "start", behavior: still() || Math.abs(svg.getBoundingClientRect().top) > 3 * innerHeight ? "instant" : "smooth" });     // from far down a long list, go straight there
+  return true;
 }
-document.addEventListener("click", e => { const a = e.target.closest("a[data-show]"); if (a && open(a.dataset.show)) e.preventDefault(); });
+// a link changes the address, so the browser's Back button returns to where the link was. Back brings up the earlier project too, but leaves
+// the page where it is. A link tapped twice does not change the address, so it is opened here
+let tap = false;
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (location.hash !== a.hash) tap = true; else if (a.dataset.show && open(a.hash)) e.preventDefault();
+});
 draw(); size(); new ResizeObserver(size).observe(svg);
 if (location.hash) open(location.hash);
-addEventListener("hashchange", () => open(location.hash));
+addEventListener("hashchange", () => { open(location.hash, tap); tap = false; });
 window.SpendingMap = { V, L, G, X, F, pick, open, under, state: () => ({ cap, high, paid, type, sel, k0, W, H }) };
 setTimeout(() => document.head.append(Object.assign(document.createElement("script"), { src: "spending-map/streets.js" })), 300);   // the map works without this, so it loads last
 })();

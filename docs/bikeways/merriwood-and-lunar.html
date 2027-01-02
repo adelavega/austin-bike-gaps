@@ -68,6 +68,11 @@
     details > summary::-webkit-details-marker { display: none; }
     details[open] summary .chev { transform: rotate(90deg); }
     .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    @media (min-width: 640px) {
+      .proj-table th, .proj-table td { padding-left: .375rem; padding-right: .375rem; }
+      .proj-table td.name { min-width: 140px; }
+      .proj-table td.notes { min-width: 205px; }
+    }
     /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
     @media (max-width: 639px) {
       .proj-table, .proj-table tbody { display: block; }
@@ -75,7 +80,7 @@
       .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
       .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
       .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
-      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td.name, .proj-table td.notes { flex: 1 0 100%; }
       .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
       .proj-table td[data-unit]::after { content: attr(data-unit); }
       .proj-table td.total { display: none; }
@@ -240,7 +245,7 @@
       </div>
 
       <div class="space-y-2 pt-5 border-t border-[var(--border)]">
-        <p class="text-[15px] text-[var(--muted-foreground)] tabular-nums leading-relaxed"><strong class="text-[var(--foreground)]">1.8 mi</strong> (1.8 mi to build) &middot; <strong class="text-[var(--foreground)]">$1.30M</strong> City planning cost &middot; <strong class="text-[var(--foreground)]">+60</strong> new easy commutes &middot; <strong class="text-[var(--foreground)]">#97</strong> on the spending list (after the first $40M, <a href="../index.html#p97" class="text-[var(--link)] underline underline-offset-2">see map</a>)</p>
+        <p class="text-[15px] text-[var(--muted-foreground)] tabular-nums leading-relaxed"><strong class="text-[var(--foreground)]">1.8 mi</strong> (1.8 mi to build) &middot; <strong class="text-[var(--foreground)]">$1.30M</strong> City planning cost &middot; <strong class="text-[var(--foreground)]">+60</strong> new easy commutes &middot; <strong class="text-[var(--foreground)]">#101</strong> on the spending list (after the first $40M, <a href="../index.html#p101" class="text-[var(--link)] underline underline-offset-2">see map</a>)</p>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-[70ch]">The designs price speed cushions at what Austin recently paid for them, well under the City&#x27;s planning price used on the spending list.</p>
       </div>
 

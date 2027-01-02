@@ -3,7 +3,7 @@
     .venv/bin/python -m atx_bike.packages.finalize
 
 Reads ``opt_final`` and the street checks. Writes ``research/first_40M_list.csv`` (tracked) and
-``data/outputs/packages/final_package.json`` (read by scripts/17_build_front_door.py).
+``data/outputs/packages/final_package.json`` (read by ``opt_final``).
 """
 
 from __future__ import annotations

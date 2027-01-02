@@ -115,6 +115,11 @@ SHARED_STYLES_AND_THEME = """  <link rel="icon" type="image/svg+xml" href="{favi
     details > summary::-webkit-details-marker {{ display: none; }}
     details[open] summary .chev {{ transform: rotate(90deg); }}
     .chev {{ transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }}
+    @media (min-width: 640px) {{
+      .proj-table th, .proj-table td {{ padding-left: .375rem; padding-right: .375rem; }}
+      .proj-table td.name {{ min-width: 140px; }}
+      .proj-table td.notes {{ min-width: 205px; }}
+    }}
     /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
     @media (max-width: 639px) {{
       .proj-table, .proj-table tbody {{ display: block; }}
@@ -122,7 +127,7 @@ SHARED_STYLES_AND_THEME = """  <link rel="icon" type="image/svg+xml" href="{favi
       .proj-table tr {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }}
       .proj-table td {{ display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }}
       .proj-table td:nth-child(1) {{ position: absolute; left: .125rem; top: .875rem; }}
-      .proj-table td:nth-child(2), .proj-table td:nth-child(9) {{ flex: 1 0 100%; }}
+      .proj-table td.name, .proj-table td.notes {{ flex: 1 0 100%; }}
       .proj-table td .text-xs, .proj-table td.text-xs {{ font-size: .8125rem; }}
       .proj-table td[data-unit]::after {{ content: attr(data-unit); }}
       .proj-table td.total {{ display: none; }}
@@ -251,7 +256,7 @@ RANK_CORRELATION = "0.89&ndash;0.97"
 OTHER_PLANS = {"merged": {15: 10_116, 40: 12_804}, "lanes": {15: 6_442, 40: 8_767}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 30.6
+LANES_COST = 29.2
 AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
 UNFUNDED_SAME = 40                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
@@ -448,10 +453,12 @@ def build_spending_plan() -> None:
     assert [h["n"] for h in high] == sorted((h["n"] for h in high), reverse=True)
     dist = pd.read_parquet(ROOT / "data/outputs/packages/buildability/units_buildability.parquet", columns=["council_district"])["council_district"].dropna().astype(int)
     with (RESEARCH / "high_cost_projects.csv").open(encoding="utf-8") as fh:
+        high_csv = list(csv.DictReader(fh))
+    with (RESEARCH / "high_cost_projects.csv").open(encoding="utf-8") as fh:
         high_dist = ["/".join(str(d) for d in sorted(set(dist.reindex([int(u) for u in r["units"].split()]).dropna().astype(int)) - {0})) for r in csv.DictReader(fh)]
     high_rows = [{"n": i, "high": True, "nb": False, "name": h["s"], "from": h["a"], "to": h["b"], "mi": h["m"], "cost": h["c"], "comm": h["n"], "y": "off", "dist": d, "near": h["near"],
-                  "how": "A separate path behind the curb", "note": f"Lanes in the street would cost about ${0.6 * h['m']:.1f}M, if they fit", "city": h.get("cp", ""), "aaa": h.get("na", ""), "proj": "", "tx": 0}
-                 for i, (h, d) in enumerate(zip(high, high_dist, strict=True), 1)]
+                  "how": "A separate path behind the curb", "note": f"On the list for safety: {x['killed_or_seriously_hurt']} people killed or seriously hurt since 2021" if x["kept_for"] == "safety" else f"Lanes in the street would cost about ${0.6 * h['m']:.1f}M, if they fit", "city": h.get("cp", ""), "aaa": h.get("na", ""), "proj": "", "tx": 0}
+                 for i, (h, d, x) in enumerate(zip(high, high_dist, high_csv, strict=True), 1)]
     data_json = json.dumps({"one": one_rows, "high": high_rows, "lane40": lane40_rows}, separators=(",", ":"))
     header = make_header("spending-plan.html")
 
@@ -486,6 +493,11 @@ def build_spending_plan() -> None:
     near, part = [h["s"] for h in high if h["near"] == 1], [h["s"] for h in high if h["near"] == 2]
     assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St"}, (near, part)          # named in the text below
     lamar = next(h for h in high if h["s"] == "N Lamar Blvd")
+    kept, = [(h, x) for h, x in zip(high, high_csv, strict=True) if x["kept_for"] == "safety"]                                      # named in the text below
+    hurt = lambda x: int(x["killed_or_seriously_hurt"])
+    assert kept[0]["s"] == "N Lamar Blvd" and hurt(kept[1]) == max(map(hurt, high_csv)), kept
+    safety = f"""
+          <p><strong class="text-[var(--foreground)]">North Lamar, {esc(kept[0]["a"])} to {esc(kept[0]["b"])},</strong> is here for safety. Since 2021, {hurt(kept[1])} people walking, biking or scootering have been killed or seriously hurt along it, {kept[1]["killed"]} of them killed. That is more than on any other project in this group. Our scores don't count safety, and on price alone it would just miss.</p>"""
     s5 = next(r for r in one_rows if r["name"] == "South 5th")
     report = {r["name"]: {"href": "south-5th/" if r["name"] == "South 5th" else f"bikeways/{slug(r['name'])}.html", "text": "Report &rarr;"} for r in nbs}
 
@@ -568,7 +580,10 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[62ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Full ranked project list</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Our {n_all} projects come first, in ranked order. The {len(high)} high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 commuters, but needs a path behind the curb.
+            Our {n_all} projects come first, in ranked order. The {len(high)} high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 potential cyclists, but needs a path behind the curb, and the price keeps it out of our first $40M. A few shorter paths are good enough value to make the main list, like East Oltorf and Duval.
+          </p>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Potential cyclists</strong> are people whose commute, up to five miles, would become an easy ride. Our ranking also counts trips that get easier without getting all the way to easy, so it differs a little from the order by cyclists per dollar.
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="List mode">
@@ -580,7 +595,7 @@ def build_spending_plan() -> None:
       <div id="high-cost" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-x-8 gap-y-3 scroll-mt-20">
         <div>
           <div id="sortLabel" class="text-[15px] font-semibold mb-1.5">Sort by</div>
-          <div id="sortBy" class="smap-steps" style="grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100vw - 32px))" role="group" aria-labelledby="sortLabel"><button type="button" data-by="per" aria-pressed="true">Most per dollar</button><button type="button" data-by="comm" aria-pressed="false">Most people</button></div>
+          <div id="sortBy" class="smap-steps" style="grid-template-columns:repeat(3,minmax(0,1fr));width:min(380px,calc(100vw - 32px))" role="group" aria-labelledby="sortLabel"><button type="button" data-by="rank" aria-pressed="true">Our ranking</button><button type="button" data-by="perM" aria-pressed="false">Per dollar</button><button type="button" data-by="perMi" aria-pressed="false">Per mile</button></div>
         </div>
         <button type="button" id="highOnly" class="smap-switch" style="width:auto" role="switch" aria-checked="false"><i></i><span>Show only high-cost, high-impact projects</span></button>
       </div>
@@ -630,7 +645,9 @@ def build_spending_plan() -> None:
               <th class="py-2.5 px-2 text-right font-medium">Miles</th>
               <th class="py-2.5 px-2 text-right font-medium">Est. cost</th>
               <th class="py-2.5 px-2 text-right font-medium">Running total</th>
-              <th id="thComm" class="py-2.5 px-2 text-right font-medium">+Commuters</th>
+              <th id="thComm" class="py-2.5 px-2 text-right font-medium">Potential cyclists</th>
+              <th class="per py-2.5 px-2 text-right font-medium">Cyclists per $1M</th>
+              <th class="per py-2.5 px-2 text-right font-medium">Cyclists per mile</th>
               <th class="py-2.5 px-2 font-medium">Dist.</th>
               <th class="py-2.5 pl-2 pr-2 font-medium">Treatment &amp; notes</th>
             </tr>
@@ -649,8 +666,8 @@ def build_spending_plan() -> None:
       <details id="high-notes" class="border-b border-[var(--border)] pb-3">
         <summary class="cursor-pointer min-h-[44px] flex items-center justify-between gap-3 text-base font-semibold"><span>About the high-cost projects and the borderline ones</span><span class="chev text-[var(--muted-foreground)]">&rsaquo;</span></summary>
         <div class="space-y-3 pt-1 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          <p>They are numbered by how many commuters each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
-          <p>We count each project's commuters with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
+          <p>They are numbered by how many potential cyclists each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street, except the one we keep for safety.</p>{safety}
+          <p>We count each project's potential cyclists with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
           <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Converting to two car lanes and a turn lane would leave about 10 feet. Our standard width for protected lanes on both sides is 14 feet, but 10 feet can fit a two-way bike lane on one side. Metric has the width, though the remaining car lanes would sit slightly above our traffic limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit with narrower car lanes.</p>
           <p>Parts of Menchaca and South 1st are borderline too. They have room for a road diet, but carry more daily traffic than our threshold allows; a traffic study could determine whether a lane reduction works.</p>
@@ -708,7 +725,7 @@ def build_spending_plan() -> None:
         </div>
         <div id="compareBars" class="space-y-3"></div>
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed max-w-[75ch]">
-          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list (used in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>) scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.3%, +11,305 commuters). All figures reflect modeled access rather than observed ridership.
+          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.3%, +11,305 commuters). All figures reflect modeled access rather than observed ridership.
         </p>
       </div>
     </section>
@@ -855,7 +872,7 @@ const SPEND_DATA = {data_json};
     let activeTier = 15;
     let activeCb = 15;
     let activeList = "one";
-    let sortBy = "per";          // "per": our list in order, then the high-cost projects by commuters per dollar. "comm": most commuters first
+    let sortBy = "rank";         // "rank": our list in order, then the high-cost projects by number. "perM", "perMi": most cyclists per $1M or per mile first
     let highOnly = false;
     let expanded = false;
 
@@ -925,7 +942,8 @@ const SPEND_DATA = {data_json};
         typeSel.querySelector(`[value="${{v}}"]`).disabled = !isOne;
         if (!isOne && typeSel.value === v) typeSel.value = "all";
       }}
-      document.getElementById("thComm").textContent = isOne ? "+Commuters" : "Status";
+      document.getElementById("thComm").textContent = isOne ? "Potential cyclists" : "Status";
+      document.querySelectorAll(".proj-table th.per").forEach((h) => {{ h.style.display = isOne ? "" : "none"; }});
 
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cap = parseFloat(document.getElementById("capFilter").value);
@@ -937,9 +955,10 @@ const SPEND_DATA = {data_json};
       document.getElementById("capFilter").disabled = only;
       document.getElementById("highOnly").setAttribute("aria-checked", only);
       document.querySelectorAll("#sortBy button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.by === sortBy));
-      const perM = (r) => r.comm / r.cost;
+      const rate = {{ perM: (r) => r.comm / r.cost, perMi: (r) => (r.mi ? r.comm / r.mi : -1) }};      // a project that is only a crossing has no miles
+      const near = (v) => (v < 0 ? "&mdash;" : Math.round(v >= 100 ? v / 10 : v) * (v >= 100 ? 10 : 1)).toLocaleString();
       const src = !isOne ? SPEND_DATA.lane40 : only ? [...SPEND_DATA.high] : [...SPEND_DATA.one, ...SPEND_DATA.high];
-      if (isOne) src.sort(sortBy === "comm" ? (a, b) => b.comm - a.comm : (a, b) => (a.high ? 1 : 0) - (b.high ? 1 : 0) || (a.high ? perM(b) - perM(a) : a.rk - b.rk));
+      if (isOne) src.sort(rate[sortBy] ? (a, b) => rate[sortBy](b) - rate[sortBy](a) : (a, b) => (a.high ? 1 : 0) - (b.high ? 1 : 0) || (a.high ? a.n - b.n : a.rk - b.rk));
       const filtered = src.filter((r) => {{
         if (!only && (r.high ? cap < 999 : r.cum > cap + 0.01)) return false;
         if (tf === "city" ? !r.city : tf === "aaa" ? !r.aaa : tf !== "all" && r.y !== tf) return false;
@@ -966,10 +985,11 @@ const SPEND_DATA = {data_json};
       }}
 
       if (!rows.length) {{
-        document.getElementById("projBody").innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[var(--muted-foreground)]">No projects match those filters. Try raising the budget cap or clearing the search box.</td></tr>`;
+        document.getElementById("projBody").innerHTML = `<tr><td colspan="11" class="py-8 text-center text-[var(--muted-foreground)]">No projects match those filters. Try raising the budget cap or clearing the search box.</td></tr>`;
         return;
       }}
 
+      const at = (r) => (r.high ? `h${{r.n}}` : `p${{r.rk}}`);                 // its place on the map above, as in spending-map/map.js
       document.getElementById("projBody").innerHTML = rows.map((r) => {{
         const [color, kind] = TYPES[r.y];
         const badge = r.high
@@ -991,17 +1011,19 @@ const SPEND_DATA = {data_json};
         return `
           <tr class="nav-tr align-top ${{r.high ? "high-row" : "hover:bg-[var(--card)]"}}">
             <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${{r.high ? `<span class="high-num" title="High-cost project ${{r.n}}">${{r.n}}</span>` : r.rk}}</td>
-            <td class="py-2.5 px-2 min-w-[180px]">
-              <div class="font-semibold text-[var(--foreground)]">${{r.high ? `<a href="#high-${{r.n}}" data-high="${{r.n - 1}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : isOne ? `<a href="index.html#p${{r.rk}}" class="text-[var(--link)] hover:underline" title="See it on the map">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
+            <td class="name py-2.5 px-2">
+              <div class="font-semibold text-[var(--foreground)]">${{isOne ? `<a href="#${{at(r)}}" data-show="${{at(r)}}" class="text-[var(--link)] hover:underline" title="See it on the map above">${{esc(r.name)}}</a>` : esc(r.name)}}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${{esc(r.from)}} &rarr; ${{esc(r.to)}}</div>
             </td>
             <td class="py-2.5 px-2">${{badge}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" mi">${{r.mi.toFixed(2)}}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${{fmtM(r.cost)}}</td>
             <td class="total py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${{r.high ? "&mdash;" : fmtM(r.cum)}}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${{isOne ? ` data-unit=" commuters"` : ""}}>${{col7}}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${{isOne ? ` data-unit=" potential cyclists"` : ""}}>${{col7}}</td>
+            ${{isOne ? `<td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" per $1M">${{near(rate.perM(r))}}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" per mile">${{near(rate.perMi(r))}}</td>` : ""}}
             <td class="py-2.5 px-2 tabular-nums whitespace-nowrap text-xs text-[var(--muted-foreground)]">${{r.dist ? "D" + esc(r.dist) : "&mdash;"}}</td>
-            <td class="py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
+            <td class="notes py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
               <div class="text-[var(--foreground)] font-medium">${{esc(r.nb || !r.how ? r.work : r.how)}}${{linkHtml}}</div>
               ${{extra.length ? `<div class="mt-0.5 leading-snug">${{extra.join(" &middot; ")}}</div>` : ""}}
             </td>
@@ -1023,7 +1045,7 @@ const SPEND_DATA = {data_json};
       const b = e.target.closest("button");
       if (b) {{ sortBy = b.dataset.by; expanded = false; renderTable(); }}
     }});
-    const showHighOnly = (on) => {{ highOnly = on; sortBy = on ? "comm" : "per"; expanded = false; renderTable(); }};
+    const showHighOnly = (on) => {{ highOnly = on; sortBy = "rank"; expanded = false; renderTable(); }};
     document.getElementById("highOnly").addEventListener("click", () => showHighOnly(!highOnly));
     document.getElementById("showAllBtn").addEventListener("click", () => {{ expanded = true; renderTable(); }});
 
@@ -1032,16 +1054,9 @@ const SPEND_DATA = {data_json};
     showHighOnly(location.hash === "#high-cost");
   }})();
   </script>
-  <script src="spending-map/data.js?v=4"></script>
-  <script src="spending-map/map.js?v=4"></script>
+  <script src="spending-map/data.js?v=5"></script>
+  <script src="spending-map/map.js?v=5"></script>
   <script>
-  document.getElementById("projBody").addEventListener("click", (e) => {{
-    const a = e.target.closest("a[data-high]");
-    if (!a) return;
-    e.preventDefault();
-    SpendingMap.pick({{ k: "h", i: Number(a.dataset.high) }}, true);
-    document.getElementById("map").scrollIntoView({{ block: "start" }});
-  }});
   document.querySelectorAll("a[data-paid]").forEach((a) => a.addEventListener("click", (e) => {{
     e.preventDefault();
     SpendingMap.pick({{ k: "f", i: Number(a.dataset.paid) }}, true);
