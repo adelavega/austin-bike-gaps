@@ -8,6 +8,7 @@ The HTML pages under ``docs/`` are tracked directly in git as the canonical temp
   - docs/map.html         — Interactive street-level gap & bypass map
   - docs/ride-roles.html  — Long rides vs. local connectivity analysis
   - docs/city-projects/   — How much each City bikeway adds for its cost; a separate page that nothing links to (data by atx_bike.greenways.city_projects)
+  - docs/bike-friendly/   — The most bike-friendly parts of Austin, by block and neighborhood (data by script 21)
   - docs/dashboard.html   — Searchable segment & corridor-project data tables
   - docs/spending-plan.html, docs/neighborhood-bikeways.html, docs/bikeways/*.html, docs/south-5th/ — built by script 19
   - docs/bikeways/data/   — traffic data for each bikeway report, built by script 18
@@ -42,6 +43,7 @@ SITE_PAGES = [
     "neighborhood-bikeways.html",
     "south-5th/index.html",
     "city-projects/index.html",
+    "bike-friendly/index.html",
     *sorted(f"bikeways/{p.name}" for p in (DOCS / "bikeways").glob("*.html")),
 ]
 

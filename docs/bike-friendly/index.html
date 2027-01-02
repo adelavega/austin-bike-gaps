@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Map of the most bike-friendly parts of Austin: how much is a calm bike ride away, block by block, with neighborhoods ranked." />
+  <title>The Most Bike-Friendly Parts of Austin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072b2'/%3E%3Ccircle cx='10' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='22' cy='21' r='4.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M10 21l5-9h5l2 9M15 12l2 9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="page.css" rel="stylesheet" />
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("atx-bike-theme"); } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+
+      window.syncThemeIcon = function () {
+        const dark = document.documentElement.classList.contains("dark");
+        const sun = document.getElementById("iconSun");
+        const moon = document.getElementById("iconMoon");
+        const btn = document.getElementById("themeToggleBtn");
+        if (sun) sun.classList.toggle("hidden", !dark);
+        if (moon) moon.classList.toggle("hidden", dark);
+        if (btn) {
+          btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+          btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+        }
+      };
+
+      window.toggleSiteTheme = function () {
+        const nowDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", nowDark);
+        document.documentElement.classList.toggle("light", !nowDark);
+        try { localStorage.setItem("atx-bike-theme", nowDark ? "dark" : "light"); } catch (e) {}
+        window.syncThemeIcon();
+        window.dispatchEvent(new Event("themechange"));
+      };
+    })();
+  </script>
+</head>
+<body>
+  <header><div class="wrap"><a href="../">Austin Bike Gaps</a><button id="themeToggleBtn" onclick="window.toggleSiteTheme()" aria-label="Toggle light or dark mode" title="Toggle light/dark mode"><svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div></header>
+
+  <main class="wrap">
+    <section class="top" aria-label="Map">
+      <div>
+        <h1>The most bike-friendly parts of Austin</h1>
+        <p class="soft" data-mode="0" hidden>If you live around the UT campus, the near East Side or Mueller, more than 80% of nearby places, from jobs and groceries to schools and parks, are already a calm bike ride away. The average for all of Austin is <strong id="mean">43%</strong>.</p>
+        <p class="soft" data-mode="1">The UT campus comes out on top. The average resident there has a calm ride to about 257,000 jobs, 13 grocery stores, 31 schools and 72 parks within 3 miles. North and West University, East Cesar Chavez and Chestnut come next.</p>
+        <div class="label" id="modeL">Color and rank by</div>
+        <div class="seg" id="modes" role="group" aria-labelledby="modeL"><button type="button" data-v="1" aria-pressed="true">Number of places</button><button type="button" data-v="0" aria-pressed="false">Share of nearby places</button></div>
+        <div class="label" id="netL">Show the network</div>
+        <div class="seg" id="nets" role="group" aria-labelledby="netL"><button type="button" data-v="0" aria-pressed="true">Today</button><button type="button" data-v="1" aria-pressed="false">Once current construction is done</button></div>
+        <div data-mode="0" hidden>
+        <div class="label">Where residents live today</div>
+        <div class="bands" id="bands" role="img" aria-label="Share of residents by how much of what is nearby is a calm ride away: 27% live where it is under 20% and 15% where it is 80% or more. 4% have too little nearby to give a share."></div>
+        <p class="small soft"><strong>15% of residents</strong> live where at least 80% of nearby places are a calm ride away. <strong>27%</strong> live where less than 20% are. The first, outlined piece is the 4% with too little nearby to give a share.</p>
+        </div>
+        <p class="small soft" data-mode="1">This view favors the middle of the city, where there is more to reach. Switch to share to see how well calm streets serve whatever is nearby.</p>
+      </div>
+      <div>
+        <div class="frame">
+          <svg id="map" tabindex="0" role="application" aria-label="Map of Austin in hexagons, darker green where more is a calm bike ride away. Arrow keys move once zoomed in, plus and minus zoom, Enter reads the middle of the map. The table below has the same scores by neighborhood."></svg>
+          <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button></div>
+          <div class="osm">&copy; OpenStreetMap contributors</div>
+          <div id="tip" hidden></div>
+        </div>
+        <div id="info"><div class="row"><div id="text" style="flex:1;min-width:0" aria-live="polite"></div><button type="button" class="btn" id="whole" hidden>Whole city</button></div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="rankH">
+      <h2 id="rankH">Neighborhoods, ranked</h2>
+      <p class="soft" data-mode="0" hidden>The seven columns on the right count the places the average resident can reach calmly today. They separate neighborhoods with similar shares: Mueller and Johnston Terrace both score about 85%, but Mueller residents can reach about four times as many jobs and six times as many grocery stores. Pick a name to see it on the map.</p>
+      <p class="soft" data-mode="1">The places score is a percent of the most any block in Austin reaches today, averaged over the seven kinds of place. The seven columns on the right count the places the average resident can reach calmly today. Pick a name to see it on the map.</p>
+      <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+      <button type="button" class="btn" id="more"></button>
+    </section>
+
+    <section aria-labelledby="howH">
+      <h2 id="howH">How the score works</h2>
+      <div class="cols">
+        <div>
+          <p>From every Census block with residents, we look at the jobs, grocery stores, schools, parks, libraries, clinics and frequent bus stops within 3 miles. A place counts as a calm ride if a route on low-stress streets, protected lanes and trails gets you there without going more than 30% out of your way. <strong>Share of nearby places</strong> is the part of them that count, averaged over the seven kinds. It is the same score as on <a href="../front-door.html">From Your Door</a>.</p>
+          <p><strong>Number of places</strong> is how many of them count. Each kind is a percent of the most any block in Austin reaches today, and the seven are averaged, so jobs do not swamp libraries. No block leads on every kind, so the best block scores 86, not 100.</p>
+          <p>Where fewer than four of the seven kinds of place are nearby, mostly at the city's edge, there is no share: one reachable park would count as 100%. Neighborhoods are the City's reporting areas with at least 1,000 residents. A hexagon is 500 meters wide and averages the people living in it. Residents are from the 2020 Census.</p>
+        </div>
+        <div>
+          <p><strong>The order is approximate.</strong> With 2-mile or 5-mile rides, 13 of the top 15 stay in the top 15. With 1-mile rides, 11 do. That holds for both views. The two views share 9 of their top 15.</p>
+          <p><strong>What it leaves out:</strong> hills, heat, pavement and crashes. It assumes you can cross a busy street at an intersection, and it counts parking lots and driveways as calm. Scores come from a model, not from counts of people riding.</p>
+        </div>
+      </div>
+      <p><a href="../data/bike_friendly_neighborhoods.csv">Download the neighborhood table (CSV)</a></p>
+    </section>
+
+    <footer>Austin Bike Gaps &middot; Alejandro de la Vega &middot; <a href="../">Where the next bike dollars should go</a></footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="../bikeways/gestures.js"></script>
+  <script src="map.js"></script>
+  <script>window.syncThemeIcon && window.syncThemeIcon();</script>
+</body>
+</html>
