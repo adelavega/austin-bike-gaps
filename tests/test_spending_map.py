@@ -211,7 +211,7 @@ class AAAMap(unittest.TestCase):
 
     def test_details_page_has_the_section(self):
         page = (DOCS / "spending-plan.html").read_text()
-        part = page[page.index('id="not-on-aaa"'):page.index('id="project-list"')]
+        part = page[page.index('id="not-on-aaa"'):page.index('id="areas"')]
         for r in self.off:
             named = r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= 90 and float(r["state_road_share"]) < 0.5
             self.assertEqual(f'data-show="{r["show"]}"' in part, named, r["street"])
