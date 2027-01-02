@@ -338,7 +338,7 @@ def funded_section(on_map: dict, n_first: int) -> str:
 
 
 def aaa_section(n_all: int) -> str:
-    """Projects that rank high but are mostly missing from the City's AAA map (research/off_aaa_map.csv)."""
+    """Projects that rank high but are mostly missing from the City's AAA map (research/off_aaa_map.csv). It goes on the Bike Plan page."""
     with (RESEARCH / "off_aaa_map.csv").open(encoding="utf-8") as fh:
         off = list(csv.DictReader(fh))
     on_list = [r for r in off if r["kind"] != "high cost"]
@@ -349,17 +349,16 @@ def aaa_section(n_all: int) -> str:
     money = lambda c: f"${float(c):.1f}M"
     people = lambda r: round(float(r["more_easy_commuters"]), -1)
     rows = "\n".join(f"""            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#{r["show"]}" data-show="{r["show"]}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(r["street"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(near(r["from"]))} to {esc(near(r["to"]))}, {float(r["miles"]):.{1 if float(r["miles"]) >= 1 else 2}f} miles. {place(r)}.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: {gone(r)}</div></td>
+              <td class="py-3 pr-3"><a href="spending-plan.html#{r["show"]}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(r["street"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(near(r["from"]))} to {esc(near(r["to"]))}, {float(r["miles"]):.{1 if float(r["miles"]) >= 1 else 2}f} miles. {place(r)}.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: {gone(r)}</div></td>
               <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">{gone(r).capitalize()}</td>
               <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">{money(r["cost_musd"])}</td>
               <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+{people(r):,.0f}</td>
             </tr>""" for r in top)
-    return f"""    <!-- Good projects the City's AAA map leaves out (research/off_aaa_map.csv) -->
-    <section id="not-on-aaa" class="smap pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
+    return f"""    <section id="not-on-aaa" class="pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
       <div class="space-y-2 max-w-[68ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Good projects missing from the City's AAA map</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          The City plans its next bike projects from its All Ages and Abilities (AAA) map. {n_all - len(on_list)} of our {n_all} projects are mostly or fully on it. The streets below are in the Bike Plan, but mostly missing from the AAA map. <strong class="text-[var(--foreground)]">We recommend adding them.</strong>
+          The examples above go by need alone. These are whole projects from our <a href="spending-plan.html" class="text-[var(--link)] underline underline-offset-2">spending plan</a>, which also counts cost. {n_all - len(on_list)} of its {n_all} projects are mostly or fully on the AAA map. The streets below are in the Bike Plan, but mostly missing from the AAA map. <strong class="text-[var(--foreground)]">We recommend adding them.</strong>
         </p>
       </div>
       <table class="w-full text-base border-collapse">
@@ -375,9 +374,8 @@ def aaa_section(n_all: int) -> str:
 {rows}
         </tbody>
       </table>
-      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">State highways are left out, because TxDOT plans those. For every project that is mostly missing, including the small ones, pick "Missing from the AAA map" in the <a href="#project-list" class="text-[var(--link)] underline underline-offset-2">ranked list</a>.</p>
+      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">State highways are left out, because TxDOT plans those. For every project that is mostly missing, including the small ones, pick "Missing from the AAA map" in the <a href="spending-plan.html#project-list" class="text-[var(--link)] underline underline-offset-2">ranked list</a>.</p>
     </section>
-
 """
 
 
@@ -468,7 +466,7 @@ def build_spending_plan() -> None:
     nb15 = [r for r in nbs if r["cum"] <= 15]
     nb_cost = sum(r["cost"] for r in nbs)
     tiers = {}
-    for key, budget, label in ((5, 5, "$5M"), (10, 10, "$10M"), (15, 15, "$15M (Recommended Phase 1)"), (25, 25, "$25M"), (40, 40, "$40M"), (999, 999, f"All ${total:.1f}M")):
+    for key, budget, label in ((5, 5, "$5M"), (10, 10, "$10M"), (15, 15, "$15M"), (25, 25, "$25M"), (40, 40, "$40M"), (999, 999, f"All ${total:.1f}M")):
         q = upto(budget)
         tiers[key] = {"label": label, "projs": len(q), "lanes": lanes_in(budget), "nb": sum(r["nb"] for r in q), "mi": round(sum(r["mi"] for r in q)), "comm": gain(budget),
                       "share": f"{on_map['start'] + 100 * gain(budget) / COMMUTERS:.0f}%",
@@ -476,10 +474,10 @@ def build_spending_plan() -> None:
     bar = lambda label, val, color, note: {"label": label, "val": round(val, -2), "color": f"var(--chart-{color})", "note": note}
     compare = {
         b: [
-            bar("Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", gain(b), 2, f"{lanes_in(b)} protected-lane gaps + {len(upto(b)) - lanes_in(b)} Neighborhood Bikeways"),
+            bar("Our list (protected lanes + Neighborhood Bikeways)", gain(b), 2, f"{lanes_in(b)} protected-lane gaps + {len(upto(b)) - lanes_in(b)} Neighborhood Bikeways"),
             bar("Protected lanes + bikeways, without short connector gaps", OTHER_PLANS["merged"][b], 1, f"Excludes {n_new} short arterial connectors added in the combined run"),
-            bar("Protected-lane $40M list alone" + (f" (${LANES_COST:.1f}M, without funded or high-cost streets)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "Beats random segments by ~18x, but trails the mixed plan"),
-            bar(f"All {n_nb} Neighborhood Bikeways alone (${nb_cost:.1f}M)", OTHER_PLANS["bikeways"][b], 5, "Strongest when paired with arterial gap closures" if b == 15 else f"All {n_nb} corridors complete at ${nb_cost:.1f}M"),
+            bar("Protected-lane $40M list alone" + (f" (${LANES_COST:.1f}M, without funded or high-cost streets)" if b == 40 else ""), OTHER_PLANS["lanes"][b], 3, "First $15M in its own order" if b == 15 else "The whole list"),
+            bar(f"All {n_nb} Neighborhood Bikeways alone (${nb_cost:.1f}M)", OTHER_PLANS["bikeways"][b], 5, f"All {n_nb} are done by ${nb_cost:.1f}M"),
         ]
         for b in (15, 40)
     }
@@ -699,7 +697,7 @@ def build_spending_plan() -> None:
         <div class="space-y-1.5 max-w-[60ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Explore impact by budget tier</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters it reaches. The starting point is {on_map["start"]:.1f}% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
+            Pick a budget to see what it covers. The starting point is {on_map["start"]:.1f}% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
           </p>
         </div>
         <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
@@ -719,7 +717,7 @@ def build_spending_plan() -> None:
       <!-- Strategy Comparison Chart -->
       <div class="pt-4 space-y-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-base font-semibold text-[var(--foreground)]">How the combined plan compares against single-mode approaches</h3>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Other ways to spend the same money</h3>
           <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs" role="group" aria-label="Comparison budget">
             <button type="button" data-cb="15" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $15M</button>
             <button type="button" data-cb="40" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $40M</button>
@@ -732,20 +730,20 @@ def build_spending_plan() -> None:
       </div>
     </section>
 
-{aaa_section(n_all)}    <!-- Five Complementary Strategies -->
+    <!-- Five Complementary Strategies -->
     <section class="pt-10 border-t border-[var(--border)] space-y-8">
       <div class="space-y-2 max-w-[65ch]">
-        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies worth pairing with the list</h2>
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Beyond funding projects strictly in citywide rank order, the same network model points to five practical strategies, from finishing one central neighborhood network at a time to adding bike lanes during scheduled street repaving.
+          These go beyond building the list in order.
         </p>
       </div>
 
       <!-- Strategy 1: Finish One Concentrated Area -->
       <div id="areas" class="space-y-3 scroll-mt-20">
-        <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, complete one concentrated neighborhood network</h3>
+        <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, finish one neighborhood network</h3>
         <p class="text-sm text-[var(--muted-foreground)] max-w-[68ch] leading-relaxed">
-          Each row compares spending ~$10M&ndash;$17M to finish a connected network inside one 1.5-mile-radius zone versus spending the same money continuing down the citywide list. In central areas like Downtown &amp; UT or Central East, finishing a complete neighborhood grid reaches two to three times as many commuters.
+            Each row compares two ways to spend the next ~$10M&ndash;$17M: finishing the network inside one 1.5-mile-radius area, or going further down the citywide list. Downtown &amp; UT and Central East would reach two to three times as many commuters. In Crestview and the areas below it, the citywide list reaches more.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -777,26 +775,26 @@ def build_spending_plan() -> None:
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-2)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">2. Pilot traffic diverters on South 5th first</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Targeted half closures on South 5th (about $0.1M&ndash;$0.3M) deliver roughly 40% of the corridor's benefit (about 590 commuters) at quick-build cost before any curb reconstruction.
+            Half closures on South 5th (about $0.1M&ndash;$0.3M) would bring roughly 40% of the route's benefit, or about 590 commuters.
           </p>
           <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets, including listed sections of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Coordinating striping with resurfacing dramatically cuts standalone installation costs.
+            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets, including parts of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Striping a street while it is being repaved costs less than a separate project.
           </p>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-3)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">4. Safe Routes to public elementary schools</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            About 612,000 Austinites live within 1.5 miles of 99 open AISD elementary schools (38% have an easy route today). A dedicated $15.7M school-access program lifts that to <strong class="text-[var(--foreground)]">55%</strong> (and raises schools where a majority of neighbors have a calm route from 34 to 53).
+            About 612,000 Austinites live within 1.5 miles of 99 open AISD elementary schools, and 38% have an easy route today. A $15.7M school-access program would raise that to <strong class="text-[var(--foreground)]">55%</strong>.
           </p>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-5)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">5. Partner with UT Austin on two campus bikeways</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Two campus-adjacent Neighborhood Bikeways (San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor, 3.6 miles, about $0.8M) would open easy routes for about 555 commuters today (about 290 after the first $15M), pending university partnership.
+            Two Neighborhood Bikeways beside campus (San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor, 3.6 miles, about $0.8M) would open easy routes for about 555 commuters today, or about 290 after the first $15M. Both would need the university as a partner.
           </p>
         </div>
       </div>
@@ -1432,6 +1430,16 @@ REPORT_KIT = r"""        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-col
 """
 
 
+def fill_bike_plan_page() -> None:
+    """Write the table of projects missing from the City's AAA map into the Bike Plan page, between its two markers. The rest of that page is written by hand."""
+    path, start, end = DOCS / "evaluation.html", "    <!-- missing from the AAA map: written by script 19 -->\n", "    <!-- end of missing from the AAA map -->"
+    page = path.read_text(encoding="utf-8")
+    assert page.count(start) == page.count(end) == 1, "the Bike Plan page has lost its markers"
+    with (RESEARCH / "one_list.csv").open(encoding="utf-8") as fh:
+        n_all = sum(1 for _ in csv.DictReader(fh))
+    path.write_text(page[:page.index(start) + len(start)] + aaa_section(n_all) + page[page.index(end):], encoding="utf-8")
+
+
 def build_neighborhood_bikeways() -> None:
     backdrop, project = extract_austin_backdrop()
     gj = json.loads((RESEARCH / "greenways/routes.geojson").read_text(encoding="utf-8"))
@@ -1694,6 +1702,7 @@ def verify_inline_js(html_path: Path) -> None:
 def main() -> None:
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
     build_spending_plan()
+    fill_bike_plan_page()
     build_neighborhood_bikeways()
     verify_inline_js(DOCS / "spending-plan.html")
     pages = [DOCS / "neighborhood-bikeways.html", DOCS / "south-5th/index.html", *sorted((DOCS / "bikeways").glob("*.html"))]

@@ -332,7 +332,7 @@
         <div class="space-y-1.5 max-w-[60ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Explore impact by budget tier</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Select a cumulative budget to see how many projects, miles, Neighborhood Bikeways, and commuters it reaches. The starting point is 27.9% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
+            Pick a budget to see what it covers. The starting point is 27.9% of commutes &le; 5 mi, with everything finished, under construction or <a href="#funded" class="text-[var(--link)] hover:underline">likely funded already</a> in place.
           </p>
         </div>
         <div id="tierBtns" class="inline-flex flex-wrap rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0" role="group" aria-label="Budget tier">
@@ -352,7 +352,7 @@
       <!-- Strategy Comparison Chart -->
       <div class="pt-4 space-y-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-base font-semibold text-[var(--foreground)]">How the combined plan compares against single-mode approaches</h3>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Other ways to spend the same money</h3>
           <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs" role="group" aria-label="Comparison budget">
             <button type="button" data-cb="15" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $15M</button>
             <button type="button" data-cb="40" class="cb-btn px-2.5 py-1 font-medium nav-tr">At $40M</button>
@@ -365,73 +365,20 @@
       </div>
     </section>
 
-    <!-- Good projects the City's AAA map leaves out (research/off_aaa_map.csv) -->
-    <section id="not-on-aaa" class="smap pt-10 border-t border-[var(--border)] space-y-5 scroll-mt-20">
-      <div class="space-y-2 max-w-[68ch]">
-        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Good projects missing from the City's AAA map</h2>
-        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          The City plans its next bike projects from its All Ages and Abilities (AAA) map. 118 of our 133 projects are mostly or fully on it. The streets below are in the Bike Plan, but mostly missing from the AAA map. <strong class="text-[var(--foreground)]">We recommend adding them.</strong>
-        </p>
-      </div>
-      <table class="w-full text-base border-collapse">
-        <thead>
-          <tr class="border-b border-[var(--border)] text-left text-[15px] text-[var(--muted-foreground)]">
-            <th class="py-2 pr-3 font-medium">Street</th>
-            <th class="py-2 px-2 text-right font-medium hidden sm:table-cell">Missing from the map</th>
-            <th class="py-2 px-2 text-right font-medium">Cost</th>
-            <th class="py-2 pl-2 text-right font-medium">Commuters</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-[var(--border)]">
-            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#p5" data-show="p5" class="font-semibold text-[var(--link)] underline underline-offset-2">S 1st St</a><div class="text-[15px] text-[var(--muted-foreground)]">W Riverside Dr to W Live Oak St, 1.1 miles. #5 on our list.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: about 90%</div></td>
-              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">About 90%</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">$0.7M</td>
-              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+870</td>
-            </tr>
-            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#SEG-0378" data-show="SEG-0378" class="font-semibold text-[var(--link)] underline underline-offset-2">N Lamar Blvd</a><div class="text-[15px] text-[var(--muted-foreground)]">W Guadalupe St to W 34th St, 1.3 miles. Off the list due to cost.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: all of it</div></td>
-              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">All of it</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">$7.3M</td>
-              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+570</td>
-            </tr>
-            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#p27" data-show="p27" class="font-semibold text-[var(--link)] underline underline-offset-2">W 24th St</a><div class="text-[15px] text-[var(--muted-foreground)]">Windsor Rd to Guadalupe St, 0.82 miles. #27 on our list.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: about 80%</div></td>
-              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">About 80%</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">$0.5M</td>
-              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+240</td>
-            </tr>
-            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#p110" data-show="p110" class="font-semibold text-[var(--link)] underline underline-offset-2">W Braker Ln</a><div class="text-[15px] text-[var(--muted-foreground)]">N Mopac Service Rd to Burnet Rd, 0.66 miles. #110 on our list.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: all of it</div></td>
-              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">All of it</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">$3.9M</td>
-              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+180</td>
-            </tr>
-            <tr class="align-top">
-              <td class="py-3 pr-3"><a href="#SEG-1192" data-show="SEG-1192" class="font-semibold text-[var(--link)] underline underline-offset-2">E Saint Elmo Rd</a><div class="text-[15px] text-[var(--muted-foreground)]">S Pleasant Valley Rd to Nuckols Crossing Rd, 0.25 miles. Off the list due to cost.</div><div class="text-[15px] text-[var(--muted-foreground)] sm:hidden">Missing: about 80%</div></td>
-              <td class="py-3 px-2 text-right whitespace-nowrap hidden sm:table-cell">About 80%</td>
-              <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">$1.5M</td>
-              <td class="py-3 pl-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+120</td>
-            </tr>
-        </tbody>
-      </table>
-      <p class="text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">State highways are left out, because TxDOT plans those. For every project that is mostly missing, including the small ones, pick "Missing from the AAA map" in the <a href="#project-list" class="text-[var(--link)] underline underline-offset-2">ranked list</a>.</p>
-    </section>
-
     <!-- Five Complementary Strategies -->
     <section class="pt-10 border-t border-[var(--border)] space-y-8">
       <div class="space-y-2 max-w-[65ch]">
-        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies worth pairing with the list</h2>
+        <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Five broader strategies</h2>
         <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
-          Beyond funding projects strictly in citywide rank order, the same network model points to five practical strategies, from finishing one central neighborhood network at a time to adding bike lanes during scheduled street repaving.
+          These go beyond building the list in order.
         </p>
       </div>
 
       <!-- Strategy 1: Finish One Concentrated Area -->
       <div id="areas" class="space-y-3 scroll-mt-20">
-        <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, complete one concentrated neighborhood network</h3>
+        <h3 class="text-base font-semibold text-[var(--foreground)]">1. After the first $15M, finish one neighborhood network</h3>
         <p class="text-sm text-[var(--muted-foreground)] max-w-[68ch] leading-relaxed">
-          Each row compares spending ~$10M&ndash;$17M to finish a connected network inside one 1.5-mile-radius zone versus spending the same money continuing down the citywide list. In central areas like Downtown &amp; UT or Central East, finishing a complete neighborhood grid reaches two to three times as many commuters.
+            Each row compares two ways to spend the next ~$10M&ndash;$17M: finishing the network inside one 1.5-mile-radius area, or going further down the citywide list. Downtown &amp; UT and Central East would reach two to three times as many commuters. In Crestview and the areas below it, the citywide list reaches more.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -463,26 +410,26 @@
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-2)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">2. Pilot traffic diverters on South 5th first</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Targeted half closures on South 5th (about $0.1M&ndash;$0.3M) deliver roughly 40% of the corridor's benefit (about 590 commuters) at quick-build cost before any curb reconstruction.
+            Half closures on South 5th (about $0.1M&ndash;$0.3M) would bring roughly 40% of the route's benefit, or about 590 commuters.
           </p>
           <a href="south-5th/" class="inline-block text-sm font-semibold text-[var(--link)] hover:underline">Test South 5th diverter options &rarr;</a>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-1)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">3. Add protected lanes during scheduled street repaving</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets, including listed sections of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Coordinating striping with resurfacing dramatically cuts standalone installation costs.
+            City paving schedules for FY 2025&ndash;2027 overlap roughly <strong class="text-[var(--foreground)]">30 miles</strong> of high-stress Bike Plan streets, including parts of East Oltorf, West 12th (Colorado to North Lamar), Meadow Lake, and Ridgeline. Striping a street while it is being repaved costs less than a separate project.
           </p>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-3)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">4. Safe Routes to public elementary schools</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            About 612,000 Austinites live within 1.5 miles of 99 open AISD elementary schools (38% have an easy route today). A dedicated $15.7M school-access program lifts that to <strong class="text-[var(--foreground)]">55%</strong> (and raises schools where a majority of neighbors have a calm route from 34 to 53).
+            About 612,000 Austinites live within 1.5 miles of 99 open AISD elementary schools, and 38% have an easy route today. A $15.7M school-access program would raise that to <strong class="text-[var(--foreground)]">55%</strong>.
           </p>
         </div>
         <div class="border-t-2 pt-4 space-y-2" style="border-color:var(--chart-5)">
           <h3 class="text-base font-semibold text-[var(--foreground)]">5. Partner with UT Austin on two campus bikeways</h3>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Two campus-adjacent Neighborhood Bikeways (San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor, 3.6 miles, about $0.8M) would open easy routes for about 555 commuters today (about 290 after the first $15M), pending university partnership.
+            Two Neighborhood Bikeways beside campus (San Jacinto to Hemphill Park and 21st Street / Clyde Littlefield / Manor, 3.6 miles, about $0.8M) would open easy routes for about 555 commuters today, or about 290 after the first $15M. Both would need the university as a partner.
           </p>
         </div>
       </div>
@@ -746,8 +693,8 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
   (function () {
     "use strict";
 
-    const TIERS = {"5": {"label": "$5M", "projs": 21, "lanes": 21, "nb": 0, "mi": 8, "comm": 8069, "share": "34%", "nbNames": []}, "10": {"label": "$10M", "projs": 28, "lanes": 26, "nb": 2, "mi": 17, "comm": 10849, "share": "36%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)"]}, "15": {"label": "$15M (Recommended Phase 1)", "projs": 46, "lanes": 43, "nb": 3, "mi": 25, "comm": 12935, "share": "38%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)"]}, "25": {"label": "$25M", "projs": 69, "lanes": 65, "nb": 4, "mi": 34, "comm": 15408, "share": "40%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)", "Woodhue (#67)"]}, "40": {"label": "$40M", "projs": 99, "lanes": 92, "nb": 7, "mi": 58, "comm": 18068, "share": "42%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)", "Woodhue (#67)", "Live Oak and Wilson (#70)", "Medical Parkway to Woodrow (#84)", "Northwest Hills to Jefferson (#88)"]}, "999": {"label": "All $59.9M", "projs": 133, "lanes": 124, "nb": 9, "mi": 76, "comm": 18724, "share": "43%", "nbNames": ["All 9 Neighborhood Bikeways included"]}};
-    const COMPARE = {"15": [{"label": "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", "val": 12900, "color": "var(--chart-2)", "note": "43 protected-lane gaps + 3 Neighborhood Bikeways"}, {"label": "Protected lanes + bikeways, without short connector gaps", "val": 9900, "color": "var(--chart-1)", "note": "Excludes 48 short arterial connectors added in the combined run"}, {"label": "Protected-lane $40M list alone", "val": 6400, "color": "var(--chart-3)", "note": "First $15M in its own order"}, {"label": "All 9 Neighborhood Bikeways alone ($12.0M)", "val": 4100, "color": "var(--chart-5)", "note": "Strongest when paired with arterial gap closures"}], "40": [{"label": "Combined Priority Plan (Protected Lanes + Neighborhood Bikeways)", "val": 18100, "color": "var(--chart-2)", "note": "92 protected-lane gaps + 7 Neighborhood Bikeways"}, {"label": "Protected lanes + bikeways, without short connector gaps", "val": 12600, "color": "var(--chart-1)", "note": "Excludes 48 short arterial connectors added in the combined run"}, {"label": "Protected-lane $40M list alone ($30.2M, without funded or high-cost streets)", "val": 8600, "color": "var(--chart-3)", "note": "Beats random segments by ~18x, but trails the mixed plan"}, {"label": "All 9 Neighborhood Bikeways alone ($12.0M)", "val": 4100, "color": "var(--chart-5)", "note": "All 9 corridors complete at $12.0M"}]};
+    const TIERS = {"5": {"label": "$5M", "projs": 21, "lanes": 21, "nb": 0, "mi": 8, "comm": 8069, "share": "34%", "nbNames": []}, "10": {"label": "$10M", "projs": 28, "lanes": 26, "nb": 2, "mi": 17, "comm": 10849, "share": "36%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)"]}, "15": {"label": "$15M", "projs": 46, "lanes": 43, "nb": 3, "mi": 25, "comm": 12935, "share": "38%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)"]}, "25": {"label": "$25M", "projs": 69, "lanes": 65, "nb": 4, "mi": 34, "comm": 15408, "share": "40%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)", "Woodhue (#67)"]}, "40": {"label": "$40M", "projs": 99, "lanes": 92, "nb": 7, "mi": 58, "comm": 18068, "share": "42%", "nbNames": ["Bluebonnet and Clawson (#24)", "South 5th (#25)", "East 2nd (#29)", "Woodhue (#67)", "Live Oak and Wilson (#70)", "Medical Parkway to Woodrow (#84)", "Northwest Hills to Jefferson (#88)"]}, "999": {"label": "All $59.9M", "projs": 133, "lanes": 124, "nb": 9, "mi": 76, "comm": 18724, "share": "43%", "nbNames": ["All 9 Neighborhood Bikeways included"]}};
+    const COMPARE = {"15": [{"label": "Our list (protected lanes + Neighborhood Bikeways)", "val": 12900, "color": "var(--chart-2)", "note": "43 protected-lane gaps + 3 Neighborhood Bikeways"}, {"label": "Protected lanes + bikeways, without short connector gaps", "val": 9900, "color": "var(--chart-1)", "note": "Excludes 48 short arterial connectors added in the combined run"}, {"label": "Protected-lane $40M list alone", "val": 6400, "color": "var(--chart-3)", "note": "First $15M in its own order"}, {"label": "All 9 Neighborhood Bikeways alone ($12.0M)", "val": 4100, "color": "var(--chart-5)", "note": "All 9 are done by $12.0M"}], "40": [{"label": "Our list (protected lanes + Neighborhood Bikeways)", "val": 18100, "color": "var(--chart-2)", "note": "92 protected-lane gaps + 7 Neighborhood Bikeways"}, {"label": "Protected lanes + bikeways, without short connector gaps", "val": 12600, "color": "var(--chart-1)", "note": "Excludes 48 short arterial connectors added in the combined run"}, {"label": "Protected-lane $40M list alone ($30.2M, without funded or high-cost streets)", "val": 8600, "color": "var(--chart-3)", "note": "The whole list"}, {"label": "All 9 Neighborhood Bikeways alone ($12.0M)", "val": 4100, "color": "var(--chart-5)", "note": "All 9 are done by $12.0M"}]};
     const NB_LINK = {"Bluebonnet and Clawson": {"href": "bikeways/bluebonnet-and-clawson.html", "text": "Report &rarr;"}, "South 5th": {"href": "south-5th/", "text": "Report &rarr;"}, "East 2nd": {"href": "bikeways/east-2nd.html", "text": "Report &rarr;"}, "Woodhue": {"href": "bikeways/woodhue.html", "text": "Report &rarr;"}, "Live Oak and Wilson": {"href": "bikeways/live-oak-and-wilson.html", "text": "Report &rarr;"}, "Medical Parkway to Woodrow": {"href": "bikeways/medical-parkway-to-woodrow.html", "text": "Report &rarr;"}, "Northwest Hills to Jefferson": {"href": "bikeways/northwest-hills-to-jefferson.html", "text": "Report &rarr;"}, "Merriwood and Lunar": {"href": "bikeways/merriwood-and-lunar.html", "text": "Report &rarr;"}, "Monroe": {"href": "bikeways/monroe.html", "text": "Report &rarr;"}};
     const TYPES = { in: ["lane", "Fits in the street"], off: ["high", "Path off the street"], nb: ["quiet", "Neighborhood Bikeway"] };
 

@@ -204,17 +204,18 @@ class AAAMap(unittest.TestCase):
         self.assertEqual(len(said), len(self.off))
         self.assertLessEqual({"S 1st St", "W 24th St", "N Lamar Blvd"}, {x["s"] for x in said})
 
-    def test_only_the_details_page_talks_about_it(self):
-        page = (DOCS / "index.html").read_text()
-        self.assertNotIn("Missing from the City's AAA map", page)
-        self.assertNotIn("data-show=", page)
+    def test_only_the_bike_plan_page_talks_about_it(self):
+        for name in ("index.html", "spending-plan.html"):
+            page = (DOCS / name).read_text()
+            self.assertNotIn("missing from the City's AAA map</h2>", page)
+            self.assertNotIn('id="not-on-aaa"', page)
 
-    def test_details_page_has_the_section(self):
-        page = (DOCS / "spending-plan.html").read_text()
-        part = page[page.index('id="not-on-aaa"'):page.index('id="areas"')]
+    def test_bike_plan_page_has_the_table(self):
+        page = (DOCS / "evaluation.html").read_text()
+        part = page[page.index('id="not-on-aaa"'):page.index("end of missing from the AAA map")]
         for r in self.off:
             named = r["kind"] != "quiet street" and float(r["more_easy_commuters"]) >= 90 and float(r["state_road_share"]) < 0.5
-            self.assertEqual(f'data-show="{r["show"]}"' in part, named, r["street"])
+            self.assertEqual(f'href="spending-plan.html#{r["show"]}"' in part, named, r["street"])
 
 
 class Pages(unittest.TestCase):
