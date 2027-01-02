@@ -50,7 +50,7 @@ ENDS = {"E Stassney Ln 56": ("S Congress Ave", "Jacaranda Dr"), "Red River St 5"
         "S 1st St 72": ("W Dittmar Rd", "FM 1626"), "Lakeline Blvd 75": ("Staked Plains Dr", "Research Blvd"), "Rutherford Ln 83": ("N Interstate 35", "E Anderson Ln"),
         "Jollyville Rd 94": ("Secrest Dr", "Barrington Way"), "Rockwood Ln 113": ("W Anderson Ln", "Crosscreek Dr"), "E Cesar Chavez St 114": ("Comal St", "Robert T Martinez Jr St"),
         "E William Cannon Dr 21": ("Rockridge Dr", "S Pleasant Valley Rd"), "W Gate Blvd 32": ("Cornish Cir", "Ranch Rd"), "Wheless Ln 51": ("Gaston Pl Dr", "Manor Rd"),
-        "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way"),
+        "Pleasant Valley Rd 120": ("E Cesar Chavez St", "Prado St"), "Park Bend Dr 44": ("Waters Park Rd", "past Renfert Way"), "Great Hills Trl 106": ("Rain Creek Pkwy", "Stonelake Blvd"),
         "E Slaughter Ln 60": ("Old Lockhart Hwy", "Comanche Moon Trl")}
 APART = {"Duval Rd"}                              # one block each side of MoPac. The east one does far more for its price, so they stay two projects
 # a road diet kept by choice on a street over our traffic line (``corrections.DIET_ANYWAY``)

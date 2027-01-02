@@ -15,6 +15,14 @@ Our traffic counts came from the state's road file, and many of those are dated 
 
 Rebuild with `python -m atx_bike.packages.traffic`.
 
+## Streets with no count at all
+
+The state's file has no count for 83 Bike Plan blocks where one would have decided the price, so we had priced a path on every one. We now have better counts. Testing the blocks again with the same width and traffic rules:
+
+- **Road diet after all: 38 blocks, 12 miles.** Most add little, because few trips use them. Three earned a place on the list: Morado Circle from Jollyville to Misting Falls Trail, Great Hills Trail from Rain Creek to Arboretum, and Monterey Oaks from Staggerbrush to US 290. Oak Knoll by Research Park Loop was already on it and now costs $0.4M, not $1.8M.
+- **Still a path: 15 blocks.** These are the streets that are too busy or too narrow, such as Braker near Metric and Jollyville from Duval to Bell. So is one quieter block of Montopolis, which would be built as one job with the busier blocks beside it.
+- **Not tested: 30 blocks.** These are freeway frontage roads and other blocks with no lanes on record.
+
 ## What Austin has done before
 
 - **Four car lanes to two and a turn lane is routine up to about 15,500 cars a day.** Manor (2021) carried about 14,000, East Dean Keeton (2021) about 15,500, and North Loop (2023) about 9,500.
@@ -62,7 +70,7 @@ All four are over the line, and all four say so on the map and the list.
 - **South 1st, Riverside to Live Oak.** Estimates run from about 13,000 cars a day (a City camera at Oltorf, 2022) to 30,000. It is an urban street close to downtown, so we tentatively keep the road diet. If traffic is too high, the other choice is a path for about $6.6M. There is little room for one: the right of way is about 55 to 70 feet on most of it, and the City wants 80. South 5th may then be the better through route.
 - **Jollyville, Arboretum to Taylor Draper.** Estimates run from about 23,000 to 34,000. A path would cost about $7M.
 - **Windsor, Hartford to West 24th.** It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000, right at our line. It is only 0.2 miles and leads straight into West 24th. West 24th alone would help about 240 commuters, and the two together about 480. A path would cost about $1.3M.
-- **East Stassney, South Congress to Jacaranda.** West of I-35, estimates run from about 18,000 cars a day to 29,000. Most of that part has six car lanes and would keep four, which would be a first in Austin as far as we know. At I-35 it would go from four to two, with about 24,500 cars a day, which is the tightest spot. East of I-35 it also goes from four to two, but with about 16,700 cars a day, which is under the line. We had priced that last part as a path only because the state's road file had no count for it. There are painted bike lanes up to I-35 now, and the City's tracker lists protected lanes there. A path the whole way would cost about $8M.
+- **East Stassney, South Congress to Jacaranda.** West of I-35, estimates run from about 18,000 cars a day to 29,000. Most of that part has six car lanes and would keep four, which would be a first in Austin as far as we know. At I-35 it would go from four to two, with about 24,500 cars a day, which is the tightest spot. East of I-35 it also goes from four to two, but with about 16,700 cars a day. That is under the 18,000 line, but this part has a median, and elsewhere we stop at 15,000 on four-lane streets with one. We had priced that last part as a path only because the state's road file had no count for it. There are painted bike lanes up to I-35 now, and the City's tracker lists protected lanes there. A path the whole way would cost about $8M.
 
 A traffic count on each would settle it.
 

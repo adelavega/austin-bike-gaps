@@ -718,7 +718,7 @@ def build_spending_plan() -> None:
         </div>
         <div id="compareBars" class="space-y-3"></div>
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed max-w-[75ch]">
-          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list (used in <a href="front-door.html" class="text-[var(--link)] hover:underline">From Your Door</a>) scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.3%, +11,305 commuters). All figures reflect modeled access rather than observed ridership.
+          <strong>Metric note:</strong> The combined spending plan evaluates <strong>127,703 Austin commutes under 5 miles</strong> on a comfort-weighted scale (accounting for hills, turns, crossings, and traffic; an "easy" route feels &le; 30% longer than the direct street route). The earlier protected-lanes-only $40M list scores <strong>76,913 commutes under 3 miles</strong> on a pass/fail calm-route test (49.6% &rarr; 64.3%, +11,305 commuters). All figures reflect modeled access rather than observed ridership.
         </p>
       </div>
     </section>

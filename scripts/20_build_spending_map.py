@@ -136,7 +136,7 @@ def off_street(units: pd.DataFrame) -> str:
             kind, say = "diet", f"About {round(cars, -3):,.0f} cars a day is too many to take out a car lane here, so {path_}"
             if cars < cr.DIET_CARS:                                            # ``corrections.SAME_JOB``
                 say = "The rest of this street carries too many cars to take out a lane, and it would be built as one job, so we price a separate path behind the curb here too"
-        elif "over the lane-removal cap" in w:
+        elif "over the lane-removal cap" in w or w.startswith("no spare width"):
             kind, say = "busy", f"It has no spare width, and about {round(cars, -3):,.0f} cars a day is too many to take out a lane. So {path_}"
             if s and cars <= 25000:
                 stay, turn = {3: 2, 4: 2, 5: 2, 6: 4, 7: 4, 8: 6}.get(s["nT"], s["nT"]), max(s["nC"], 0 if s["med"] or s["one_way"] else 1)

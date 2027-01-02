@@ -139,6 +139,6 @@ first_in_order,street,from,to,miles,cost_musd,treatment,council_district,txdot_s
 138,Vargas Rd,Porter St,E Riverside Dr,0.439,0.264,use a parking lane,3,0.0,False,3870 3871,,,36.014
 139,Walsh Tarlton Ln,Sanderling Trl,Bee Caves Rd,0.395,0.237,road diet,8,0.0,False,1236,,Walsh Tarlton from HW360 to Bee Caves Rd.,36.251
 140,Jollyville Rd,Argonne Forest Trl,Barrington Way,0.375,0.225,road diet,10,0.0,False,3974,,,36.476
-141,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.604,1.759,use a parking lane + path behind curb or rebuild,10,0.0,False,1166 2258,,,38.235
-142,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,0.0,False,1237,,,38.336
-143,Northgate Blvd,Research Blvd,W Rundberg Ln,0.399,0.239,cannot tell,4,0.0,True,196,,,38.575
+141,Oak Knoll Dr,Fireoak Dr,Research Park Loop,0.604,0.363,use a parking lane + road diet,10,0.0,False,1166 2258,,,36.839
+142,Lost Creek Blvd,Wilson Heights Dr,S Capital of Texas Hwy,0.168,0.101,narrower travel lanes,8,0.0,False,1237,,,36.94
+143,Northgate Blvd,Research Blvd,W Rundberg Ln,0.399,0.239,cannot tell,4,0.0,True,196,,,37.179
