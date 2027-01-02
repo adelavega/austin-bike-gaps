@@ -64,7 +64,7 @@ class OneList(unittest.TestCase):
         self.assertLess(float(r["cost_musd"]) / float(r["miles"]), 1)
 
     def test_no_road_diet_on_a_street_too_busy_for_one(self):
-        """``research/road_diets.md``: these 15 came off the list. South 1st by the river, Jollyville and Windsor
+        """``research/road_diets.md``: these 13 came off the list. South 1st by the river, Jollyville, Windsor and East Stassney
         stay, and say they are borderline."""
         for r in self.lanes:
             if "behind curb" not in r["work"]:
@@ -74,14 +74,14 @@ class OneList(unittest.TestCase):
         self.assertNotIn("road diet", {r["work"] for r in self.lanes if r["name"] == "W William Cannon Dr"})          # by Escarpment the lanes only get narrower
         self.assertEqual([r["from"] for r in self.lanes if r["name"] == "S 1st St"], ["W Riverside Dr"])
         said = {(r["name"], r["from"]) for r in self.rows if r["question_or_catch"].startswith("Borderline: ")}
-        self.assertEqual(said, {("S 1st St", "W Riverside Dr"), ("Jollyville Rd", "Arboretum Blvd"), ("Windsor Rd", "Hartford Rd")})
+        self.assertEqual(said, {("S 1st St", "W Riverside Dr"), ("Jollyville Rd", "Arboretum Blvd"), ("Windsor Rd", "Hartford Rd"), ("E Stassney Ln", "S Congress Ave")})
 
-    def test_east_stassney_is_a_path_west_of_jacaranda(self):
-        """Too many cars for a road diet from South Congress to Jacaranda. Pleasant Valley to Teri has far fewer, and stays one."""
-        blocks = {"1013", "1012", "339", "2902"}
-        self.assertEqual([(r["from"], r["work"]) for r in self.lanes if r["name"] == "E Stassney Ln"], [("S Pleasant Valley Rd", "road diet")])
-        gaps = [g for g in read("gap_status.csv") if blocks & set(g["units"].split())]
-        self.assertEqual((len(gaps), {g["treatment_class"] for g in gaps}), (4, {"6"}))
+    def test_east_stassney_is_one_road_diet_to_jacaranda(self):
+        """All four blocks, across I-35, at $0.6M a mile."""
+        r = next(r for r in self.lanes if (r["name"], r["from"]) == ("E Stassney Ln", "S Congress Ave"))
+        self.assertEqual((r["to"], set(r["units"].split()), r["work"]), ("Jacaranda Dr", {"1013", "1012", "339", "2902"}, "road diet"))
+        self.assertAlmostEqual(float(r["cost_musd"]) / float(r["miles"]), 0.6, places=1)
+        self.assertNotIn("E Stassney Ln", {h["street"] for h in read("high_cost_projects.csv")})
 
     def test_south_congress_bridge_is_mostly_in_the_street(self):
         """Lanes across the creek bridge, and a path only on the 510 feet south of it."""

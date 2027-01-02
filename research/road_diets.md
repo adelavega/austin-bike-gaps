@@ -39,17 +39,15 @@ We do not count on a road diet where
 - the street has six car lanes, or
 - it would leave one car lane each way, and the street carries 18,000 cars a day or more.
 
-One-way streets are not held to the second line, because they keep two or three lanes. Blocks that fail are priced as a path behind the curb (`no_diet` in `src/atx_bike/packages/corrections.py`). A few quieter blocks go with the rest of their street, because they would be built as one job. Three streets over the line stay road diets by choice (see below).
+One-way streets are not held to the second line, because they keep two or three lanes. Blocks that fail are priced as a path behind the curb (`no_diet` in `src/atx_bike/packages/corrections.py`). A few quieter blocks go with the rest of their street, because they would be built as one job. Four streets over the line stay road diets by choice (see below).
 
 ## What moved
 
-These 15 came off the list. Their old places are in front.
+These 13 came off the list. Their old places are in front. East Stassney from South Congress to I-35 came off too (18 and 30), and is now back as a road diet.
 
 | Was | Street | Cars a day | |
 |---:|---|---|---|
 | 13 | W Anderson, Spicewood Springs to Shoal Creek | 29,000 (camera, 2024) | |
-| 18 | E Stassney, at I-35 | 20,000 to 29,000 | |
-| 30 | E Stassney, Mira to S Congress | 18,000 to 21,000 | Borderline. Six lanes |
 | 40 | E William Cannon, Rockridge to Pleasant Valley | 25,000 to 28,000 | Six lanes |
 | 42 | E William Cannon, S Congress to I-35 | 30,000 to 39,000 | Six lanes |
 | 74 | Enfield, Kent to Forest | 13,000 to 24,000 | Borderline |
@@ -65,27 +63,16 @@ Borderline means a traffic study could well show that a road diet works. We coun
 
 Those that still help the most people are on the [high-cost list](high_cost_projects.csv), which has every project that would help at least 100 commuters and would make the first $40M at the lower price, plus North Lamar from Parmer to US 183, which is there for safety.
 
-## Three we kept
+## Four we kept
 
-All three are over the line, and all three say so on the map and the list.
+All four are over the line, and all four say so on the map and the list.
 
 - **South 1st, Riverside to Live Oak.** Estimates run from about 13,000 cars a day (a City camera at Oltorf, 2022) to 30,000. It is an urban street close to downtown, so we tentatively keep the road diet. If traffic is too high, the other choice is a path for about $6.6M. There is little room for one: the right of way is about 55 to 70 feet on most of it, and the City wants 80. South 5th may then be the better through route.
 - **Jollyville, Arboretum to Taylor Draper.** Estimates run from about 23,000 to 34,000. A path would cost about $7M.
 - **Windsor, Hartford to West 24th.** It had about 20,000 cars a day in 2015, and a 2023 estimate says 18,000, right at our line. It is only 0.2 miles and leads straight into West 24th. West 24th alone would help about 240 commuters, and the two together about 480. A path would cost about $1.3M.
+- **East Stassney, South Congress to Jacaranda.** West of I-35, estimates run from about 18,000 cars a day to 29,000. Most of that part has six car lanes and would keep four, which would be a first in Austin as far as we know. At I-35 it would go from four to two, with about 24,500 cars a day, which is the tightest spot. East of I-35 it also goes from four to two, but with about 16,700 cars a day. That is under the 18,000 line, but this part has a median, and elsewhere we stop at 15,000 on four-lane streets with one. We had priced that last part as a path only because the state's road file had no count for it. There are painted bike lanes up to I-35 now, and the City's tracker lists protected lanes there. A path the whole way would cost about $8M.
 
 A traffic count on each would settle it.
-
-## East Stassney
-
-East Stassney from South Congress to Jacaranda needs a path behind the curb, for about $8M. For part of January 2027 we had it on the list as a road diet.
-
-- **West of I-35** most of it has six car lanes. Estimates run from about 18,000 to 29,000 cars a day.
-- **At I-35** it has four car lanes and about 24,500 cars a day.
-- **East of I-35, to Jacaranda,** it has four car lanes, a median and about 16,700 cars a day. That is under the 18,000 line, but on four-lane streets with a median we stop at 15,000.
-
-There are painted bike lanes up to I-35 now, and the City's tracker lists protected lanes there.
-
-Further east the traffic is lighter. From Pleasant Valley to Teri it is 9,900 to 12,600 cars a day, so that road diet stays on the list.
 
 ## South Congress at Williamson Creek
 
