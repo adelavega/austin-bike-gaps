@@ -68,6 +68,11 @@
     details > summary::-webkit-details-marker { display: none; }
     details[open] summary .chev { transform: rotate(90deg); }
     .chev { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-block; }
+    @media (min-width: 640px) {
+      .proj-table th, .proj-table td { padding-left: .375rem; padding-right: .375rem; }
+      .proj-table td.name { min-width: 140px; }
+      .proj-table td.notes { min-width: 205px; }
+    }
     /* On a phone each project is a short card: name, the numbers on one line, then the notes. */
     @media (max-width: 639px) {
       .proj-table, .proj-table tbody { display: block; }
@@ -75,7 +80,7 @@
       .proj-table tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .875rem 0 .875rem 2.25rem; position: relative; }
       .proj-table td { display: block; padding: 0; text-align: left; font-size: .875rem; max-width: none; }
       .proj-table td:nth-child(1) { position: absolute; left: .125rem; top: .875rem; }
-      .proj-table td:nth-child(2), .proj-table td:nth-child(9) { flex: 1 0 100%; }
+      .proj-table td.name, .proj-table td.notes { flex: 1 0 100%; }
       .proj-table td .text-xs, .proj-table td.text-xs { font-size: .8125rem; }
       .proj-table td[data-unit]::after { content: attr(data-unit); }
       .proj-table td.total { display: none; }
@@ -204,7 +209,10 @@
         <div class="space-y-1.5 max-w-[62ch]">
           <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Full ranked project list</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Our 133 projects come first, in ranked order. The 20 high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 commuters, but needs a path behind the curb.
+            Our 133 projects come first, in ranked order. The 20 high-cost, high-impact projects come last, <strong class="text-[var(--foreground)]">in orange</strong>. Each would help at least 100 potential cyclists, but needs a path behind the curb.
+          </p>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Potential cyclists</strong> are people whose commute, up to five miles, would become an easy ride. Our ranking also counts trips that get easier without getting all the way to easy, so it differs a little from the order by cyclists per dollar.
           </p>
         </div>
         <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--background)] divide-x divide-[var(--border)] overflow-hidden text-xs sm:text-sm shrink-0 self-start" role="group" aria-label="List mode">
@@ -216,7 +224,7 @@
       <div id="high-cost" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-x-8 gap-y-3 scroll-mt-20">
         <div>
           <div id="sortLabel" class="text-[15px] font-semibold mb-1.5">Sort by</div>
-          <div id="sortBy" class="smap-steps" style="grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100vw - 32px))" role="group" aria-labelledby="sortLabel"><button type="button" data-by="per" aria-pressed="true">Most per dollar</button><button type="button" data-by="comm" aria-pressed="false">Most people</button></div>
+          <div id="sortBy" class="smap-steps" style="grid-template-columns:repeat(3,minmax(0,1fr));width:min(380px,calc(100vw - 32px))" role="group" aria-labelledby="sortLabel"><button type="button" data-by="rank" aria-pressed="true">Our ranking</button><button type="button" data-by="perM" aria-pressed="false">Per dollar</button><button type="button" data-by="perMi" aria-pressed="false">Per mile</button></div>
         </div>
         <button type="button" id="highOnly" class="smap-switch" style="width:auto" role="switch" aria-checked="false"><i></i><span>Show only high-cost, high-impact projects</span></button>
       </div>
@@ -266,7 +274,9 @@
               <th class="py-2.5 px-2 text-right font-medium">Miles</th>
               <th class="py-2.5 px-2 text-right font-medium">Est. cost</th>
               <th class="py-2.5 px-2 text-right font-medium">Running total</th>
-              <th id="thComm" class="py-2.5 px-2 text-right font-medium">+Commuters</th>
+              <th id="thComm" class="py-2.5 px-2 text-right font-medium">Potential cyclists</th>
+              <th class="per py-2.5 px-2 text-right font-medium">Cyclists per $1M</th>
+              <th class="per py-2.5 px-2 text-right font-medium">Cyclists per mile</th>
               <th class="py-2.5 px-2 font-medium">Dist.</th>
               <th class="py-2.5 pl-2 pr-2 font-medium">Treatment &amp; notes</th>
             </tr>
@@ -285,8 +295,8 @@
       <details id="high-notes" class="border-b border-[var(--border)] pb-3">
         <summary class="cursor-pointer min-h-[44px] flex items-center justify-between gap-3 text-base font-semibold"><span>About the high-cost projects and the borderline ones</span><span class="chev text-[var(--muted-foreground)]">&rsaquo;</span></summary>
         <div class="space-y-3 pt-1 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          <p>They are numbered by how many commuters each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
-          <p>We count each project's commuters with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
+          <p>They are numbered by how many potential cyclists each would help, the same numbers as on the maps. Each would make the first $40M of our list if it fit in the street.</p>
+          <p>We count each project's potential cyclists with the ones ahead of it on the list already built, and the high-cost ones with the first $15M built. So treat small differences between projects as ties.</p>
           <p><strong class="text-[var(--foreground)]">North Lamar</strong> is high cost between W Guadalupe St and W 34th St. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is $7.3M for 1.3 miles, against about $0.8M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
           <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Converting to two car lanes and a turn lane would leave about 10 feet. Our standard width for protected lanes on both sides is 14 feet, but 10 feet can fit a two-way bike lane on one side. Metric has the width, though the remaining car lanes would sit slightly above our traffic limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit with narrower car lanes.</p>
           <p>Parts of Menchaca and South 1st are borderline too. They have room for a road diet, but carry more daily traffic than our threshold allows; a traffic study could determine whether a lane reduction works.</p>
@@ -685,7 +695,7 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
     let activeTier = 15;
     let activeCb = 15;
     let activeList = "one";
-    let sortBy = "per";          // "per": our list in order, then the high-cost projects by commuters per dollar. "comm": most commuters first
+    let sortBy = "rank";         // "rank": our list in order, then the high-cost projects by number. "perM", "perMi": most cyclists per $1M or per mile first
     let highOnly = false;
     let expanded = false;
 
@@ -755,7 +765,8 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
         typeSel.querySelector(`[value="${v}"]`).disabled = !isOne;
         if (!isOne && typeSel.value === v) typeSel.value = "all";
       }
-      document.getElementById("thComm").textContent = isOne ? "+Commuters" : "Status";
+      document.getElementById("thComm").textContent = isOne ? "Potential cyclists" : "Status";
+      document.querySelectorAll(".proj-table th.per").forEach((h) => { h.style.display = isOne ? "" : "none"; });
 
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cap = parseFloat(document.getElementById("capFilter").value);
@@ -767,9 +778,10 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
       document.getElementById("capFilter").disabled = only;
       document.getElementById("highOnly").setAttribute("aria-checked", only);
       document.querySelectorAll("#sortBy button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.by === sortBy));
-      const perM = (r) => r.comm / r.cost;
+      const rate = { perM: (r) => r.comm / r.cost, perMi: (r) => (r.mi ? r.comm / r.mi : -1) };      // a project that is only a crossing has no miles
+      const near = (v) => (v < 0 ? "&mdash;" : Math.round(v >= 100 ? v / 10 : v) * (v >= 100 ? 10 : 1)).toLocaleString();
       const src = !isOne ? SPEND_DATA.lane40 : only ? [...SPEND_DATA.high] : [...SPEND_DATA.one, ...SPEND_DATA.high];
-      if (isOne) src.sort(sortBy === "comm" ? (a, b) => b.comm - a.comm : (a, b) => (a.high ? 1 : 0) - (b.high ? 1 : 0) || (a.high ? perM(b) - perM(a) : a.rk - b.rk));
+      if (isOne) src.sort(rate[sortBy] ? (a, b) => rate[sortBy](b) - rate[sortBy](a) : (a, b) => (a.high ? 1 : 0) - (b.high ? 1 : 0) || (a.high ? a.n - b.n : a.rk - b.rk));
       const filtered = src.filter((r) => {
         if (!only && (r.high ? cap < 999 : r.cum > cap + 0.01)) return false;
         if (tf === "city" ? !r.city : tf === "aaa" ? !r.aaa : tf !== "all" && r.y !== tf) return false;
@@ -796,7 +808,7 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
       }
 
       if (!rows.length) {
-        document.getElementById("projBody").innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[var(--muted-foreground)]">No projects match those filters. Try raising the budget cap or clearing the search box.</td></tr>`;
+        document.getElementById("projBody").innerHTML = `<tr><td colspan="11" class="py-8 text-center text-[var(--muted-foreground)]">No projects match those filters. Try raising the budget cap or clearing the search box.</td></tr>`;
         return;
       }
 
@@ -821,7 +833,7 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
         return `
           <tr class="nav-tr align-top ${r.high ? "high-row" : "hover:bg-[var(--card)]"}">
             <td class="py-2.5 pl-2 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">${r.high ? `<span class="high-num" title="High-cost project ${r.n}">${r.n}</span>` : r.rk}</td>
-            <td class="py-2.5 px-2 min-w-[180px]">
+            <td class="name py-2.5 px-2">
               <div class="font-semibold text-[var(--foreground)]">${r.high ? `<a href="#high-${r.n}" data-high="${r.n - 1}" class="text-[var(--link)] hover:underline" title="See it on the map">${esc(r.name)}</a>` : isOne ? `<a href="index.html#p${r.rk}" class="text-[var(--link)] hover:underline" title="See it on the map">${esc(r.name)}</a>` : esc(r.name)}</div>
               <div class="text-xs text-[var(--muted-foreground)]">${esc(r.from)} &rarr; ${esc(r.to)}</div>
             </td>
@@ -829,9 +841,11 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" mi">${r.mi.toFixed(2)}</td>
             <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">${fmtM(r.cost)}</td>
             <td class="total py-2.5 px-2 text-right tabular-nums whitespace-nowrap font-medium">${r.high ? "&mdash;" : fmtM(r.cum)}</td>
-            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${isOne ? ` data-unit=" commuters"` : ""}>${col7}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap"${isOne ? ` data-unit=" potential cyclists"` : ""}>${col7}</td>
+            ${isOne ? `<td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" per $1M">${near(rate.perM(r))}</td>
+            <td class="py-2.5 px-2 text-right tabular-nums whitespace-nowrap" data-unit=" per mile">${near(rate.perMi(r))}</td>` : ""}
             <td class="py-2.5 px-2 tabular-nums whitespace-nowrap text-xs text-[var(--muted-foreground)]">${r.dist ? "D" + esc(r.dist) : "&mdash;"}</td>
-            <td class="py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
+            <td class="notes py-2.5 pl-2 pr-2 text-xs text-[var(--muted-foreground)] max-w-[300px]">
               <div class="text-[var(--foreground)] font-medium">${esc(r.nb || !r.how ? r.work : r.how)}${linkHtml}</div>
               ${extra.length ? `<div class="mt-0.5 leading-snug">${extra.join(" &middot; ")}</div>` : ""}
             </td>
@@ -853,7 +867,7 @@ const SPEND_DATA = {"one":[{"rk":1,"nb":false,"name":"Barton Springs Rd","from":
       const b = e.target.closest("button");
       if (b) { sortBy = b.dataset.by; expanded = false; renderTable(); }
     });
-    const showHighOnly = (on) => { highOnly = on; sortBy = on ? "comm" : "per"; expanded = false; renderTable(); };
+    const showHighOnly = (on) => { highOnly = on; sortBy = "rank"; expanded = false; renderTable(); };
     document.getElementById("highOnly").addEventListener("click", () => showHighOnly(!highOnly));
     document.getElementById("showAllBtn").addEventListener("click", () => { expanded = true; renderTable(); });
 
