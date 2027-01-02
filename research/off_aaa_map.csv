@@ -1,22 +1,19 @@
 kind,rank,street,from,to,miles,cost_musd,running_cost_musd,more_easy_commuters,on_aaa_map,state_road_share,show
 protected lane,5,S 1st St,W Riverside Dr,W Live Oak St,1.1,0.662,1.26,866,0.11,0.0,p5
-protected lane,24,City Park Rd,Glenlake Dr,Westminster Glen Ave,0.37,0.22,5.3,12,0.0,0.0,p24
-protected lane,31,W 24th St,Windsor Rd,Guadalupe St,0.82,0.492,10.49,241,0.22,0.0,p31
-protected lane,44,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.05,0.05,14.45,33,0.12,0.0,p44
-protected lane,48,E 51st St,Airport Blvd,Clarkson Ave,0.02,0.111,14.82,59,0.0,0.0,p48
-protected lane,59,Old Koenig Ln,W Koenig Ln,Sunshine Dr,0.06,0.05,19.09,12,0.4,1.0,p59
-protected lane,79,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,28.38,93,0.01,0.0,p79
-protected lane,80,W Braker Ln,Jollyville Rd,Seton Center Pkwy,0.51,0.308,28.69,0,0.04,0.0,p80
-protected lane,81,W Braker Ln,W Balcones Center Dr,N Mopac Service Rd,0.37,0.219,28.91,1,0.06,0.0,p81
-protected lane,92,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,34.59,48,0.0,0.0,p92
-protected lane,103,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,44.62,497,0.0,0.0,p103
-protected lane,104,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,44.88,58,0.16,0.0,p104
-quiet street,117,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,53.22,123,0.01,0,p117
-protected lane,125,W 38th St,W Ave,Ave B,0.4,0.219,55.75,6,0.0,0.0,p125
-protected lane,126,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,56.01,7,0.11,0.0,p126
-protected lane,131,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,57.15,11,0.0,0.0,p131
-protected lane,132,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,57.44,1,0.25,0.0,p132
-protected lane,137,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,60.89,5,0.09,0.0,p137
-high cost,,N Lamar Blvd,West Guadalupe Street,West 34th Street,1.27,7.35,,534,0.0,0.0,SEG-0378
-high cost,,E MLK Jr Blvd,E M Franklin Avenue,US 183,1.71,10.11,,196,0.13,1.0,SEG-0461
-high cost,,E Saint Elmo Rd,South Pleasant Valley Road,Nuckols Crossing Road,0.25,1.48,,117,0.2,0.0,SEG-1192
+protected lane,21,City Park Rd,Glenlake Dr,Westminster Glen Ave,0.37,0.22,4.86,12,0.0,0.0,p21
+protected lane,36,Tech Ridge Blvd,W Yager Ln,N Interstate 35,0.05,0.05,12.05,33,0.12,0.0,p36
+protected lane,37,E 51st St,Airport Blvd,Clarkson Ave,0.02,0.111,12.16,59,0.0,0.0,p37
+protected lane,51,Old Koenig Ln,W Koenig Ln,Sunshine Dr,0.06,0.05,17.0,12,0.4,1.0,p51
+protected lane,68,W 24th St,Windsor Rd,Guadalupe St,0.82,0.492,24.38,242,0.22,0.0,p68
+protected lane,75,E Stassney Ln,S Pleasant Valley Rd,Teri Rd,0.89,0.533,28.0,70,0.01,0.0,p75
+protected lane,82,W 35th St,Mount Bonnell Rd,Woodstone Square,0.39,0.234,31.81,46,0.0,0.0,p82
+protected lane,100,Arboretum Blvd,end,Great Hills Trl,0.43,0.257,41.05,41,0.16,0.0,p100
+quiet street,102,Monroe,S 5th St at W Monroe St,E Riverside Dr at Kenwood Ave,1.65,1.181,42.56,122,0.01,0,p102
+protected lane,109,W Braker Ln,N Mopac Service Rd,Burnet Rd,0.66,3.943,48.63,180,0.0,0.0,p109
+protected lane,113,Hymeadow Dr,Hidden Meadow Dr,Meadowheath Dr,0.43,0.258,50.06,7,0.11,0.0,p113
+protected lane,116,Wells Branch Pkwy,end,S Heatherwilde Blvd,0.72,0.285,50.79,1,0.25,0.0,p116
+protected lane,117,W Braker Ln,Ptarmigan Dr,Bittern Hollow,0.33,0.2,50.99,11,0.0,0.0,p117
+protected lane,120,W MLK Jr Blvd,University Ave,E MLK Jr Blvd,0.13,0.772,53.63,4,0.09,0.0,p120
+high cost,,N Lamar Blvd,West Guadalupe Street,West 34th Street,1.27,7.35,,568,0.0,0.0,SEG-0378
+high cost,,E MLK Jr Blvd,E M Franklin Avenue,US 183,1.71,10.11,,189,0.13,1.0,SEG-0461
+high cost,,E Saint Elmo Rd,South Pleasant Valley Road,Nuckols Crossing Road,0.25,1.48,,123,0.2,0.0,SEG-1192

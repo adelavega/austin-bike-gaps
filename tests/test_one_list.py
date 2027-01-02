@@ -67,7 +67,8 @@ class OneList(unittest.TestCase):
             if "behind curb" not in r["work"]:
                 self.assertFalse(TOO_BUSY & set(r["units"].split()), r["name"])
         have = {r["name"] for r in self.lanes}
-        self.assertFalse({"E William Cannon Dr", "W William Cannon Dr", "W Anderson Ln", "Windsor Rd", "Enfield Rd", "W 38th St", "Lakeline Blvd", "N Lake Creek Pkwy"} & have)
+        self.assertFalse({"E William Cannon Dr", "W Anderson Ln", "Windsor Rd", "Enfield Rd", "W 38th St", "Lakeline Blvd"} & have)
+        self.assertNotIn("road diet", {r["work"] for r in self.lanes if r["name"] == "W William Cannon Dr"})          # by Escarpment the lanes only get narrower
         self.assertEqual([r["from"] for r in self.lanes if r["name"] == "S 1st St"], ["W Riverside Dr"])
         said = {(r["name"], r["from"]) for r in self.rows if r["question_or_catch"].startswith("Borderline: ")}
         self.assertEqual(said, {("S 1st St", "W Riverside Dr"), ("Jollyville Rd", "Arboretum Blvd")})

@@ -132,6 +132,8 @@ def off_street(units: pd.DataFrame) -> str:
             kind, say = "six", f"It has six car lanes and about {round(cars, -3):,.0f} cars a day. We found no Austin street where the City has taken six lanes down to four, so {path_}"
         elif w.startswith("room for a road diet"):
             kind, say = "diet", f"About {round(cars, -3):,.0f} cars a day is too many to take out a car lane here, so {path_}"
+            if cars < cr.DIET_CARS:                                            # ``corrections.SAME_JOB``
+                say = "The rest of this street carries too many cars to take out a lane, and it would be built as one job, so we price a separate path behind the curb here too"
         elif "over the lane-removal cap" in w:
             kind, say = "busy", f"It has no spare width, and about {round(cars, -3):,.0f} cars a day is too many to take out a lane. So {path_}"
             if s and cars <= 25000:
@@ -152,18 +154,22 @@ def off_street(units: pd.DataFrame) -> str:
     return d["say"].iloc[int((d["mi"].cumsum() >= d["mi"].sum() / 2 - 1e-9).argmax())]
 
 
+def maybe_diet(units: pd.DataFrame) -> pd.Series:
+    """The blocks with room for a road diet and too many cars for one (``corrections.no_diet``), but not by much: up to ``BORDER``."""
+    why = units["treatment_reason"]
+    six, room_for_one = why.str.startswith("six car lanes"), why.str.startswith("room for a road diet")
+    top = [BORDER["six lanes" if a else "median" if (parse_section(c) or {}).get("med") else "no median"] for a, c in zip(six, units["cross_section"])]
+    return (six | room_for_one) & (units["aadt"] <= top)
+
+
 def close_call(units: pd.DataFrame) -> str:
     """What would let bike lanes fit inside the street after all, if that takes only a small step past our rules. Empty if it does not.
 
     ``class_loose`` is the treatment under looser rules: a foot less per bike lane, a two-way lane on one side anywhere, and a third more cars per lane.
-    That was worked out on the old traffic counts, so the cars are checked again here. Streets with room for a road diet but too many cars
-    (``corrections.no_diet``) are borderline up to ``BORDER``."""
+    That was worked out on the old traffic counts, so the cars are checked again here. Streets with room for a road diet but too many cars go by ``maybe_diet``."""
     why, mi = units["treatment_reason"], units["miles"]
-    six, room_for_one = why.str.startswith("six car lanes"), why.str.startswith("room for a road diet")
-    if mi[six | room_for_one].sum() > mi.sum() / 2:
-        top = [BORDER["six lanes" if a else "median" if (parse_section(c) or {}).get("med") else "no median"] for a, c in zip(six, units["cross_section"])]
-        few = (six | room_for_one) & (units["aadt"] <= top)
-        return "there is room for a road diet, and a traffic study could show that one works" if mi[few].sum() >= 0.75 * mi.sum() else ""
+    if mi[why.str.contains("^(?:six car lanes|room for a road diet)")].sum() > mi.sum() / 2:
+        return "there is room for a road diet, and a traffic study could show that one works" if mi[maybe_diet(units)].sum() >= 0.75 * mi.sum() else ""
     rows = []
     for r in units[units["class_loose"].between(2, 5) & (units["aadt"] <= 25000) & ~why.str.contains("too fast")].itertuples():
         s = parse_section(r.cross_section)
@@ -185,6 +191,12 @@ def close_call(units: pd.DataFrame) -> str:
             "side": f"a two-way bike lane on one side, about {d['room'].min():.0f} feet wide, would fit in the space one car lane frees up",
             "cars": f"bike lanes would fit if each car lane that stays carried up to {np.ceil(d['per'].max() / 100) * 100:,.0f} cars a day. Our limit is {d['limit'].min():,.0f}",
             "other": "with bike lanes a foot narrower, or a few more cars in each lane that stays, they would fit in the street"}[kind]
+
+
+def partly(units: pd.DataFrame) -> str:
+    """For a street that is not borderline as a whole: how much of it is, if that is at least a fifth."""
+    mi = float(units["miles"][maybe_diet(units)].sum())
+    return f"Part of it is borderline: about {mi:.1f} miles have room for a road diet, and a traffic study could show that one works there" if mi >= 0.2 * units["miles"].sum() else ""
 
 
 def street_facts(P) -> pd.DataFrame:
@@ -312,7 +324,8 @@ def reason(r, units: pd.DataFrame) -> str:
     if r.treatment_class != 6:
         return f"Cheap enough to build, at about {money(c)}. On its own it would give an easy ride to {few} more commuters, too few to make the list."
     near = close_call(units)
-    why = off_street(units) + (f". It is borderline: {near}" if near and units["treatment_reason"].str.contains("^(?:six car lanes|room for a road diet)").any() else "")
+    diet = units["treatment_reason"].str.contains("^(?:six car lanes|room for a road diet)").any()
+    why = off_street(units) + (f". It is borderline: {near}" if near and diet else f". {partly(units)}" if not near and partly(units) else "")
     end = f"That costs about {money(c)} for {mi:.1f} miles and would give an easy ride to {few} more commuters."
     return f"{why}. {end}" + (" At a quick-build price it would make the first $40M." if r.status == "cost" else " Even at a quick-build price it would miss the first $40M.")
 
@@ -337,9 +350,12 @@ def high_cost(P, geo, plan) -> list[dict]:
         g, near = geo[np.isin(P.edge_unit, ids)], close_call(b.loc[ids])
         mi, c = float(r["miles"]), float(r["cost_musd"])
         why = f"{off_street(b.loc[ids])}. Lanes inside the street would cost about {money(0.6 * mi)}, and at that price it would make the first $40M."
+        part = "" if near else partly(b.loc[ids])
         if near:
             why += f" But it is borderline: {near}."
-        out.append(dict(s=r["street"], a=short(r["from"]), b=short(r["to"]), m=round(mi, 2), c=c, n=round(float(r["commuters"])), w=why, near=int(bool(near)), g=r["segments"].split(), p=path(g), o=spot(g)))
+        elif part:
+            why += f" {part}."
+        out.append(dict(s=r["street"], a=short(r["from"]), b=short(r["to"]), m=round(mi, 2), c=c, n=round(float(r["commuters"])), w=why, near=1 if near else 2 if part else 0, g=r["segments"].split(), p=path(g), o=spot(g)))
         if city := funded.why_not(r["street"], P.units.loc[ids, "miles"]) or city_plan.sentence(plan(shapely.union_all(g)), not near):
             out[-1]["cp"] = city
         if (r["street"], short(r["from"])) in aaa:

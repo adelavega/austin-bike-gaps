@@ -14,7 +14,7 @@ html.dark .smap{--sm-land:#151b23;--sm-water:#14384d;--sm-road:#374252;--sm-lane
 .smap .g{stroke:var(--sm-gap);stroke-width:3}
 .smap svg.sm .h{display:none;stroke:var(--sm-high);stroke-width:4;stroke-linecap:butt;stroke-dasharray:7 3}.smap svg.sm.high .h{display:inline}
 .smap .picked{stroke:var(--sm-high)}
-.smap .rank{pointer-events:none}.smap .rank path{stroke:var(--sm-high);stroke-width:1.5}.smap .rank circle{r:10.5px;fill:var(--sm-high);stroke:var(--sm-land);stroke-width:1.5}
+.smap .rank{pointer-events:none}.smap .stem{pointer-events:none;fill:none;stroke:var(--sm-high);stroke-width:1.5;vector-effect:non-scaling-stroke}.smap .rank circle{r:10.5px;fill:var(--sm-high);stroke:var(--sm-land);stroke-width:1.5}
 .smap .rank text{font-size:13px;font-weight:700;fill:#fff;stroke:none;dominant-baseline:central}html.dark .smap .rank text{fill:#11161b}
 .smap svg.sm .f{display:none;stroke:var(--sm-ink);stroke-width:6}.smap svg.sm .f.in{stroke:var(--sm-land);stroke-width:2.5}.smap svg.sm.paid .f,.smap svg.sm .f.top{display:inline}.smap svg.sm .f.top{stroke:var(--sm-land)}
 .smap .s{stroke:var(--sm-lane);stroke-width:2;opacity:.42}

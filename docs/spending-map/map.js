@@ -16,12 +16,12 @@ const TYPE = { in: "Fits in the street", off: "Path off the street", nb: "Neighb
 svg.innerHTML = `<path class="city" d="${D.city}"/><path class="lake" d="${D.lake}"/><path class="fw" transform="scale(.1)" d="${D.fw}"/><g class="tiles"></g>`
   + `<g transform="scale(.1)">${F.map(f => `<path class="f" d="${f.p}"/><path class="f in" d="${f.p}"/>`).join("")}${X.filter((h, i) => known(i)).map(h => `<path class="h" d="${h.p}"/>`).join("")}${L.map((r, i) => r.e ? `<path class="s q e" data-e="${i}" d="${r.e}"/>` : "").join("")}`
   + `${L.map((r, i) => `<path id="s${i}" d="${r.p}"/>`).join("")}<path class="halo" id="halo"/><path class="sel" id="sel"/><path id="selTop"/></g>`
-  + Object.entries(D.at).map(([k, p]) => `<text class="pl" x="${p[0]}" y="${p[1]}">${esc(k)}</text>`).join("") + `<g id="streetNames"></g>` + X.map((h, i) => `<g class="rank"><path/><circle/><text>${i + 1}</text></g>`).join("")
+  + X.map(() => `<path class="stem"/>`).join("") + Object.entries(D.at).map(([k, p]) => `<text class="pl" x="${p[0]}" y="${p[1]}">${esc(k)}</text>`).join("") + `<g id="streetNames"></g>` + X.map((h, i) => `<g class="rank"><circle/><text>${i + 1}</text></g>`).join("")
   + L.map(r => `<text class="nm ${DETAIL ? "t-" + r.y : r.k === "q" ? "q" : ""}">${esc(r.s)}</text>`).join("") + X.map(h => `<text class="hn">${esc(h.s)}</text>`).join("") + F.map(f => `<text class="fn">${esc(f.s)}</text>`).join("") + `<text class="nm" id="gapName" style="fill:var(--sm-gap)"></text>`;
 
 // ---- the view: center x and y in map units (10 m each), and k map units per screen pixel. k0 shows the whole city
 const V = { x: D.w / 2, y: D.h / 2, k: 0 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-const names = [...svg.querySelectorAll(".nm:not(#gapName)")], highNames = [...svg.querySelectorAll(".hn")], paidNames = [...svg.querySelectorAll(".fn")], ranks = [...svg.querySelectorAll(".rank")], places = [...svg.querySelectorAll(".pl")], layer = svg.querySelector(".tiles"), byLength = L.map((r, i) => i).sort((a, b) => L[b].m - L[a].m);
+const names = [...svg.querySelectorAll(".nm:not(#gapName)")], highNames = [...svg.querySelectorAll(".hn")], paidNames = [...svg.querySelectorAll(".fn")], ranks = [...svg.querySelectorAll(".rank")], stems = [...svg.querySelectorAll(".stem")], places = [...svg.querySelectorAll(".pl")], layer = svg.querySelector(".tiles"), byLength = L.map((r, i) => i).sort((a, b) => L[b].m - L[a].m);
 const ASIDE = [[0, 0], ...[20, 32, 44].flatMap(r => [-90, 90, 180, 0, -135, -45, 135, 45].map(a => [Math.round(r * Math.cos(a * Math.PI / 180)), Math.round(r * Math.sin(a * Math.PI / 180))]))];     // where a number can go when its line is crowded, in pixels
 let tiles = [], W = 0, H = 0, k0 = 1, aim = null, frame = 0, soon = 0;
 const inside = v => { v.k = clamp(v.k, 0.4, k0); const f = 1 - v.k / k0, a = f * (D.w / 2 + W * v.k * 0.3), b = f * (D.h / 2 + H * v.k * 0.3); v.x = clamp(v.x, D.w / 2 - a, D.w / 2 + a); v.y = clamp(v.y, D.h / 2 - b, D.h / 2 + b); return v; };
@@ -62,9 +62,9 @@ function paint() {
   X.map((h, i) => i).sort((a, b) => picked("h", b) - picked("h", a) || a - b).forEach(i => {
     const g = ranks[i], h = X[i], ok = picked("h", i) || dashed && known(i) && (i < TOP || k < k0 * 0.6), a = (h.mid[0] - x) / k + W / 2, b = (h.mid[1] - y) / k + H / 2;
     const d = ok && ASIDE.find(([p, q]) => a + p > 11 && a + p < W - 11 && b + q > 11 && b + q < H - 11 && !used.some(o => a + p - 11 < o[2] && a + p + 11 > o[0] && b + q - 11 < o[3] && b + q + 11 > o[1]));
-    g.style.display = d ? "" : "none"; h.at = d ? [a + d[0], b + d[1]] : null; if (!d) return;
+    g.style.display = stems[i].style.display = d ? "" : "none"; h.at = d ? [a + d[0], b + d[1]] : null; if (!d) return;
     used.push([h.at[0] - 11, h.at[1] - 11, h.at[0] + 11, h.at[1] + 11]);
-    g.firstChild.setAttribute("d", `M0 0L${-d[0]} ${-d[1]}`);
+    stems[i].setAttribute("d", `M${h.mid[0]} ${h.mid[1]}l${d[0] * k} ${d[1] * k}`);                 // under the place names, so it never cuts through one
     g.setAttribute("transform", `translate(${h.mid[0] + d[0] * k} ${h.mid[1] + d[1] * k}) scale(${k})`);
   });
   const extraName = (c, i) => {

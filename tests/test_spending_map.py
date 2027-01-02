@@ -246,12 +246,14 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.count("data-high="), len(d["high"]))
 
     def test_high_prices_name_the_real_limit(self):
-        """Burnet is 40 feet wide, so lanes would not fit even if traffic were low. East William Cannon has the width, but six busy car lanes."""
+        """Burnet has room for a road diet, but too many cars for one. East William Cannon has six car lanes."""
         js = (DOCS / "spending-map" / "data.js").read_text()
         high = {(h["s"], h["a"]): h for h in json.loads(js[js.index("{"):js.rindex("}") + 1])["high"]}
         burnet = next(h for (s, _), h in high.items() if s == "Burnet Rd")
-        self.assertIn("40 feet wide", burnet["w"])
-        self.assertNotIn("too many to take out a lane", burnet["w"])
+        self.assertIn("too many to take out a lane", burnet["w"])
+        cannon = [h for (s, _), h in high.items() if "William Cannon" in s]
+        self.assertTrue(cannon)
+        self.assertTrue(any("six car lanes" in h["w"] for h in cannon))
         for h in high.values():
             self.assertEqual("borderline" in h["w"], bool(h["near"]), h["s"])
             self.assertIn("separate path behind the curb", h["w"], h["s"])

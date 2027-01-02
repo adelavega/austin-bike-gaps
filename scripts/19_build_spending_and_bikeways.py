@@ -243,16 +243,16 @@ def clean_work_label(work: str, kind: str) -> str:
 
 
 COMMUTERS = 127_703                        # commutes up to 5 miles
-# More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects without money at LANES_COST
-S5_NOTE = "; it drops to ~$24M in the scenario that removes traffic diverters, and lands just past $20M if Neighborhood Bikeways cost twice as much"
+# More easy commutes from other ways to spend $15M and $40M, on the same trips (``together compare``). The lane list runs out of projects at LANES_COST, without the funded ones and the streets too busy for a road diet
+S5_NOTE = "; it drops to ~$22M in the scenario that removes traffic diverters"
 RANK_CORRELATION = "0.90&ndash;0.97"
-OTHER_PLANS = {"merged": {15: 10_569, 40: 13_727}, "lanes": {15: 6_927, 40: 9_939}, "bikeways": {15: 4_063, 40: 4_063}}
+OTHER_PLANS = {"merged": {15: 9_812, 40: 12_500}, "lanes": {15: 6_232, 40: 8_476}, "bikeways": {15: 4_063, 40: 4_063}}
 
 
-LANES_COST = 34.8
+LANES_COST = 30.1
 AAA_MIN = 90                               # commuters a project missing from the City's AAA map must help to be named on the page
 S1_BESIDE_S5 = 694                         # commuters South 1st still adds once South 5th is built (``city_maps south5th``)
-UNFUNDED_SAME = 44                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
+UNFUNDED_SAME = 39                         # projects in the first $15M with and without the City's funded projects (``together order unfunded 0.25``)
 
 
 MOVED = {"wilson.html": "live-oak-and-wilson.html"}                # old page -> new page
@@ -308,7 +308,7 @@ def funded_section(on_map: dict, n_first: int) -> str:
       <div class="space-y-3 max-w-[68ch] text-base text-[var(--muted-foreground)] leading-relaxed">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em] text-[var(--foreground)]">What likely has money already</h2>
         <p>We found <strong class="text-[var(--foreground)]">{len(F)} City projects</strong> that would put protected lanes or a path on a street our maps count as a gap, and that are on the City's 2026 mobility plan or have bond or grant money. South Lamar is the biggest. We leave them off our list and count them as built, so the list shows what still needs money. On their own they would lift easy commutes from {on_map["today"]:.0f}% to {on_map["start"]:.0f}%.</p>
-        <p>Having money is not a promise. If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and four of the other five would make the first $20M. The fifth, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
+        <p>Having money is not a promise. If none of them were built, {UNFUNDED_SAME} of the {n_first} projects in our first $15M would still be there, and four of the other five would make the first $22M. The fifth, a short gap on Woodward, only pays off once the City finishes St. Elmo.</p>
       </div>
       <div class="border-y border-[var(--border)] divide-y divide-[var(--border)]">
         <details class="py-3.5" id="funded-list">
@@ -498,12 +498,13 @@ def build_spending_plan() -> None:
     high = on_map["high"]                                                      # most commuters first, the order the maps number them in
     assert [h["n"] for h in high] == sorted((h["n"] for h in high), reverse=True)
     span = lambda h: f"Near {h['a']}" if h["a"] == h["b"] else f"{h['a']} to {h['b']}"
-    near = [h["s"] for h in high if h["near"]]
+    near, part = [h["s"] for h in high if h["near"] == 1], [h["s"] for h in high if h["near"] == 2]
+    assert set(near) == {"Metric Blvd", "W Oltorf St", "W MLK Jr Blvd", "E MLK Jr Blvd"} and set(part) == {"Menchaca Rd", "S 1st St", "E Stassney Ln"}, (near, part)          # named in the text below
     lamar = next(h for h in high if h["s"] == "N Lamar Blvd")
     per = lambda h: h["n"] / h["c"]
     high_rows = "\n".join(f"""            <tr class="align-top" data-n="{h["n"]}" data-per="{per(h):.2f}">
               <td class="py-3 pr-2 tabular-nums font-semibold text-[var(--muted-foreground)]">{i}</td>
-              <td class="py-3 pr-3"><a href="#high-{i}" data-high="{i - 1}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(h["s"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(span(h))}, {h["m"]:.1f} miles{'. <strong class="font-semibold">Borderline</strong>' if h["near"] else ""}</div></td>
+              <td class="py-3 pr-3"><a href="#high-{i}" data-high="{i - 1}" class="font-semibold text-[var(--link)] underline underline-offset-2">{esc(h["s"])}</a><div class="text-[15px] text-[var(--muted-foreground)]">{esc(span(h))}, {h["m"]:.1f} miles{["", '. <strong class="font-semibold">Borderline</strong>', '. <strong class="font-semibold">Partly borderline</strong>'][h["near"]]}</div></td>
               <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap">${h["c"]:.1f}M</td>
               <td class="py-3 px-2 text-right tabular-nums whitespace-nowrap hidden sm:table-cell">${0.6 * h["m"]:.1f}M</td>
               <td class="ppl py-3 px-2 text-right tabular-nums whitespace-nowrap font-semibold" style="color:var(--success)">+{round(h["n"], -1):,}</td>
@@ -628,8 +629,9 @@ def build_spending_plan() -> None:
           </tbody>
         </table>
         <div class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed max-w-[68ch]">
-          <p><strong class="text-[var(--foreground)]">North Lamar</strong> is on this table between {esc(lamar["a"])} and {esc(lamar["b"])}. Most of it carries about 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
-          <p><strong class="text-[var(--foreground)]">Close calls:</strong> {len(near)} of these come close to fitting in the street, for about a tenth of the price. Burnet, Menchaca, West Oltorf and most of South 1st are 40 to 42 feet wide with four car lanes. Going to two car lanes and a turn lane would leave 10 to 12 feet. We ask for 14, a protected lane on each side, but that is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. An engineer should look at these first.</p>
+          <p><strong class="text-[var(--foreground)]">North Lamar</strong> is on this table between {esc(lamar["a"])} and {esc(lamar["b"])}. It carries about 26,000 to 34,000 cars a day with no spare width, so the bike path has to go behind the curb. That is ${lamar["c"]:.1f}M for {lamar["m"]:.1f} miles, against about ${0.6 * lamar["m"]:.1f}M for lanes in the street. North of there, up to Crestview, we hold North Lamar back because light rail will rebuild it.</p>
+          <p><strong class="text-[var(--foreground)]">Borderline:</strong> Four of these come close to fitting in the street, for about a tenth of the price. West Oltorf is 40 feet wide with four car lanes. Going to two car lanes and a turn lane would leave about 10 feet. We ask for 14, a protected lane on each side, but 10 is enough for a two-way bike lane on one side. Metric has the room, but the car lanes that stay would be slightly busier than our limit. On West MLK and most of East MLK, a two-way bike lane on one side would fit if the car lanes were narrower.</p>
+          <p>Parts of Menchaca, South 1st and East Stassney are borderline too. They have room for a road diet, but more cars than we count on for one. A traffic study could settle it.</p>
           <p><strong class="text-[var(--foreground)]">Far West</strong>, from Hart to MoPac, is on the list because it has a right-turn lane along both curbs. Those can become the bike lanes, and all four through lanes stay. That costs about $0.3M, against $3.2M for a path behind the curb.</p>
         </div>
       </div>
@@ -640,7 +642,7 @@ def build_spending_plan() -> None:
       <div class="space-y-2 max-w-[68ch]">
         <h2 class="text-[1.375rem] font-bold tracking-[-0.02em]">Where the 300 worst gaps stand</h2>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks streets by need alone; this plan factors in construction cost, so about three in ten of the 300 worst gaps make the spending list.
+          The <a href="map.html" class="text-[var(--link)] underline underline-offset-2">gap map</a> ranks streets by need alone; this plan factors in construction cost, so about a quarter of the 300 worst gaps make the spending list.
         </p>
       </div>
       <div id="stack" class="smap-stack" role="img"></div>
